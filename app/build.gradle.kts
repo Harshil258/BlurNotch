@@ -34,18 +34,23 @@ android {
         unitTests.isIncludeAndroidResources = true
     }
 
-    signingConfigs {
-        create("release") {
-            storeFile = file("dynamicnotch.jks")
-            storePassword = "<REDACTED>"
-            keyAlias = "<REDACTED>"
-            keyPassword = "<REDACTED>"
+    val releaseStoreFile = providers.environmentVariable("ANDROID_KEYSTORE_PATH").orNull
+    val releaseStorePassword = providers.environmentVariable("ANDROID_KEYSTORE_PASSWORD").orNull
+    val releaseKeyAlias = providers.environmentVariable("ANDROID_KEY_ALIAS").orNull
+    val releaseKeyPassword = providers.environmentVariable("ANDROID_KEY_PASSWORD").orNull
+
+    val releaseSigning = if (releaseStoreFile != null && releaseStorePassword != null &&
+        releaseKeyAlias != null && releaseKeyPassword != null
+    ) {
+        signingConfigs.create("release") {
+            storeFile = file(releaseStoreFile)
+            storePassword = releaseStorePassword
+            keyAlias = releaseKeyAlias
+            keyPassword = releaseKeyPassword
         }
+    } else {
+        null
     }
-
-
-
-
 
     buildTypes {
         debug {
@@ -57,7 +62,7 @@ android {
             buildConfigField("String", "ADMOB_APP_ID", "\"$releaseAdmobAppId\"")
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = releaseSigning
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

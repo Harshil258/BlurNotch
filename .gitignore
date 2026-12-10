@@ -32,3 +32,10 @@ tools/jadx/
 /referenceapp/
 /app/build/
 .kotlin/
+
+# Local Android signing material
+*.jks
+blurnotificationjks
+*.keystore
+*.p12
+keystore.properties
