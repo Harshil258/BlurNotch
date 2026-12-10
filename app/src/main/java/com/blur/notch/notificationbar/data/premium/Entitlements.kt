@@ -1,0 +1,97 @@
+package com.blur.notch.notificationbar.data.premium
+
+import android.content.Context
+import com.blur.notch.notificationbar.data.release.AppReleaseRuntimeConfig
+import com.blur.notch.notificationbar.data.release.ReleaseRuntimeConfig
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+
+enum class Feature(val id: String) {
+    STYLE_PER_FAMILY("style_per_family"),
+    STYLE_GRADIENT("style_gradient"),
+    STYLE_FROSTED("style_frosted"),
+    STYLE_GLOW_BORDER("style_glow_border"),
+    STYLE_MOTION_PRO("style_motion_pro"),
+    STYLE_TEXT_WEIGHT("style_text_weight"),
+    PRESET_PRO("preset_pro"),
+    USER_PRESETS_UNLIMITED("user_presets_unlimited"),
+    COMPACT_MUSIC("compact_music"),
+    QUICK_CONTROL("quick_control"),
+    THEME_SETTINGS("theme_settings"),
+    SOUND_SETTINGS("sound_settings"),
+    CALL_END_DISABLE("call_end_disable"),
+    CALL_END_CUSTOMIZATION("call_end_customization"),
+    NOTIFICATION_DURATION("notification_duration"),
+    DISPLAY_HORIZONTAL_OFFSET("display_horizontal_offset"),
+    AD_FREE("ad_free"),
+}
+
+private val proByDefaultIds = setOf(
+    Feature.STYLE_PER_FAMILY, Feature.STYLE_GRADIENT, Feature.STYLE_FROSTED, Feature.STYLE_GLOW_BORDER,
+    Feature.STYLE_MOTION_PRO, Feature.STYLE_TEXT_WEIGHT, Feature.PRESET_PRO, Feature.USER_PRESETS_UNLIMITED,
+    Feature.AD_FREE,
+).mapTo(HashSet()) { it.id }
+
+/** The one rule for "is this a Pro feature right now"; [PremiumFeaturePolicy] delegates here. */
+internal fun isProFeatureId(featureId: String, config: ReleaseRuntimeConfig): Boolean {
+    if (!config.premiumFeatureGatesEnabled || featureId in config.freeFeatures) return false
+    // D-90: camera alignment is essential; Remote Config can never make it Pro.
+    if (featureId == Feature.DISPLAY_HORIZONTAL_OFFSET.id) return false
+    if (featureId == Feature.CALL_END_DISABLE.id || featureId == Feature.CALL_END_CUSTOMIZATION.id) {
+        return config.callEndPremiumControlEnabled &&
+            (Feature.CALL_END_DISABLE.id in config.premiumFeatures || featureId in config.premiumFeatures)
+    }
+    return featureId in config.premiumFeatures || featureId in proByDefaultIds
+}
+
+// Unresolved snapshots are never entitled; callers that strip/revoke must wait for isResolved first.
+internal fun canUseFeature(feature: Feature, snapshot: EntitlementSnapshot, config: ReleaseRuntimeConfig): Boolean =
+    if (feature == Feature.AD_FREE) snapshot.isResolved && snapshot.isAdFree
+    else !isProFeatureId(feature.id, config) || (snapshot.isResolved && snapshot.isActive)
+
+class Entitlements private constructor(context: Context) {
+    companion object {
+        @Volatile
+        private var INSTANCE: Entitlements? = null
+
+        fun getInstance(context: Context): Entitlements = INSTANCE ?: synchronized(this) {
+            INSTANCE ?: Entitlements(context.applicationContext).also { INSTANCE = it }
+        }
+    }
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    val snapshot: StateFlow<EntitlementSnapshot> = EntitlementManager.getInstance(context).entitlement
+
+    val isProActive: StateFlow<Boolean> = snapshot
+        .map { it.isResolved && it.isActive }
+        .stateIn(scope, SharingStarted.Eagerly, false)
+
+    fun isPro(feature: Feature): Boolean = isProFeatureId(feature.id, AppReleaseRuntimeConfig.current())
+
+    fun canUse(feature: Feature): Boolean =
+        canUseFeature(feature, snapshot.value, AppReleaseRuntimeConfig.current())
+
+    /** Emits only once the snapshot is resolved, and again on entitlement or Remote Config changes. */
+    fun canUseFlow(feature: Feature): Flow<Boolean> =
+        combine(snapshot.filter { it.isResolved }, AppReleaseRuntimeConfig.updates) { s, config ->
+            canUseFeature(feature, s, config)
+        }.distinctUntilChanged()
+
+    suspend fun awaitResolved(): EntitlementSnapshot = snapshot.first { it.isResolved }
+
+    suspend fun canUseResolved(feature: Feature): Boolean {
+        awaitResolved()
+        return canUse(feature)
+    }
+}

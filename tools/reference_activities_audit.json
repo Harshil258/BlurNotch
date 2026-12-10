@@ -1,0 +1,1296 @@
+{
+  "AccessibilityPermissionActivity": {
+    "name": "AccessibilityPermissionActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [
+      "android.settings.ACCESSIBILITY_SETTINGS",
+      "com.samsung.accessibility.installed_service"
+    ],
+    "click_targets": [
+      "linearLayout"
+    ],
+    "dialogs": [
+      "Dialog"
+    ],
+    "dialog_methods": [
+      "Dialog"
+    ],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "AdjustBluetoothImgActivity": {
+    "name": "AdjustBluetoothImgActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [],
+    "click_targets": [],
+    "dialogs": [],
+    "dialog_methods": [],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "AnimatorActivity": {
+    "name": "AnimatorActivity",
+    "extends": "androidx",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [
+      "android.settings.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+      "miui.intent.action.APP_PERM_EDITOR"
+    ],
+    "click_targets": [
+      "imageView2",
+      "imageView3",
+      "linearLayout2",
+      "linearLayout3",
+      "linearLayout4",
+      "linearLayout5",
+      "linearLayout6",
+      "myLanguageTextView",
+      "myThemeCardView",
+      "radioButton5",
+      "radioButton6",
+      "relativeLayout",
+      "textView",
+      "textView3",
+      "textView4"
+    ],
+    "dialogs": [],
+    "dialog_methods": [
+      "onDialogDismissed",
+      "setColorPickerDialogListener",
+      "setDialogTitle",
+      "setDialogType"
+    ],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "BaseActivity": {
+    "name": "BaseActivity",
+    "extends": "d",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [],
+    "click_targets": [],
+    "dialogs": [],
+    "dialog_methods": [],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "BaseBallActivity": {
+    "name": "BaseBallActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [],
+    "click_targets": [],
+    "dialogs": [
+      "DatePickerDialog"
+    ],
+    "dialog_methods": [
+      "DatePickerDialog"
+    ],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "BasketBallActivity": {
+    "name": "BasketBallActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [],
+    "click_targets": [],
+    "dialogs": [
+      "DatePickerDialog"
+    ],
+    "dialog_methods": [
+      "DatePickerDialog"
+    ],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "BatteryInfoActivity": {
+    "name": "BatteryInfoActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [],
+    "click_targets": [
+      "linearLayout"
+    ],
+    "dialogs": [],
+    "dialog_methods": [],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "BeginPermissionActivity": {
+    "name": "BeginPermissionActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [
+      "Settings.S",
+      "android.settings.ACCESSIBILITY_SETTINGS",
+      "android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS",
+      "android.settings.APPLICATION_DETAILS_SETTINGS",
+      "android.settings.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+      "com.samsung.accessibility.installed_service"
+    ],
+    "click_targets": [
+      "imageView",
+      "linearLayout",
+      "textView3",
+      "textView4"
+    ],
+    "dialogs": [
+      "Dialog"
+    ],
+    "dialog_methods": [
+      "Dialog"
+    ],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "BlockedNotificationAppsActivity": {
+    "name": "BlockedNotificationAppsActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [],
+    "click_targets": [],
+    "dialogs": [],
+    "dialog_methods": [],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "BlocklistActivity": {
+    "name": "BlocklistActivity",
+    "extends": "d",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [],
+    "click_targets": [
+      "d12",
+      "e12"
+    ],
+    "dialogs": [],
+    "dialog_methods": [],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "BluetoothActivity": {
+    "name": "BluetoothActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [
+      "android.settings.APPLICATION_DETAILS_SETTINGS"
+    ],
+    "click_targets": [
+      "linearLayout2",
+      "textView",
+      "textView3",
+      "textView4"
+    ],
+    "dialogs": [],
+    "dialog_methods": [],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "BorderAnimationActivity": {
+    "name": "BorderAnimationActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [
+      "getBinding"
+    ],
+    "explicit_destinations": [],
+    "implicit_destinations": [],
+    "click_targets": [
+      "cardView",
+      "imageView"
+    ],
+    "dialogs": [],
+    "dialog_methods": [
+      "onDialogDismissed",
+      "setColorPickerDialogListener",
+      "setDialogTitle",
+      "setDialogType"
+    ],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "CallActivity": {
+    "name": "CallActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [
+      "android.settings.APPLICATION_DETAILS_SETTINGS",
+      "android.settings.MANAGE_DEFAULT_APPS_SETTINGS"
+    ],
+    "click_targets": [
+      "textView3",
+      "textView4"
+    ],
+    "dialogs": [],
+    "dialog_methods": [
+      "onDialogDismissed",
+      "setColorPickerDialogListener",
+      "setDialogTitle",
+      "setDialogType"
+    ],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "CallPermissionActivity": {
+    "name": "CallPermissionActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [
+      "android.settings.APPLICATION_DETAILS_SETTINGS"
+    ],
+    "click_targets": [
+      "imageView",
+      "linearLayout",
+      "textView3",
+      "textView4"
+    ],
+    "dialogs": [
+      "Dialog"
+    ],
+    "dialog_methods": [
+      "Dialog"
+    ],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "CricScoreActivity": {
+    "name": "CricScoreActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [],
+    "click_targets": [],
+    "dialogs": [],
+    "dialog_methods": [],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "DisablePopupsActivity": {
+    "name": "DisablePopupsActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [
+      "Settings.S",
+      "android.intent.action.GET_CONTENT",
+      "android.intent.action.MAIN",
+      "android.intent.action.OPEN_DOCUMENT_TREE",
+      "android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS",
+      "android.settings.APPLICATION_DETAILS_SETTINGS",
+      "android.settings.BLUETOOTH_SETTINGS",
+      "android.settings.LOCATION_SOURCE_SETTINGS",
+      "android.settings.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+      "android.settings.WIFI_SETTINGS"
+    ],
+    "click_targets": [
+      "imageView",
+      "j10",
+      "j102",
+      "j1022",
+      "j10222",
+      "linearLayout",
+      "linearLayout2",
+      "textView3",
+      "textView4"
+    ],
+    "dialogs": [
+      "Dialog"
+    ],
+    "dialog_methods": [
+      "Dialog"
+    ],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "DiscoverMoreAppsActivity": {
+    "name": "DiscoverMoreAppsActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [
+      "android.intent.action.VIEW"
+    ],
+    "click_targets": [
+      "v02",
+      "view"
+    ],
+    "dialogs": [],
+    "dialog_methods": [],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "DisplayActivity": {
+    "name": "DisplayActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [],
+    "click_targets": [
+      "textView"
+    ],
+    "dialogs": [],
+    "dialog_methods": [
+      "onDialogDismissed",
+      "setColorPickerDialogListener",
+      "setDialogTitle",
+      "setDialogType"
+    ],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "DrawOverPopupActivity": {
+    "name": "DrawOverPopupActivity",
+    "extends": "d",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [],
+    "click_targets": [],
+    "dialogs": [],
+    "dialog_methods": [],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "DynamicInfoActivity": {
+    "name": "DynamicInfoActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [],
+    "click_targets": [],
+    "dialogs": [],
+    "dialog_methods": [],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "ExploreNewActivity": {
+    "name": "ExploreNewActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [],
+    "click_targets": [
+      "findViewById",
+      "imageView",
+      "textView",
+      "textView2"
+    ],
+    "dialogs": [],
+    "dialog_methods": [],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "FAQActivity": {
+    "name": "FAQActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [],
+    "click_targets": [],
+    "dialogs": [],
+    "dialog_methods": [],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "FeedbackActivity": {
+    "name": "FeedbackActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [
+      "android.intent.action.SENDTO"
+    ],
+    "click_targets": [
+      "imageView",
+      "textView"
+    ],
+    "dialogs": [
+      "Dialog"
+    ],
+    "dialog_methods": [
+      "Dialog"
+    ],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "FirebaseEmptyActivity": {
+    "name": "FirebaseEmptyActivity",
+    "extends": "d",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [],
+    "click_targets": [],
+    "dialogs": [],
+    "dialog_methods": [],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "FootballActivity": {
+    "name": "FootballActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [],
+    "click_targets": [
+      "myLanguageTextView",
+      "myLanguageTextView2"
+    ],
+    "dialogs": [
+      "DatePickerDialog",
+      "Dialog"
+    ],
+    "dialog_methods": [
+      "DatePickerDialog",
+      "Dialog"
+    ],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "GiveUsTreatActivity": {
+    "name": "GiveUsTreatActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [],
+    "click_targets": [],
+    "dialogs": [
+      "Dialog"
+    ],
+    "dialog_methods": [
+      "Dialog"
+    ],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "HelpActivity": {
+    "name": "HelpActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [
+      "android.settings.SETTINGS"
+    ],
+    "click_targets": [
+      "g12",
+      "l12"
+    ],
+    "dialogs": [],
+    "dialog_methods": [],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "HideNotchAppActivity": {
+    "name": "HideNotchAppActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [],
+    "click_targets": [],
+    "dialogs": [],
+    "dialog_methods": [],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "HockeyActivity": {
+    "name": "HockeyActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [],
+    "click_targets": [
+      "myLanguageTextView",
+      "myLanguageTextView2"
+    ],
+    "dialogs": [
+      "DatePickerDialog",
+      "Dialog"
+    ],
+    "dialog_methods": [
+      "DatePickerDialog",
+      "Dialog"
+    ],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "LanguageActivity": {
+    "name": "LanguageActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [],
+    "click_targets": [
+      "linearLayout2"
+    ],
+    "dialogs": [],
+    "dialog_methods": [],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "LiveAlertsActivity": {
+    "name": "LiveAlertsActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [
+      "android.settings.APPLICATION_DETAILS_SETTINGS"
+    ],
+    "click_targets": [
+      "textView3",
+      "textView4"
+    ],
+    "dialogs": [],
+    "dialog_methods": [],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "MainActivity": {
+    "name": "MainActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [
+      "Settings.S",
+      "android.intent.action.SEND",
+      "android.intent.action.VIEW",
+      "android.settings.ACCESSIBILITY_SETTINGS",
+      "android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS",
+      "android.settings.APPLICATION_DETAILS_SETTINGS",
+      "android.settings.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+      "android.settings.SETTINGS"
+    ],
+    "click_targets": [
+      "R1",
+      "W",
+      "findViewById",
+      "findViewById2",
+      "imageView",
+      "imageView2",
+      "linearLayout",
+      "linearLayout10",
+      "linearLayout11",
+      "linearLayout12",
+      "linearLayout13",
+      "linearLayout2",
+      "linearLayout3",
+      "linearLayout4",
+      "linearLayout5",
+      "linearLayout6",
+      "linearLayout7",
+      "linearLayout8",
+      "linearLayout9",
+      "myLanguageTextView2",
+      "relativeLayout",
+      "relativeLayout2",
+      "relativeLayout3",
+      "relativeLayout4",
+      "relativeLayout5",
+      "textView",
+      "textView16",
+      "textView17",
+      "textView2",
+      "textView3",
+      "textView4",
+      "textView5",
+      "textView9",
+      "view"
+    ],
+    "dialogs": [
+      "Dialog"
+    ],
+    "dialog_methods": [
+      "Dialog"
+    ],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "MultiActionActivity": {
+    "name": "MultiActionActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [],
+    "click_targets": [],
+    "dialogs": [],
+    "dialog_methods": [],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "MusicActivity": {
+    "name": "MusicActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [
+      "Settings.S",
+      "android.settings.ACCESSIBILITY_SETTINGS",
+      "android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS",
+      "com.samsung.accessibility.installed_service"
+    ],
+    "click_targets": [],
+    "dialogs": [],
+    "dialog_methods": [],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "MusicBlockAppsActivity": {
+    "name": "MusicBlockAppsActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [],
+    "click_targets": [],
+    "dialogs": [],
+    "dialog_methods": [],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "NotchAutoKillActivity": {
+    "name": "NotchAutoKillActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [
+      "android.settings.APPLICATION_DETAILS_SETTINGS",
+      "android.settings.SETTINGS",
+      "miui.intent.action.APP_PERM_EDITOR"
+    ],
+    "click_targets": [],
+    "dialogs": [],
+    "dialog_methods": [],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "NotchByAppColorActivity": {
+    "name": "NotchByAppColorActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [],
+    "click_targets": [],
+    "dialogs": [],
+    "dialog_methods": [
+      "onDialogDismissed",
+      "setColorPickerDialogListener",
+      "setDialogBackgroundColor",
+      "setDialogTitle",
+      "setDialogType"
+    ],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "NotificationActivity": {
+    "name": "NotificationActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [
+      "Settings.S",
+      "android.intent.action.VIEW",
+      "android.settings.ACCESSIBILITY_SETTINGS",
+      "android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS",
+      "android.settings.ALL_APPS_NOTIFICATION_SETTINGS",
+      "android.settings.SETTINGS",
+      "com.samsung.accessibility.installed_service"
+    ],
+    "click_targets": [
+      "constraintLayout",
+      "e63",
+      "textView",
+      "textView2"
+    ],
+    "dialogs": [
+      "Dialog"
+    ],
+    "dialog_methods": [
+      "Dialog"
+    ],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "NotificationPermissionActivity": {
+    "name": "NotificationPermissionActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [
+      "Settings.S",
+      "android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"
+    ],
+    "click_targets": [
+      "linearLayout"
+    ],
+    "dialogs": [
+      "Dialog"
+    ],
+    "dialog_methods": [
+      "Dialog"
+    ],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "OrderTrackingActivity": {
+    "name": "OrderTrackingActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [],
+    "click_targets": [],
+    "dialogs": [],
+    "dialog_methods": [],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "OtherNotchSettingsActivity": {
+    "name": "OtherNotchSettingsActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [],
+    "click_targets": [],
+    "dialogs": [],
+    "dialog_methods": [],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "OuterDialogTransparentActivity": {
+    "name": "OuterDialogTransparentActivity",
+    "extends": "androidx",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [
+      "android.settings.APPLICATION_DETAILS_SETTINGS"
+    ],
+    "click_targets": [
+      "textView3",
+      "textView4"
+    ],
+    "dialogs": [
+      "Dialog"
+    ],
+    "dialog_methods": [
+      "Dialog"
+    ],
+    "prefs_methods": [],
+    "has_on_back": true,
+    "on_back_snippet": ""
+  },
+  "PermissionActivity": {
+    "name": "PermissionActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [
+      "Settings.S",
+      "android.settings.ACCESSIBILITY_SETTINGS",
+      "android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS",
+      "android.settings.APPLICATION_DETAILS_SETTINGS",
+      "android.settings.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+      "com.samsung.accessibility.installed_service"
+    ],
+    "click_targets": [
+      "imageView",
+      "linearLayout",
+      "textView",
+      "textView2",
+      "textView3",
+      "textView4"
+    ],
+    "dialogs": [
+      "Dialog"
+    ],
+    "dialog_methods": [
+      "Dialog"
+    ],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "PremiumActivity": {
+    "name": "PremiumActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [],
+    "click_targets": [
+      "imageView",
+      "textView",
+      "textView2"
+    ],
+    "dialogs": [
+      "Dialog"
+    ],
+    "dialog_methods": [
+      "Dialog"
+    ],
+    "prefs_methods": [
+      "g0"
+    ],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "PremiumFAQActivity": {
+    "name": "PremiumFAQActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [],
+    "click_targets": [],
+    "dialogs": [],
+    "dialog_methods": [],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "QuickSettingsActivity": {
+    "name": "QuickSettingsActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [
+      "Settings.S",
+      "android.intent.action.PICK",
+      "android.settings.APPLICATION_DETAILS_SETTINGS"
+    ],
+    "click_targets": [
+      "myLanguageTextView3",
+      "myThemeCardView",
+      "myThemeImageView",
+      "textView3",
+      "textView4"
+    ],
+    "dialogs": [],
+    "dialog_methods": [],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "QuickSetupActivity": {
+    "name": "QuickSetupActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [],
+    "click_targets": [
+      "linearLayout"
+    ],
+    "dialogs": [
+      "Dialog"
+    ],
+    "dialog_methods": [
+      "Dialog"
+    ],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "ReferToGetPremiumActivity": {
+    "name": "ReferToGetPremiumActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [],
+    "click_targets": [
+      "imageView2",
+      "textView",
+      "textView2",
+      "textView4",
+      "textView5"
+    ],
+    "dialogs": [
+      "Dialog"
+    ],
+    "dialog_methods": [
+      "Dialog"
+    ],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "ShowImageWhatsUseActivity": {
+    "name": "ShowImageWhatsUseActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [],
+    "click_targets": [],
+    "dialogs": [],
+    "dialog_methods": [],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "SmallChargingNotchAnimActivity": {
+    "name": "SmallChargingNotchAnimActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [],
+    "click_targets": [
+      "g14"
+    ],
+    "dialogs": [],
+    "dialog_methods": [],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "SplashActivity": {
+    "name": "SplashActivity",
+    "extends": "androidx",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [
+      "Settings.B",
+      "Settings.S"
+    ],
+    "click_targets": [
+      "textView",
+      "textView2"
+    ],
+    "dialogs": [
+      "Dialog"
+    ],
+    "dialog_methods": [
+      "Dialog"
+    ],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "SurveyActivity": {
+    "name": "SurveyActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [
+      "android.intent.action.SENDTO"
+    ],
+    "click_targets": [
+      "imageView",
+      "myLanguageTextView",
+      "textView"
+    ],
+    "dialogs": [
+      "Dialog"
+    ],
+    "dialog_methods": [
+      "Dialog"
+    ],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "TestimonialActivity": {
+    "name": "TestimonialActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [
+      "android.settings.APPLICATION_DETAILS_SETTINGS"
+    ],
+    "click_targets": [
+      "cardView",
+      "imageView",
+      "linearLayout",
+      "textView",
+      "textView3",
+      "textView4"
+    ],
+    "dialogs": [
+      "Dialog"
+    ],
+    "dialog_methods": [
+      "Dialog"
+    ],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "TestimonialRecordActivity": {
+    "name": "TestimonialRecordActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [
+      "android.settings.APPLICATION_DETAILS_SETTINGS"
+    ],
+    "click_targets": [
+      "cardView",
+      "circularTimerView2",
+      "imageView4",
+      "textView3",
+      "textView4"
+    ],
+    "dialogs": [],
+    "dialog_methods": [],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "TestimonialRecordInspectActivity": {
+    "name": "TestimonialRecordInspectActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [
+      "android.intent.action.SEND"
+    ],
+    "click_targets": [
+      "imageView",
+      "imageView2",
+      "linearLayout",
+      "q12",
+      "textView"
+    ],
+    "dialogs": [
+      "Dialog"
+    ],
+    "dialog_methods": [
+      "Dialog"
+    ],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "TestimonialViewAllScreen": {
+    "name": "TestimonialViewAllScreen",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [],
+    "click_targets": [
+      "imageView",
+      "textView"
+    ],
+    "dialogs": [
+      "Dialog"
+    ],
+    "dialog_methods": [
+      "Dialog"
+    ],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "WaveThemeEditActivity": {
+    "name": "WaveThemeEditActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [
+      "android.settings.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+      "miui.intent.action.APP_PERM_EDITOR"
+    ],
+    "click_targets": [
+      "myLanguageTextView",
+      "relativeLayout",
+      "textView",
+      "textView4"
+    ],
+    "dialogs": [],
+    "dialog_methods": [],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "WaveThemeMore": {
+    "name": "WaveThemeMore",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [
+      "miui.intent.action.APP_PERM_EDITOR"
+    ],
+    "click_targets": [
+      "imageView",
+      "myThemeLinearLayout",
+      "myThemeLinearLayout3",
+      "myThemeLinearLayout4",
+      "myThemeLinearLayout5",
+      "textView",
+      "textView4"
+    ],
+    "dialogs": [
+      "Dialog"
+    ],
+    "dialog_methods": [
+      "Dialog"
+    ],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "WaveThemePreviewActivity": {
+    "name": "WaveThemePreviewActivity",
+    "extends": "androidx",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [
+      "android.settings.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+      "miui.intent.action.APP_PERM_EDITOR"
+    ],
+    "click_targets": [
+      "textView",
+      "textView4"
+    ],
+    "dialogs": [],
+    "dialog_methods": [],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "WeatherActivity": {
+    "name": "WeatherActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [
+      "android.settings.APPLICATION_DETAILS_SETTINGS",
+      "android.settings.LOCATION_SOURCE_SETTINGS"
+    ],
+    "click_targets": [
+      "textView"
+    ],
+    "dialogs": [
+      "Dialog"
+    ],
+    "dialog_methods": [
+      "Dialog"
+    ],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  },
+  "WhatsUseActivity": {
+    "name": "WhatsUseActivity",
+    "extends": "BaseActivity",
+    "layouts": [],
+    "bindings": [],
+    "explicit_destinations": [],
+    "implicit_destinations": [],
+    "click_targets": [
+      "j10",
+      "x02"
+    ],
+    "dialogs": [],
+    "dialog_methods": [],
+    "prefs_methods": [],
+    "has_on_back": false,
+    "on_back_snippet": ""
+  }
+}

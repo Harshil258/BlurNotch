@@ -1,0 +1,210 @@
+package com.blur.notch.notificationbar.ui.dialogs
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import com.blur.notch.notificationbar.data.model.CallDirection
+import com.blur.notch.notificationbar.data.model.CallRecord
+import com.blur.notch.notificationbar.ui.components.AppText
+import com.blur.notch.notificationbar.ui.components.PillGlyph
+import com.blur.notch.notificationbar.ui.kit.AppButton
+import com.blur.notch.notificationbar.ui.kit.AppButtonSize
+import com.blur.notch.notificationbar.ui.kit.AppButtonStyle
+import com.blur.notch.notificationbar.ui.kit.AppDialogActions
+import com.blur.notch.notificationbar.ui.kit.AppGlyphBadge
+import com.blur.notch.notificationbar.ui.kit.AppIconButton
+import com.blur.notch.notificationbar.ui.kit.AppListCard
+import com.blur.notch.notificationbar.ui.kit.AppRowDivider
+import com.blur.notch.notificationbar.ui.kit.AppSheet
+import com.blur.notch.notificationbar.ui.motion.appReveal
+import com.blur.notch.notificationbar.ui.theme.AppTheme
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+enum class CallLogType {
+    INCOMING,
+    OUTGOING,
+    MISSED
+}
+
+data class CallLogItem(
+    val id: String,
+    val contactName: String,
+    val phoneNumber: String,
+    val durationFormatted: String,
+    val timestamp: String,
+    val type: CallLogType
+)
+
+@Composable
+fun CallHistorySheet(
+    onDismiss: () -> Unit,
+    onCallClick: (String) -> Unit = {},
+    records: List<CallRecord> = emptyList(),
+    onClearHistory: () -> Unit = {}
+) {
+    val callLogs = records.map(CallRecord::toLogItem)
+    var confirmClear by remember { mutableStateOf(false) }
+
+    AppSheet(
+        onDismiss = onDismiss,
+        title = "Call history",
+        subtitle = if (callLogs.isEmpty()) "No records" else "${callLogs.size} recent calls",
+        showClose = true
+    ) {
+        if (callLogs.isEmpty()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = AppTheme.spacing.xxxl),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)
+            ) {
+                AppGlyphBadge(glyph = PillGlyph.Phone, tint = AppTheme.colors.success, size = AppTheme.size.touchTarget)
+                AppText(
+                    text = "No calls yet",
+                    style = AppTheme.typography.body,
+                    fontWeight = FontWeight.SemiBold,
+                    color = AppTheme.colors.textPrimary
+                )
+                AppText(
+                    text = "Calls shown on the island appear here so you can call back in one tap.",
+                    style = AppTheme.typography.bodySmall,
+                    color = AppTheme.colors.textSecondary,
+                    textAlign = TextAlign.Center
+                )
+            }
+            return@AppSheet
+        }
+
+        AppListCard {
+            callLogs.forEachIndexed { index, item ->
+                if (index > 0) AppRowDivider()
+                CallLogRow(
+                    item = item,
+                    onCallClick = { onCallClick(item.phoneNumber) },
+                    modifier = Modifier.appReveal(index.coerceAtMost(8))
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(AppTheme.spacing.xl))
+
+        if (confirmClear) {
+            AppText(
+                text = "Delete all ${callLogs.size} calls from this list? This can't be undone.",
+                style = AppTheme.typography.bodySmall,
+                color = AppTheme.colors.textSecondary,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(modifier = Modifier.height(AppTheme.spacing.md))
+            AppDialogActions(
+                primary = "Clear",
+                primaryStyle = AppButtonStyle.Destructive,
+                onPrimary = {
+                    confirmClear = false
+                    onClearHistory()
+                },
+                secondary = "Cancel",
+                onSecondary = { confirmClear = false }
+            )
+        } else {
+            AppButton(
+                text = "Clear history",
+                style = AppButtonStyle.DestructiveTonal,
+                size = AppButtonSize.Dialog,
+                onClick = { confirmClear = true }
+            )
+        }
+    }
+}
+
+private fun CallRecord.toLogItem(): CallLogItem = CallLogItem(
+    id = id,
+    contactName = contactName,
+    phoneNumber = phoneNumber,
+    durationFormatted = if (direction == CallDirection.MISSED) "—" else formatDuration(durationSeconds),
+    timestamp = SimpleDateFormat("MMM d, HH:mm", Locale.getDefault()).format(Date(startedAtMillis)),
+    type = when (direction) {
+        CallDirection.INCOMING -> CallLogType.INCOMING
+        CallDirection.OUTGOING -> CallLogType.OUTGOING
+        CallDirection.MISSED -> CallLogType.MISSED
+    }
+)
+
+private fun formatDuration(seconds: Long): String =
+    "%02d:%02d".format(seconds / 60L, seconds % 60L)
+
+@Composable
+private fun CallLogRow(
+    item: CallLogItem,
+    onCallClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val accent = when (item.type) {
+        CallLogType.INCOMING -> AppTheme.colors.success
+        CallLogType.OUTGOING -> AppTheme.colors.accent
+        CallLogType.MISSED -> AppTheme.colors.error
+    }
+    val label = when (item.type) {
+        CallLogType.INCOMING -> "Incoming"
+        CallLogType.OUTGOING -> "Outgoing"
+        CallLogType.MISSED -> "Missed"
+    }
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(start = AppTheme.layout.cardPadding, end = AppTheme.spacing.xs, top = AppTheme.spacing.sm, bottom = AppTheme.spacing.sm),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        AppGlyphBadge(glyph = PillGlyph.Phone, tint = accent)
+        Spacer(modifier = Modifier.width(AppTheme.spacing.md))
+        Column(modifier = Modifier.weight(1f)) {
+            AppText(
+                text = item.contactName,
+                style = AppTheme.typography.body,
+                fontWeight = FontWeight.Medium,
+                color = if (item.type == CallLogType.MISSED) AppTheme.colors.error else AppTheme.colors.textPrimary,
+                maxLines = 1
+            )
+            AppText(
+                text = "$label · ${item.timestamp}",
+                style = AppTheme.typography.caption,
+                color = AppTheme.colors.textSecondary,
+                maxLines = 1
+            )
+        }
+        if (item.type != CallLogType.MISSED) {
+            AppText(
+                text = item.durationFormatted,
+                style = AppTheme.typography.caption,
+                color = AppTheme.colors.textTertiary,
+                fontFamily = FontFamily.Monospace
+            )
+        }
+        AppIconButton(
+            glyph = PillGlyph.Phone,
+            onClick = onCallClick,
+            contentDescription = "Call ${item.contactName}",
+            tint = AppTheme.colors.success
+        )
+    }
+}

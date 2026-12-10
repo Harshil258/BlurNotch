@@ -1,0 +1,2 @@
+-keep class com.blur.notch.notificationbar.MainActivity { *; }
+-keep class com.blur.notch.notificationbar.** { *; }

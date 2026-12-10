@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "961421696543",
+    "project_id": "blur-notch-notification-bar",
+    "storage_bucket": "blur-notch-notification-bar.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:961421696543:android:9049c5ed83a8290f0aff2a",
+        "android_client_info": {
+          "package_name": "com.blur.notch.notificationbar"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDdooJG_leuUKJMJTKlcn8XSxEXlZVWrYQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

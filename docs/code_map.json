@@ -1,0 +1,2137 @@
+{
+ "generated": "2026-11-18",
+ "source_root": "app/src/main/java/com/blur/notch/notificationbar/",
+ "files": [
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/service/IslandOverlayService.kt",
+   "lines": 2067,
+   "responsibility": "AccessibilityService that owns the overlay window (TYPE_ACCESSIBILITY_OVERLAY), collects IslandStateManager.currentState, maps it to IslandDemoState and renders DynamicIslandPill + LayeredMiniIslands; registers system receivers (power, ringer, USER_PRESENT, hotspot, Bluetooth) and runs gesture side effects.",
+   "key_symbols": [
+    "IslandOverlayService"
+   ],
+   "depends_on_packages": [
+    "data/analytics",
+    "data/model",
+    "data/notification",
+    "data/preferences",
+    "data/premium",
+    "data/release",
+    "data/repository",
+    "ui",
+    "ui/components",
+    "ui/motion",
+    "ui/theme"
+   ],
+   "edit_here_when": "window size/touch region, gesture side effects, a new system broadcast trigger, Quick Controls actions"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/service/IslandNotificationListener.kt",
+   "lines": 1011,
+   "responsibility": "NotificationListenerService: normalises StatusBarNotification -> NotificationInfo, maps live activities (NotificationLiveActivityMapper), evaluates NotificationEventPolicy, tracks media sessions, posts to IslandStateManager; calls NotificationDebugRecorder in debug.",
+   "key_symbols": [
+    "IslandNotificationListener"
+   ],
+   "depends_on_packages": [
+    "data/liveactivity",
+    "data/model",
+    "data/notification",
+    "data/preferences"
+   ],
+   "edit_here_when": "a notification is classified/parsed wrong, a new app/payload must be recognised, media/call notifications"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/service/IslandStateManager.kt",
+   "lines": 1971,
+   "responsibility": "Singleton coordinator: holds currentState: StateFlow<IslandState>, the notification queue and active live activities, runs IslandBehaviorEngine effects (timers, previews, idle-out), and exposes post*/clear* APIs for every producer.",
+   "key_symbols": [
+    "IslandStateManager"
+   ],
+   "depends_on_packages": [
+    "data/battery",
+    "data/liveactivity",
+    "data/model",
+    "data/notification"
+   ],
+   "edit_here_when": "which state wins, hold/linger durations, adding a post* API for a new producer"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/service/ActionSystemController.kt",
+   "lines": 378,
+   "responsibility": "Safe command boundary for Action Island (Quick Controls) system tiles; owns the torch callback (onTorchModeChanged) that drives the FLASHLIGHT activity.",
+   "key_symbols": [
+    "ActionSystemController"
+   ],
+   "depends_on_packages": [
+    "data/model"
+   ],
+   "edit_here_when": "Quick Controls tile behaviour, torch on/off"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/service/AudioVolumeObserver.kt",
+   "lines": 104,
+   "responsibility": "ContentObserver for media/ringer volume -> IslandStateManager.postVolumeLevel (volume HUD).",
+   "key_symbols": [
+    "AudioVolumeObserver"
+   ],
+   "depends_on_packages": [
+    "data/preferences",
+    "data/premium"
+   ],
+   "edit_here_when": "volume HUD trigger"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/service/VolumeStreamPolicy.kt",
+   "lines": 21,
+   "responsibility": "Maps a volume stream to RINGER/MEDIA kind for the HUD.",
+   "key_symbols": [
+    "VolumeStreamPolicy"
+   ],
+   "depends_on_packages": [],
+   "edit_here_when": "which stream shows which HUD"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/service/BatteryStateReceiver.kt",
+   "lines": 58,
+   "responsibility": "Charging/battery broadcasts -> IslandStateManager.postCharging.",
+   "key_symbols": [
+    "BatteryStateReceiver"
+   ],
+   "depends_on_packages": [
+    "data/preferences"
+   ],
+   "edit_here_when": "charging alert trigger"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/service/BluetoothAccessoryMonitor.kt",
+   "lines": 121,
+   "responsibility": "Audio-profile observer; promotes known AirPods-style devices to a LiveActivity(AIRPODS).",
+   "key_symbols": [
+    "BluetoothAccessoryMonitor"
+   ],
+   "depends_on_packages": [
+    "data/model"
+   ],
+   "edit_here_when": "earbuds detection"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/service/SystemLiveActivityMonitor.kt",
+   "lines": 237,
+   "responsibility": "Network connectivity -> AIRPLANE_ALERT / MOBILE_DATA_ALERT live activities.",
+   "key_symbols": [
+    "SystemLiveActivityMonitor"
+   ],
+   "depends_on_packages": [
+    "data/model",
+    "data/network",
+    "data/preferences"
+   ],
+   "edit_here_when": "airplane / mobile-data alerts"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/service/MediaRouteActivityMonitor.kt",
+   "lines": 94,
+   "responsibility": "Live-video route selection -> screen-mirroring activity.",
+   "key_symbols": [
+    "MediaRouteActivityMonitor"
+   ],
+   "depends_on_packages": [],
+   "edit_here_when": "screen mirroring"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/service/SatelliteActivityMonitor.kt",
+   "lines": 73,
+   "responsibility": "Optional Android 16 satellite signal -> SATELLITE activity.",
+   "key_symbols": [
+    "SatelliteActivityMonitor"
+   ],
+   "depends_on_packages": [],
+   "edit_here_when": "satellite"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/service/CallSessionCoordinator.kt",
+   "lines": 502,
+   "responsibility": "Phone call session lifecycle (ringing/offhook/idle) feeding incoming/ongoing/summary states.",
+   "key_symbols": [
+    "CallSessionState",
+    "ActiveCallSession",
+    "CallSessionCoordinator"
+   ],
+   "depends_on_packages": [
+    "data/model",
+    "data/preferences",
+    "data/premium",
+    "data/repository"
+   ],
+   "edit_here_when": "call states and call summary"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/service/TelephonyStateReceiver.kt",
+   "lines": 35,
+   "responsibility": "PHONE_STATE broadcast receiver for call lifecycle.",
+   "key_symbols": [
+    "TelephonyStateReceiver"
+   ],
+   "depends_on_packages": [],
+   "edit_here_when": "telephony trigger"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/service/CallScreeningCoordinator.kt",
+   "lines": 78,
+   "responsibility": "Caller identity bridge via IslandCallScreeningService.",
+   "key_symbols": [
+    "CallScreeningCoordinator",
+    "CallScreeningRole",
+    "IslandCallScreeningService"
+   ],
+   "depends_on_packages": [],
+   "edit_here_when": "caller name/number on incoming call"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/service/MediaPlaybackRegistry.kt",
+   "lines": 272,
+   "responsibility": "Active media session snapshot + media commands used by the music island.",
+   "key_symbols": [
+    "MediaPlaybackSnapshot",
+    "MediaPlaybackRegistry"
+   ],
+   "depends_on_packages": [
+    "data/media"
+   ],
+   "edit_here_when": "music controls"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/service/NotificationActionRegistry.kt",
+   "lines": 87,
+   "responsibility": "Keeps notification PendingIntents/actions outside Compose; the listener registers, the overlay fires.",
+   "key_symbols": [
+    "NotificationActionRegistry"
+   ],
+   "depends_on_packages": [
+    "data/notification"
+   ],
+   "edit_here_when": "notification action buttons / reply"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/service/NotificationDebugRecorder.kt",
+   "lines": 89,
+   "responsibility": "Debug-only (BuildConfig.DEBUG) JSONL recorder of every posted/removed notification with extras -> files/island_debug/notifications.jsonl.",
+   "key_symbols": [
+    "NotificationDebugRecorder"
+   ],
+   "depends_on_packages": [],
+   "edit_here_when": "never in release; extend fields when debugging a payload"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/service/NotificationDiagnostics.kt",
+   "lines": 27,
+   "responsibility": "PII-free metadata logging; TAG = \"IslandEngine\".",
+   "key_symbols": [
+    "NotificationDiagnostics"
+   ],
+   "depends_on_packages": [
+    "data/model",
+    "data/notification"
+   ],
+   "edit_here_when": "log format"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/service/PermissionUtils.kt",
+   "lines": 202,
+   "responsibility": "Checks accessibility / listener / overlay permissions.",
+   "key_symbols": [
+    "PermissionUtils"
+   ],
+   "depends_on_packages": [],
+   "edit_here_when": "setup and permission checks"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/model/IslandState.kt",
+   "lines": 233,
+   "responsibility": "Sealed IslandState (Hidden, Minimal, Music, OngoingCall, CallSummary, IncomingCall, Notification, NotificationWithMusic, Charging, RingerMode, RingerVolume, MediaVolume, BluetoothDevice, ActionControl, PremiumExpiry, Welcome, LiveActivity) + NotificationInfo/MusicTrack/ContactInfo + presentationMode/isOngoing.",
+   "key_symbols": [
+    "MusicTrack",
+    "ContactInfo",
+    "NotificationMessageInfo",
+    "NotificationActionKind",
+    "NotificationInfo",
+    "NotificationActionInfo",
+    "RingerModeType",
+    "IslandState"
+   ],
+   "depends_on_packages": [],
+   "edit_here_when": "adding a new runtime state or a field the renderer needs"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/model/LiveActivityModels.kt",
+   "lines": 163,
+   "responsibility": "LiveActivityKind (27 kinds), LiveActivityInfo, displayPriority, lingerMillis.",
+   "key_symbols": [
+    "LiveActivityKind",
+    "LiveActivityInfo",
+    "LiveCapabilityStatus",
+    "LiveActivityInfo.lingerMillis"
+   ],
+   "depends_on_packages": [],
+   "edit_here_when": "new live-activity kind, priority, linger after finish"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/model/IslandInteractionPolicy.kt",
+   "lines": 102,
+   "responsibility": "Gesture -> IslandInteractionAction mapping (tap, long press, swipe) and ActionCollapsePolicy (D-33).",
+   "key_symbols": [
+    "IslandInteractionAction",
+    "IslandInteractionPolicy",
+    "ActionCollapsePolicy"
+   ],
+   "depends_on_packages": [],
+   "edit_here_when": "what a tap/long press/swipe does"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/model/ActionIslandModels.kt",
+   "lines": 149,
+   "responsibility": "Action Island (Quick Controls) tiles, utility actions, custom shortcuts.",
+   "key_symbols": [
+    "ActionSystemTile",
+    "ActionTileExecutionPath",
+    "ActionTileExecutionPolicy",
+    "ActionUtilityAction",
+    "ActionCustomPreset",
+    "ActionCustomShortcut",
+    "ActionAppShortcut",
+    "ActionContactShortcut"
+   ],
+   "depends_on_packages": [],
+   "edit_here_when": "adding a Quick Controls tile"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/model/IslandPlacementPolicy.kt",
+   "lines": 32,
+   "responsibility": "Places the island from display-cutout rects.",
+   "key_symbols": [
+    "IslandCutout",
+    "IslandPlacement",
+    "IslandPlacementPolicy"
+   ],
+   "depends_on_packages": [],
+   "edit_here_when": "island position/centering on a device"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/model/OverlayDisplayPolicy.kt",
+   "lines": 29,
+   "responsibility": "Pure visibility contract for the overlay (when to show/hide).",
+   "key_symbols": [
+    "OverlayDisplayPolicy"
+   ],
+   "depends_on_packages": [],
+   "edit_here_when": "hide in landscape/fullscreen/apps"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/model/LockScreenPrivacyPolicy.kt",
+   "lines": 76,
+   "responsibility": "Lock-screen/sensitive redaction.",
+   "key_symbols": [
+    "LockScreenPrivacyPolicy"
+   ],
+   "depends_on_packages": [
+    "data/notification"
+   ],
+   "edit_here_when": "privacy/redaction"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/model/IslandPresentationPhase.kt",
+   "lines": 19,
+   "responsibility": "Derives presentation phase from IslandState.",
+   "key_symbols": [
+    "IslandPresentationPhase",
+    "IslandState.presentationPhase"
+   ],
+   "depends_on_packages": [
+    "data/notification"
+   ],
+   "edit_here_when": "phase logic used by engine traces"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/notification/IslandBehaviorEngine.kt",
+   "lines": 1202,
+   "responsibility": "Pure reducer for notification UX: reduce(state, event) -> decision + effects (preview timers, compact idle-out D-32, mini-island children, tap/close/promote). Owner decisions UX-C01..C15 live here.",
+   "key_symbols": [
+    "IslandInteractionOwnership",
+    "IslandPresentationTarget",
+    "IslandDomainAction",
+    "ChildLifecycle",
+    "ChildPrivacyPolicy",
+    "ChildNotice",
+    "IslandSideEffect",
+    "IslandEngineEvent"
+   ],
+   "depends_on_packages": [
+    "data/model"
+   ],
+   "edit_here_when": "any notification interaction rule (tap, pager, children, idle-out, resurfacing)"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/notification/NotificationReducer.kt",
+   "lines": 254,
+   "responsibility": "Immutable notification queue (NotificationQueueState) and queue events.",
+   "key_symbols": [
+    "NotificationQueueState",
+    "NotificationEvent",
+    "NotificationReducer"
+   ],
+   "depends_on_packages": [
+    "data/model"
+   ],
+   "edit_here_when": "queue ordering, selection after removal"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/notification/NotificationEventPolicy.kt",
+   "lines": 51,
+   "responsibility": "Classifies a posted notification (IGNORED/TRANSIENT/...)",
+   "key_symbols": [
+    "NotificationEventKind",
+    "NotificationEventDecision",
+    "NotificationEventPolicy"
+   ],
+   "depends_on_packages": [
+    "data/model"
+   ],
+   "edit_here_when": "whether a notification reaches the island at all"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/notification/NotificationInterruptionPolicy.kt",
+   "lines": 86,
+   "responsibility": "Decides how a queue change may affect the surface the user is reading.",
+   "key_symbols": [
+    "NotificationPresentationDecision",
+    "NotificationInterruptionPolicy"
+   ],
+   "depends_on_packages": [
+    "data/model"
+   ],
+   "edit_here_when": "preview vs child vs silent update"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/notification/NotificationPriorityPolicy.kt",
+   "lines": 94,
+   "responsibility": "Which notifications get the live-activity compact treatment.",
+   "key_symbols": [
+    "NotificationPriorityPolicy"
+   ],
+   "depends_on_packages": [
+    "data/model"
+   ],
+   "edit_here_when": "priority classification"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/notification/IslandSuppressionTombstoneRegistry.kt",
+   "lines": 234,
+   "responsibility": "Island-only dismiss tombstones + delivery milestone resurfacing (UX-C08/C09).",
+   "key_symbols": [
+    "IslandTombstone",
+    "DeliveryMilestone",
+    "MilestoneEvaluation",
+    "IslandSuppressionTombstoneRegistry"
+   ],
+   "depends_on_packages": [
+    "data/model"
+   ],
+   "edit_here_when": "dismissed item reappearing"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/notification/ClockNotificationClassifier.kt",
+   "lines": 59,
+   "responsibility": "Detects Android Clock timer/alarm/stopwatch notification families.",
+   "key_symbols": [
+    "ClockNotificationKind",
+    "classifyClockNotification"
+   ],
+   "depends_on_packages": [],
+   "edit_here_when": "Clock app payload changes"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/notification/NotificationLayoutPolicy.kt",
+   "lines": 173,
+   "responsibility": "Layout recipes + action presentation for the adaptive notification card.",
+   "key_symbols": [
+    "NotificationLayoutRecipe",
+    "NotificationActionPresentation",
+    "NotificationActionVisual",
+    "NotificationActionGlyph",
+    "NotificationLayoutPolicy"
+   ],
+   "depends_on_packages": [
+    "data/model"
+   ],
+   "edit_here_when": "expanded notification layout/actions"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/notification/NotificationReplayGuard.kt",
+   "lines": 21,
+   "responsibility": "Signatures that stop an expired preview replaying unchanged copy.",
+   "key_symbols": [
+    "NotificationReplayGuard"
+   ],
+   "depends_on_packages": [
+    "data/model"
+   ],
+   "edit_here_when": "duplicate previews"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/notification/NotificationArtworkRepository.kt",
+   "lines": 270,
+   "responsibility": "Async artwork extraction/downscale/cache.",
+   "key_symbols": [
+    "NotificationArtworkRepository"
+   ],
+   "depends_on_packages": [],
+   "edit_here_when": "notification images"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/liveactivity/NotificationLiveActivityMapper.kt",
+   "lines": 616,
+   "responsibility": "Maps authoritative ongoing notifications (timer, alarm, stopwatch, delivery, flight, sports, navigation, recording, download, satellite, mirroring) to LiveActivityInfo.",
+   "key_symbols": [
+    "NotificationLiveActivityMapper"
+   ],
+   "depends_on_packages": [
+    "data/model"
+   ],
+   "edit_here_when": "a live activity is not detected or is mis-mapped"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/liveactivity/LiveActivitySurfacePolicy.kt",
+   "lines": 17,
+   "responsibility": "When a notification-backed activity owns the surface; firing alarm outranks queued notifications.",
+   "key_symbols": [
+    "LiveActivitySurfacePolicy"
+   ],
+   "depends_on_packages": [
+    "data/model"
+   ],
+   "edit_here_when": "activity vs notification precedence"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/liveactivity/LiveActivityPrioritizer.kt",
+   "lines": 17,
+   "responsibility": "Picks the single activity shown on the island.",
+   "key_symbols": [
+    "LiveActivityPrioritizer"
+   ],
+   "depends_on_packages": [
+    "data/model"
+   ],
+   "edit_here_when": "which of several activities is shown"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/liveactivity/LiveActivityAlertSettings.kt",
+   "lines": 30,
+   "responsibility": "Per-family user toggles (maps, alarm, timer, stopwatch, recording).",
+   "key_symbols": [
+    "LiveActivityAlertSettings",
+    "LiveActivityAlertPolicy"
+   ],
+   "depends_on_packages": [
+    "data/model"
+   ],
+   "edit_here_when": "live alert settings"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/liveactivity/ReferenceRecordingNotificationCatalog.kt",
+   "lines": 103,
+   "responsibility": "Recorder package/channel rules from the reference app.",
+   "key_symbols": [
+    "ReferenceRecordingNotificationCatalog"
+   ],
+   "depends_on_packages": [],
+   "edit_here_when": "screen/voice recorder detection"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/DynamicIslandPill.kt",
+   "lines": 3714,
+   "responsibility": "The renderer (3.7k lines): IslandDemoState enum, IslandControlAction, the per-state content dispatch (when(state) ~L1295-1680), compact layout, gestures, companion bubble, morph layers.",
+   "key_symbols": [
+    "IslandDemoState",
+    "IslandControlAction",
+    "IslandDemoState.isCompactPresentation",
+    "IslandDemoState.usesCompanionBubble",
+    "IslandDemoState.resolvedHeight",
+    "actionControlExpandedHeight",
+    "DynamicIslandPill",
+    "isFiringClockTimer"
+   ],
+   "depends_on_packages": [
+    "data/model",
+    "data/notification",
+    "ui/components/live",
+    "ui/icons",
+    "ui/island/compact",
+    "ui/island/expanded",
+    "ui/island/kit",
+    "ui/island/tokens",
+    "ui/motion",
+    "ui/theme"
+   ],
+   "edit_here_when": "which composable a state draws, gestures on the pill, zero-shell-inset list"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/IslandFamilyGeometry.kt",
+   "lines": 236,
+   "responsibility": "AppleIslandSpec (measured pt tokens x contentScale) + IslandFamilyGeometry.targets/target()/resolve()/cornerSmoothing() per IslandDemoState.",
+   "key_symbols": [
+    "IslandGeometryFamily",
+    "IslandGeometryTarget",
+    "IslandSurfaceGeometry",
+    "AppleIslandSpec",
+    "IslandFamilyGeometry"
+   ],
+   "depends_on_packages": [],
+   "edit_here_when": "any island width/height/radius/smoothing"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/IslandMorph.kt",
+   "lines": 362,
+   "responsibility": "IslandMorphSpec springs (grow/shrink/waist/reflate/large ringer), planIslandMorph, IslandMorphController, bud neck drawing.",
+   "key_symbols": [
+    "IslandMorphKind",
+    "IslandDemoState.morphDomain",
+    "IslandDemoState.isLargeRinger",
+    "IslandDemoState.isFixedHeightPill",
+    "IslandDemoState.isAppleMeasured",
+    "IslandDemoState.usesIslandScaffold",
+    "IslandDemoState.isEmptyIsland",
+    "IslandDemoState.contentTier"
+   ],
+   "depends_on_packages": [],
+   "edit_here_when": "shape animation between states"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/IslandPresentationMapper.kt",
+   "lines": 85,
+   "responsibility": "resolveOverlayDemoState(IslandState) -> IslandDemoState (used by service and debug fixtures).",
+   "key_symbols": [
+    "resolveOverlayDemoState"
+   ],
+   "depends_on_packages": [
+    "data/model"
+   ],
+   "edit_here_when": "a runtime state shows the wrong design"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/IslandContinuousShape.kt",
+   "lines": 71,
+   "responsibility": "Continuous (squircle) corner path islandContinuousPath (figma-squircle port).",
+   "key_symbols": [
+    "IslandCornerCurve",
+    "islandCornerCurve",
+    "continuousIslandShape",
+    "islandContinuousPath"
+   ],
+   "depends_on_packages": [],
+   "edit_here_when": "corner curve shape"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/ReferenceSdpScale.kt",
+   "lines": 37,
+   "responsibility": "Reference-app sdp scaling for expanded content slots.",
+   "key_symbols": [
+    "referenceSdpFactor",
+    "ReferenceSdpScale"
+   ],
+   "depends_on_packages": [],
+   "edit_here_when": "expanded content too big/small vs reference"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/IslandVisibilityTransitions.kt",
+   "lines": 32,
+   "responsibility": "Show/hide enter/exit (alpha 550/50 ms).",
+   "key_symbols": [
+    "islandVisibilityEnter",
+    "islandVisibilityExit"
+   ],
+   "depends_on_packages": [
+    "ui/motion"
+   ],
+   "edit_here_when": "appear/disappear animation"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/LayeredMiniIslands.kt",
+   "lines": 304,
+   "responsibility": "Child mini-islands under the main island (UX-C11..C15) - projection of engine state.",
+   "key_symbols": [
+    "ChildStackPresentation",
+    "IslandBehaviorState.childPresentation",
+    "ChildVisualPhase",
+    "LayeredMiniIslands",
+    "MiniNotificationIsland"
+   ],
+   "depends_on_packages": [
+    "data/model",
+    "ui/island/expanded",
+    "ui/island/kit",
+    "ui/island/tokens",
+    "ui/theme"
+   ],
+   "edit_here_when": "mini-island stack visuals"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/NotificationIsland.kt",
+   "lines": 563,
+   "responsibility": "Expanded notification pager, inline reply, chronometer text.",
+   "key_symbols": [
+    "InlineReplyBox",
+    "NotificationIslandExpanded",
+    "NotificationChronometerText",
+    "IslandActionChip",
+    "resolveNotificationTemplate",
+    "estimateNotificationPageHeight",
+    "NotificationIslandExpandedPager",
+    "NotificationCountSymbol"
+   ],
+   "depends_on_packages": [
+    "data/model",
+    "data/notification",
+    "ui/island/expanded",
+    "ui/island/kit",
+    "ui/island/tokens",
+    "ui/motion",
+    "ui/theme"
+   ],
+   "edit_here_when": "notification pager/reply UI"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/NotificationCard.kt",
+   "lines": 291,
+   "responsibility": "AdaptiveNotificationCard - the one expanded notification card (D-25/D-28).",
+   "key_symbols": [
+    "AdaptiveNotificationCard"
+   ],
+   "depends_on_packages": [
+    "data/model",
+    "data/notification",
+    "ui/island/expanded",
+    "ui/island/kit",
+    "ui/island/tokens",
+    "ui/motion"
+   ],
+   "edit_here_when": "expanded notification card"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/ActionControlIsland.kt",
+   "lines": 333,
+   "responsibility": "Quick Controls expanded content + compact pill.",
+   "key_symbols": [
+    "ActionControlExpandedContent",
+    "ActionUtilitySlider",
+    "ActionSystemTile.toGlyph",
+    "ActionCustomShortcut.toGlyph",
+    "QuickControlChip",
+    "QuickControlIslandCompact"
+   ],
+   "depends_on_packages": [
+    "data/model",
+    "ui/island/expanded",
+    "ui/island/kit",
+    "ui/island/tokens",
+    "ui/theme"
+   ],
+   "edit_here_when": "Quick Controls island UI"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/SystemAlertsIsland.kt",
+   "lines": 611,
+   "responsibility": "Reference/system alert contents (airplane, mirroring, mobile data, transit, shortcut, focus, AirDrop, satellite, Find My, moved-to-iPhone).",
+   "key_symbols": [
+    "AirplaneAlertContent",
+    "ScreenMirroringContent",
+    "MobileDataContent",
+    "TransitRouteContent",
+    "TurnByTurnNavigationContent",
+    "VoiceMemoExpandedContent",
+    "ScreenRecordingExpandedContent",
+    "ShortcutPhase"
+   ],
+   "depends_on_packages": [
+    "ui/island/expanded",
+    "ui/island/kit",
+    "ui/island/tokens",
+    "ui/motion",
+    "ui/theme"
+   ],
+   "edit_here_when": "those alert designs"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/StandByWeatherIslands.kt",
+   "lines": 628,
+   "responsibility": "StandBy clock, weather, Ask AI, flashlight (legacy) islands.",
+   "key_symbols": [
+    "StandByDigitalClockExpanded",
+    "StandByAnalogClockExpanded",
+    "WeatherIslandExpanded",
+    "WeatherIslandCompact",
+    "FlashlightIslandExpanded",
+    "FlashlightIslandCompact",
+    "FaceUnlockIslandExpanded",
+    "ReferenceRingerMode"
+   ],
+   "depends_on_packages": [
+    "ui/island/expanded",
+    "ui/island/kit",
+    "ui/island/tokens",
+    "ui/theme"
+   ],
+   "edit_here_when": "those designs"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/RecordingIslands.kt",
+   "lines": 362,
+   "responsibility": "Voice/screen recording compact + expanded composables.",
+   "key_symbols": [
+    "ScreenRecordingIslandExpanded",
+    "ScreenRecordingIslandCompact",
+    "VoiceRecordingIslandExpanded",
+    "VoiceRecordingIslandCompact",
+    "RecordingWaveformMini"
+   ],
+   "depends_on_packages": [
+    "ui/theme"
+   ],
+   "edit_here_when": "recording UI"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/live/",
+   "lines": 398,
+   "responsibility": "Delivery, Flight, Sports, Basketball, Cricket, Navigation compact/expanded composables.",
+   "key_symbols": [
+    "BasketballIsland",
+    "CricketIsland",
+    "DeliveryIsland",
+    "FlightIsland",
+    "LiveIslandComponents",
+    "NavigationIsland",
+    "SportsIsland"
+   ],
+   "depends_on_packages": [],
+   "edit_here_when": "those live-activity designs"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/island/compact/AppleCompactPills.kt",
+   "lines": 326,
+   "responsibility": "Apple-measured compact pills: AppleCallCompact, AppleMusicCompact, AppleChargingCompact, AppleAirPodsCompact, AppleRingerCompact, AppleRingerLarge, AppleRecordingDot.",
+   "key_symbols": [
+    "AppleCallCompact",
+    "AppleMusicCompact",
+    "AppleChargingCompact",
+    "AppleAirPodsCompact",
+    "AppleRingerCompact",
+    "AppleRingerLarge",
+    "AppleRecordingDot",
+    "ActivityGlyph"
+   ],
+   "depends_on_packages": [
+    "data/model",
+    "ui/components",
+    "ui/icons",
+    "ui/island/kit",
+    "ui/island/primitives",
+    "ui/theme"
+   ],
+   "edit_here_when": "Apple compact pill content/padding"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/island/compact/CompactLiveActivityPills.kt",
+   "lines": 252,
+   "responsibility": "CompactTimerPill, CompactStopwatchPill, CompactAlarmPill and generic live-activity compact.",
+   "key_symbols": [
+    "CompactTimerPill",
+    "CompactStopwatchPill",
+    "CompactAlarmPill",
+    "rememberChronometerSeconds",
+    "formatClockSeconds",
+    "CompactLiveValuePill",
+    "CompactDownloadPill",
+    "CompactRecordingPill"
+   ],
+   "depends_on_packages": [
+    "ui/components",
+    "ui/icons",
+    "ui/island/expanded",
+    "ui/island/kit",
+    "ui/island/model",
+    "ui/island/primitives",
+    "ui/island/tokens",
+    "ui/theme"
+   ],
+   "edit_here_when": "timer/alarm/stopwatch compact"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/island/compact/CompactNotificationPill.kt",
+   "lines": 87,
+   "responsibility": "Compact notification (icon + count label).",
+   "key_symbols": [
+    "stackCountLabel",
+    "CompactNotificationPill"
+   ],
+   "depends_on_packages": [
+    "ui/icons",
+    "ui/island/kit",
+    "ui/island/model",
+    "ui/island/tokens"
+   ],
+   "edit_here_when": "compact notification look"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/island/compact/CompactSystemPills.kt",
+   "lines": 274,
+   "responsibility": "Battery, Bluetooth, ringer, hotspot, privacy compact pills.",
+   "key_symbols": [
+    "CompactBatteryPill",
+    "CompactBluetoothPill",
+    "CompactRingerModePill",
+    "CompactHotspotPill",
+    "CompactPrivacyIndicatorPill"
+   ],
+   "depends_on_packages": [
+    "ui/components",
+    "ui/icons",
+    "ui/island/kit",
+    "ui/island/model",
+    "ui/island/tokens",
+    "ui/theme"
+   ],
+   "edit_here_when": "those compact pills"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/island/expanded/AppleTimerExpanded.kt",
+   "lines": 166,
+   "responsibility": "Timer/stopwatch expanded (pause/reset + orange time), IslandAlarmExpanded.",
+   "key_symbols": [
+    "AppleTimerSecondary",
+    "AppleTimerExpanded",
+    "IslandAlarmExpanded",
+    "rememberStopwatchMillis",
+    "formatStopwatch",
+    "formatTimer"
+   ],
+   "depends_on_packages": [
+    "ui/components",
+    "ui/island/kit",
+    "ui/island/tokens"
+   ],
+   "edit_here_when": "timer expanded layout"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/island/expanded/AppleSystemCards.kt",
+   "lines": 163,
+   "responsibility": "AppleAlarmExpanded, AppleFaceUnlockCompact (Face ID card), AppleFlashlightCompact, AppleFlashlightCard.",
+   "key_symbols": [
+    "AppleAlarmExpanded",
+    "AppleFaceUnlockCompact",
+    "AppleFlashlightCompact",
+    "AppleFlashlightCard"
+   ],
+   "depends_on_packages": [
+    "ui/components",
+    "ui/island/kit",
+    "ui/island/tokens",
+    "ui/motion"
+   ],
+   "edit_here_when": "alarm / Face ID / flashlight"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/island/expanded/IslandExpandedScaffold.kt",
+   "lines": 138,
+   "responsibility": "The one expanded layout (D-25): header row, close button, round controls.",
+   "key_symbols": [
+    "IslandExpandedScaffold",
+    "IslandLine",
+    "IslandCloseButton",
+    "IslandRoundControl"
+   ],
+   "depends_on_packages": [
+    "ui/components",
+    "ui/island/tokens"
+   ],
+   "edit_here_when": "shared expanded padding/structure"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/island/expanded/ExpandedMusicCard.kt",
+   "lines": 241,
+   "responsibility": "Expanded music card.",
+   "key_symbols": [
+    "ExpandedMusicCard"
+   ],
+   "depends_on_packages": [
+    "data/model",
+    "ui/components",
+    "ui/icons",
+    "ui/island/tokens",
+    "ui/theme"
+   ],
+   "edit_here_when": "music expanded"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/island/expanded/ExpandedCallCard.kt",
+   "lines": 161,
+   "responsibility": "Incoming and ongoing call cards.",
+   "key_symbols": [
+    "ExpandedIncomingCallCard",
+    "IncomingCallControls",
+    "ExpandedOngoingCallCard"
+   ],
+   "depends_on_packages": [
+    "data/model",
+    "ui/components",
+    "ui/icons",
+    "ui/island/kit",
+    "ui/island/tokens"
+   ],
+   "edit_here_when": "call expanded"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/island/expanded/ExpandedLiveActivityCards.kt",
+   "lines": 163,
+   "responsibility": "Earbuds, map navigation, recording (voice memo / screen recording) expanded cards.",
+   "key_symbols": [
+    "ExpandedEarbudsCard",
+    "earbudBatteries",
+    "ExpandedMapNavigationCard",
+    "ExpandedRecordingCard",
+    "IslandStopButton"
+   ],
+   "depends_on_packages": [
+    "ui/components",
+    "ui/island/kit",
+    "ui/island/tokens"
+   ],
+   "edit_here_when": "those cards"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/island/expanded/ExpandedBatteryCard.kt",
+   "lines": 127,
+   "responsibility": "Charging / low battery / volume alert cards.",
+   "key_symbols": [
+    "ExpandedChargingCard",
+    "VolumeAlertMode",
+    "ExpandedVolumeAlertCard",
+    "ExpandedLowBatteryCard"
+   ],
+   "depends_on_packages": [
+    "ui/components",
+    "ui/icons",
+    "ui/island/kit"
+   ],
+   "edit_here_when": "battery alert"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/island/expanded/ExpandedRingerCard.kt",
+   "lines": 135,
+   "responsibility": "ReferenceRingerBanner (Silent/Ring one-row alert).",
+   "key_symbols": [
+    "ReferenceRingerBanner",
+    "ReferenceRingerCompactPill"
+   ],
+   "depends_on_packages": [
+    "data/model",
+    "ui/components",
+    "ui/island/kit",
+    "ui/island/tokens",
+    "ui/theme"
+   ],
+   "edit_here_when": "ringer banner"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/island/kit/IslandKit.kt",
+   "lines": 243,
+   "responsibility": "The only allowed in-island elements: IslandAccent colours, IslandButton, IslandTextButton, IslandBadge, IslandGlyphTile, progress, etc. (D-28).",
+   "key_symbols": [
+    "IslandAccent",
+    "IslandButtonStyle",
+    "IslandButton",
+    "IslandTextButton",
+    "IslandBadge",
+    "IslandGlyphTile",
+    "IslandProgressBar",
+    "IslandProgressRing"
+   ],
+   "depends_on_packages": [
+    "ui/components",
+    "ui/island/tokens",
+    "ui/motion"
+   ],
+   "edit_here_when": "a button/colour inside the island"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/island/tokens/IslandLayout.kt",
+   "lines": 54,
+   "responsibility": "IslandLayout/IslandType tokens (D-25): insets, gaps, control sizes, type scale.",
+   "key_symbols": [
+    "IslandLayout",
+    "IslandType"
+   ],
+   "depends_on_packages": [
+    "ui/theme"
+   ],
+   "edit_here_when": "padding/type tokens inside expanded islands"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/island/tokens/IslandReferenceTokens.kt",
+   "lines": 145,
+   "responsibility": "Tokens extracted from reference-app layout resources (e.g. CompactHorizontalPadding).",
+   "key_symbols": [
+    "IslandReferenceTokens"
+   ],
+   "depends_on_packages": [],
+   "edit_here_when": "reference-derived spacing"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/island/tokens/IslandMotionTokens.kt",
+   "lines": 33,
+   "responsibility": "Older motion tokens (StandardStiffness 450, PressScale 0.96).",
+   "key_symbols": [
+    "IslandMotionTokens"
+   ],
+   "depends_on_packages": [],
+   "edit_here_when": "legacy; prefer IslandMorphSpec/AppMotion"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/island/model/IslandStateInventory.kt",
+   "lines": 546,
+   "responsibility": "Inventory of reference layout states (categories, specs).",
+   "key_symbols": [
+    "IslandCategory",
+    "ReferenceIslandStateSpec",
+    "IslandStateInventory"
+   ],
+   "depends_on_packages": [
+    "ui/components"
+   ],
+   "edit_here_when": "state inventory / QA catalog"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/motion/AppMotion.kt",
+   "lines": 341,
+   "responsibility": "App + island spring tokens: islandSpring, bubbleSplit/Merge, swipeSnapBack, content, press/toggle/layout/settle/selection; pressScale, reveal, breathing.",
+   "key_symbols": [
+    "AppMotion",
+    "rememberPressScale",
+    "Modifier.pressScale",
+    "Modifier.appReveal",
+    "revealOffset",
+    "rememberBreathing",
+    "rememberShimmerProgress",
+    "rememberShimmerBrush"
+   ],
+   "depends_on_packages": [],
+   "edit_here_when": "any non-morph animation timing"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/theme/AppTheme.kt",
+   "lines": 794,
+   "responsibility": "App theme tokens (colours, fonts, spacing, radius) for the settings app.",
+   "key_symbols": [
+    "AppWindowSize",
+    "AppThemeMode",
+    "AppColorTokens",
+    "AppFontTokens",
+    "AppColorTokens.surfaceGradient",
+    "AppColorTokens.accentGradient",
+    "AppColorTokens.auroraHeroGradient",
+    "AppColorTokens.auroraProCardGradient"
+   ],
+   "depends_on_packages": [
+    "data/model"
+   ],
+   "edit_here_when": "settings-app look"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/theme/IslandColors.kt",
+   "lines": 105,
+   "responsibility": "Island colour half of the design system.",
+   "key_symbols": [
+    "IslandColors"
+   ],
+   "depends_on_packages": [],
+   "edit_here_when": "island colours"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/kit/AppKit.kt",
+   "lines": 1001,
+   "responsibility": "Settings-app components: AppScreen, AppLargeTitle, AppTopBar, AppListCard, rows... (UI_RULES component contract).",
+   "key_symbols": [
+    "AppBackground",
+    "AppScreen",
+    "AppLargeTitle",
+    "AppTopBar",
+    "AppIconButton",
+    "AppSectionTitle",
+    "AppSectionSpacer",
+    "AppCard"
+   ],
+   "depends_on_packages": [
+    "data/analytics",
+    "ui/components",
+    "ui/motion",
+    "ui/theme"
+   ],
+   "edit_here_when": "settings-app building blocks"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/kit/AppControls.kt",
+   "lines": 586,
+   "responsibility": "AppSwitch, AppButton, AppSegmented, AppSlider, tabs.",
+   "key_symbols": [
+    "AppSwitch",
+    "AppButtonStyle",
+    "AppButton",
+    "AppScrollableTabs",
+    "AppSegmented",
+    "AppSlider",
+    "AppTile",
+    "AppChip"
+   ],
+   "depends_on_packages": [
+    "ui/components",
+    "ui/motion",
+    "ui/theme"
+   ],
+   "edit_here_when": "settings-app controls"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/screens/MainContainerScreen.kt",
+   "lines": 577,
+   "responsibility": "Main hub (Nav3 root entry): tabs kept composed once visited + floating dock; opens screens via onOpen(AppKey).",
+   "key_symbols": [
+    "TabLayer",
+    "MainContainerScreen"
+   ],
+   "depends_on_packages": [
+    "data/analytics",
+    "data/preferences",
+    "data/premium",
+    "data/release",
+    "data/review",
+    "ui/components",
+    "ui/dialogs",
+    "ui/gallery",
+    "ui/kit",
+    "ui/motion",
+    "ui/theme"
+   ],
+   "edit_here_when": "app navigation"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/screens/PlaygroundScreen.kt",
+   "lines": 718,
+   "responsibility": "Island tab: live preview hub inside the app.",
+   "key_symbols": [
+    "PlaygroundScreen"
+   ],
+   "depends_on_packages": [
+    "data/analytics",
+    "data/model",
+    "data/preferences",
+    "data/premium",
+    "service",
+    "ui/components",
+    "ui/dialogs",
+    "ui/kit",
+    "ui/theme"
+   ],
+   "edit_here_when": "in-app island preview"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/screens/LiveActivitiesScreen.kt",
+   "lines": 1708,
+   "responsibility": "Live Activities tab; can post demo activities to IslandStateManager.",
+   "key_symbols": [
+    "LiveCapabilityBadge",
+    "LiveActivitiesScreen"
+   ],
+   "depends_on_packages": [
+    "data/model",
+    "service",
+    "ui/components",
+    "ui/kit",
+    "ui/theme"
+   ],
+   "edit_here_when": "live activity settings/demos"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/screens/OnboardingScreen.kt",
+   "lines": 598,
+   "responsibility": "First-run onboarding.",
+   "key_symbols": [
+    "OnboardingScreen"
+   ],
+   "depends_on_packages": [
+    "data/analytics",
+    "data/model",
+    "ui/components",
+    "ui/kit",
+    "ui/motion",
+    "ui/theme"
+   ],
+   "edit_here_when": "onboarding"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/screens/PermissionScreen.kt",
+   "lines": 608,
+   "responsibility": "Permission setup flow.",
+   "key_symbols": [
+    "PermissionItemData",
+    "PermissionScreen"
+   ],
+   "depends_on_packages": [
+    "data/analytics",
+    "data/model",
+    "data/preferences",
+    "service",
+    "ui/components",
+    "ui/dialogs",
+    "ui/kit",
+    "ui/theme"
+   ],
+   "edit_here_when": "permission UX"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/screens/QuickControlScreen.kt",
+   "lines": 742,
+   "responsibility": "Quick Controls customisation.",
+   "key_symbols": [
+    "QuickControlScreen"
+   ],
+   "depends_on_packages": [
+    "data/model",
+    "data/preferences",
+    "data/premium",
+    "data/repository",
+    "ui/components",
+    "ui/dialogs",
+    "ui/kit",
+    "ui/theme"
+   ],
+   "edit_here_when": "Action Island settings"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/preferences/AuroraPreferences.kt",
+   "lines": 1067,
+   "responsibility": "DataStore preferences (all settings keys/flows) + billing record.",
+   "key_symbols": [
+    "BillingEntitlementRecord",
+    "AuroraPreferences"
+   ],
+   "depends_on_packages": [
+    "data/liveactivity"
+   ],
+   "edit_here_when": "a new setting"
+  }
+ ],
+ "debug_and_playground": [
+  {
+   "path": "app/src/debug/java/com/blur/notch/notificationbar/playground/DynamicIslandPlaygroundActivity.kt",
+   "responsibility": "Debug-only exported activity (Island Lab). Extras: gallery_state=<IslandDemoState name> renders that state; scenario_sheet=true; start_overlay=true; run_benchmark=true.",
+   "edit_here_when": "previewing states the emulator cannot trigger"
+  },
+  {
+   "path": "app/src/debug/java/com/blur/notch/notificationbar/playground/PlaygroundModel.kt",
+   "responsibility": "Playground state model / scripted sequences.",
+   "edit_here_when": "playground scenarios"
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/playground/PlaygroundGallery.kt",
+   "responsibility": "Gallery renderer used by gallery_state (forces reduced motion).",
+   "edit_here_when": "gallery screenshots"
+  }
+ ],
+ "other_files": [
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/service/AutoStartManager.kt",
+   "key_symbols": [
+    "AutoStartManager"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/service/AutoStartSettings.kt",
+   "key_symbols": [
+    "AutoStartOem",
+    "AutoStartSettings"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/service/BackButtonManager.kt",
+   "key_symbols": [
+    "BackButtonManager"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/service/BootCompletedReceiver.kt",
+   "key_symbols": [
+    "BootCompletedReceiver"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/service/CallActionLauncher.kt",
+   "key_symbols": [
+    "CallActionLauncher"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/service/CallSummaryNotifier.kt",
+   "key_symbols": [
+    "CallSummaryNotifier"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/service/CallSystemController.kt",
+   "key_symbols": [
+    "CallSystemController"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/service/PhoneActionLauncher.kt",
+   "key_symbols": [
+    "PhoneActionLauncher"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/model/AccessibilityForegroundPackagePolicy.kt",
+   "key_symbols": [
+    "AccessibilityForegroundPackagePolicy"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/model/ActionIslandReconciliation.kt",
+   "key_symbols": [
+    "reconcilePinnedApps"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/model/AppLanguage.kt",
+   "key_symbols": [
+    "AppLanguage",
+    "AppLanguages"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/model/CallRecord.kt",
+   "key_symbols": [
+    "CallDirection",
+    "DurationAccuracy",
+    "CallRecord"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/model/DummyData.kt",
+   "key_symbols": [
+    "DummyData"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/model/IslandActivationPolicy.kt",
+   "key_symbols": [
+    "IslandActivationStatus",
+    "IslandActivationSnapshot",
+    "IslandActivationPolicy"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/model/IslandGeometryConstraints.kt",
+   "key_symbols": [
+    "IslandGeometryConstraints"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/model/IslandPresentationOwnershipPolicy.kt",
+   "key_symbols": [
+    "IslandPresentationOwnershipPolicy"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/model/OverlaySystemSurfacePolicy.kt",
+   "key_symbols": [
+    "OverlaySystemSurfacePolicy"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/model/SetupCompletionPolicy.kt",
+   "key_symbols": [
+    "requiredSetupIsComplete"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/model/SetupReadiness.kt",
+   "key_symbols": [
+    "SetupAction",
+    "SetupReadiness"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/model/StartupRoutePolicy.kt",
+   "key_symbols": [
+    "StartupRoute",
+    "initialStartupRoute",
+    "startupRouteForIntent"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/notification/CallNotificationPolicy.kt",
+   "key_symbols": [
+    "CallNotificationPolicy"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/notification/IslandEventTrace.kt",
+   "key_symbols": [
+    "IslandTraceRecord",
+    "IslandEventTrace"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/notification/NotificationActionDispatch.kt",
+   "key_symbols": [
+    "NotificationDispatchOutcome",
+    "NotificationActionDispatch"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/notification/NotificationChronometerPolicy.kt",
+   "key_symbols": [
+    "NotificationChronometerPolicy"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/notification/NotificationContentResolver.kt",
+   "key_symbols": [
+    "ResolvedNotificationContent",
+    "resolveNotificationContent"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/notification/NotificationDisplayDurationPolicy.kt",
+   "key_symbols": [
+    "NotificationDisplayDurationPolicy"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/notification/NotificationPagerSelectionPolicy.kt",
+   "key_symbols": [
+    "NotificationPagerSelectionPolicy"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/notification/NotificationPresentationPolicy.kt",
+   "key_symbols": [
+    "NotificationPresentationType",
+    "NotificationPresentationPolicy",
+    "NotificationSensitiveContentPolicy"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/notification/NotificationReplyLifecyclePolicy.kt",
+   "key_symbols": [
+    "NotificationReplyLifecyclePolicy"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/notification/NotificationSourceEpochs.kt",
+   "key_symbols": [
+    "NotificationSourceEpochs"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/notification/NotificationVisibilityState.kt",
+   "key_symbols": [
+    "NotificationVisibilityState"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/notification/ReplyDraftStore.kt",
+   "key_symbols": [
+    "ReplyDraftStore",
+    "ReplyDraftMemory"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/liveactivity/LiveActivitySourceActionPolicy.kt",
+   "key_symbols": [
+    "LiveActivitySourceActionPolicy"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/liveactivity/SatelliteSurfacePolicy.kt",
+   "key_symbols": [
+    "satelliteActivityFor"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/data/liveactivity/ScreenMirroringRouteMapper.kt",
+   "key_symbols": [
+    "mapScreenMirroringRoute"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/AdaptiveBannerAdSlot.kt",
+   "key_symbols": [
+    "AdaptiveBannerAdSlot"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/AppleIcons.kt",
+   "key_symbols": [
+    "AppleGlyph",
+    "AppleIcon",
+    "DrawScope.drawAppleGlyph",
+    "AppleGlyph.figmaInkSize"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/AppText.kt",
+   "key_symbols": [
+    "AppText"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/CallSummaryIsland.kt",
+   "key_symbols": [
+    "CallSummaryExpandedContent",
+    "callSummaryElapsedLabel",
+    "CallSummaryActionButton",
+    "formatCallDuration"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/ChargingIsland.kt",
+   "key_symbols": [
+    "batteryColorFor",
+    "ChargingIslandMain",
+    "BatteryIcon",
+    "MiniBatteryCapsule"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/CompactMusicIsland.kt",
+   "key_symbols": [
+    "CompactMusicIslandMain",
+    "AlbumArtThumb",
+    "CompactMusicIslandSide",
+    "artworkPalette"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/ContactAvatar.kt",
+   "key_symbols": [
+    "ContactAvatar"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/DownloadProgressIsland.kt",
+   "key_symbols": [
+    "DownloadProgressExpandedContent",
+    "DownloadScaffold",
+    "DownloadProgressCompactContent",
+    "CircularProgressRing"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/DynamicNotchParent.kt",
+   "key_symbols": [
+    "DynamicNotchParent",
+    "mapIslandStateToDemoState"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/HomePremiumStatusCard.kt",
+   "key_symbols": [
+    "HomePremiumStatusCard"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/IncomingCallIsland.kt",
+   "key_symbols": [
+    "IncomingCallIsland"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/IslandActionSystem.kt",
+   "key_symbols": [
+    "IslandActionStyle",
+    "IslandSemanticAccent",
+    "IslandActionPill",
+    "IslandIconAction"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/IslandActivationCard.kt",
+   "key_symbols": [
+    "IslandActivationCard"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/IslandAnimations.kt",
+   "key_symbols": [
+    "IslandAnimations",
+    "Modifier.islandEntranceAnimation"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/IslandColorPicker.kt",
+   "key_symbols": [
+    "IslandColorPicker"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/IslandContentViewport.kt",
+   "key_symbols": [
+    "IslandContentViewport"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/IslandControlAvailability.kt",
+   "key_symbols": []
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/IslandGeometryObserver.kt",
+   "key_symbols": [
+    "IslandGeometryObserver",
+    "Modifier.islandInspectableRegion"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/IslandLayoutPreviews.kt",
+   "key_symbols": []
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/IslandPillAction.kt",
+   "key_symbols": [
+    "IslandPillAction"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/IslandRenderSettings.kt",
+   "key_symbols": [
+    "IslandRenderSettings",
+    "IslandMotionCurve",
+    "IslandMotionSettings"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/LiveActivityControlPolicy.kt",
+   "key_symbols": [
+    "LiveActivityControlPolicy"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/metaball/MetaballShader.kt",
+   "key_symbols": []
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/metaball/MetaContainer.kt",
+   "key_symbols": [
+    "MetaContainer"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/metaball/MetaEntity.kt",
+   "key_symbols": [
+    "MetaEntity"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/metaball/Modifiers.kt",
+   "key_symbols": [
+    "Modifier.customBlur"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/MusicPlayerIsland.kt",
+   "key_symbols": [
+    "MusicPlayerIsland",
+    "AppleAudioScrubber"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/NativeAdCard.kt",
+   "key_symbols": [
+    "NativeAdCard"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/NativeAdShimmer.kt",
+   "key_symbols": [
+    "NativeAdSize",
+    "NativeAdShimmer"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/NotificationArtwork.kt",
+   "key_symbols": [
+    "NotificationArtwork"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/OngoingCallIsland.kt",
+   "key_symbols": [
+    "OngoingCallVariant",
+    "OngoingCallIslandMain",
+    "OngoingCallIslandSide",
+    "OngoingCallIslandBanner"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/PackageIcon.kt",
+   "key_symbols": [
+    "PackageIcon"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/PrecisePixelControl.kt",
+   "key_symbols": [
+    "PrecisePixelControl"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/ReferenceActivityFamilies.kt",
+   "key_symbols": [
+    "TransportReferenceContent",
+    "GroupCallReferenceContent",
+    "TimerImageReferenceContent",
+    "FlightTrackerReferenceContent"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/RemoveAdsInlineCta.kt",
+   "key_symbols": [
+    "RemoveAdsInlineCta"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/RingerModeIsland.kt",
+   "key_symbols": [
+    "RingerModeIsland",
+    "RingerModeGlyph",
+    "RingerModeIslandExpanded"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/TimerIsland.kt",
+   "key_symbols": [
+    "TimerProgressRing"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/UriArtwork.kt",
+   "key_symbols": [
+    "UriArtwork"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/components/WaveformAnimation.kt",
+   "key_symbols": [
+    "WaveformAnimation"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/island/compact/CompactCallPill.kt",
+   "key_symbols": [
+    "CompactCallPill"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/island/compact/CompactMusicPill.kt",
+   "key_symbols": [
+    "CompactMusicPill"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/island/compact/CompactSportsPill.kt",
+   "key_symbols": [
+    "CompactSportsPill"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/island/expanded/ExpandedBluetoothCard.kt",
+   "key_symbols": [
+    "ExpandedBluetoothCard",
+    "ExpandedMultiBluetoothCard",
+    "ExpandedVolumeCard"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/island/expanded/ExpandedControlsCard.kt",
+   "key_symbols": [
+    "ExpandedControlsCard"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/island/expanded/ExpandedPromoCard.kt",
+   "key_symbols": [
+    "WelcomeIslandCard"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/island/expanded/ExpandedWeatherCard.kt",
+   "key_symbols": [
+    "ExpandedWeatherCard",
+    "ExpandedStandbyClockCard",
+    "ExpandedSportsCard",
+    "ExpandedExpiryAlertCard"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/island/expanded/IslandScoreboard.kt",
+   "key_symbols": [
+    "LiveScoreboardCard",
+    "ScoreboardBody",
+    "RowScope.AllMatchesAction",
+    "RefreshScoreControl"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/island/kit/IslandPaywallCard.kt",
+   "key_symbols": [
+    "IslandPaywallCard"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/island/model/IslandContentModels.kt",
+   "key_symbols": [
+    "CompactCallModel",
+    "CompactMusicModel",
+    "CompactNotificationModel",
+    "CompactSystemModel"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/island/primitives/ReferenceBorderGlow.kt",
+   "key_symbols": [
+    "Modifier.referenceBorderGlow"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/island/primitives/ReferenceCircularProgress.kt",
+   "key_symbols": [
+    "ReferenceCircularProgress"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/island/primitives/ReferenceEqualizerBars.kt",
+   "key_symbols": [
+    "ReferenceEqualizerBars"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/island/primitives/ReferenceSquircleAvatar.kt",
+   "key_symbols": [
+    "ReferenceSquircleAvatar"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/island/primitives/ReferenceWaveformView.kt",
+   "key_symbols": [
+    "ReferenceWaveformView"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/screens/AboutScreen.kt",
+   "key_symbols": [
+    "AboutScreen",
+    "Context.shareAuroraApp"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/screens/AppBlacklistScreen.kt",
+   "key_symbols": [
+    "BlacklistMode",
+    "AppBlacklistScreen"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/screens/BatteryOptimizationScreen.kt",
+   "key_symbols": [
+    "BatteryOptimizationScreen"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/screens/BatterySettingsScreen.kt",
+   "key_symbols": [
+    "BatteryLiveMetrics",
+    "BatterySettingsScreen"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/screens/BluetoothSettingsScreen.kt",
+   "key_symbols": [
+    "BluetoothSettingsScreen"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/screens/BorderAnimationScreen.kt",
+   "key_symbols": [
+    "BorderAnimationScreen"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/screens/CallSettingsScreen.kt",
+   "key_symbols": [
+    "CallSettingsScreen"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/screens/DisplaySettingsScreen.kt",
+   "key_symbols": [
+    "DisplaySettingsScreen"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/screens/FAQScreen.kt",
+   "key_symbols": [
+    "FAQScreen"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/screens/FeedbackScreen.kt",
+   "key_symbols": [
+    "FeedbackCategory",
+    "FeedbackScreen"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/screens/GesturesConfigScreen.kt",
+   "key_symbols": [
+    "GesturesConfigScreen"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/screens/GiveUsTreatScreen.kt",
+   "key_symbols": [
+    "GiveUsTreatScreen"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/screens/HelpGuideScreen.kt",
+   "key_symbols": [
+    "HelpGuideScreen"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/screens/HideInAppsScreen.kt",
+   "key_symbols": [
+    "HideInAppsScreen"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/screens/LanguageScreen.kt",
+   "key_symbols": [
+    "LanguageScreen"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/screens/MusicSettingsScreen.kt",
+   "key_symbols": [
+    "MusicSettingsScreen"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/screens/NotificationSettingsScreen.kt",
+   "key_symbols": [
+    "NotificationSettingsScreen"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/screens/OrderTrackingSettingsScreen.kt",
+   "key_symbols": [
+    "OrderTrackingSettingsScreen"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/screens/OtherNotchSettingsScreen.kt",
+   "key_symbols": [
+    "OtherNotchSettingsScreen"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/screens/PlaygroundCatalog.kt",
+   "key_symbols": [
+    "PlaygroundStateItem",
+    "PlaygroundStateItem.experienceCategory"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/screens/PremiumScreen.kt",
+   "key_symbols": [
+    "PremiumScreen"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/screens/ReferralProgramScreen.kt",
+   "key_symbols": [
+    "ReferralProgramScreen"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/screens/SettingsVaultScreen.kt",
+   "key_symbols": [
+    "SettingsVaultScreen"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/screens/SmallChargingNotchAnimScreen.kt",
+   "key_symbols": [
+    "SmallChargingNotchAnimScreen"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/screens/SoundSettingsScreen.kt",
+   "key_symbols": [
+    "SoundSettingsScreen"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/screens/StartupSplashScreen.kt",
+   "key_symbols": [
+    "StartupSplashScreen"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/screens/StudioScreen.kt",
+   "key_symbols": [
+    "StudioScreen"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/screens/ThemeSettingsScreen.kt",
+   "key_symbols": [
+    "ThemeSettingsScreen"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/screens/WeatherSettingsScreen.kt",
+   "key_symbols": [
+    "WeatherSettingsScreen"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/kit/AppDialog.kt",
+   "key_symbols": [
+    "AppDialog",
+    "AppSheet"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/kit/AppInputs.kt",
+   "key_symbols": [
+    "AppSearchField",
+    "AppInstalledAppRow"
+   ]
+  },
+  {
+   "path": "app/src/main/java/com/blur/notch/notificationbar/ui/kit/AppPaywallComponents.kt",
+   "key_symbols": [
+    "AuroraProHeroCard",
+    "AuroraBenefitTiles",
+    "AppPlanSelectorRow",
+    "AppFreeVsProComparisonCard"
+   ]
+  }
+ ]
+}

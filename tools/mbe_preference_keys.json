@@ -1,0 +1,2176 @@
+{
+  "lastUpdateTime": {
+    "default": "0L",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "islockperminotfound": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_show_voiceRecording": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_vibrate_alert_enable": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_silent_alert_enable": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_vibrate_on_touch": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_silent_notification": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_voip_call_enable": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_small_weather_lottie": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_volume_bar_quick_control": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_is_small_notch_weather_enabled": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "isWantToShowAlwaysDualNotch": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "enable_stand_by_mode": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_warning_dialog_show": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "limited_premium_end_time": {
+    "default": "-1L",
+    "ops": [
+      "get",
+      "put",
+      "put"
+    ]
+  },
+  "key_show_stepsCount": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "weather_and_volume_partition_enable": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_stopwatch_notch": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_weather_auto_detect": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "super_sunday_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "super_sunday_shown": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_weather_in_notch": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "super_sunday_visited_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "super_sunday_visited": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_show_weather_refresh_icon": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_swipe_to_remove_notif": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_weekly_plan_enddate": {
+    "default": "0L",
+    "ops": [
+      "get",
+      "put",
+      "put"
+    ]
+  },
+  "key_testimonial_submitted": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "welcome_discount_timer_start": {
+    "default": "0L",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_welcome_popup": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_timer_notch": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_welcome_press": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "daily_discount_last_time": {
+    "default": "0L",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_yearly_plan_enddate": {
+    "default": "0L",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "treat_us_notch_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "treat_us_notch_shown": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_response_succ": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "trial_start_date": {
+    "default": "-1L",
+    "ops": [
+      "get",
+      "put",
+      "put"
+    ]
+  },
+  "TOTAL_EXTENSION_AD_COUNT": {
+    "default": "0L",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "extension_end_time": {
+    "default": "-1L",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "us_president_day_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "us_president_day_shown": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "us_president_day_visited_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "us_president_day_visited": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_user_already_consent": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "first_time_welcome_discount": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "USER_HAS_PURCHASE_ISSUE": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "valentine_notch_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "valentine_notch_shown": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "valentine_visited_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "valentine_visited": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "last_notification_time": {
+    "default": "-1L",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_charging_animation_theme_text_color": {
+    "default": "i10",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_dark_theme_call_summary": {
+    "default": "1",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_notif_img_height": {
+    "default": "(context == null || (resources2 = context.getResources(",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "referral_code_time_count": {
+    "default": "0",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_burger_treat": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_auto_small_notch_expand": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "exclusive_discount_timer_start": {
+    "default": "0L",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_show_hotspot": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "newyear_visited_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "newyear_visited": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_show_bluetooth": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "call_end_lay_show_key": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_controlpanel_in_lock_screen": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_show_control_panel": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_show_cutcall_small_ongoing": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_dot_indicator_white_lockscreen": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_charging_connect_popup": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_charging_disconnect_popup": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_show_fast_forward_music": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_show_fixed_notch_in_landscape": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_show_incoming_call_during_game": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_show_notch_in_landscape": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "hide_small_notch_in_gameMode": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_allow_notif_in_lock": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_show_when_dnd": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_show_ongoing_call_during_game": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_show_padlock_on_notch": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_small_charging_connect_popup": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_allow_small_notif_in_lock": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "skip_hockey_new_league_to_notch_Match_f_": {
+    "default": "null",
+    "ops": [
+      "get"
+    ]
+  },
+  "key_charging_animation_theme_text_style": {
+    "default": "i10",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "installed_version": {
+    "default": "-1",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "referral_code_time_s_up": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_celebration_treat": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "auto_hide_notch_with_notification": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_hurry_up_interval": {
+    "default": "0L",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_charging_animation_theme": {
+    "default": "i10",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "referral_code_time_used": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_coffee_treat": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_auto_hide_at_unused": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_expand_silent_apps_notification": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "notch_killed_automatic": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "stand_by_analog_clock_number": {
+    "default": "0",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_charging_animation_type": {
+    "default": "num != null ? num.intValue(",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "last_steps_count_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "today_steps_backup": {
+    "default": "0",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_dessert_treat": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_auto_notch_content_after_reading_disappear": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "auto_extend_notch_with_notification": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "india_independence_notch_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "india_independence_notch_shown": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "last_exit_rate_show_time_509": {
+    "default": "0L",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "stand_by_analog_clock_sub_view_number": {
+    "default": "0",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_charging_animation_theme_wakeup_click": {
+    "default": "i10",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_premium_showndate": {
+    "default": "null",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "today_steps_count": {
+    "default": "0",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_pizza_treat": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_auto_notch_content_disappear": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_face_unlock_in_notch": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "india_independence_visited_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "india_independence_visited": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "lastUpdateDialogTime": {
+    "default": "0L",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_charging_animation_theme_wave_color": {
+    "default": "i10",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "last_sensor_step_total": {
+    "default": "0",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "base_ball_disabled_day_key": {
+    "default": "null",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_face_animation_type": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "indonesia_independence_notch_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "indonesia_independence_notch_shown": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_ongoing_call_notch_show": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_auto_notch_disappear_duration": {
+    "default": "WorkRequest.DEFAULT_BACKOFF_DELAY_MILLIS",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_charging_animator_theme_custom_amplitude": {
+    "default": "num != null ? num.intValue(",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "stand_by_digital_clock_number": {
+    "default": "0",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "last_shown_version_date": {
+    "default": "null",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_is_baseball_enabled": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_favorite_contact_enable": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "indonesia_independence_visited_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "indonesia_independence_visited": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "patricks_notch_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "patricks_notch_shown": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_auto_hide_after": {
+    "default": "CoroutineLiveDataKt.DEFAULT_TIMEOUT",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_charging_animator_theme_custom_shape_type": {
+    "default": "num != null ? num.intValue(",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "stand_by_digital_clock_sub_view_number": {
+    "default": "0",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_special_meal_treat": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "last_power_time": {
+    "default": "-1L",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_feature_highlight_interval": {
+    "default": "0L",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "dynamic_island_was_enabled": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "patricks_visited_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "patricks_visited": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "incoming_referral_mark": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "baseball_league_order_v1": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_charging_animator_theme_custom_text_color": {
+    "default": "bool != null ? bool.booleanValue(",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "current_cric_dismiss_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_big_volume_alert_notch_width": {
+    "default": "d10",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_team_dinner_treat": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "brazil_independence_notch_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "brazil_independence_notch_shown": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_beginprem_show": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "janmashtami_notch_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "janmashtami_notch_shown": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_permission_page_visited": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_battery_screen_timeout": {
+    "default": "3",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_charging_animator_theme_custom_wave_color": {
+    "default": "bool != null ? bool.booleanValue(",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "notification_text_button_text_size": {
+    "default": "63",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "ads_watched_count": {
+    "default": "0",
+    "ops": [
+      "get",
+      "put",
+      "put"
+    ]
+  },
+  "brazil_independence_visited_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "brazil_independence_visited": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_flashlight_enable": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "janmashtami_visited_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "janmashtami_visited": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_play_clearall_sound": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_big_charging_notch_width": {
+    "default": "d10",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_charging_animator_theme_text_color": {
+    "default": "i10",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "notification_text_sub_text_size": {
+    "default": "59",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_feature_last_shown_time": {
+    "default": "0L",
+    "ops": [
+      "get",
+      "put",
+      "put"
+    ]
+  },
+  "key_brightness_on_quickcontrol": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_flashy_border_enabled": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_dot_indicator_lock_1st_time": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_premium_feature_unlock_time": {
+    "default": "-1L",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_show_incoming_call_on_lock_screen": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "big_notch_corner_radius_progress": {
+    "default": "c2(",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_charging_animator_theme_text_style": {
+    "default": "i10",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_expanded_popup_duration": {
+    "default": "CoroutineLiveDataKt.DEFAULT_TIMEOUT",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "notification_text_title_size": {
+    "default": "54",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_call_summary_btn_quick_control": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "foot_ball_new_disabled_day_key": {
+    "default": "null",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_low_battery_enable": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_privacy_popup": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_big_view_width_extra": {
+    "default": "b10",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_charging_animator_theme_wave_color": {
+    "default": "i10",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_notch_width_extra": {
+    "default": "f22",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_is_foot_ball_enabled": {
+    "default": "g10",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "lunar_new_year_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "lunar_new_year_shown": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "quick_click_1st_time": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_call_notch_width_extra": {
+    "default": "f22",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "current_weather_latitude": {
+    "default": "str",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "reviewIsComplete": {
+    "default": "false",
+    "ops": [
+      "get"
+    ]
+  },
+  "key_charging_auto_wake": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "lunar_new_year_visited_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "lunar_new_year_visited": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "quick_and_notification_partition_enable": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_charging_collapse_duration": {
+    "default": "c10",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "current_weather_longitude": {
+    "default": "str",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "christmas_notch_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "christmas_notch_shown": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "friday_notch_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "friday_notch_shown": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "makar_sankranti_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "makar_sankranti_shown": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "border_animation_multi_color": {
+    "default": "\"#4285F4;#EA4335;#FBBC04;#34A853;#4285F4\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_fold_big_charging_notch_width": {
+    "default": "e10",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "saved_version_code_key": {
+    "default": "0",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "weather_manual_address": {
+    "default": "str",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "christmas_visited_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "christmas_visited": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "friday_scratch_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "friday_scratch_used": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "makar_sankranti_visited_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "makar_sankranti_visited": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "rakshabandhan_notch_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "rakshabandhan_notch_shown": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "border_animation_single_color": {
+    "default": "\"#00000000;#FFFFFF00\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "auto_hide_circle_size_in_pecent": {
+    "default": "80",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "weather_manual_latitude": {
+    "default": "str",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_ai_mode_enable": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_allow_click_notif_in_lock": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "friday_visited_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "friday_visited": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_manual_premium": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "rakshabandhan_visited_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "rakshabandhan_visited": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "border_animation_speed": {
+    "default": "4",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_cric_score_auto_update_count": {
+    "default": "0",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_fold_status_big_view_width_extra": {
+    "default": "c10",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "weather_manual_location": {
+    "default": "str",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_adjust_volume_press_hold": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_clickable_while_auto_hide": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_lifetime_premium": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_map_navigation_enable": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "republic_day_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "republic_day_shown": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "border_animation_style": {
+    "default": "1",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_cric_score_auto_update_time": {
+    "default": "-1L",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "weather_manual_longitude": {
+    "default": "str",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_alarm_notch": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_cricscore_in_notch": {
+    "default": "f10",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_mic_camera_indicator": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "republic_day_visited_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "republic_day_visited": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_monthly_plan_enddate": {
+    "default": "0L",
+    "ops": [
+      "get",
+      "put",
+      "put"
+    ]
+  },
+  "border_animation_width": {
+    "default": "10",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_baseball_current_match_id": {
+    "default": "0L",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_charging_connect_popup_notch_number": {
+    "default": "23",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_weather_priority_higher_then_notif": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_rotation_enable": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_default_quick_control": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_ring_alert_enable": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "current_cric_match_id": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_fold_big_volume_alert_notch_width": {
+    "default": "c10",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "weather_temperature_format": {
+    "default": "0",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_multiple_notch": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_food_delivery_order_track": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_hide_in_lockscreen": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "muharram_notch_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "muharram_notch_shown": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_screen_recorder_countdown": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "Notch_position_X_For_camera_unfold": {
+    "default": "0",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_foot_ball_new_current_match_id": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_free_plan_status": {
+    "default": "0",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_small_notch_right_icon": {
+    "default": "1",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "weather_time_12_24_format": {
+    "default": "0",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_download_notch": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "hide_notch_while_in_foreground": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "muharram_visited_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "muharram_visited": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_screen_recorder_enable": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "Notch_position_Y_For_camera_unfold": {
+    "default": "15",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_hockey_new_current_match_id": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "weather_small_appearance": {
+    "default": "1",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "web_search_count": {
+    "default": "0",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "ascension_notch_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "ascension_notch_shown": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "eid_al_adha_notch_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "eid_al_adha_notch_shown": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "hide_the_small_notch_on_camera": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_music_audio_only": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "second_round_notch_pos": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "Notch_position_X_For_camera": {
+    "default": "0",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "enable_stand_by_mode_number": {
+    "default": "0",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "web_search_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "ascension_visited_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "ascension_visited": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "eid_al_adha_visited_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "eid_al_adha_visited": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_is_hockey_enabled": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_never_notch_content_disappear": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_sensitive_ask_allow": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "Notch_position_Y_For_camera": {
+    "default": "15",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "exclusive_theme_random_date": {
+    "default": "null",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "exclusive_theme_random_value": {
+    "default": "1",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_charging_theme_animation_enabled": {
+    "default": "bool != null ? bool.booleanValue(",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_auto_color_app_wise": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "eid_al_fitr_notch_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "eid_al_fitr_notch_shown": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "holi_notch_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "holi_notch_shown": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_last_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "key_album_as_music_bg": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "daily_percent_date": {
+    "default": "null",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "daily_percent_value": {
+    "default": "50",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "referral_code": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "eid_al_fitr_visited_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "eid_al_fitr_visited": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "holi_visited_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "holi_visited": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "newyear_notch_date": {
+    "default": "\"\"",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "newyear_notch_shown": {
+    "default": "false",
+    "ops": [
+      "get",
+      "put"
+    ]
+  },
+  "hide_small_big_notif_in_gameMode": {
+    "default": "true",
+    "ops": [
+      "get",
+      "put"
+    ]
+  }
+}

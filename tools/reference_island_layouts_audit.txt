@@ -1,0 +1,1381 @@
+﻿=== REFERENCE ISLAND LAYOUTS AUDIT (36 files) ===
+
+================================================================================
+FILE: layout_floating_big.xml
+JAVA/KOTLIN REFS: None found
+--------------------------------------------------------------------------------
+Root: <RelativeLayout>
+  android = http://schemas.android.com/apk/res/android
+  app = http://schemas.android.com/apk/res-auto
+  padding = 0dp
+  layout_width = wrap_content
+  layout_height = wrap_content
+  layout_margin = 0dp
+  <RelativeLayout> id=containerBig w=wrap_content h=wrap_content pad=2dp
+
+================================================================================
+FILE: layout_floating_small_empty.xml
+JAVA/KOTLIN REFS: None found
+--------------------------------------------------------------------------------
+Root: <RelativeLayout>
+  android = http://schemas.android.com/apk/res/android
+  app = http://schemas.android.com/apk/res-auto
+  padding = 2dp
+  layout_width = wrap_content
+  layout_height = wrap_content
+  layout_margin = 0dp
+  <FlexibleRelativeLayout> id=layoutEmptyCollapsed w=wrap_content h=wrap_content
+    <RoundedClipLayout> id=backParentEmptySmall w=wrap_content h=wrap_content bg=@color/black
+      <ImageView> id=collapsed_empty_iv w=110dp h=35dp src=@android:color/transparent
+      <GradientBorderAnimation> id=viewGradientBorder w=wrap_content h=wrap_content tag='InsideTheNotch'
+
+================================================================================
+FILE: layout_floating_small_real.xml
+JAVA/KOTLIN REFS: None found
+--------------------------------------------------------------------------------
+Root: <RelativeLayout>
+  android = http://schemas.android.com/apk/res/android
+  app = http://schemas.android.com/apk/res-auto
+  padding = 2dp
+  layout_width = wrap_content
+  layout_height = wrap_content
+  layout_margin = 0dp
+  <FlexibleRelativeLayout> id=layoutRealCollapsed w=wrap_content h=wrap_content tag='new'
+    <RoundedClipLayout> id=backParentRealSmall w=wrap_content h=wrap_content bg=@color/black
+      <ImageView> id=collapsed_real_iv w=0dp h=0dp src=@android:color/transparent
+      <DynamicNotchScroller> id=smallViewScroller w=wrap_content h=wrap_content
+        <FlexibleRelativeLayout> id=relSmallIncomingSystemCallLayout w=wrap_content h=wrap_content
+          <CardView> id=cardSmallIncomingSystemContactIcon w=wrap_content h=wrap_content tag='marginVertical:_3sdp;marginStart:_3sdp;corner:_30sdp'
+            <DynamicImageView> id=imgSmallIncomingSystemContactIcon w=wrap_content h=match_parent src=@drawable/icon_user_profile_light
+          <LinearLayout> id= w=match_parent h=wrap_content grav=center_vertical tag='marginStart:_6sdp;marginVertical:_3sdp'
+            <TextView> id=txtTextSmallIncomingSystemCall w=wrap_content h=wrap_content tsize=@dimen/_8sdp tcol=@color/white tag='textSize:_8sdp'
+            <TextView> id=txtTitleSmallIncomingSystemCall w=wrap_content h=wrap_content tsize=@dimen/_8sdp tcol=@color/white tag='textSize:_8sdp'
+        <FlexibleRelativeLayout> id=relSmallIncomingOtherCallLayout w=wrap_content h=wrap_content
+          <CardView> id=cardSmallIncomingOtherCallIcon w=wrap_content h=wrap_content tag='marginVertical:_3sdp;marginStart:_3sdp;corner:_30sdp'
+            <DynamicImageView> id=imgSmallIncomingOtherCallIcon w=wrap_content h=match_parent src=@drawable/i_ongoing_call
+          <CardView> id=cardSmallIncomingOtherAppLogo w=wrap_content h=wrap_content tag='corner:_50sdp;marginBottom:_2sdp'
+            <ImageView> id=ivSmallIncomingOtherCallAppLogo w=match_parent h=match_parent
+          <LinearLayout> id= w=match_parent h=wrap_content grav=center_vertical tag='marginStart:_6sdp;marginVertical:_3sdp'
+            <TextView> id=txtTextSmallIncomingOtherCall w=wrap_content h=wrap_content tsize=@dimen/_8sdp tcol=@color/white tag='textSize:_8sdp'
+            <TextView> id=txtTitleSmallIncomingOtherCall w=wrap_content h=wrap_content tsize=@dimen/_8sdp tcol=@color/white tag='textSize:_8sdp'
+        <FlexibleRelativeLayout> id=relSmallOngoingSystemCallLayout w=wrap_content h=wrap_content
+          <CustomRadiusCardView> id=cardLeftTelyCallCutIcon w=@dimen/_30sdp h=@dimen/_30sdp grav=center bg=@color/black tag='width:_30sdp;height:_30sdp;corner:_50sdp;marginEnd:_2sdp'
+            <ImageView> id=imgLeftTelyCallCutIcon w=match_parent h=match_parent src=@drawable/icon_cut
+          <RelativeLayout> id=waveTelyCallLayout w=match_parent h=match_parent bg=@drawable/bg_bluetoothlayout tag='styledBackgroundCorner:[_90sdp,_15sdp]'
+            <CardView> id= w=match_parent h=match_parent bg=@android:color/transparent tag='corner:_90sdp'
+              <RelativeLayout> id= w=match_parent h=match_parent
+                <ImageView> id=dialTelyCallIc w=@dimen/_18sdp h=wrap_content src=@drawable/icon_green_dial tag='width:_18sdp;marginStart:_6sdp'
+                <FrameLayout> id= w=wrap_content h=match_parent tag='marginStart:_15sdp;minWidth:_38sdp'
+                  <TextView> id=txtTelyCallDuration w=match_parent h=wrap_content grav=center tsize=@dimen/_10sdp tcol=#37c058 tag='textSize:_10sdp'
+                <LottieAnimationView> id=lottieCallRunn w=@dimen/_30sdp h=wrap_content pad=@dimen/_1sdp tag='width:_30sdp;marginEnd:_5sdp;padding:_1sdp'
+        <FlexibleRelativeLayout> id=relSmallOngoingOtherCallLayout w=wrap_content h=wrap_content
+          <CustomRadiusCardView> id=cardLeftOtherCallCutIcon w=@dimen/_30sdp h=@dimen/_30sdp grav=center bg=@color/black tag='width:_30sdp;height:_30sdp;styledBackgroundCorner:[_90sdp,_15sdp];marginEnd:_2sdp;exclude'
+            <ImageView> id=imgLeftOtherCallCutIcon w=match_parent h=match_parent src=@drawable/icon_cut
+          <RelativeLayout> id=waveOtherCallLayout w=match_parent h=match_parent bg=@drawable/bg_bluetoothlayout tag='styledBackgroundCorner:[_90sdp,_15sdp]'
+            <CardView> id= w=match_parent h=match_parent bg=@android:color/transparent tag='corner:_90sdp'
+              <RelativeLayout> id= w=match_parent h=match_parent
+                <ImageView> id=dialOtherCallIc w=@dimen/_18sdp h=wrap_content src=@drawable/icon_green_dial tag='width:_18sdp;marginStart:_6sdp'
+                <FrameLayout> id= w=wrap_content h=match_parent tag='marginStart:_17sdp;minWidth:_38sdp'
+                  <TextView> id=txtOtherCallDuration w=match_parent h=wrap_content grav=center tsize=@dimen/_10sdp tcol=#37c058 tag='textSize:_10sdp'
+                <LottieAnimationView> id=lottieCallOtherRunn w=@dimen/_30sdp h=match_parent pad=@dimen/_1sdp tag='width:_30sdp;marginEnd:_5sdp;padding:_1sdp'
+        <FlexibleRelativeLayout> id=relSmallBlinkItLayout w=wrap_content h=wrap_content
+          <ShapeProgressLayout> id=blinkItDeliveryProgress w=@dimen/_45sdp h=@dimen/_20sdp tag='width:_45sdp;height:_20sdp;marginEnd:_3sdp'
+            <TextView> id=txtBlinkIt w=wrap_content h=wrap_content tsize=@dimen/_9sdp tcol=@color/white tag='textSize:_9sdp'
+          <CardView> id= w=wrap_content h=match_parent tag='corner:_30sdp;marginStart:_3sdp;marginVertical:_3sdp'
+            <DynamicImageView> id=deliveryAppImage w=match_parent h=match_parent
+        <FlexibleRelativeLayout> id=reSmallMapLayout w=wrap_content h=wrap_content
+          <RelativeLayout> id=relLeftSmallIconParentMap w=wrap_content h=match_parent
+            <CardView> id=cardLeftSmallIconParentMap w=match_parent h=match_parent grav=center
+              <ImageView> id=imgLeftSmallIconMap w=match_parent h=match_parent
+          <TextView> id=txtMapTittle w=wrap_content h=wrap_content grav=center pad=@dimen/_1sdp tsize=@dimen/_10sdp tcol=@color/white tag='marginStart:_3sdp;marginEnd:_10sdp;padding:_1sdp;textSize:_10sdp'
+        <FlexibleRelativeLayout> id=relSmallStopWatchLayout w=wrap_content h=wrap_content
+          <DynamicImageView> id=ivStopwatchIcon w=wrap_content h=match_parent src=@drawable/stopwatch_icon tag='marginStart:_5sdp;marginVertical:_3sdp'
+          <TextView> id=small_sw_text w=wrap_content h=match_parent grav=center tsize=@dimen/_11sdp tcol=@color/alarm_primary tag='marginEnd:_5sdp;textSize:_11sdp'
+        <FlexibleRelativeLayout> id=relSmallTimerLayout w=wrap_content h=wrap_content
+          <DynamicImageView> id=ivTimerIcon w=wrap_content h=match_parent src=@drawable/timer_icon tag='marginStart:_5sdp;marginVertical:_3sdp'
+          <TextView> id=small_timer_text w=wrap_content h=match_parent grav=center_vertical tsize=@dimen/_11sdp tcol=@color/alarm_primary tag='marginEnd:_6sdp;textSize:_11sdp'
+        <FlexibleRelativeLayout> id=relSmallTorchLayout w=wrap_content h=wrap_content
+          <ImageView> id=imgTorchCollapsIcon w=@dimen/_20sdp h=@dimen/_20sdp src=@drawable/ic_big_flash tag='width:_20sdp;height:_20sdp;marginStart:_5sdp'
+          <TextView> id=txtFlashStatus w=wrap_content h=wrap_content pad=@dimen/_1sdp tsize=@dimen/_10sdp tcol=@color/white tag='marginEnd:_10sdp;padding:_1sdp;textSize:_10sdp'
+        <FlexibleRelativeLayout> id=relSmallScreenRecordLayout w=wrap_content h=wrap_content
+          <View> id=screenRecordingDot w=@dimen/_10sdp h=@dimen/_10sdp bg=@drawable/bg_oval tag='width:_10sdp;height:_10sdp;marginStart:_7sdp'
+          <CircularProgressView> id=recordCircularProgress w=@dimen/_20sdp h=@dimen/_20sdp tag='width:_20sdp;height:_20sdp;marginStart:_7sdp'
+          <TextView> id=small_textCount w=wrap_content h=wrap_content tsize=@dimen/_12sdp tcol=@color/white tag='marginStart:_7sdp;textSize:_12sdp'
+        <FlexibleRelativeLayout> id=relSmallVoiceRecordLayout w=wrap_content h=wrap_content
+          <LottieAnimationView> id=vrSmallWaveLottie w=match_parent h=wrap_content tag='marginEnd:_50sdp;marginStart:_7sdp'
+          <VoiceWaveformView> id=vrSmallWaveView w=wrap_content h=wrap_content tag='marginEnd:_70sdp;marginStart:_7sdp;marginVertical:_4sdp'
+          <TextView> id=vr_text_smallTime w=wrap_content h=wrap_content grav=center_vertical tsize=@dimen/_10sdp tcol=#ff3b30 tag='textSize:_10sdp;_marginEnd:_7sdp'
+        <FlexibleRelativeLayout> id=relSmallDownloadLayout w=wrap_content h=wrap_content
+          <RelativeLayout> id=relLeftSmallDownloadIcon w=wrap_content h=match_parent
+            <CardView> id=cardLeftSmallDownloadIcon w=match_parent h=match_parent grav=center tag='corner:_50sdp'
+              <ImageView> id=imgAppIconSmall w=match_parent h=match_parent
+          <RelativeLayout> id=relRightSmallProgress w=wrap_content h=match_parent
+            <LinearLayout> id=cardRightSmallDownload w=match_parent h=match_parent grav=center
+              <CircularProgressView> id=small_progressView w=match_parent h=match_parent
+        <FlexibleRelativeLayout> id=relSmallAlarmLayout w=wrap_content h=wrap_content
+          <ImageView> id=ivAlarmIcon w=@dimen/_18sdp h=@dimen/_18sdp src=@drawable/alarm_icon tag='width:_18sdp;height:_18sdp;marginStart:_4sdp'
+          <TextView> id=alarm_time w=wrap_content h=wrap_content tsize=@dimen/_11sdp tcol=@color/alarm_primary tag='marginEnd:_5sdp;textSize:_11sdp'
+        <FlexibleRelativeLayout> id=relSmallFootBallLayout w=wrap_content h=wrap_content
+          <FrameLayout> id= w=match_parent h=match_parent
+            <LinearLayout> id=footballSmallViewScore w=match_parent h=match_parent grav=center_vertical
+              <LinearLayout> id= w=0dp h=match_parent grav=center_vertical
+                <CardView> id= w=wrap_content h=wrap_content tag='marginVertical:_3sdp;marginStart:_3sdp;corner:_30sdp'
+                  <DynamicImageView> id=smallFootballHomeTeamLogo w=wrap_content h=match_parent pad=@dimen/_2sdp src=@drawable/temp_football_1 tag='padding:_2sdp'
+                <DynamicTextView> id=smallFootballHomeTeamGoals w=wrap_content h=match_parent grav=center_vertical tcol=@color/white
+              <LinearLayout> id= w=0dp h=match_parent grav=end|center_vertical
+                <DynamicTextView> id=smallFootballAwayTeamGoals w=wrap_content h=match_parent grav=center_vertical tcol=@color/white
+                <CardView> id= w=wrap_content h=wrap_content tag='marginVertical:_3sdp;marginEnd:_3sdp;corner:_30sdp'
+                  <DynamicImageView> id=smallFootballAwayTeamLogo w=wrap_content h=match_parent pad=@dimen/_2sdp src=@drawable/temp_football_2 tag='padding:_2sdp'
+            <LinearLayout> id=footballSmallViewError w=match_parent h=match_parent
+              <DynamicImageView> id=imgFootBallErrorInfo w=wrap_content h=match_parent src=@drawable/ic_football
+              <DynamicTextView> id=txtFootBallErrorInfo w=match_parent h=match_parent grav=end|center_vertical tcol=@color/white
+        <FlexibleRelativeLayout> id=relSmallBaseballLayout w=wrap_content h=wrap_content
+          <FrameLayout> id= w=match_parent h=match_parent
+            <LinearLayout> id=baseballSmallViewScore w=match_parent h=match_parent grav=center_vertical
+              <LinearLayout> id= w=0dp h=match_parent grav=center_vertical
+                <CardView> id= w=wrap_content h=wrap_content tag='marginVertical:_3sdp;marginStart:_3sdp;corner:_30sdp'
+                  <DynamicImageView> id=smallBaseballHomeTeamLogo w=wrap_content h=match_parent pad=@dimen/_2sdp src=@drawable/ic_base_ball_placeholder tag='padding:_2sdp'
+                <DynamicTextView> id=smallBaseballHomeTeamRuns w=wrap_content h=match_parent grav=center_vertical tcol=@color/white
+              <LinearLayout> id= w=0dp h=match_parent grav=end|center_vertical
+                <DynamicTextView> id=smallBaseballAwayTeamRuns w=wrap_content h=match_parent grav=center_vertical tcol=@color/white
+                <CardView> id= w=wrap_content h=wrap_content tag='marginVertical:_3sdp;marginEnd:_3sdp;corner:_30sdp'
+                  <DynamicImageView> id=smallBaseballAwayTeamLogo w=wrap_content h=match_parent pad=@dimen/_2sdp src=@drawable/ic_base_ball_placeholder tag='padding:_2sdp'
+            <LinearLayout> id=baseballSmallViewError w=match_parent h=match_parent
+              <DynamicImageView> id=imgBaseBallErrorInfo w=match_parent h=wrap_content src=@drawable/ic_base_ball_placeholder
+              <DynamicTextView> id=txtBaseBallErrorInfo w=match_parent h=match_parent grav=end|center_vertical tcol=@color/white
+        <FlexibleRelativeLayout> id=relSmallBasketballLayout w=wrap_content h=wrap_content
+          <FrameLayout> id= w=match_parent h=match_parent
+            <LinearLayout> id=basketBallSmallViewScore w=match_parent h=match_parent grav=center_vertical
+              <LinearLayout> id= w=0dp h=match_parent grav=center_vertical
+                <CardView> id= w=wrap_content h=wrap_content tag='marginVertical:_3sdp;marginStart:_3sdp;corner:_30sdp'
+                  <DynamicImageView> id=smallBasketBallHomeTeamLogo w=wrap_content h=match_parent pad=@dimen/_2sdp src=@drawable/img_basket_ball_team_1 tag='padding:_2sdp'
+                <DynamicTextView> id=smallBasketBallHomeTeamGoals w=wrap_content h=match_parent grav=center_vertical tcol=@color/white
+              <LinearLayout> id= w=0dp h=match_parent grav=end|center_vertical
+                <DynamicTextView> id=smallBasketBallAwayTeamGoals w=wrap_content h=match_parent grav=center_vertical tcol=@color/white
+                <CardView> id= w=wrap_content h=wrap_content tag='marginVertical:_3sdp;marginEnd:_3sdp;corner:_30sdp'
+                  <DynamicImageView> id=smallBasketBallAwayTeamLogo w=wrap_content h=match_parent pad=@dimen/_2sdp src=@drawable/img_basket_ball_team_1 tag='padding:_2sdp'
+            <LinearLayout> id=basketBallSmallViewError w=match_parent h=match_parent
+              <DynamicImageView> id=imgBasketBallErrorInfo w=match_parent h=wrap_content src=@drawable/ic_basket_ball_error
+              <DynamicTextView> id=txtBasketBallErrorInfo w=match_parent h=match_parent grav=end|center_vertical tcol=@color/white
+        <FlexibleRelativeLayout> id=relSmallCricscoreLayout w=wrap_content h=wrap_content
+          <FrameLayout> id= w=match_parent h=match_parent
+            <LinearLayout> id=cricSmallViewError w=match_parent h=match_parent
+              <DynamicImageView> id=imgCricErrorInfo w=match_parent h=wrap_content src=@drawable/cric_ball
+              <DynamicTextView> id=txtCricErrorInfo w=match_parent h=match_parent grav=end|center_vertical tcol=@color/white
+            <LinearLayout> id=cricSmallViewScore w=match_parent h=match_parent grav=center_vertical
+              <LinearLayout> id= w=0dp h=match_parent grav=center_vertical
+                <TextView> id=txtSmallCriscoreRuns w=wrap_content h=wrap_content tsize=@dimen/_10sdp tcol=@color/white tag='marginStart:_6sdp;textSize:_10sdp'
+                <View> id=viewSmallCriscoreIndicator w=@dimen/_4sdp h=@dimen/_4sdp bg=@drawable/bg_corner_10 tag='width:_4sdp;height:_4sdp;marginVertical:_3sdp;marginStart:_3sdp'
+              <TextView> id=txtSmallCriscoreOvers w=wrap_content h=wrap_content tsize=@dimen/_10sdp tcol=@color/white_50 tag='marginHorizontal:_10sdp;textSize:_10sdp'
+        <FlexibleRelativeLayout> id=relSmallHockeyLayout w=wrap_content h=wrap_content
+          <FrameLayout> id= w=match_parent h=match_parent
+            <LinearLayout> id=hockeySmallViewScore w=match_parent h=match_parent grav=center_vertical
+              <LinearLayout> id= w=0dp h=match_parent grav=center_vertical
+                <CardView> id= w=wrap_content h=wrap_content tag='marginVertical:_3sdp;marginStart:_3sdp;corner:_30sdp'
+                  <DynamicImageView> id=smallHockeyHomeTeamLogo w=wrap_content h=match_parent pad=@dimen/_2sdp src=@drawable/temp_hockey_1 tag='padding:_2sdp'
+                <DynamicTextView> id=smallHockeyHomeTeamScore w=wrap_content h=match_parent grav=center_vertical tcol=@color/white
+              <LinearLayout> id= w=0dp h=match_parent grav=end|center_vertical
+                <DynamicTextView> id=smallHockeyAwayTeamScore w=wrap_content h=match_parent grav=center_vertical tcol=@color/white
+                <CardView> id= w=wrap_content h=wrap_content tag='marginVertical:_3sdp;marginEnd:_3sdp;corner:_30sdp'
+                  <DynamicImageView> id=smallHockeyAwayTeamLogo w=wrap_content h=match_parent pad=@dimen/_2sdp src=@drawable/temp_hockey_2 tag='padding:_2sdp'
+            <LinearLayout> id=hockeySmallViewError w=match_parent h=match_parent
+              <DynamicImageView> id=imgHockeyErrorInfo w=wrap_content h=match_parent src=@drawable/i_hockey_inner
+              <DynamicTextView> id=txtHockeyErrorInfo w=match_parent h=match_parent grav=end|center_vertical tcol=@color/white
+        <FlexibleRelativeLayout> id=relSmallMusicLayout w=wrap_content h=wrap_content
+          <RelativeLayout> id=relLeftSmallIconParentMusic w=wrap_content h=match_parent
+            <CardView> id=cardLeftSmallIconParentMusic w=match_parent h=match_parent grav=center
+              <ImageView> id=imgLeftSmallIconMusic w=match_parent h=match_parent src=@drawable/i_music_default_icon
+          <LottieAnimationView> id=lottieSmallMusic w=@dimen/_25sdp h=@dimen/_20sdp pad=@dimen/_1sdp tag='width:_25sdp;height:_20sdp;marginStart:_3sdp;marginEnd:_5sdp;padding:_1sdp'
+        <FlexibleRelativeLayout> id=relSmallNotifLayout w=wrap_content h=wrap_content
+          <RelativeLayout> id=relNotifIconLayout w=wrap_content h=match_parent
+            <RelativeLayout> id=relLeftSmallIconParentNotif w=wrap_content h=match_parent
+              <CardView> id=cardLeftSmallIconParentNotif w=match_parent h=match_parent grav=center tag='corner:_50sdp'
+                <ImageView> id=imgLeftSmallIconNotif w=match_parent h=match_parent
+            <CardView> id=cardNotifAppIcon w=wrap_content h=wrap_content tag='corner:_50sdp;marginBottom:_2sdp'
+              <ImageView> id=imgAppIconNotif w=match_parent h=match_parent
+          <RelativeLayout> id=relRightSmallIconParentNotif w=wrap_content h=match_parent
+            <CardView> id=cardRightSmallIconParentNotif w=match_parent h=match_parent grav=center tag='corner:_50sdp'
+              <ImageView> id=imgLargeImage w=match_parent h=match_parent
+              <RelativeLayout> id= w=match_parent h=match_parent bg=@drawable/bg_oval
+                <TextView> id=txtNumberNotifCollaps w=wrap_content h=wrap_content grav=center tsize=@dimen/_10sdp tcol=@color/white tag='textSize:_10sdp'
+            <ImageView> id=imgArrowBadge w=@dimen/_18sdp h=@dimen/_18sdp src=@drawable/arrow_right_notch_small tag='width:_18sdp;height:_18sdp;marginStart:_3sdp;marginEnd:_5sdp'
+        <FlexibleRelativeLayout> id=relSmallDummyNotifLayout w=wrap_content h=wrap_content
+          <RelativeLayout> id=relLeftSmallIconParentDummyNotif w=wrap_content h=match_parent
+            <CardView> id=cardLeftSmallIconParentDummyNotif w=match_parent h=match_parent grav=center tag='corner:_50sdp'
+              <ImageView> id= w=match_parent h=match_parent src=@drawable/logo_dynamic_icon
+          <RelativeLayout> id=relRightSmallIconParentDummyNotif w=wrap_content h=match_parent
+            <CardView> id=cardRightSmallIconParentDummyNotif w=match_parent h=match_parent grav=center tag='corner:_50sdp'
+              <ImageView> id= w=match_parent h=match_parent src=@drawable/ic_preview_notif
+        <FlexibleRelativeLayout> id=relSmallHotspotLayout w=wrap_content h=wrap_content
+          <ImageView> id=img_HotspotIndicator w=@dimen/_20sdp h=@dimen/_15sdp src=@drawable/hotspot_icon tag='width:_20sdp;height:_15sdp;margin:_7sdp'
+        <FlexibleRelativeLayout> id=relSmallBluetoothLayout w=wrap_content h=wrap_content
+          <LinearLayout> id= w=match_parent h=match_parent grav=center
+            <DynamicImageView> id=imgBluetoothHead w=wrap_content h=match_parent src=@drawable/ic_earphone
+            <TextView> id=txtBluetoothNameSmall w=0dp h=wrap_content tsize=@dimen/_9sdp tcol=@color/white tag='marginStart:_2sdp;textSize:_9sdp'
+            <FlexibleAspectRatioLayout> id= w=match_parent h=match_parent tag='margin:_4sdp'
+              <ShapeProgressLayout> id=chargingPercentBluetooth w=match_parent h=match_parent
+                <TextView> id=txtBluetoothPercentSmall w=wrap_content h=wrap_content tsize=@dimen/_5sdp tcol=@color/white tag='textSize:_5sdp'
+        <FlexibleRelativeLayout> id=relSmallChargingAnimLayout w=wrap_content h=wrap_content grav=center
+          <CustomNotchChargingView> id=chargingNotchAnimation w=match_parent h=match_parent
+        <FlexibleRelativeLayout> id=relSmallWeathersLayout w=wrap_content h=wrap_content
+          <LottieAnimationView> id=smallWeatherLottie w=match_parent h=match_parent
+          <RelativeLayout> id= w=match_parent h=match_parent
+            <DynamicImageView> id=imgSmallCurrentWeather w=wrap_content h=match_parent src=@drawable/ic_weather_small_clear_day tag='marginStart:_8sdp;marginVertical:_2sdp'
+            <TextView> id=txtSmallWeatherTemperature w=wrap_content h=match_parent grav=end|center_vertical tsize=@dimen/_13sdp tcol=@color/white tag='paddingEnd:_8sdp;textSize:_13sdp'
+        <FlexibleRelativeLayout> id=relSmallQuickLayout w=wrap_content h=wrap_content
+          <DynamicImageView> id= w=wrap_content h=match_parent src=@drawable/ic_small_notch_quick
+          <MyLanguageTextView> id=txtQuickSmallNotchText w=wrap_content h=wrap_content tsize=@dimen/_10sdp tcol=@color/white tag='textSize:_10sdp;marginEnd:_5sdp'
+      <GradientBorderAnimation> id=newViewGradientBorder w=wrap_content h=wrap_content tag='InsideTheNotch'
+      <ImageView> id=imgScreenLock w=@dimen/_14sdp h=@dimen/_14sdp src=@drawable/ic_lock_screen_lock tag='width:_14sdp;height:_14sdp;marginStart:_9sdp'
+      <LottieAnimationView> id=lottieLockUnlock w=@dimen/_14sdp h=@dimen/_14sdp tag='width:_14sdp;height:_14sdp;marginStart:_9sdp'
+      <FlexibleRelativeLayout> id=relSmallCameraDotLayout w=wrap_content h=wrap_content
+        <View> id=img_CameraIndicator w=@dimen/_5sdp h=@dimen/_5sdp bg=@drawable/bg_oval tag='width:_5sdp;height:_5sdp'
+      <FlexibleRelativeLayout> id=relSmallMicDotLayout w=wrap_content h=wrap_content
+        <View> id=img_MicIndicator w=@dimen/_5sdp h=@dimen/_5sdp bg=@drawable/bg_oval tag='width:_5sdp;height:_5sdp'
+
+================================================================================
+FILE: layout_floating_small_rounded.xml
+JAVA/KOTLIN REFS: None found
+--------------------------------------------------------------------------------
+Root: <RelativeLayout>
+  android = http://schemas.android.com/apk/res/android
+  app = http://schemas.android.com/apk/res-auto
+  tag = padding:_2sdp
+  padding = @dimen/_2sdp
+  layout_width = wrap_content
+  layout_height = wrap_content
+  layout_margin = 0dp
+  <FlexibleRelativeLayout> id=layoutRoundedCollapsed w=wrap_content h=wrap_content tag='marginVertical:_2sdp'
+    <FlexibleRelativeLayout> id=back2SmallRoundNotif w=20dp h=20dp grav=center bg=@drawable/bg_corner_50 tag='backgroundCorner:_50sdp;marginStart:_5sdp;marginEnd:_5sdp'
+      <RelativeLayout> id=childSmallRoundNotif w=match_parent h=match_parent
+        <LinearLayout> id= w=wrap_content h=wrap_content tag='minWidth:_18sdp;minHeight:_18sdp'
+          <TextView> id=txtNumberNotif2Round w=match_parent h=match_parent grav=center pad=@dimen/_1sdp tsize=@dimen/_8sdp tcol=@color/white bg=@drawable/bg_oval tag='padding:_1sdp;textSize:_8sdp'
+        <ConstraintLayout> id=imgDpLayout w=wrap_content h=wrap_content pad=@dimen/_3sdp tag='padding:_3sdp'
+          <CircleImageView> id=imgDpNotif2Round w=wrap_content h=wrap_content tag='minWidth:_18sdp;minHeight:_18sdp'
+    <FlexibleRelativeLayout> id=back3SmallRoundMusic w=wrap_content h=wrap_content grav=center bg=@drawable/bg_corner_50 tag='backgroundCorner:_50sdp'
+      <LinearLayout> id= w=wrap_content h=wrap_content pad=@dimen/_3sdp tag='minWidth:_18sdp;minHeight:_18sdp;padding:_3sdp'
+        <CircleImageView> id=imgMusic3RoundSmall w=match_parent h=match_parent grav=center src=@drawable/i_music_default_icon tag='minWidth:_18sdp;minHeight:_18sdp'
+
+================================================================================
+FILE: layout_notch_big_alarm.xml
+JAVA/KOTLIN REFS: None found
+--------------------------------------------------------------------------------
+Root: <com.dynamicisland.notchscreenview.utils.FlexibleRelativeLayout>
+  android = http://schemas.android.com/apk/res/android
+  app = http://schemas.android.com/apk/res-auto
+  id = @+id/layoutAlarm
+  tag = default;marginTop:_2sdp
+  visibility = gone
+  layout_width = match_parent
+  layout_height = wrap_content
+  layout_marginTop = @dimen/_2sdp
+  view_type = 4
+  <MotionLayout> id=alarmMotionLayout w=match_parent h=@dimen/_62sdp tag='height:_62sdp'
+    <RelativeLayout> id=bgAlarmNotch w=match_parent h=match_parent bg=@drawable/bg_bluetoothlayout tag='paddingHorizontal:_10sdp;styledBackgroundCorner:[_90sdp,_15sdp]'
+      <RelativeLayout> id=visibleAlarmLayout w=match_parent h=match_parent
+        <LinearLayout> id= w=match_parent h=wrap_content tag='marginStart:_40sdp;marginEnd:_5sdp'
+          <TextView> id=alarm_title w=match_parent h=wrap_content tsize=@dimen/_12sdp tcol=#a4a4a9 tag='textSize:_12sdp'
+          <LinearLayout> id= w=wrap_content h=wrap_content
+            <MyLanguageTextView> id= w=wrap_content h=wrap_content tsize=@dimen/_18sdp tcol=@color/alarm_primary tag='textSize:_18sdp'
+            <MyLanguageTextView> id=time_text w=wrap_content h=wrap_content tsize=@dimen/_18sdp tcol=@color/alarm_primary tag='textSize:_18sdp'
+            <TextView> id=am_pm_text w=wrap_content h=wrap_content tsize=@dimen/_13sdp tcol=@color/alarm_primary tag='textSize:_13sdp'
+        <LinearLayout> id=layout_action w=wrap_content h=wrap_content grav=center
+          <ImageView> id=btn_later_alarm w=@dimen/_35sdp h=@dimen/_35sdp src=@drawable/snooze_icon tag='width:_35sdp;height:_35sdp;marginEnd:_10sdp'
+          <ImageView> id=btn_dismiss_alarm w=@dimen/_35sdp h=@dimen/_35sdp src=@drawable/dismiss_icon tag='width:_35sdp;height:_35sdp;marginEnd:_5sdp'
+    <ImageView> id=imgAlarmIcon w=@dimen/_18sdp h=@dimen/_18sdp src=@drawable/alarm_icon tag='width:_35sdp;height:_35sdp'
+
+================================================================================
+FILE: layout_notch_big_ask_ai.xml
+JAVA/KOTLIN REFS: None found
+--------------------------------------------------------------------------------
+Root: <com.dynamicisland.notchscreenview.utils.FlexibleRelativeLayout>
+  android = http://schemas.android.com/apk/res/android
+  app = http://schemas.android.com/apk/res-auto
+  id = @+id/layoutAskAI
+  tag = default;marginTop:_2sdp
+  visibility = gone
+  layout_width = match_parent
+  layout_height = @dimen/ask_ai_init_height
+  layout_marginTop = @dimen/_2sdp
+  view_type = 4
+  <MotionLayout> id=askAIMotionLayout w=match_parent h=match_parent
+    <CustomRadiusCardView> id=bgAskAINotch w=match_parent h=match_parent bg=@color/black
+      <RelativeLayout> id=visibleAskAILayout w=match_parent h=match_parent
+        <RelativeLayout> id= w=match_parent h=match_parent
+          <FrameLayout> id=askAIIntroFrame w=match_parent h=match_parent tag='marginHorizontal:_15sdp;marginTop:_15sdp'
+            <include> id= w= h=
+          <FrameLayout> id=askAIQueryAnswerFrame w=match_parent h=match_parent tag='marginHorizontal:_10sdp;marginTop:_10sdp'
+            <include> id= w= h=
+          <ImageView> id= w=0dp h=@dimen/_50sdp src=@drawable/back_shadow tag='height:_50sdp'
+          <RelativeLayout> id=rlEditBox w=match_parent h=@dimen/_40sdp bg=@drawable/ask_ai_edit_back tag='height:_40sdp;marginHorizontal:_10sdp;marginBottom:_10sdp'
+          <FrameLayout> id=closeFrame w=@dimen/_20sdp h=@dimen/_20sdp tag='width:_20sdp;height:_20sdp'
+            <ImageView> id=ivCloseAskQuestion w=@dimen/_15sdp h=@dimen/_15sdp src=@drawable/ic_close bg=@drawable/grey_oval_back tag='width:_15sdp;height:_15sdp'
+          <ImageView> id=ivSendAiQuery w=@dimen/_35sdp h=wrap_content src=@drawable/ic_send tag='width:_35sdp;margin:_3sdp'
+          <ImageView> id=ivAiMicrophoneQuery w=@dimen/_35sdp h=wrap_content src=@drawable/ic_microphone tag='width:_35sdp;margin:_3sdp'
+          <FrameLayout> id=noInternetFrame w=match_parent h=match_parent bg=#cc000000
+            <TextView> id=txtAiNotchNoInternet w=match_parent h=wrap_content grav=center_horizontal tsize=@dimen/_11sdp tcol=#ff383c bg=@drawable/red_back_oval_10_alpha tag='marginTop:_10sdp;textSize:_11sdp;marginHorizontal:_20sdp;paddingVertical:_10sdp'
+          <ImageView> id=ivBackToRecentResponse w=@dimen/_28sdp h=@dimen/_28sdp pad=@dimen/_8sdp src=@drawable/ic_left_nav_arrow bg=@drawable/grey_oval_back tag='width:_28sdp;height:_28sdp;margin:_13sdp;padding:_8sdp'
+          <ImageView> id=ivWebSearchToggle w=@dimen/_20sdp h=@dimen/_20sdp src=@drawable/ic_web_search tag='width:_20sdp;height:_20sdp;marginStart:_6sdp;marginBottom:_2sdp'
+          <SelectionEditText> id=etAskedAI w=0dp h=match_parent tsize=@dimen/_12sdp tcol=#e6ffffff bg=@null tag='paddingStart:_2sdp;textSize:_12sdp'
+        <ImageView> id=ivBlurOverlay w=match_parent h=match_parent
+        <FrameLayout> id=askAILimitExtend w=match_parent h=wrap_content tag='marginHorizontal:_10sdp;marginTop:_10sdp'
+          <include> id= w= h=
+
+================================================================================
+FILE: layout_notch_big_base_ball.xml
+JAVA/KOTLIN REFS: None found
+--------------------------------------------------------------------------------
+Root: <com.dynamicisland.notchscreenview.utils.FlexibleRelativeLayout>
+  android = http://schemas.android.com/apk/res/android
+  app = http://schemas.android.com/apk/res-auto
+  id = @+id/layoutBaseballScore
+  tag = default;marginTop:_2sdp
+  visibility = gone
+  layout_width = match_parent
+  layout_height = wrap_content
+  layout_marginTop = @dimen/_2sdp
+  view_type = 4
+  <MotionLayout> id=baseballMotionLayout w=match_parent h=@dimen/_190sdp tag='height:_190sdp'
+    <CustomRadiusCardView> id=bgBaseballScoreNotch w=match_parent h=match_parent bg=@drawable/bg_black_notch_notification
+      <LinearLayout> id=visibleBaseballLayout w=match_parent h=match_parent
+        <ViewPager2> id=baseballScoreViewPager w=match_parent h=match_parent
+
+================================================================================
+FILE: layout_notch_big_basket_ball.xml
+JAVA/KOTLIN REFS: None found
+--------------------------------------------------------------------------------
+Root: <com.dynamicisland.notchscreenview.utils.FlexibleRelativeLayout>
+  android = http://schemas.android.com/apk/res/android
+  app = http://schemas.android.com/apk/res-auto
+  id = @+id/layoutBasketballScore
+  tag = default;marginTop:_2sdp
+  visibility = gone
+  layout_width = match_parent
+  layout_height = wrap_content
+  layout_marginTop = @dimen/_2sdp
+  view_type = 4
+  <MotionLayout> id=basketballMotionLayout w=match_parent h=@dimen/_190sdp tag='height:_190sdp'
+    <CustomRadiusCardView> id=bgBasketballScoreNotch w=match_parent h=match_parent bg=@drawable/bg_black_notch_notification tag='backgroundCorner:_26sdp'
+      <LinearLayout> id=visibleBasketballLayout w=match_parent h=match_parent
+        <ViewPager2> id=basketballScoreViewPager w=match_parent h=match_parent
+
+================================================================================
+FILE: layout_notch_big_blink_it_delivery.xml
+JAVA/KOTLIN REFS: None found
+--------------------------------------------------------------------------------
+Root: <com.dynamicisland.notchscreenview.utils.FlexibleRelativeLayout>
+  android = http://schemas.android.com/apk/res/android
+  app = http://schemas.android.com/apk/res-auto
+  id = @+id/layoutBlinkItDelivery
+  tag = default;marginTop:_2sdp
+  visibility = gone
+  layout_width = match_parent
+  layout_height = wrap_content
+  layout_marginTop = @dimen/_2sdp
+  view_type = 4
+  <MotionLayout> id=blinkItDeliveryMotionLayout w=match_parent h=@dimen/_210sdp tag='height:_210sdp'
+    <CustomRadiusCardView> id=bgBlinkItDelivery w=match_parent h=match_parent bg=@drawable/bg_black_notch_notification
+      <RelativeLayout> id=visibleBlinkItDelivery w=match_parent h=match_parent grav=center
+        <LinearLayout> id= w=match_parent h=match_parent tag='marginHorizontal:_20sdp'
+          <LinearLayout> id= w=match_parent h=wrap_content grav=center_vertical tag='marginTop:_20sdp'
+            <CardView> id= w=wrap_content h=wrap_content tag='corner:_15sdp'
+              <ImageView> id=imgLogoDeliveryApp w=@dimen/_40sdp h=@dimen/_40sdp tag='width:_40sdp;height:_40sdp'
+            <LinearLayout> id= w=match_parent h=wrap_content tag='marginStart:_10sdp'
+              <TextView> id=txtBlinkItSubTitle w=match_parent h=wrap_content tsize=@dimen/_11sdp tcol=@color/white_65 tag='textSize:_11sdp'
+              <TextView> id=txtBlinkItTitle w=match_parent h=wrap_content tsize=@dimen/_13sdp tcol=@color/white tag='textSize:_13sdp;marginTop:_2sdp'
+          <ProgressBar> id=blinkItProgress w=match_parent h=@dimen/_12sdp tag='height:_12sdp;marginTop:_7sdp;marginBottom:_10sdp;marginHorizontal:_3sdp'
+          <CardView> id= w=match_parent h=match_parent tag='marginBottom:_18sdp;corner:_20sdp'
+            <ImageView> id=imgBlinkItExtra w=match_parent h=match_parent
+        <LinearLayout> id=linCloseBlinkItBig w=wrap_content h=wrap_content grav=center
+          <ImageView> id=imgCloseBlinItDelivery w=@dimen/_30sdp h=@dimen/_30sdp pad=@dimen/_4sdp src=@drawable/ic_close tag='width:_30sdp;height:_30sdp;marginHorizontal:_10sdp;marginTop:_4sdp;padding:_4sdp;marginBottom:_3sdp'
+
+================================================================================
+FILE: layout_notch_big_bluetooth.xml
+JAVA/KOTLIN REFS: None found
+--------------------------------------------------------------------------------
+Root: <com.dynamicisland.notchscreenview.utils.FlexibleRelativeLayout>
+  android = http://schemas.android.com/apk/res/android
+  app = http://schemas.android.com/apk/res-auto
+  id = @+id/layoutBluetooth
+  tag = default;marginTop:_2sdp
+  focusable = true
+  visibility = gone
+  clickable = true
+  layout_width = match_parent
+  layout_height = wrap_content
+  layout_marginTop = @dimen/_2sdp
+  view_type = 4
+  <MotionLayout> id=bluetoothMotionLayout w=match_parent h=@dimen/_70sdp tag='height:_70sdp'
+    <ConstraintLayout> id=bgBluetoothNotch w=match_parent h=match_parent bg=@drawable/bg_bluetoothlayout tag='styledBackgroundCorner:[_90sdp,_15sdp]'
+      <CardView> id= w=match_parent h=match_parent bg=@android:color/transparent tag='corner:_90sdp'
+        <ConstraintLayout> id=visibleBluetoothLayout w=match_parent h=match_parent
+          <View> id=viewImgBluetooth w=@dimen/_40sdp h=@dimen/_40sdp tag='width:_40sdp;height:_40sdp;marginStart:_10sdp;marginTop:_15sdp'
+          <LinearLayout> id= w=0dp h=wrap_content tag='marginStart:_10sdp;marginEnd:_7sdp'
+            <TextView> id=txtSubClassBluetooth w=match_parent h=wrap_content tsize=@dimen/_10sdp tcol=#a4a4a9 tag='textSize:_10sdp'
+            <TextView> id=txtBluetoothname w=match_parent h=wrap_content tsize=@dimen/_15sdp tcol=@color/white tag='textSize:_15sdp'
+          <TextView> id=txtBluetoothbettary w=@dimen/_45sdp h=@dimen/_45sdp grav=center tsize=@dimen/_12sdp tcol=@color/white tag='width:_45sdp;height:_45sdp;marginEnd:_13sdp;textSize:_12sdp'
+    <RelativeLayout> id=layoutProgressbar w=@dimen/_20sdp h=@dimen/_20sdp grav=center_vertical tag='width:_20sdp;height:_20sdp;marginStart:_1sdp'
+      <CircularProgressBar> id=bigbettaryProgessbar w=match_parent h=match_parent
+    <ConstraintLayout> id=imgBluetoothLayout w=@dimen/_16sdp h=@dimen/_16sdp tag='width:_16sdp;height:_16sdp'
+      <ImageView> id=bigImgBluetooth w=match_parent h=match_parent src=@drawable/ic_earphone
+      <ImageView> id=iconeBluetooth w=@dimen/_10sdp h=@dimen/_10sdp src=@drawable/ic_imgbluetooth tag='width:_10sdp;height:_10sdp'
+
+================================================================================
+FILE: layout_notch_big_charging.xml
+JAVA/KOTLIN REFS: None found
+--------------------------------------------------------------------------------
+Root: <RelativeLayout>
+  android = http://schemas.android.com/apk/res/android
+  app = http://schemas.android.com/apk/res-auto
+  padding = 2dp
+  layout_width = wrap_content
+  layout_height = wrap_content
+  layout_margin = 0dp
+  <FlexibleRelativeLayout> id=layoutCharging w=match_parent h=wrap_content
+    <MotionLayout> id=chargingMotionLayout w=match_parent h=wrap_content tag='default;marginTop:_2sdp'
+      <RelativeLayout> id=bgChargingNotch w=match_parent h=@dimen/_30sdp bg=@drawable/bg_bluetoothlayout tag='height:_30sdp;styledBackgroundCorner:[_90sdp,_15sdp]'
+        <RelativeLayout> id=visibleChargingLayout w=match_parent h=match_parent
+          <MyLanguageTextView> id=txtCharging w=wrap_content h=wrap_content tsize=@dimen/_12sdp tcol=@color/white tag='default;marginStart:_15sdp;textSize:_12sdp'
+          <TextView> id=txtChargingPercentage w=wrap_content h=wrap_content tsize=@dimen/_11sdp tcol=@color/green tag='default;textSize:_11sdp'
+          <LinearLayout> id=percentageLay w=wrap_content h=wrap_content grav=center tag='marginStart:_8sdp;marginEnd:_8sdp'
+            <LinearLayout> id=batteryPercentageLayout w=wrap_content h=wrap_content
+              <RoundCornerProgressBar> id=batterProgrssBar w=@dimen/_22sdp h=@dimen/_11sdp grav=center tag='default;width:_22sdp;height:_11sdp;rcRadius:_4sdp'
+              <View> id=viewBattery w=@dimen/_1sdp h=@dimen/_4sdp bg=@drawable/bg_rounded_gray tag='default;width:_1sdp;height:_4sdp'
+            <ImageView> id=imgDisconnected w=@dimen/_25sdp h=@dimen/_25sdp src=@drawable/iv_charging_disconnect_alert tag='default;width:_25sdp;height:_25sdp'
+      <View> id=viewChargingExtra w=match_parent h=@dimen/_30sdp tag='height:_30sdp'
+
+================================================================================
+FILE: layout_notch_big_download.xml
+JAVA/KOTLIN REFS: None found
+--------------------------------------------------------------------------------
+Root: <com.dynamicisland.notchscreenview.utils.FlexibleRelativeLayout>
+  android = http://schemas.android.com/apk/res/android
+  app = http://schemas.android.com/apk/res-auto
+  id = @+id/layoutDownloadUpload
+  tag = default;marginTop:_2sdp
+  visibility = gone
+  layout_width = match_parent
+  layout_height = wrap_content
+  layout_marginTop = @dimen/_2sdp
+  view_type = 4
+  <MotionLayout> id=downloadMotionLayout w=match_parent h=@dimen/_70sdp tag='height:_70sdp'
+    <RelativeLayout> id=bgDownloadUploadNotch w=match_parent h=match_parent bg=@drawable/bg_bluetoothlayout tag='paddingHorizontal:_10sdp;styledBackgroundCorner:[_90sdp,_15sdp]'
+      <RelativeLayout> id=visibleDownloadLayout w=match_parent h=match_parent
+        <CardView> id=card_img_big w=@dimen/_40sdp h=@dimen/_40sdp tag='width:_40sdp;height:_40sdp;marginStart:_7sdp;corner:_20sdp'
+          <ImageView> id=imgAppIconBig w=@dimen/_45sdp h=@dimen/_45sdp tag='width:_45sdp;height:_45sdp'
+        <LinearLayout> id= w=match_parent h=wrap_content tag='marginStart:_7sdp'
+          <TextView> id=tvDownloadUploadTitle w=match_parent h=wrap_content tsize=@dimen/_12sdp tcol=@color/white tag='textSize:_12sdp'
+          <TextView> id=tvDownloadUploadSubtitle w=wrap_content h=wrap_content tsize=@dimen/_10sdp tcol=#a6ffffff tag='textSize:_10sdp'
+          <TextView> id=btnSensitiveDownload w=wrap_content h=wrap_content grav=center tsize=@dimen/_10sdp tcol=@color/white bg=@drawable/bg_gray_notif tag='textSize:_10sdp;paddingHorizontal:_10sdp;paddingVertical:_5sdp;marginTop:_5sdp'
+        <ConstraintLayout> id=layoutButtons w=wrap_content h=wrap_content tag='marginStart:_5sdp;marginEnd:_7sdp'
+          <TextView> id=btnOpenApp w=wrap_content h=wrap_content tsize=@dimen/_11sdp tcol=@color/white bg=@drawable/bg_gray_notif tag='textSize:_11sdp;paddingHorizontal:_15sdp;paddingVertical:_7sdp'
+          <CircularProgressView> id=progressView_big w=@dimen/_40sdp h=@dimen/_40sdp tag='width:_40sdp;height:_40sdp;margin:_5sdp'
+          <RelativeLayout> id= w=wrap_content h=wrap_content
+            <RelativeLayout> id=btn_cancel_playStore w=@dimen/_40sdp h=@dimen/_40sdp tag='width:_40sdp;height:_40sdp;margin:_5sdp'
+              <ImageView> id= w=@dimen/_15sdp h=@dimen/_15sdp src=@drawable/img_cancel_playstore tag='width:_15sdp;height:_15sdp'
+            <ImageView> id=btn_cancel_download w=@dimen/_38sdp h=@dimen/_38sdp src=@drawable/stop_btn tag='width:_38sdp;height:_38sdp;margin:_5sdp'
+            <ImageView> id=btn_pause_download w=@dimen/_40sdp h=@dimen/_40sdp src=@drawable/sw_pause_icon tag='width:_40sdp;height:_40sdp;margin:_5sdp'
+            <ImageView> id=btn_resume_download w=@dimen/_40sdp h=@dimen/_40sdp src=@drawable/sw_start_icon tag='width:_40sdp;height:_40sdp;margin:_5sdp'
+
+================================================================================
+FILE: layout_notch_big_expanded.xml
+JAVA/KOTLIN REFS: None found
+--------------------------------------------------------------------------------
+Root: <com.dynamicisland.notchscreenview.utils.FlexibleRelativeLayout>
+  android = http://schemas.android.com/apk/res/android
+  app = http://schemas.android.com/apk/res-auto
+  id = @+id/layoutExpanded
+  tag = default;marginTop:_2sdp
+  visibility = gone
+  layout_width = match_parent
+  layout_height = wrap_content
+  layout_marginTop = @dimen/_2sdp
+  layoutDirection = locale
+  view_type = 4
+  <MotionLayout> id=expandMotionLayout w=match_parent h=@dimen/_230sdp
+    <CustomRadiusCardView> id=bgExpandedNotch w=match_parent h=match_parent bg=@drawable/bg_black_notch_notification
+  <RelativeLayout> id=visibleExpandView w=match_parent h=wrap_content tag='marginTop:_5sdp'
+    <ConstraintLayout> id=expandview1 w=match_parent h=wrap_content
+      <View> id=quickTopLeftSpace w=@dimen/_10sdp h=1dp tag='width:_10sdp'
+      <RelativeLayout> id= w=0dp h=wrap_content tag='marginHorizontal:_10sdp'
+        <ElasticImageView> id=buttonLockQuick w=@dimen/_30sdp h=@dimen/_30sdp pad=@dimen/_8sdp src=@drawable/ic_lock tag='width:_30sdp;height:_30sdp;padding:_8sdp;marginStart:_5sdp'
+        <ImageView> id=buttonStandByQuick w=@dimen/_30sdp h=@dimen/_30sdp pad=@dimen/_8sdp src=@drawable/ic_stand_by_click tag='width:_30sdp;height:_30sdp;padding:_8sdp;marginStart:_5sdp'
+        <ElasticImageView> id=buttonSettingQuick w=@dimen/_30sdp h=@dimen/_30sdp pad=@dimen/_8sdp src=@drawable/ic_settings tag='width:_30sdp;height:_30sdp;padding:_8sdp'
+        <ElasticImageView> id=buttonScreenshot w=@dimen/_30sdp h=@dimen/_30sdp pad=@dimen/_6sdp src=@drawable/ic_ss tag='width:_30sdp;height:_30sdp;padding:_6sdp'
+        <ImageView> id=edt_controls w=@dimen/_30sdp h=@dimen/_30sdp pad=@dimen/_8sdp src=@drawable/ic_edit_tools tag='width:_30sdp;height:_30sdp;padding:_8sdp'
+        <LinearLayout> id= w=wrap_content h=wrap_content grav=center
+          <RelativeLayout> id=relSmallInnerNotifLayout w=wrap_content h=@dimen/_26sdp tag='marginHorizontal:_1sdp;height:_26sdp'
+            <RelativeLayout> id=bgSmallNotifLayout w=wrap_content h=match_parent bg=@drawable/bg_gray_notif tag='margin:_1sdp'
+              <CircleImageView> id=imglInnerNotifCollapsIcon w=@dimen/_18sdp h=@dimen/_18sdp tag='width:_18sdp;height:_18sdp;marginStart:_4sdp'
+              <TextView> id=txtlInnerNumberNotifCollaps w=@dimen/_18sdp h=@dimen/_18sdp grav=center pad=@dimen/_1sdp tsize=@dimen/_9sdp tcol=@color/white bg=@drawable/bg_oval tag='width:_18sdp;height:_18sdp;marginStart:_3sdp;marginEnd:_4sdp;padding:_1sdp;textSize:_9sdp'
+      <View> id=quickTopEndSpace w=@dimen/_10sdp h=1dp tag='width:_10sdp'
+    <RelativeLayout> id=expandview2 w=match_parent h=wrap_content tag='marginTop:_3sdp'
+      <RecyclerView> id=recyclerShortcutTool w=match_parent h=wrap_content tag='marginHorizontal:_11sdp'
+      <View> id=rvShortcutToolPlaceHolder w=match_parent h=@dimen/_20sdp
+    <RecyclerView> id=rvQuickApps w=match_parent h=wrap_content tag='marginHorizontal:_11sdp;marginTop:_3sdp'
+    <RecyclerView> id=rvContacts w=match_parent h=wrap_content tag='marginHorizontal:_11sdp;marginTop:_3sdp'
+    <ConstraintLayout> id=clVolume w=match_parent h=wrap_content tag='marginHorizontal:_16sdp'
+      <RelativeLayout> id=relQuickVolumeProgress w=0dp h=@dimen/_30sdp grav=center_vertical tag='height:_30sdp;marginTop:_8sdp'
+        <ImageView> id=btnVolumeDown w=@dimen/_30sdp h=match_parent pad=@dimen/_5sdp src=@drawable/ic_volumedown tag='width:_30sdp;padding:_5sdp'
+        <ImageView> id=btnVolumeUp w=@dimen/_30sdp h=match_parent pad=@dimen/_5sdp src=@drawable/ic_volumeplus tag='width:_30sdp;padding:_5sdp'
+        <ProgressBar> id=volume_progress_bar w=match_parent h=match_parent
+      <LinearLayout> id=layQuickCallHistory w=wrap_content h=@dimen/_30sdp grav=center bg=@drawable/bg_30_rounded_dark tag='height:_30sdp;marginStart:_5sdp;backgroundCorner:_90sdp;paddingHorizontal:_8sdp;marginTop:_8sdp'
+        <ImageView> id= w=@dimen/_15sdp h=@dimen/_15sdp src=@drawable/call_green_quick tag='width:_15sdp;height:_15sdp'
+        <TextView> id=txtCallHistoryQuick w=wrap_content h=wrap_content tsize=@dimen/_10sdp tcol=@color/white tag='marginStart:_5sdp;marginEnd:_5sdp;textSize:_10sdp'
+      <LinearLayout> id=llQuickAskAI w=wrap_content h=@dimen/_30sdp grav=center bg=@drawable/bg_30_rounded_dark tag='height:_30sdp;marginStart:_5sdp;backgroundCorner:_90sdp;paddingHorizontal:_8sdp;marginTop:_8sdp'
+        <ImageView> id= w=@dimen/_15sdp h=@dimen/_15sdp src=@drawable/ic_ask_ai tag='width:_15sdp;height:_15sdp'
+        <TextView> id=tvAskAI w=wrap_content h=wrap_content tsize=@dimen/_10sdp tcol=@color/white tag='marginStart:_5sdp;marginEnd:_5sdp;textSize:_10sdp'
+    <ConstraintLayout> id=clBrightness w=match_parent h=@dimen/_30sdp tag='height:_30sdp;marginHorizontal:_18sdp;marginTop:_8sdp'
+      <RelativeLayout> id=relQuickBrightnessProgress w=0dp h=match_parent grav=center_vertical
+        <ImageView> id=btnBrightnessDown w=@dimen/_30sdp h=match_parent pad=@dimen/_5sdp src=@drawable/ic_brightness_down tag='width:_30sdp;padding:_5sdp'
+        <ImageView> id=btnBrightnessUp w=@dimen/_30sdp h=match_parent pad=@dimen/_5sdp src=@drawable/ic_brightness_up tag='width:_30sdp;padding:_5sdp'
+        <ProgressBar> id=brightness_seekbar w=match_parent h=match_parent
+
+================================================================================
+FILE: layout_notch_big_expiry.xml
+JAVA/KOTLIN REFS: None found
+--------------------------------------------------------------------------------
+Root: <com.dynamicisland.notchscreenview.utils.FlexibleRelativeLayout>
+  android = http://schemas.android.com/apk/res/android
+  app = http://schemas.android.com/apk/res-auto
+  id = @+id/layoutExpiry
+  tag = default;marginTop:_2sdp
+  visibility = gone
+  layout_width = match_parent
+  layout_height = wrap_content
+  layout_marginTop = @dimen/_2sdp
+  view_type = 4
+  <MotionLayout> id=expryMotionLayout w=match_parent h=@dimen/_160sdp tag='height:_160sdp'
+    <CustomRadiusCardView> id=bgExpryLayout w=match_parent h=match_parent bg=@drawable/expiry_bg
+      <RelativeLayout> id=visibleExpryLayout w=match_parent h=match_parent
+        <RelativeLayout> id=layoutInnerExpiryOld w=match_parent h=match_parent
+          <LinearLayout> id= w=match_parent h=match_parent
+            <ConstraintLayout> id= w=match_parent h=0dp grav=center
+              <ImageView> id= w=@dimen/_60sdp h=@dimen/_60sdp src=@drawable/lock_icon_expiry_notch tag='width:_60sdp;height:_60sdp;marginBottom:_minus12sdp'
+              <MyLanguageTextView> id=txtExpiryLayTitle w=match_parent h=wrap_content grav=start tsize=@dimen/_19sdp tcol=#1e1e1e tag='marginStart:_15sdp;marginEnd:_95sdp;textSize:_19sdp'
+              <MyLanguageTextView> id=txtExpiryLayDescription w=match_parent h=wrap_content grav=start tsize=@dimen/_10sdp tcol=@color/black_50 tag='marginStart:_15sdp;marginTop:_2sdp;marginEnd:_100sdp;marginBottom:_10sdp;textSize:_10sdp'
+              <LottieAnimationView> id=lottieTrialExpire w=@dimen/_100sdp h=wrap_content tag='width:_100sdp;marginEnd:_8sdp;marginTop:_5sdp'
+            <LinearLayout> id= w=match_parent h=wrap_content
+              <LinearLayout> id=layTrialExpireWatchAd w=0dp h=wrap_content grav=center bg=@color/black
+                <ImageView> id= w=@dimen/_15sdp h=@dimen/_15sdp src=@drawable/ad_icon_play tag='width:_15sdp;height:_15sdp'
+                <MyLanguageTextView> id= w=wrap_content h=wrap_content grav=center tsize=@dimen/_12sdp tcol=@color/white tag='paddingVertical:_12sdp;textSize:_12sdp;marginStart:_3sdp'
+              <LinearLayout> id=layUnlockButton w=0dp h=wrap_content grav=center bg=@drawable/shadow_blue_pink
+                <MyLanguageTextView> id= w=wrap_content h=wrap_content grav=center tsize=@dimen/_12sdp tcol=@color/white tag='paddingVertical:_12sdp;textSize:_12sdp'
+                <ImageView> id= w=@dimen/_15sdp h=@dimen/_15sdp src=@drawable/i_crown_white tag='width:_15sdp;height:_15sdp;marginStart:_3sdp'
+          <LinearLayout> id=imgCloseExpiry w=wrap_content h=wrap_content grav=center
+            <ImageView> id= w=@dimen/_30sdp h=@dimen/_30sdp pad=@dimen/_9sdp src=@drawable/close_ic tag='width:_30sdp;height:_30sdp;marginEnd:_6sdp;padding:_9sdp'
+        <RelativeLayout> id=layoutInnerExpiryNew70Percent w=match_parent h=match_parent
+          <LottieAnimationView> id=lottieExpireNew70Per w=match_parent h=match_parent
+          <LinearLayout> id=layExpiryGetPremiumAt70Per w=match_parent h=wrap_content grav=center bg=@drawable/shadow_blue_pink_dark
+            <MyLanguageTextView> id= w=wrap_content h=wrap_content grav=center tsize=@dimen/_12sdp tcol=@color/white tag='paddingVertical:_12sdp;textSize:_12sdp'
+            <ImageView> id= w=@dimen/_15sdp h=@dimen/_15sdp src=@drawable/i_crown_white tag='width:_15sdp;height:_15sdp;marginStart:_3sdp'
+          <LinearLayout> id=imgCloseNewExpiry w=wrap_content h=wrap_content grav=center
+            <ImageView> id= w=@dimen/_30sdp h=@dimen/_30sdp pad=@dimen/_9sdp src=@drawable/close_ic tag='width:_30sdp;height:_30sdp;marginEnd:_6sdp;padding:_9sdp'
+
+================================================================================
+FILE: layout_notch_big_facelock.xml
+JAVA/KOTLIN REFS: None found
+--------------------------------------------------------------------------------
+Root: <com.dynamicisland.notchscreenview.utils.FlexibleRelativeLayout>
+  android = http://schemas.android.com/apk/res/android
+  app = http://schemas.android.com/apk/res-auto
+  id = @+id/layoutFaceUnlock
+  tag = default;marginTop:_2sdp
+  focusable = true
+  visibility = gone
+  layout_width = match_parent
+  layout_height = wrap_content
+  layout_marginTop = @dimen/_2sdp
+  view_type = 4
+  <MotionLayout> id=faceUnlockMotionLayout w=match_parent h=@dimen/_110sdp tag='height:_110sdp'
+    <CustomRadiusCardView> id=bgFaceUnlock w=match_parent h=match_parent bg=@drawable/bg_black_notch_notification
+      <RelativeLayout> id=visibleFaceUnlockLayout w=match_parent h=match_parent
+        <ConstraintLayout> id=faceLottieLayoutStyle1 w=match_parent h=wrap_content
+          <LottieAnimationView> id=lottieFaceUnlockStyle1 w=@dimen/_90sdp h=@dimen/_90sdp tag='margin:_5sdp;width:_90sdp;height:_90sdp'
+        <ConstraintLayout> id=faceLottieLayoutStyle2 w=match_parent h=wrap_content
+          <ImageView> id= w=@dimen/_20sdp h=@dimen/_20sdp src=@drawable/i_face tag='width:_20sdp;height:_20sdp;marginStart:_5sdp'
+          <LottieAnimationView> id=lottieFaceUnlockStyle2 w=@dimen/_25sdp h=@dimen/_25sdp tag='width:_25sdp;height:_25sdp;marginEnd:_5sdp'
+
+================================================================================
+FILE: layout_notch_big_feature_highlight.xml
+JAVA/KOTLIN REFS: None found
+--------------------------------------------------------------------------------
+Root: <com.dynamicisland.notchscreenview.utils.FlexibleRelativeLayout>
+  android = http://schemas.android.com/apk/res/android
+  app = http://schemas.android.com/apk/res-auto
+  id = @+id/layoutFeatureHighlights
+  tag = default;marginTop:_2sdp
+  focusable = true
+  visibility = gone
+  clickable = true
+  layout_width = match_parent
+  layout_height = wrap_content
+  layout_marginTop = @dimen/_2sdp
+  view_type = 4
+  <MotionLayout> id=featureHighlightsMotionLayout w=match_parent h=@dimen/_156sdp tag='height:_156sdp'
+    <CustomRadiusCardView> id=bgFeatureHighlightsLayout w=match_parent h=match_parent bg=@drawable/bg_feature_textcustomize_gradient
+      <RelativeLayout> id=visibleFeatureHighlightsLayout w=match_parent h=match_parent
+        <LottieAnimationView> id=lottieFeatureHighlights w=match_parent h=match_parent
+        <ConstraintLayout> id=layBottomBarOfFeature w=match_parent h=wrap_content bg=#414d83
+          <MyLanguageTextView> id=txtFeatureHighlightDesc w=0dp h=wrap_content tsize=@dimen/_11sdp tcol=@color/white tag='marginStart:_15sdp;paddingVertical:_12sdp;textSize:_11sdp'
+          <MyLanguageTextView> id=txtBtnExploreFeatureHighlight w=wrap_content h=wrap_content grav=center tsize=@dimen/_11sdp tcol=@color/white bg=@drawable/bg_corner_6 tag='marginStart:_5sdp;marginEnd:_15sdp;backgroundCorner:_6sdp;paddingHorizontal:_13sdp;paddingVertical:_7sdp;textSize:_11sdp'
+        <RelativeLayout> id=featureHLRateIsland w=match_parent h=@dimen/_56sdp bg=@color/white tag='height:_56sdp'
+          <MyLanguageTextView> id=txtRateFeatureDescription w=match_parent h=wrap_content tsize=@dimen/_11sdp tcol=@color/black tag='textSize:_11sdp;marginTop:_5sdp;marginHorizontal:_10sdp'
+          <ScaleRatingBar> id=ratingFeatureRate w=0dp h=wrap_content tag='marginStart:_20sdp;marginEnd:_15sdp;marginBottom:_5sdp;starSize:_25sdp;marginBottom:_5sdp'
+          <MyLanguageTextView> id=btnFeatureRateSubmit w=@dimen/_83sdp h=@dimen/_27sdp grav=center tsize=@dimen/_11sdp tcol=@color/white bg=@drawable/bg_corner_6 tag='width:_83sdp;height:_27sdp;marginEnd:_13sdp;marginBottom:_5sdp;textSize:_11sdp;backgroundCorner:_6sdp'
+        <ConstraintLayout> id=featureHLThankYouLayout w=match_parent h=match_parent bg=@drawable/feature_hl_rate_app_background
+          <LottieAnimationView> id=featureHLDoneLottie w=0dp h=0dp tag='marginTop:_10sdp'
+          <MyLanguageTextView> id=myLanguageTextView2 w=match_parent h=wrap_content tsize=@dimen/_16sdp tcol=#0060bc tag='marginBottom:_3sdp;textSize:_16sdp'
+          <RelativeLayout> id=relativeLayout2 w=match_parent h=@dimen/_56sdp bg=@color/white tag='height:_56sdp'
+            <MyLanguageTextView> id=myLanguageTextView w=match_parent h=wrap_content tsize=@dimen/_10sdp tcol=@color/black tag='marginTop:_5sdp;textSize:_10sdp'
+            <LinearLayout> id= w=match_parent h=wrap_content grav=center
+              <MyLanguageTextView> id=btnFeatureRateReport w=@dimen/_95sdp h=@dimen/_27sdp grav=center tsize=@dimen/_10sdp tcol=@color/white bg=@drawable/bg_corner_6 tag='width:_95sdp;height:_27sdp;marginEnd:_7sdp;textSize:_10sdp;backgroundCorner:_6sdp'
+              <MyLanguageTextView> id=btnFeatureRateLater w=@dimen/_95sdp h=@dimen/_27sdp grav=center tsize=@dimen/_10sdp tcol=@color/black bg=@drawable/bg_corner_6 tag='width:_95sdp;height:_27sdp;marginStart:_7sdp;textSize:_10sdp;backgroundCorner:_6sdp'
+        <LinearLayout> id=imgCloseFeatureHighlights w=wrap_content h=wrap_content grav=center
+          <ImageView> id= w=@dimen/_30sdp h=@dimen/_30sdp pad=@dimen/_2sdp src=@drawable/btn_close_rounded tag='width:_30sdp;height:_30sdp;marginEnd:_6sdp;padding:_8sdp'
+
+================================================================================
+FILE: layout_notch_big_flash.xml
+JAVA/KOTLIN REFS: None found
+--------------------------------------------------------------------------------
+Root: <com.dynamicisland.notchscreenview.utils.FlexibleRelativeLayout>
+  android = http://schemas.android.com/apk/res/android
+  app = http://schemas.android.com/apk/res-auto
+  id = @+id/layoutFlash_dnb
+  tag = default;marginTop:_2sdp
+  focusable = true
+  visibility = gone
+  layout_width = match_parent
+  layout_height = wrap_content
+  layout_marginTop = @dimen/_2sdp
+  view_type = 4
+  <MotionLayout> id=flashMotionLayout w=match_parent h=@dimen/_175sdp tag='height:_175sdp'
+    <CustomRadiusCardView> id=bgFlashLight w=match_parent h=match_parent bg=@drawable/bg_black_notch_notification
+      <RelativeLayout> id=visibleFlashLayout_dnb w=wrap_content h=match_parent
+        <LinearLayout> id= w=@dimen/_125sdp h=wrap_content tag='width:_125sdp;paddingBottom:_8sdp'
+          <ImageView> id=iv_flash_shadow w=@dimen/_90sdp h=@dimen/_130sdp src=@drawable/ic_flash_shadow tag='width:_90sdp;height:_130sdp;marginHorizontal:_16sdp;marginBottom:_minus8sdp'
+          <ImageView> id=iv_torch w=@dimen/_45sdp h=@dimen/_45sdp src=@drawable/ic_big_flash tag='width:_45sdp;height:_45sdp'
+
+================================================================================
+FILE: layout_notch_big_foot_ball.xml
+JAVA/KOTLIN REFS: None found
+--------------------------------------------------------------------------------
+Root: <com.dynamicisland.notchscreenview.utils.FlexibleRelativeLayout>
+  android = http://schemas.android.com/apk/res/android
+  app = http://schemas.android.com/apk/res-auto
+  id = @+id/layoutFootballScore
+  tag = default;marginTop:_2sdp
+  visibility = gone
+  layout_width = match_parent
+  layout_height = wrap_content
+  layout_marginTop = @dimen/_2sdp
+  view_type = 4
+  <MotionLayout> id=footballMotionLayout w=match_parent h=@dimen/_200sdp tag='height:_200sdp'
+    <CustomRadiusCardView> id=bgFootballScoreNotch w=match_parent h=match_parent bg=@drawable/bg_black_notch_notification
+      <LinearLayout> id=visibleFootballLayout w=match_parent h=match_parent
+        <ViewPager2> id=footballViewPager w=match_parent h=match_parent
+
+================================================================================
+FILE: layout_notch_big_hockey.xml
+JAVA/KOTLIN REFS: None found
+--------------------------------------------------------------------------------
+Root: <com.dynamicisland.notchscreenview.utils.FlexibleRelativeLayout>
+  android = http://schemas.android.com/apk/res/android
+  app = http://schemas.android.com/apk/res-auto
+  id = @+id/layoutHockeyScore
+  tag = default;marginTop:_2sdp
+  visibility = gone
+  layout_width = match_parent
+  layout_height = wrap_content
+  layout_marginTop = @dimen/_2sdp
+  <MotionLayout> id=hockeyMotionLayout w=match_parent h=@dimen/_200sdp tag='height:_200sdp'
+    <CustomRadiusCardView> id=bgHockeyScoreNotch w=match_parent h=match_parent bg=@drawable/bg_black_notch_notification
+      <LinearLayout> id=visibleHockeyLayout w=match_parent h=match_parent
+        <ViewPager2> id=hockeyViewPager w=match_parent h=match_parent
+
+================================================================================
+FILE: layout_notch_big_incoming_other_call.xml
+JAVA/KOTLIN REFS: None found
+--------------------------------------------------------------------------------
+Root: <com.dynamicisland.notchscreenview.utils.FlexibleRelativeLayout>
+  android = http://schemas.android.com/apk/res/android
+  app = http://schemas.android.com/apk/res-auto
+  id = @+id/layoutBigIncomingOtherCall
+  tag = default;marginTop:_2sdp
+  visibility = gone
+  layout_width = match_parent
+  layout_height = wrap_content
+  layout_marginTop = @dimen/_2sdp
+  view_type = 4
+  <MotionLayout> id=incomingOtherCallMotionLayout w=match_parent h=@dimen/_61sdp tag='height:_61sdp'
+    <RelativeLayout> id=bgIncomingOtherCallLayout w=match_parent h=match_parent bg=@drawable/bg_bluetoothlayout tag='styledBackgroundCorner:[_90sdp,_15sdp]'
+      <CardView> id= w=match_parent h=match_parent bg=@android:color/transparent tag='corner:_90sdp'
+        <RelativeLayout> id=visibleIncomingOtherCallLayout w=match_parent h=match_parent
+          <CardView> id=cvContactOtherCallIcon w=@dimen/_40sdp h=@dimen/_40sdp pad=@dimen/_5sdp tag='width:_40sdp;height:_40sdp;marginStart:_10sdp;padding:_5sdp'
+            <ImageView> id=imgContactOtherCallIcon w=match_parent h=match_parent
+          <CircleImageView> id=ivOtherCallAppLogo w=@dimen/_18sdp h=@dimen/_18sdp src=@drawable/icon_user_profile_light tag='width:_18sdp;height:_18sdp;marginEnd:_minus2sdp;marginBottom:_minus2sdp'
+          <LinearLayout> id= w=match_parent h=wrap_content grav=center_vertical tag='marginStart:_8sdp'
+            <TextView> id=txtTextBigIncomingOtherCall w=match_parent h=wrap_content tsize=@dimen/_9sdp tcol=@color/white tag='textSize:_9sdp'
+            <TextView> id=txtTitleBigIncomingOtherCall w=match_parent h=wrap_content tsize=@dimen/_12sdp tcol=@color/white tag='textSize:_12sdp'
+          <LinearLayout> id=llCallOtherControl w=wrap_content h=match_parent
+            <LinearLayout> id=buttonCutOtherCall w=wrap_content h=wrap_content grav=center
+              <ImageView> id= w=@dimen/_43sdp h=@dimen/_52sdp pad=@dimen/_3sdp src=@drawable/icon_cut tag='width:_43sdp;height:_52sdp;marginStart:_2sdp;marginEnd:_2sdp;padding:_3sdp'
+            <LinearLayout> id=buttonReceiveOtherCall w=wrap_content h=wrap_content grav=center
+              <ImageView> id= w=@dimen/_43sdp h=@dimen/_52sdp pad=@dimen/_3sdp src=@drawable/icon_answer tag='width:_43sdp;height:_52sdp;marginStart:_2sdp;marginEnd:_6sdp;padding:_3sdp'
+
+================================================================================
+FILE: layout_notch_big_incoming_system_call.xml
+JAVA/KOTLIN REFS: None found
+--------------------------------------------------------------------------------
+Root: <com.dynamicisland.notchscreenview.utils.FlexibleRelativeLayout>
+  android = http://schemas.android.com/apk/res/android
+  app = http://schemas.android.com/apk/res-auto
+  id = @+id/layoutBigIncomingSystemCall
+  tag = default;marginTop:_2sdp
+  visibility = gone
+  layout_width = match_parent
+  layout_height = wrap_content
+  layout_marginTop = @dimen/_2sdp
+  view_type = 4
+  <MotionLayout> id=incomingSystemCallMotionLayout w=match_parent h=@dimen/_61sdp tag='height:_61sdp'
+    <RelativeLayout> id=bgIncomingSystemCallNotch w=match_parent h=match_parent bg=@drawable/bg_bluetoothlayout tag='styledBackgroundCorner:[_90sdp,_15sdp]'
+      <CardView> id= w=match_parent h=match_parent bg=@android:color/transparent tag='corner:_90sdp'
+        <RelativeLayout> id=visibleIncomingSystemCallLayout w=match_parent h=match_parent
+          <CircleImageView> id=imgBigIncomingSystemContactIcon w=@dimen/_52sdp h=@dimen/_52sdp pad=@dimen/_5sdp src=@drawable/icon_user_profile_light tag='width:_52sdp;height:_52sdp;marginStart:_7sdp;padding:_5sdp'
+          <LinearLayout> id= w=match_parent h=wrap_content grav=center_vertical tag='marginStart:_5sdp'
+            <TextView> id=txtTextBigIncomingSystemCall w=match_parent h=wrap_content tsize=@dimen/_9sdp tcol=@color/white tag='textSize:_9sdp'
+            <TextView> id=txtTitleBigIncomingSystemCall w=match_parent h=wrap_content tsize=@dimen/_12sdp tcol=@color/white tag='textSize:_12sdp'
+          <LinearLayout> id=llCallControl w=wrap_content h=match_parent
+            <LinearLayout> id=buttonCutCall w=wrap_content h=wrap_content grav=center
+              <ImageView> id= w=@dimen/_43sdp h=@dimen/_52sdp pad=@dimen/_3sdp src=@drawable/icon_cut tag='width:_43sdp;height:_52sdp;marginStart:_2sdp;marginEnd:_2sdp;padding:_3sdp'
+            <LinearLayout> id=buttonReceiveCall w=wrap_content h=wrap_content grav=center
+              <ImageView> id= w=@dimen/_43sdp h=@dimen/_52sdp pad=@dimen/_3sdp src=@drawable/icon_answer tag='width:_43sdp;height:_52sdp;marginStart:_2sdp;marginEnd:_6sdp;padding:_3sdp'
+
+================================================================================
+FILE: layout_notch_big_map.xml
+JAVA/KOTLIN REFS: None found
+--------------------------------------------------------------------------------
+Root: <com.dynamicisland.notchscreenview.utils.FlexibleRelativeLayout>
+  android = http://schemas.android.com/apk/res/android
+  app = http://schemas.android.com/apk/res-auto
+  id = @+id/layoutFindDirection
+  tag = default;marginTop:_2sdp
+  focusable = true
+  visibility = gone
+  clickable = true
+  layout_width = match_parent
+  layout_height = wrap_content
+  layout_marginTop = @dimen/_2sdp
+  view_type = 4
+  <MotionLayout> id=mapMotionLayout w=match_parent h=@dimen/_140sdp tag='height:_140sdp'
+    <CustomRadiusCardView> id=mapLayout w=match_parent h=match_parent bg=@drawable/bg_black_notch_notification tag='backgroundCorner:_30sdp'
+      <FrameLayout> id=customeMapFrameLayout w=match_parent h=match_parent tag='paddingHorizontal:_10sdp;paddingVertical:_15sdp'
+      <ConstraintLayout> id=visibleMapLayout w=match_parent h=match_parent
+        <View> id=viewImgDirection w=@dimen/_40sdp h=@dimen/_40sdp bg=@android:color/transparent tag='width:_40sdp;height:_40sdp;marginStart:_20sdp;marginTop:_20sdp'
+        <TextView> id=txtTittleMapNavi w=0dp h=wrap_content grav=start|center_vertical tsize=@dimen/_14sdp tcol=@color/white tag='marginStart:_10sdp;marginEnd:_40sdp;textSize:_14sdp'
+        <TextView> id=txtmin w=0dp h=wrap_content grav=start|center_vertical tsize=@dimen/_10sdp tcol=@color/white_50 tag='marginTop:_5sdp;textSize:_10sdp'
+        <TextView> id=txtnearroad w=0dp h=0dp grav=start tsize=@dimen/_8sdp tcol=@color/white_50 tag='textSize:_8sdp'
+        <TextView> id=txtkm w=0dp h=wrap_content grav=center tsize=@dimen/_12sdp tcol=@color/white tag='marginStart:_15sdp;marginTop:_3sdp;marginEnd:_5sdp;textSize:_12sdp'
+        <ConstraintLayout> id=layoutExitDirection w=wrap_content h=wrap_content bg=@drawable/bg_mapexitnavigation tag='marginStart:_10sdp;marginEnd:_20sdp;marginBottom:_10sdp;paddingVertical:_5sdp;paddingStart:_10sdp;paddingEnd:_6sdp;backgroundCorner:_15sdp'
+          <TextView> id=exitDirectionImg w=wrap_content h=wrap_content tsize=@dimen/_10sdp tcol=@color/white tag='marginEnd:_2sdp;textSize:_10sdp'
+          <ImageView> id=exitDirectionIcon w=@dimen/_15sdp h=@dimen/_17sdp src=@drawable/ic_map_exit tag='width:_15sdp;height:_17sdp'
+      <ConstraintLayout> id=layoutCloseDirection w=wrap_content h=wrap_content
+        <ConstraintLayout> id= w=wrap_content h=wrap_content bg=@drawable/bg_corner_5 tag='marginTop:_10sdp;marginEnd:_12sdp;backgroundCorner:_5sdp;marginStart:_10sdp;marginBottom:_10sdp'
+          <ImageView> id=imgCloseDirection w=@dimen/_25sdp h=@dimen/_25sdp pad=@dimen/_8sdp src=@drawable/ic_map_close tag='width:_25sdp;height:_25sdp;padding:_8sdp'
+    <ConstraintLayout> id=directionImgLayout w=@dimen/_20sdp h=@dimen/_20sdp tag='width:_20sdp;height:_20sdp'
+      <ConstraintLayout> id=mapDirectionLayout w=match_parent h=match_parent bg=@drawable/bg_corner_15 tag='backgroundCorner:_15sdp'
+        <ImageView> id=directionImg w=match_parent h=match_parent pad=@dimen/_2sdp src=@drawable/ic_right tag='padding:_2sdp'
+  <MotionLayout> id=destinationMapMotionLayout w=match_parent h=@dimen/_140sdp tag='height:_140sdp'
+    <CustomRadiusCardView> id=destinationLayout w=match_parent h=match_parent bg=@drawable/bg_black_notch_notification tag='backgroundCorner:_30sdp'
+      <RelativeLayout> id=visibleDesatinationMapLayout w=match_parent h=match_parent
+        <LottieAnimationView> id=destinationAnimation w=match_parent h=match_parent
+        <ConstraintLayout> id= w=match_parent h=match_parent
+          <ConstraintLayout> id=layoutCloseDestination w=wrap_content h=wrap_content bg=@drawable/bg_corner_5 tag='marginTop:_12sdp;marginEnd:_18sdp;backgroundCorner:_5sdp'
+            <ImageView> id= w=@dimen/_21sdp h=@dimen/_21sdp pad=@dimen/_7sdp src=@drawable/ic_map_close tag='width:_21sdp;height:_21sdp;padding:_7sdp'
+          <ConstraintLayout> id=mapLocationLayout w=@dimen/_40sdp h=@dimen/_40sdp bg=@drawable/bg_corner_15 tag='backgroundCorner:_15sdp;width:_40sdp;height:_40sdp;marginTop:_20sdp;marginStart:_20sdp'
+            <ImageView> id=destinationImg w=match_parent h=match_parent pad=@dimen/_3sdp src=@drawable/ic_location tag='padding:_3sdp'
+          <TextView> id=txtarrivedtitle w=0dp h=wrap_content grav=start|center_vertical tsize=@dimen/_16sdp tcol=@color/white tag='marginStart:_10sdp;marginStart:_10sdp;textSize:16sdp'
+          <TextView> id=txtfinaltitle w=0dp h=wrap_content grav=start|center_vertical tsize=@dimen/_10sdp tcol=@color/white_50 tag='marginTop:_1sdp;textSize:10sdp'
+          <ConstraintLayout> id= w=0dp h=0dp
+            <ConstraintLayout> id=destinationMinLayout w=0dp h=0dp
+              <ImageView> id=imgMinDestination w=@dimen/_15sdp h=@dimen/_15sdp pad=@dimen/_2sdp src=@drawable/ic_map_clock tag='width:_15sdp;height:_15sdp;padding:2sdp'
+              <TextView> id=finaltxtkm w=wrap_content h=wrap_content tsize=@dimen/_10sdp tcol=@color/system_grey tag='textSize:_10sdp'
+            <ConstraintLayout> id=destinationKmLayout w=0dp h=0dp
+              <ImageView> id=imgKmDestination w=@dimen/_15sdp h=@dimen/_15sdp pad=@dimen/_2sdp src=@drawable/ic_map_km tag='width:_15sdp;height:_15sdp;padding:2sdp'
+              <TextView> id=finaltxtroad w=wrap_content h=wrap_content tsize=@dimen/_10sdp tcol=@color/system_grey tag='textSize:_10sdp'
+            <ConstraintLayout> id= w=0dp h=0dp
+              <ImageView> id=imgTimeDestination w=@dimen/_15sdp h=@dimen/_15sdp pad=@dimen/_2sdp src=@drawable/ic_map_time tag='width:_15sdp;height:_15sdp;padding:2sdp'
+              <TextView> id=finaltxttime w=0dp h=wrap_content tsize=@dimen/_10sdp tcol=@color/system_grey tag='textSize:_10sdp'
+          <ConstraintLayout> id=destinationEndLayout w=0dp h=wrap_content tag='marginHorizontal:_15sdp;marginBottom_10sdp'
+            <ConstraintLayout> id=btnGotoMap w=0dp h=wrap_content bg=@drawable/bg_mapexitnavigation tag='backgroundCorner:_15sdp'
+              <ImageView> id=imgLocation w=@dimen/_20sdp h=@dimen/_20sdp pad=@dimen/_3sdp src=@drawable/ic_location tag='width:_20sdp;height:_20sdp;padding:_3sdp'
+              <TextView> id=txtGoToMaps w=wrap_content h=wrap_content tsize=@dimen/_11sdp tcol=@color/white tag='paddingVertical:_11sdp;textSize:_11sdp'
+            <ConstraintLayout> id=btnEndMap w=0dp h=wrap_content bg=@drawable/bg_corner_15 tag='backgroundCorner:_15sdp;marginStart:_3sdp'
+              <ImageView> id=imgEndLocation w=@dimen/_20sdp h=@dimen/_20sdp pad=@dimen/_5sdp src=@drawable/ic_map_end tag='width:_20sdp;height:_20sdp;padding:_5sdp'
+              <TextView> id=txtEndTrips w=wrap_content h=wrap_content tsize=@dimen/_11sdp tcol=@color/white tag='paddingVertical:_11sdp;textSize:_11sdp'
+
+================================================================================
+FILE: layout_notch_big_multi_notification.xml
+JAVA/KOTLIN REFS: None found
+--------------------------------------------------------------------------------
+Root: <com.dynamicisland.notchscreenview.utils.FlexibleRelativeLayout>
+  android = http://schemas.android.com/apk/res/android
+  app = http://schemas.android.com/apk/res-auto
+  id = @+id/layoutNotif
+  tag = default;marginTop:_2sdp
+  visibility = gone
+  layout_width = match_parent
+  layout_height = @dimen/_145sdp
+  layout_marginTop = @dimen/_2sdp
+  view_type = 4
+  <MotionLayout> id=layoutNotifMotionLayout w=match_parent h=match_parent tag='marginBottom:_30sdp'
+    <CustomRadiusCardView> id=notifSizeLayout w=match_parent h=match_parent bg=@color/black
+      <RelativeLayout> id=visibleMyMultiNotifLayout w=match_parent h=match_parent
+        <ViewPager2> id=viewPagerNotification w=match_parent h=match_parent
+        <ScrollingPagerIndicator> id=dotsIndicator w=wrap_content h=wrap_content tag='marginBottom:_4sdp'
+        <LinearLayout> id=multiNotifArrowLayout w=wrap_content h=wrap_content grav=center tag='marginEnd:_7sdp'
+          <LinearLayout> id=multiNotifPrevParent w=wrap_content h=wrap_content pad=@dimen/_5sdp tag='padding:_5sdp'
+            <LinearLayout> id=layPreviousMultiNotifArrow w=wrap_content h=wrap_content bg=@drawable/bg_corner_10
+              <ImageView> id=imgPreviousMultiNotif w=@dimen/_25sdp h=@dimen/_25sdp pad=@dimen/_6sdp src=@drawable/ic_multi_notif_prev_arrow tag='width:_25sdp;height:_25sdp;padding:_6sdp'
+          <LinearLayout> id=multiNotifNextParent w=wrap_content h=wrap_content pad=@dimen/_5sdp tag='padding:_5sdp'
+            <LinearLayout> id=layNextMultiNotifArrow w=wrap_content h=wrap_content bg=@drawable/bg_corner_10
+              <ImageView> id=imgNextMultiNotif w=@dimen/_25sdp h=@dimen/_25sdp pad=@dimen/_6sdp src=@drawable/ic_multi_notif_prev_arrow tag='width:_25sdp;height:_25sdp;padding:_6sdp'
+    <CardView> id=cardLeftBigIconParentMultiNotif w=@dimen/_20sdp h=@dimen/_20sdp tag='width:_20sdp;height:_20sdp;corner:_50sdp'
+      <ImageView> id=imgLeftBigIconMultiProfileNotif w=match_parent h=match_parent
+  <View> id=viewNotifExtra w=match_parent h=@dimen/_30sdp tag='height:_30sdp'
+
+================================================================================
+FILE: layout_notch_big_music.xml
+JAVA/KOTLIN REFS: None found
+--------------------------------------------------------------------------------
+Root: <com.dynamicisland.notchscreenview.utils.FlexibleRelativeLayout>
+  android = http://schemas.android.com/apk/res/android
+  app = http://schemas.android.com/apk/res-auto
+  id = @+id/layoutMusic
+  tag = default;marginTop:_2sdp
+  visibility = gone
+  layout_width = match_parent
+  layout_height = wrap_content
+  layout_marginTop = @dimen/_2sdp
+  view_type = 4
+  <MotionLayout> id=musicMotionLayout w=match_parent h=@dimen/_150sdp tag='height:_150sdp'
+    <CustomRadiusCardView> id=bgMusicNotch w=match_parent h=match_parent bg=@drawable/bg_black_notch_notification tag='backgroundCorner:_30sdp'
+      <RelativeLayout> id= w=match_parent h=match_parent
+        <ImageView> id=imgMusicBackThumb w=match_parent h=match_parent
+        <RelativeLayout> id=visibleImgMusicLayout w=match_parent h=match_parent
+          <ConstraintLayout> id= w=0dp h=0dp tag='marginHorizontal:_8sdp;marginTop:_14sdp'
+            <View> id=music_View w=@dimen/_50sdp h=@dimen/_50sdp tag='width:_50sdp;height:_50sdp;marginStart:_9sdp;marginTop:_3sdp'
+            <LinearLayout> id= w=0dp h=wrap_content tag='marginEnd:_57sdp;marginTop:_3sdp;marginStart_5sdp'
+              <TextView> id=txtTitleMusic w=match_parent h=wrap_content tsize=@dimen/_13sdp tcol=@color/white tag='textSize:_13sdp'
+              <TextView> id=txtTextMusic w=match_parent h=wrap_content tsize=@dimen/_10sdp tcol=@color/white tag='marginTop:_2sdp;textSize:_10sdp'
+            <ConstraintLayout> id=musicSeekBarLayout w=0dp h=wrap_content tag='marginTop:_10sdp;marginHorizontal:_5sdp'
+              <FrameLayout> id=parentTxtCurrentDuration w=wrap_content h=0dp tag='minWidth:_33sdp'
+                <TextView> id=txtCurrentDuration w=wrap_content h=wrap_content grav=center tsize=@dimen/_10sdp tcol=@color/white tag='textSize:_10sdp'
+              <AppCompatSeekBar> id=seekSongProgress w=0dp h=@dimen/_15sdp tag='paddingVertical:_5sdp;height:_15sdp'
+              <FrameLayout> id=parentTxtTotalDuration w=wrap_content h=0dp tag='minWidth:_33sdp'
+                <TextView> id=txtTotalDuration w=wrap_content h=wrap_content grav=center tsize=@dimen/_10sdp tcol=@color/white tag='textSize:_10sdp'
+            <ConstraintLayout> id= w=0dp h=0dp tag='marginTop:_7sdp;marginBottom:_10sdp;marginHorizontal:_17sdp'
+              <ImageView> id=imgSkipPrev10Sec w=0dp h=wrap_content pad=@dimen/_7sdp src=@drawable/ic_backword_10_seconds tag='padding:_7sdp'
+              <ImageView> id=imgPrevMusic w=0dp h=wrap_content src=@drawable/img_previous_music
+              <ImageView> id=imgPlayMusic w=0dp h=wrap_content src=@drawable/img_play_music
+              <ImageView> id=imgNextMusic w=0dp h=wrap_content src=@drawable/img_next_music
+              <ImageView> id=imgSkipNext10Sec w=0dp h=wrap_content pad=@dimen/_7sdp src=@drawable/ic_forward_10_sec tag='padding:_7sdp'
+          <LinearLayout> id=layoutRedirectMusicApp w=wrap_content h=wrap_content tag='paddingStart:_4sdp'
+            <ImageView> id=imgRedirectMusicApp w=@dimen/_30sdp h=@dimen/_30sdp pad=@dimen/_1sdp src=@drawable/ic_open_musicapp tag='width:_30sdp;height:_30sdp;marginTop:_8sdp;marginEnd:_8sdp;padding:_1sdp'
+          <LinearLayout> id=layoutHideMusicbar w=wrap_content h=wrap_content grav=center tag='paddingVertical:_5sdp;paddingHorizontal:_12sdp'
+            <TextView> id=txtHideMusicbar w=wrap_content h=wrap_content grav=center tsize=@dimen/_7sdp tcol=#79a8ff bg=@drawable/bg_corner_20 tag='marginVertical:_5sdp;paddingHorizontal:_8sdp;paddingVertical:_3sdp;textSize:_7sdp;backgroundCorner:_20sdp'
+    <CardView> id=cardLeftBigIconParentMusic w=@dimen/_20sdp h=@dimen/_20sdp tag='width:_20sdp;height:_20sdp;corner:_5sdp'
+      <ImageView> id=imgLeftBigIconMusic w=match_parent h=match_parent src=@drawable/i_music_default_icon
+    <RelativeLayout> id=lottieParentBigMusicView w=@dimen/_32sdp h=@dimen/_25sdp tag='width:_32sdp;height:_25sdp'
+      <LottieAnimationView> id=lottieBigMusic w=match_parent h=match_parent
+
+================================================================================
+FILE: layout_notch_big_ongoing_other_call.xml
+JAVA/KOTLIN REFS: None found
+--------------------------------------------------------------------------------
+Root: <com.dynamicisland.notchscreenview.utils.FlexibleRelativeLayout>
+  android = http://schemas.android.com/apk/res/android
+  app = http://schemas.android.com/apk/res-auto
+  orientation = vertical
+  id = @+id/layoutBigOngoingOtherCall
+  tag = default;marginTop:_2sdp
+  visibility = gone
+  layout_width = match_parent
+  layout_height = wrap_content
+  layout_marginTop = @dimen/_2sdp
+  layout_centerHorizontal = true
+  view_type = 4
+  <MotionLayout> id=ongoingOtherCallMotionLayout w=match_parent h=@dimen/_61sdp tag='height:_61sdp'
+    <RelativeLayout> id=bgOngoingOtherCallLayout w=match_parent h=match_parent bg=@drawable/bg_bluetoothlayout tag='paddingVertical:_5sdp;styledBackgroundCorner:[_90sdp,_15sdp]'
+      <CardView> id= w=match_parent h=match_parent bg=@android:color/transparent tag='corner:_90sdp'
+        <RelativeLayout> id=visibleOngoingOtherCallLayout w=match_parent h=match_parent
+          <FrameLayout> id=flImages w=@dimen/_52sdp h=@dimen/_52sdp
+            <CardView> id=cvOngoingContactOtherCallIcon w=@dimen/_40sdp h=@dimen/_40sdp tag='width:_40sdp;height:_40sdp'
+              <ImageView> id=imgOtherContactOngoingIcon w=match_parent h=match_parent
+            <CircleImageView> id=ivOtherOngoingCallAppLogo w=@dimen/_18sdp h=@dimen/_18sdp src=@drawable/icon_user_profile_light tag='width:_18sdp;height:_18sdp;layout_marginEnd:_2sdp;marginBottom:_2sdp'
+          <LinearLayout> id= w=match_parent h=wrap_content grav=center_vertical tag='marginStart:_5sdp'
+            <TextView> id=txtOtherCallBigDuration w=wrap_content h=wrap_content grav=center tsize=@dimen/_10sdp tcol=#37c058 tag='textSize:_10sdp'
+            <TextView> id=txtOtherCallNameOngoingEnd w=wrap_content h=wrap_content tsize=@dimen/_12sdp tcol=@color/white tag='textSize:_12sdp'
+          <LinearLayout> id=llOtherCallOngoingEndControl w=wrap_content h=wrap_content
+            <LinearLayout> id= w=wrap_content h=wrap_content grav=center
+              <ImageView> id= w=@dimen/_43sdp h=@dimen/_52sdp pad=@dimen/_3sdp src=@drawable/ic_speaker_off tag='width:_43sdp;height:_52sdp;marginStart:_2sdp;marginEnd:_2sdp;padding:_3sdp'
+            <LinearLayout> id=buttonOtherCallCutOngoing w=wrap_content h=wrap_content grav=center
+              <ImageView> id= w=@dimen/_43sdp h=@dimen/_52sdp pad=@dimen/_3sdp src=@drawable/icon_cut tag='width:_43sdp;height:_52sdp;marginStart:_2sdp;marginEnd:_6sdp;padding:_3sdp'
+
+================================================================================
+FILE: layout_notch_big_ongoing_system_call.xml
+JAVA/KOTLIN REFS: None found
+--------------------------------------------------------------------------------
+Root: <com.dynamicisland.notchscreenview.utils.FlexibleRelativeLayout>
+  android = http://schemas.android.com/apk/res/android
+  app = http://schemas.android.com/apk/res-auto
+  orientation = vertical
+  id = @+id/layoutBigOngoingSystemCall
+  tag = default;marginTop:_2sdp
+  visibility = gone
+  layout_width = match_parent
+  layout_height = wrap_content
+  layout_marginTop = @dimen/_2sdp
+  layout_centerHorizontal = true
+  view_type = 4
+  <MotionLayout> id=ongoingSystemCallMotionLayout w=match_parent h=@dimen/_61sdp tag='height:_61sdp'
+    <RelativeLayout> id=bgOngoingSystemCallLayout w=match_parent h=match_parent bg=@drawable/bg_bluetoothlayout tag='paddingVertical:_5sdp;styledBackgroundCorner:[_90sdp,_15sdp]'
+      <CardView> id= w=match_parent h=match_parent bg=@android:color/transparent tag='corner:_90sdp'
+        <RelativeLayout> id=visibleOngoingSystemCallLayout w=match_parent h=match_parent
+          <CircleImageView> id=imgContactOngoingIcon w=@dimen/_52sdp h=@dimen/_52sdp pad=@dimen/_5sdp src=@drawable/icon_user_profile_light tag='width:_52sdp;height:_52sdp;marginStart:_7sdp;padding:_5sdp'
+          <LinearLayout> id= w=match_parent h=wrap_content grav=center_vertical tag='marginStart:_5sdp'
+            <TextView> id=txtTelyCallBigDuration w=wrap_content h=wrap_content grav=center tsize=@dimen/_10sdp tcol=#37c058 tag='textSize:_10sdp'
+            <TextView> id=txtTelyCallNameOngoingEnd w=wrap_content h=wrap_content tsize=@dimen/_12sdp tcol=@color/white tag='textSize:_12sdp'
+          <LinearLayout> id=llCallOngoingEndControl w=wrap_content h=wrap_content
+            <LinearLayout> id=buttonSpeakerOngoingTele w=wrap_content h=wrap_content grav=center
+              <ImageView> id=ivTeleSpeakerOngoing w=@dimen/_43sdp h=@dimen/_52sdp pad=@dimen/_3sdp src=@drawable/ic_speaker_off tag='width:_43sdp;height:_52sdp;marginStart:_2sdp;marginEnd:_2sdp;padding:_3sdp'
+            <LinearLayout> id=buttonCallCutOngoingTele w=wrap_content h=wrap_content grav=center
+              <ImageView> id= w=@dimen/_43sdp h=@dimen/_52sdp pad=@dimen/_3sdp src=@drawable/icon_cut tag='width:_43sdp;height:_52sdp;marginStart:_2sdp;marginEnd:_6sdp;padding:_3sdp'
+
+================================================================================
+FILE: layout_notch_big_screen_recording.xml
+JAVA/KOTLIN REFS: None found
+--------------------------------------------------------------------------------
+Root: <com.dynamicisland.notchscreenview.utils.FlexibleRelativeLayout>
+  android = http://schemas.android.com/apk/res/android
+  app = http://schemas.android.com/apk/res-auto
+  id = @+id/layoutScreenRecording
+  tag = default;marginTop:_2sdp
+  visibility = gone
+  layout_width = match_parent
+  layout_height = wrap_content
+  layout_marginTop = @dimen/_2sdp
+  view_type = 4
+  <MotionLayout> id=screenRecordingMotionLayout w=match_parent h=@dimen/_70sdp tag='height:_70sdp'
+    <RelativeLayout> id=bgScreenRecording w=match_parent h=match_parent bg=@drawable/bg_bluetoothlayout tag='styledBackgroundCorner:[_90sdp,_15sdp]'
+      <CardView> id= w=match_parent h=match_parent bg=@android:color/transparent tag='corner:_26sdp'
+        <RelativeLayout> id=visiblescreenRecording w=match_parent h=wrap_content
+          <FrameLayout> id=frameScreenRecordingRemote w=match_parent h=match_parent tag='paddingHorizontal:_15sdp;paddingVertical:_10sdp,styledBackgroundCorner:[_26sdp,_15sdp]'
+          <RelativeLayout> id=relBigScreenRecording w=match_parent h=match_parent tag='paddingHorizontal:_10sdp'
+            <LinearLayout> id= w=match_parent h=wrap_content tag='marginStart:_10sdp;marginEnd:_5sdp'
+              <LinearLayout> id=linScRecorderTime w=match_parent h=wrap_content
+                <View> id= w=@dimen/_10sdp h=@dimen/_10sdp bg=@drawable/bg_oval tag='width:_10sdp;height:_10sdp'
+                <TextView> id=txtScrnRecordTime w=wrap_content h=wrap_content tsize=@dimen/_11sdp tcol=#ff3b30 tag='marginStart:_5sdp;textSize:_11sdp'
+              <TextView> id=txtTitleScrnRecord w=match_parent h=wrap_content tsize=@dimen/_13sdp tcol=@color/white tag='textSize:_13sdp'
+              <TextView> id=txtSubScrnRecord w=match_parent h=wrap_content tsize=@dimen/_12sdp tcol=@color/white tag='textSize:_12sdp'
+            <ConstraintLayout> id=layout_stop w=wrap_content h=wrap_content tag='marginHorizontal:_8sdp'
+              <ImageView> id=btnStopScrnRecording w=@dimen/_35sdp h=@dimen/_35sdp src=@drawable/ic_stop tag='width:_35sdp;height:_35sdp'
+              <CardView> id=card_save_recording w=@dimen/_40sdp h=@dimen/_40sdp tag='width:_40sdp;height:_40sdp;corner:_5sdp'
+                <ImageView> id=img_save_recording w=match_parent h=match_parent
+
+================================================================================
+FILE: layout_notch_big_single_notification.xml
+JAVA/KOTLIN REFS: None found
+--------------------------------------------------------------------------------
+Root: <com.dynamicisland.notchscreenview.utils.FlexibleRelativeLayout>
+  android = http://schemas.android.com/apk/res/android
+  app = http://schemas.android.com/apk/res-auto
+  id = @+id/layoutSingleNotif
+  tag = default;marginTop:_2sdp
+  visibility = gone
+  layout_width = match_parent
+  layout_height = @dimen/_200sdp
+  layout_marginTop = @dimen/_2sdp
+  view_type = 4
+  <MotionLayout> id=singleNotifMotionLayout w=match_parent h=match_parent tag='marginBottom:_30sdp'
+    <CustomRadiusCardView> id=notifSingleSizeLayout w=match_parent h=match_parent bg=@color/black
+      <RelativeLayout> id=visibleSingleNotifLayout w=match_parent h=match_parent
+        <FlexibleRelativeLayout> id=singleNotifBgLayout w=match_parent h=match_parent
+          <RelativeLayout> id= w=match_parent h=match_parent
+            <LinearLayout> id=linSingleNotifClicker w=match_parent h=wrap_content tag='paddingBottom:_2sdp'
+              <LinearLayout> id= w=match_parent h=wrap_content tag='marginStart:_15sdp;marginTop:_10sdp;marginEnd:_100sdp'
+                <ShapeableImageView> id=imgSingleNotifIconApplogo w=@dimen/_17sdp h=@dimen/_17sdp pad=@dimen/_2sdp tag='width:_17sdp;height:_17sdp;padding:_2sdp'
+                <TextView> id=txtSingleNotifAppName w=wrap_content h=wrap_content grav=center tsize=@dimen/_8sdp tcol=#ccffffff tag='marginStart:_4sdp;textSize:_8sdp'
+                <TextView> id=txtDotSingleNotifTop w=wrap_content h=wrap_content grav=center tsize=@dimen/_7sdp tcol=#ccffffff tag='marginStart:_2sdp;textSize:_7sdp'
+                <TextView> id=txtSingleNotifTimeArrived w=wrap_content h=wrap_content grav=center tsize=@dimen/_8sdp tcol=#ccffffff tag='marginStart:_2sdp;textSize:_8sdp'
+              <FrameLayout> id= w=match_parent h=match_parent
+                <LinearLayout> id= w=match_parent h=wrap_content tag='marginTop:_5sdp'
+                  <RelativeLayout> id= w=0dp h=wrap_content tag='marginStart:_17sdp'
+                    <CardView> id=card_imgSingleNotifBigIconNotif w=@dimen/_35sdp h=@dimen/_35sdp tag='width:_35sdp;height:_35sdp;corner:_50sdp'
+                      <ImageView> id=imgIconSingleNotifUserProfile w=@dimen/_40sdp h=@dimen/_40sdp tag='width:_40sdp;height:_40sdp'
+                    <RelativeLayout> id= w=match_parent h=wrap_content grav=center_vertical tag='marginStart:_10sdp'
+                      <LinearLayout> id= w=match_parent h=wrap_content tag='marginEnd:_30sdp'
+                        <LinearLayout> id= w=match_parent h=match_parent
+                          <TextView> id=txtSingleNotifTitle w=match_parent h=wrap_content tsize=@dimen/_12sdp tcol=@color/white tag='textSize:_12sdp'
+                          <GravityLinesTextView> id=txtSingleNotifText w=match_parent h=wrap_content tsize=@dimen/_10sdp tcol=@color/white tag='textSize:_10sdp'
+                        <LinearLayout> id=cardSingleNotifSmallPicture w=wrap_content h=match_parent grav=center_horizontal tag='marginTop:_5sdp'
+                          <CardView> id= w=@dimen/_40sdp h=@dimen/_40sdp tag='width:_40sdp;height:_40sdp;corner:_5sdp;marginHorizontal:_3sdp'
+                            <ImageView> id=imgSingleNotifSmallPicture w=match_parent h=match_parent
+                      <LinearLayout> id=layoutSingleNotifArrow w=wrap_content h=wrap_content grav=center tag='marginTop:_7sdp'
+                        <ImageView> id=imgSingleNotifArrow w=@dimen/_30sdp h=@dimen/_30sdp pad=@dimen/_4sdp src=@drawable/ic_downarrow tag='width:_30sdp;height:_30sdp;marginEnd:_6sdp;padding:_4sdp'
+                <LinearLayout> id=layoutSingleNotifBigPicture w=match_parent h=@dimen/_120sdp tag='height:_120sdp;marginStart:_17sdp;marginEnd:_30sdp'
+                  <CardView> id= w=match_parent h=match_parent tag='marginVertical:_5sdp;corner:_10sdp'
+                    <ImageView> id=imgSingleNotifBigPicture w=match_parent h=match_parent
+            <RelativeLayout> id=relSingleNotifExpandLine w=match_parent h=@dimen/_30sdp tag='height:_30sdp;marginStart:_16sdp;marginTop:_minus3sdp;marginEnd:_7sdp;marginBottom:_6sdp'
+              <LinearLayout> id=linSingleNotifActionButtons w=match_parent h=match_parent
+                <RelativeLayout> id= w=0dp h=match_parent grav=center_vertical
+                  <HorizontalScrollView> id=singleNotifActionScrollView w=wrap_content h=match_parent
+                    <LinearLayout> id=containerSingleNotifActionLayout w=wrap_content h=match_parent grav=center_vertical tag='paddingEnd:_5sdp'
+                      <TextView> id=singleNotifBtn1 w=wrap_content h=wrap_content tsize=@dimen/_8sdp tcol=@color/white bg=@drawable/bg_corner_20 tag='marginStart:_5sdp;paddingHorizontal:_9sdp;paddingVertical:_3sdp;textSize:_8sdp;backgroundCorner:_20sdp'
+                      <TextView> id=singleNotifBtn2 w=wrap_content h=wrap_content tsize=@dimen/_8sdp tcol=@color/white bg=@drawable/bg_corner_20 tag='marginStart:_5sdp;paddingHorizontal:_9sdp;paddingVertical:_3sdp;textSize:_8sdp;backgroundCorner:_20sdp'
+                      <TextView> id=singleNotifBtn3 w=wrap_content h=wrap_content tsize=@dimen/_8sdp tcol=@color/white bg=@drawable/bg_corner_20 tag='marginStart:_5sdp;paddingHorizontal:_9sdp;paddingVertical:_3sdp;textSize:_8sdp;backgroundCorner:_20sdp'
+                      <TextView> id=singleNotifBtn4 w=wrap_content h=wrap_content tsize=@dimen/_8sdp tcol=@color/white bg=@drawable/bg_corner_20 tag='marginStart:_5sdp;paddingHorizontal:_9sdp;paddingVertical:_3sdp;textSize:_8sdp;backgroundCorner:_20sdp'
+                  <View> id=singleNotifBlurView w=@dimen/_30sdp h=wrap_content tag='width:_30sdp'
+                <RelativeLayout> id=layoutSingleNotifBlock w=wrap_content h=@dimen/_33sdp tag='height:_33sdp;marginTop:_3sdp'
+                  <ImageView> id=imgSingleNotifBlock w=@dimen/_22sdp h=@dimen/_22sdp src=@drawable/ic_notification_on tag='width:_22sdp;height:_22sdp;marginEnd:_1sdp'
+                  <LottieAnimationView> id=lottieSingleNotifBlock w=@dimen/_22sdp h=@dimen/_22sdp tag='width:_22sdp;height:_22sdp;marginEnd:_1sdp'
+              <RelativeLayout> id=relSingleNotifReplyLayout w=match_parent h=match_parent tag='marginTop:_8sdp;marginEnd:_3sdp'
+                <RelativeLayout> id= w=match_parent h=match_parent bg=@drawable/bg_corner_20 tag='backgroundCorner:_20sdp;marginEnd:_28sdp'
+                  <EditText> id=etSingleNotifReply w=match_parent h=match_parent tsize=@dimen/_12sdp tcol=@color/white bg=@null tag='paddingHorizontal:_10sdp;textSize:_12sdp;marginStart:_3sdp;marginEnd:_30sdp'
+                  <ImageView> id=imgSingleNotifButtonSendReply w=@dimen/_30sdp h=match_parent pad=@dimen/_4sdp src=@drawable/ic_reply_button tag='width:_30sdp;marginEnd:_5sdp;padding:_4sdp'
+                <ImageView> id=colseSingleReplylayout w=@dimen/_30sdp h=@dimen/_30sdp src=@drawable/ic_reply_close tag='width:_30sdp;height:_30sdp;marginEnd:_6sdp'
+          <LinearLayout> id= w=wrap_content h=wrap_content grav=center
+            <LinearLayout> id=layoutSingleNotifClearAll w=wrap_content h=wrap_content grav=center tag='marginTop:_3sdp;paddingHorizontal:_3sdp'
+              <MyLanguageTextView> id=txtSingleNotifClearAll w=wrap_content h=wrap_content grav=center tsize=@dimen/_7sdp tcol=#79a8ff bg=@drawable/bg_corner_20 tag='marginVertical:_5sdp;paddingHorizontal:_9sdp;paddingVertical:_4sdp;textSize:_7sdp;backgroundCorner:_20sdp'
+            <LinearLayout> id=layoutClearSingleNotif w=wrap_content h=wrap_content grav=center tag='paddingStart:_6sdp;paddingTop:_5sdp;paddingBottom:_4sdp'
+              <ImageView> id=imgClearSingleNotif w=@dimen/_30sdp h=@dimen/_30sdp pad=@dimen/_8sdp src=@drawable/close_ic tag='width:_30sdp;height:_30sdp;marginEnd:_6sdp;padding:_8sdp'
+        <RelativeLayout> id=sensitiveNotifBgLayout w=match_parent h=match_parent bg=@color/black
+          <LinearLayout> id=sensitiveNotifHeader w=match_parent h=wrap_content tag='marginStart:_15sdp;marginTop:_10sdp;marginEnd:_50sdp'
+            <ShapeableImageView> id=sensitiveNotifAppIcon w=@dimen/_17sdp h=@dimen/_17sdp pad=@dimen/_2sdp tag='width:_17sdp;height:_17sdp;padding:_2sdp'
+            <TextView> id=txtSensitiveNotifAppName w=wrap_content h=wrap_content grav=center tsize=@dimen/_9sdp tcol=#ccffffff tag='marginStart:_4sdp;textSize:_9sdp'
+            <TextView> id= w=wrap_content h=wrap_content grav=center tsize=@dimen/_7sdp tcol=#ccffffff tag='marginStart:_2sdp;textSize:_7sdp'
+            <TextView> id=txtSensitiveNotifPostTime w=wrap_content h=wrap_content grav=center tsize=@dimen/_8sdp tcol=#ccffffff tag='marginStart:_2sdp;textSize:_8sdp'
+          <LinearLayout> id=closeSensitiveNotifLayout w=wrap_content h=wrap_content pad=@dimen/_7sdp tag='padding:_7sdp'
+            <ImageView> id= w=@dimen/_25sdp h=@dimen/_25sdp src=@drawable/ic_close tag='width:_25sdp;height:_25sdp'
+          <ImageView> id= w=match_parent h=wrap_content bg=@drawable/sensitivenotifbg tag='marginHorizontal:_30sdp'
+          <LinearLayout> id= w=wrap_content h=wrap_content
+            <RelativeLayout> id= w=wrap_content h=wrap_content
+              <ImageView> id= w=match_parent h=@dimen/_50sdp grav=center src=@drawable/ic_sensitive_notif tag='height:_50sdp'
+            <TextView> id=txtSensitiveNotifInfo w=match_parent h=wrap_content grav=center tsize=@dimen/_13sdp tcol=@color/white tag='textSize:_13sdp;marginHorizontal:_5sdp'
+            <TextView> id=txtSensitiveNotifDes w=match_parent h=wrap_content grav=center pad=@dimen/_3sdp tsize=@dimen/_11sdp tcol=#818383 tag='padding:_3sdp;textSize:_11sdp;marginHorizontal:_5sdp'
+            <ConstraintLayout> id= w=match_parent h=match_parent tag='marginHorizontal:_15sdp;marginVertical:_10sdp'
+              <ConstraintLayout> id=btnOpenAppAction w=0dp h=wrap_content bg=@drawable/bg_mapexitnavigation tag='backgroundCorner:_15sdp'
+                <TextView> id=txtOpenAppAction w=match_parent h=wrap_content grav=center tsize=@dimen/_11sdp tcol=@color/white tag='paddingVertical:_11sdp;textSize:_11sdp;paddingHorizontal:_5sdp'
+              <ConstraintLayout> id=btnShowAllContentAction w=0dp h=wrap_content bg=@drawable/bg_corner_15 tag='backgroundCorner:_15sdp;marginStart:_2sdp'
+                <TextView> id=txtShowAllContentAction w=match_parent h=wrap_content grav=center tsize=@dimen/_11sdp tcol=@color/white tag='paddingVertical:_11sdp;textSize:_11sdp;paddingHorizontal:_5sdp'
+    <CardView> id=cardLeftBigIconParentSingleNotif w=@dimen/_20sdp h=@dimen/_20sdp tag='width:_20sdp;height:_20sdp;corner:_50sdp'
+      <ImageView> id=imgLeftBigIconSingleProfileNotif w=match_parent h=match_parent
+  <View> id=viewSingleNotifExtra w=match_parent h=@dimen/_30sdp tag='height:_30sdp'
+
+================================================================================
+FILE: layout_notch_big_stand_by_analog_clock.xml
+JAVA/KOTLIN REFS: None found
+--------------------------------------------------------------------------------
+Root: <com.dynamicisland.notchscreenview.utils.FlexibleRelativeLayout>
+  android = http://schemas.android.com/apk/res/android
+  app = http://schemas.android.com/apk/res-auto
+  id = @+id/layoutAnalogStandBy
+  tag = default;marginTop:_2sdp
+  visibility = gone
+  layout_width = match_parent
+  layout_height = wrap_content
+  layout_marginTop = @dimen/_2sdp
+  view_type = 4
+  <MotionLayout> id=analogStandByMotionLayout w=match_parent h=@dimen/_150sdp tag='height:_150sdp'
+    <CustomRadiusCardView> id=bgAnalogStandbyNotch w=match_parent h=match_parent bg=@drawable/bg_black_notch_notification
+      <LinearLayout> id=visibleAnalogStandbyLayout w=match_parent h=match_parent grav=center_vertical
+        <AnalogClock> id=clockStandbyAnalog w=0dp h=match_parent tag='paddingVertical:_10sdp;marginStart:_5sdp'
+        <FrameLayout> id= w=0dp h=match_parent
+          <StandByScroller> id=scrollerStandbyAnalog w=match_parent h=match_parent
+            <RelativeLayout> id= w=match_parent h=match_parent
+              <View> id=viewAnalogStandbyPage3Vertical w=1dp h=match_parent bg=#1f1f1f tag='marginVertical:_15sdp'
+              <LinearLayout> id= w=match_parent h=match_parent tag='marginVertical:_7sdp'
+                <LinearLayout> id= w=match_parent h=0dp grav=center
+                  <ImageView> id= w=@dimen/_20sdp h=@dimen/_20sdp src=@drawable/i_calendar tag='height:_20sdp;width:_20sdp'
+                  <TextView> id=txtDayNameAnalog w=wrap_content h=wrap_content tsize=@dimen/_12sdp tcol=@color/white tag='textSize:_12sdp;marginStart:_3sdp'
+                  <TextView> id=txtDateNameAnalog w=wrap_content h=wrap_content tsize=@dimen/_12sdp tcol=@color/white tag='textSize:_12sdp;marginStart:_3sdp'
+                  <TextView> id=txtMonthNameAnalog w=wrap_content h=wrap_content tsize=@dimen/_12sdp tcol=@color/white tag='textSize:_12sdp;marginStart:_3sdp'
+                <View> id=viewAnalogStandbyPage3Hori1 w=match_parent h=1dp bg=#1f1f1f tag='marginHorizontal:_15sdp'
+                <LinearLayout> id= w=match_parent h=0dp grav=center
+                  <RelativeLayout> id=relError3WeatherAnalog w=wrap_content h=wrap_content pad=@dimen/_7sdp tag='padding:_7sdp'
+                    <CardView> id=cardRefresh3WeatherAnalog w=@dimen/_25sdp h=@dimen/_25sdp tag='width:_25sdp;height:_25sdp'
+                      <ImageView> id=imgRefresh3WeatherAnalog w=match_parent h=match_parent pad=@dimen/_7sdp src=@drawable/ic_stand_by_loader tag='padding:_7sdp'
+                  <LinearLayout> id=linWeather3LayoutAnalog w=match_parent h=match_parent grav=center
+                    <ImageView> id=imgWeather3IconAnalog w=@dimen/_20sdp h=@dimen/_20sdp src=@drawable/weather_clear tag='width:_20sdp;height:_20sdp'
+                    <TextView> id=txtCityWeather3Analog w=wrap_content h=wrap_content tsize=@dimen/_12sdp tcol=#8e8e8e tag='textSize:_12sdp;marginStart:_5sdp'
+                    <TextView> id=txtWeather3TempAnalog w=wrap_content h=wrap_content tsize=@dimen/_12sdp tcol=@color/white tag='textSize:_12sdp;marginStart:_5sdp'
+                    <ImageView> id=imgEditWeather3Analog w=@dimen/_20sdp h=@dimen/_20sdp pad=@dimen/_5sdp src=@drawable/ic_edit_survey tag='width:_20sdp;height:_20sdp;marginHorizontal:_5sdp;padding:_5sdp'
+                <View> id=viewAnalogStandbyPage3Hori2 w=match_parent h=1dp bg=#1f1f1f tag='marginHorizontal:_15sdp'
+                <LinearLayout> id= w=match_parent h=0dp grav=center
+                  <ImageView> id= w=@dimen/_20sdp h=@dimen/_20sdp src=@drawable/i_step_count tag='height:_20sdp;width:_20sdp'
+                  <TextView> id=txtStepsAnalogClock w=wrap_content h=wrap_content tsize=@dimen/_12sdp tcol=#80ffffff tag='textSize:_12sdp;marginStart:_5sdp'
+                  <TextView> id=txtStepCountAnalog w=wrap_content h=wrap_content tsize=@dimen/_12sdp tcol=@color/white tag='textSize:_12sdp;marginStart:_5sdp'
+                  <TextView> id=txtTurnOnStepCountAnalog w=wrap_content h=wrap_content tsize=@dimen/_11sdp tcol=@color/white bg=@drawable/bg_gray_notif tag='textSize:_11sdp;marginStart:_5sdp;paddingHorizontal:_10sdp;paddingVertical:_3sdp'
+            <StandByAnalogCalender> id=calendarStandbyAnalog w=match_parent h=match_parent tag='paddingStart:_10sdp'
+            <RelativeLayout> id= w=match_parent h=match_parent
+              <RelativeLayout> id=relErrorWeatherAnalog w=wrap_content h=wrap_content pad=@dimen/_10sdp tag='padding:_10sdp'
+                <CardView> id=cardRefreshWeatherAnalog w=@dimen/_35sdp h=@dimen/_35sdp tag='width:_35sdp,height:_35sdp'
+                  <ImageView> id=imgRefreshWeatherAnalog w=match_parent h=match_parent pad=@dimen/_7sdp src=@drawable/ic_stand_by_loader tag='padding:_7sdp'
+                <TextView> id=txtErrorWeatherAnalog w=wrap_content h=wrap_content tsize=@dimen/_12sdp tcol=@color/white tag='marginBottom:_10sdp;textSize:_12sdp'
+              <LinearLayout> id=linWeatherLayoutAnalog w=match_parent h=match_parent grav=center_vertical tag='marginEnd:_5sdp'
+                <LinearLayout> id= w=match_parent h=wrap_content grav=center_vertical
+                  <ImageView> id=imgWeatherIconAnalog w=@dimen/_20sdp h=@dimen/_20sdp tag='width:_20sdp;height:_20sdp'
+                  <TextView> id=txtWeatherTypeAnalog w=wrap_content h=wrap_content tsize=@dimen/_14sdp tcol=#80ffffff tag='marginStart:_6sdp;textSize:_14sdp'
+                <LinearLayout> id= w=wrap_content h=wrap_content tag='marginStart:_10sdp;marginTop:_minus5sdp'
+                  <TextView> id=txtWeatherTempAnalog w=wrap_content h=wrap_content tsize=@dimen/_55sdp tcol=@color/white tag='textSize:_55sdp'
+                  <ImageView> id=imgEditWeatherAnalog w=@dimen/_25sdp h=@dimen/_25sdp pad=@dimen/_5sdp src=@drawable/ic_edit_survey tag='width:_25sdp;height:_25sdp;marginStart:_minus7sdp;marginBottom:_5sdp;padding:_5sdp'
+                <TextView> id=txtCityWeatherAnalog w=wrap_content h=wrap_content tsize=@dimen/_20sdp tcol=@color/white tag='textSize:_20sdp;marginStart:_10sdp;marginTop:_minus5sdp'
+          <LinearLayout> id=layoutCloseAnalogStandby w=wrap_content h=wrap_content grav=center tag='paddingStart:_6sdp;paddingTop:_5sdp;paddingBottom:_4sdp'
+            <ImageView> id=imgCloseAnalogStandby w=@dimen/_30sdp h=@dimen/_30sdp pad=@dimen/_8sdp src=@drawable/close_ic tag='width:_30sdp;height:_30sdp;marginEnd:_6sdp;padding:_8sdp'
+
+================================================================================
+FILE: layout_notch_big_stand_by_digital_clock.xml
+JAVA/KOTLIN REFS: None found
+--------------------------------------------------------------------------------
+Root: <com.dynamicisland.notchscreenview.utils.FlexibleRelativeLayout>
+  android = http://schemas.android.com/apk/res/android
+  app = http://schemas.android.com/apk/res-auto
+  id = @+id/layoutDigitalStandBy
+  tag = default;marginTop:_2sdp
+  visibility = gone
+  layout_width = match_parent
+  layout_height = wrap_content
+  layout_marginTop = @dimen/_2sdp
+  view_type = 4
+  <MotionLayout> id=digitalStandByMotionLayout w=match_parent h=@dimen/_150sdp tag='height:_150sdp'
+    <CustomRadiusCardView> id=bgDigitalStandbyNotch w=match_parent h=match_parent bg=@color/black
+      <RelativeLayout> id=visibleDigitalStandbyLayout w=match_parent h=match_parent
+        <DigitalClock> id=clockStandbyDigital w=match_parent h=@dimen/_70sdp tag='height:_70sdp;marginTop:_10sdp'
+        <StandByScroller> id=scrollerStandbyDigital w=match_parent h=@dimen/_70sdp tag='height:_70sdp;marginBottom:_3sdp'
+          <RelativeLayout> id= w=match_parent h=match_parent
+            <View> id=viewDigitalStandbyPage3Horizontal w=match_parent h=1dp bg=#1f1f1f tag='marginHorizontal:_15sdp'
+            <LinearLayout> id= w=match_parent h=match_parent tag='marginHorizontal:_5sdp'
+              <RelativeLayout> id= w=0dp h=match_parent grav=center
+                <ImageView> id=imgCalendarIcon w=@dimen/_20sdp h=@dimen/_20sdp src=@drawable/i_calendar tag='height:_20sdp;width:_20sdp'
+                <LinearLayout> id=linCalendarInfoDigital w=wrap_content h=wrap_content tag='marginStart:_5sdp'
+                  <TextView> id=txtDayNameDigital w=wrap_content h=wrap_content tsize=@dimen/_12sdp tcol=@color/white tag='textSize:_12sdp'
+                  <TextView> id=txtDateNameDigital w=wrap_content h=wrap_content tsize=@dimen/_12sdp tcol=@color/white tag='textSize:_12sdp;marginStart:_3sdp'
+                <TextView> id=txtMonthNameDigital w=wrap_content h=wrap_content tsize=@dimen/_12sdp tcol=@color/white tag='textSize:_12sdp;marginStart:_5sdp'
+              <View> id=viewDigitalStandbyPage3Vertical1 w=1dp h=match_parent bg=#1f1f1f tag='marginVertical:_15sdp'
+              <RelativeLayout> id= w=0dp h=match_parent grav=center
+                <LinearLayout> id=linError3WeatherDigital w=match_parent h=match_parent grav=center tag='paddingHorizontal:_10sdp'
+                  <CardView> id=cardRefresh3WeatherDigital w=@dimen/_30sdp h=@dimen/_30sdp tag='width:_30sdp;height:_30sdp;corner:_25sdp'
+                    <ImageView> id=imgRefresh3WeatherDigital w=match_parent h=match_parent pad=@dimen/_7sdp src=@drawable/ic_stand_by_loader tag='padding:_7sdp'
+                <RelativeLayout> id=relWeather3LayoutDigital w=match_parent h=match_parent grav=center
+                  <ImageView> id=imgWeather3IconDigital w=@dimen/_20sdp h=@dimen/_20sdp src=@drawable/weather_clear tag='width:_20sdp;height:_20sdp'
+                  <TextView> id=txtCityWeather3Digital w=wrap_content h=wrap_content tsize=@dimen/_12sdp tcol=#8e8e8e tag='textSize:_12sdp;marginStart:_5sdp'
+                  <TextView> id=txtWeather3TempDigital w=wrap_content h=wrap_content tsize=@dimen/_12sdp tcol=@color/white tag='textSize:_12sdp;marginStart:_5sdp'
+                  <ImageView> id=imgEditWeather3Digital w=@dimen/_20sdp h=@dimen/_20sdp pad=@dimen/_5sdp src=@drawable/ic_edit_survey tag='width:_20sdp;height:_20sdp;marginStart:_10sdp;marginTop:_2sdp;padding:_5sdp'
+              <View> id=viewDigitalStandbyPage3Vertical2 w=1dp h=match_parent bg=#1f1f1f tag='marginVertical:_15sdp'
+              <RelativeLayout> id= w=0dp h=match_parent grav=center
+                <ImageView> id=imgStepIconDigital w=@dimen/_20sdp h=@dimen/_20sdp src=@drawable/i_step_count tag='height:_20sdp;width:_20sdp'
+                <TextView> id=txtStepsDigitalClock w=wrap_content h=wrap_content tsize=@dimen/_12sdp tcol=#80ffffff tag='textSize:_12sdp;marginStart:_5sdp'
+                <TextView> id=txtStepCountDigital w=wrap_content h=wrap_content tsize=@dimen/_12sdp tcol=@color/white tag='textSize:_12sdp;marginStart:_5sdp'
+                <TextView> id=txtTurnOnStepCountDigital w=wrap_content h=wrap_content tsize=@dimen/_11sdp tcol=@color/white bg=@drawable/bg_gray_notif tag='textSize:_11sdp;marginTop:_3sdp;paddingVertical:_3sdp;paddingHorizontal:_10sdp'
+          <StandByCalender> id=calendarStandbyDigital w=match_parent h=wrap_content
+          <RelativeLayout> id= w=match_parent h=match_parent
+            <View> id=viewDigitalStandbyPage2Horizontal w=match_parent h=1dp bg=#1f1f1f tag='marginHorizontal:_15sdp'
+            <LinearLayout> id=linErrorWeatherDigital w=wrap_content h=match_parent grav=center tag='paddingHorizontal:_20sdp'
+              <CardView> id=cardRefreshWeatherDigital w=@dimen/_35sdp h=@dimen/_35sdp tag='width:_35sdp,height:_35sdp'
+                <ImageView> id=imgRefreshWeatherDigital w=match_parent h=match_parent pad=@dimen/_7sdp src=@drawable/ic_stand_by_loader tag='padding:_7sdp'
+              <TextView> id=txtErrorWeatherDigital w=wrap_content h=wrap_content tsize=@dimen/_12sdp tcol=@color/white tag='marginBottom:_10sdp;textSize:_12sdp'
+            <LinearLayout> id=linWeatherLayoutDigital w=match_parent h=match_parent grav=center_vertical
+              <LinearLayout> id= w=0dp h=wrap_content tag='marginEnd:_12sdp'
+                <TextView> id=txtWeatherTempDigital w=0dp h=wrap_content tsize=@dimen/_45sdp tcol=@color/white tag='textSize:_45sdp'
+                <ImageView> id=imgEditWeatherDigital w=@dimen/_25sdp h=@dimen/_25sdp pad=@dimen/_5sdp src=@drawable/ic_edit_survey tag='width:_25sdp;height:_25sdp;marginStart:_minus8sdp;marginBottom:_2sdp;padding:_5sdp'
+              <LinearLayout> id= w=0dp h=match_parent grav=center_vertical tag='paddingStart:_3sdp'
+                <TextView> id=txtCityWeatherDigital w=wrap_content h=wrap_content tsize=@dimen/_20sdp tcol=@color/white tag='textSize:_20sdp'
+                <LinearLayout> id= w=wrap_content h=wrap_content grav=center_vertical tag='marginTop:_2sdp'
+                  <ImageView> id=imgWeatherIconDigital w=@dimen/_20sdp h=@dimen/_20sdp src=@drawable/weather_clear tag='width:_20sdp;height:_20sdp'
+                  <TextView> id=txtWeatherTypeDigital w=wrap_content h=wrap_content tsize=@dimen/_14sdp tcol=#80ffffff tag='marginStart:_5sdp;textSize:_14sdp'
+        <LinearLayout> id=layoutCloseDigitalStandby w=wrap_content h=wrap_content grav=center tag='paddingStart:_6sdp;paddingTop:_2sdp;paddingBottom:_4sdp'
+          <ImageView> id=imgCloseDigitalStandby w=@dimen/_30sdp h=@dimen/_30sdp pad=@dimen/_8sdp src=@drawable/close_ic tag='width:_30sdp;height:_30sdp;marginEnd:_6sdp;padding:_8sdp'
+
+================================================================================
+FILE: layout_notch_big_stopwatch.xml
+JAVA/KOTLIN REFS: None found
+--------------------------------------------------------------------------------
+Root: <com.dynamicisland.notchscreenview.utils.FlexibleRelativeLayout>
+  android = http://schemas.android.com/apk/res/android
+  app = http://schemas.android.com/apk/res-auto
+  id = @+id/layoutStopWatch
+  tag = default;marginTop:_2sdp
+  visibility = gone
+  layout_width = match_parent
+  layout_height = wrap_content
+  layout_marginTop = @dimen/_2sdp
+  view_type = 4
+  <MotionLayout> id=stopWatchMotionLayout w=match_parent h=@dimen/_62sdp tag='height:_62sdp'
+    <RelativeLayout> id=bgStopWatchNotch w=match_parent h=match_parent bg=@drawable/bg_bluetoothlayout tag='paddingHorizontal:_10sdp;styledBackgroundCorner:[_90sdp,_15sdp]'
+      <RelativeLayout> id=visibleStopWatchLayout w=match_parent h=match_parent
+        <LinearLayout> id=header_layout w=wrap_content h=wrap_content tag='marginStart:_40sdp;marginEnd:_5sdp'
+          <MyLanguageTextView> id= w=wrap_content h=wrap_content tsize=@dimen/_12sdp tcol=@color/white tag='textSize:_12sdp'
+          <TextView> id=text_stopwatch w=wrap_content h=wrap_content tsize=@dimen/_20sdp tcol=@color/alarm_primary tag='textSize:_20sdp'
+        <LinearLayout> id=ll_stopwatch_action w=wrap_content h=wrap_content
+          <RelativeLayout> id= w=wrap_content h=wrap_content grav=center tag='marginEnd:_7sdp'
+            <ImageView> id=btn_lap_stopwatch w=@dimen/_35sdp h=@dimen/_35sdp src=@drawable/lap_icon tag='width:_35sdp;height:_35sdp'
+            <ImageView> id=btn_reset_stopwatch w=@dimen/_35sdp h=@dimen/_35sdp src=@drawable/stop_btn tag='width:_35sdp;height:_35sdp'
+          <RelativeLayout> id= w=wrap_content h=wrap_content grav=center tag='marginEnd:_7sdp'
+            <ImageView> id=btn_pause_stopwatch w=@dimen/_35sdp h=@dimen/_35sdp src=@drawable/sw_pause_icon tag='width:_35sdp;height:_35sdp'
+            <ImageView> id=btn_resume_stopwatch w=@dimen/_35sdp h=@dimen/_35sdp src=@drawable/sw_start_icon tag='width:_35sdp;height:_35sdp'
+    <ImageView> id=imgClockIcon w=@dimen/_18sdp h=@dimen/_18sdp src=@drawable/stopwatch_icon
+
+================================================================================
+FILE: layout_notch_big_timer.xml
+JAVA/KOTLIN REFS: None found
+--------------------------------------------------------------------------------
+Root: <com.dynamicisland.notchscreenview.utils.FlexibleRelativeLayout>
+  android = http://schemas.android.com/apk/res/android
+  app = http://schemas.android.com/apk/res-auto
+  id = @+id/layoutTimer
+  tag = default;marginTop:_2sdp
+  visibility = gone
+  layout_width = match_parent
+  layout_height = wrap_content
+  layout_marginTop = @dimen/_2sdp
+  view_type = 4
+  <MotionLayout> id=timerMotionLayout w=match_parent h=@dimen/_62sdp tag='height:_62sdp'
+    <RelativeLayout> id=bgTimerNotch w=match_parent h=match_parent bg=@drawable/bg_bluetoothlayout tag='paddingHorizontal:_10sdp;styledBackgroundCorner:[_90sdp,_15sdp]'
+      <RelativeLayout> id=visibleTimerLayout w=match_parent h=match_parent
+        <LinearLayout> id= w=wrap_content h=wrap_content tag='marginStart:_5sdp'
+          <RelativeLayout> id= w=wrap_content h=wrap_content grav=center
+            <ImageView> id=btn_pause_timer w=@dimen/_35sdp h=@dimen/_35sdp src=@drawable/sw_pause_icon tag='width:_35sdp;height:_35sdp;marginEnd:_10sdp'
+            <ImageView> id=btn_resume_timer w=@dimen/_35sdp h=@dimen/_35sdp src=@drawable/sw_start_icon tag='width:_35sdp;height:_35sdp;marginEnd:_10sdp'
+          <ImageView> id=btn_add_timer w=@dimen/_35sdp h=@dimen/_35sdp src=@drawable/add_min tag='width:_35sdp;height:_35sdp;marginEnd:_10sdp'
+          <ImageView> id=btn_reset_timer w=@dimen/_35sdp h=@dimen/_35sdp src=@drawable/stop_btn tag='width:_35sdp;height:_35sdp;marginEnd:_5sdp'
+        <LinearLayout> id= w=wrap_content h=wrap_content
+          <MyLanguageTextView> id=text_timesUp w=wrap_content h=wrap_content tsize=@dimen/_20sdp tcol=@color/alarm_primary tag='marginEnd:_5sdp;textSize:_20sdp'
+          <MyLanguageTextView> id=timer_text w=wrap_content h=wrap_content tsize=@dimen/_12sdp tcol=@color/alarm_primary tag='textSize:_12sdp'
+          <TextView> id=text_bg_timer w=wrap_content h=wrap_content tsize=@dimen/_30sdp tcol=@color/alarm_primary tag='marginEnd:_5sdp;textSize:_30sdp'
+
+================================================================================
+FILE: layout_notch_big_voice_recording.xml
+JAVA/KOTLIN REFS: None found
+--------------------------------------------------------------------------------
+Root: <com.dynamicisland.notchscreenview.utils.FlexibleRelativeLayout>
+  android = http://schemas.android.com/apk/res/android
+  app = http://schemas.android.com/apk/res-auto
+  id = @+id/layoutVoiceRecord
+  tag = default;marginTop:_2sdp
+  visibility = gone
+  layout_width = match_parent
+  layout_height = wrap_content
+  layout_marginTop = @dimen/_2sdp
+  view_type = 4
+  <MotionLayout> id=voiceRecordMotionLayout w=match_parent h=@dimen/_70sdp tag='height:_70sdp'
+    <RelativeLayout> id=bgVoiceRecord w=match_parent h=match_parent bg=@drawable/bg_bluetoothlayout tag='styledBackgroundCorner:[_90sdp,_15sdp]'
+      <CardView> id= w=match_parent h=match_parent bg=@android:color/transparent tag='corner:_26sdp'
+        <RelativeLayout> id=visibleVoiceRecord w=match_parent h=match_parent
+          <FrameLayout> id=frameVoiceRecordRemote w=match_parent h=match_parent tag='paddingHorizontal:_15sdp;paddingVertical:_10sdp,styledBackgroundCorner:[_26sdp,_15sdp]'
+          <RelativeLayout> id=relBigVoiceRecord w=match_parent h=match_parent tag='paddingHorizontal:_10sdp;paddingVertical:_10sdp'
+            <LinearLayout> id= w=match_parent h=wrap_content tag='marginHorizontal:_8sdp'
+              <LottieAnimationView> id=vrBigWaveLottie w=0dp h=wrap_content
+              <LinearLayout> id=liner_Big_waveLayout w=0dp h=wrap_content
+                <VoiceWaveformView> id=vrBigWaveView w=0dp h=wrap_content tag='marginVertical:_4sdp'
+                <LottieAnimationView> id=vrBigDotLottie w=0dp h=wrap_content
+              <TextView> id=textVoiceRecordTime w=wrap_content h=wrap_content tcol=#ff3b30 tag='_marginStart:_10sdp'
+            <ImageView> id=btnStopVoiceRecord w=@dimen/_35sdp h=@dimen/_35sdp src=@drawable/ic_stop tag='width:_35sdp;height:_35sdp;marginHorizontal:_8sdp'
+
+================================================================================
+FILE: layout_notch_big_volume_alert.xml
+JAVA/KOTLIN REFS: None found
+--------------------------------------------------------------------------------
+Root: <RelativeLayout>
+  android = http://schemas.android.com/apk/res/android
+  app = http://schemas.android.com/apk/res-auto
+  padding = 2dp
+  layout_width = wrap_content
+  layout_height = wrap_content
+  layout_margin = 0dp
+  <FlexibleRelativeLayout> id=layoutSilentAlert w=match_parent h=wrap_content
+    <MotionLayout> id=silentAlertMotionLayout w=match_parent h=wrap_content tag='default;marginTop:_2sdp'
+      <RelativeLayout> id=bgSilentLayout w=match_parent h=@dimen/_30sdp bg=@drawable/bg_bluetoothlayout tag='height:_30sdp;styledBackgroundCorner:[_90sdp,_15sdp]'
+        <RelativeLayout> id=visibleSilentAlertLayout w=match_parent h=match_parent
+          <FlexibleAspectRatioLayout> id= w=match_parent h=match_parent grav=center bg=@drawable/silent_bg tag='default;backgroundCorner:_25sdp;margin:_4sdp'
+            <DynamicLottieView> id=lottie_silent w=match_parent h=match_parent
+          <TextView> id= w=wrap_content h=wrap_content tsize=@dimen/_13sdp tcol=#ff3b30 tag='default;marginEnd:_8sdp;textSize:_13sdp'
+        <RelativeLayout> id=visibleVibrateAlertLayout w=match_parent h=match_parent
+          <DynamicLottieView> id=lottie_vibration w=match_parent h=match_parent tag='default;marginStart:_10sdp'
+          <TextView> id= w=wrap_content h=wrap_content tsize=@dimen/_13sdp tcol=#ff9f0a tag='default;marginEnd:_10sdp;textSize:_13sdp'
+        <RelativeLayout> id=visibleRingAlertLayout w=match_parent h=match_parent
+          <DynamicLottieView> id=lottie_ring w=match_parent h=match_parent tag='default;marginStart:_10sdp;margin:_4sdp'
+          <TextView> id= w=wrap_content h=wrap_content tsize=@dimen/_13sdp tcol=@color/white tag='default;marginStart:_60sdp;marginEnd:_10sdp;textSize:_13sdp'
+      <View> id=viewSilentExtra w=match_parent h=@dimen/_30sdp tag='height:_30sdp'
+
+================================================================================
+FILE: layout_notch_big_weather.xml
+JAVA/KOTLIN REFS: None found
+--------------------------------------------------------------------------------
+Root: <com.dynamicisland.notchscreenview.utils.FlexibleRelativeLayout>
+  android = http://schemas.android.com/apk/res/android
+  app = http://schemas.android.com/apk/res-auto
+  id = @+id/layoutWeather
+  tag = default;marginTop:_2sdp
+  focusable = true
+  visibility = gone
+  clickable = true
+  layout_width = match_parent
+  layout_height = wrap_content
+  layout_marginTop = @dimen/_2sdp
+  view_type = 4
+  <MotionLayout> id=weatherMotionLayout w=match_parent h=@dimen/_145sdp tag='height:_145sdp'
+    <CustomRadiusCardView> id=bgWeatherLayout w=match_parent h=match_parent bg=@android:color/transparent
+      <FrameLayout> id=visibleWeatherLayout w=match_parent h=match_parent
+        <LottieAnimationView> id=bigWeatherLottie w=match_parent h=match_parent tag='changeBackground'
+        <LinearLayout> id= w=match_parent h=match_parent
+          <LinearLayout> id=lin1ColumnWeather w=wrap_content h=match_parent grav=center tag='marginStart:_3sdp'
+            <ImageView> id=imgInsideImgBigCurrent w=@dimen/_67sdp h=@dimen/_67sdp src=@drawable/ic_weather_big_clear_day tag='width:_67sdp;height:_67sdp;marginHorizontal:_10sdp'
+            <TextView> id=txtBigWeatherTemperature w=match_parent h=wrap_content grav=center tsize=@dimen/_21sdp tcol=@color/white tag='textSize:_21sdp'
+            <TextView> id=txtWeatherType w=match_parent h=wrap_content grav=center tsize=@dimen/_8sdp tcol=@color/white tag='textSize:_8sdp;paddingHorizontal:_2sdp'
+          <LinearLayout> id= w=0dp h=match_parent grav=center_vertical tag='marginStart:_3sdp'
+            <TextView> id=txtWeatherLocationName w=wrap_content h=wrap_content tsize=@dimen/_23sdp tcol=@color/white tag='marginTop:_10sdp;marginEnd:_10sdp;paddingStart:_5sdp;textSize:_23sdp'
+            <LinearLayout> id= w=match_parent h=wrap_content grav=center_vertical tag='marginStart:_13sdp'
+              <ImageView> id= w=@dimen/_9sdp h=@dimen/_9sdp src=@drawable/weather_hour_icon tag='width:_9sdp;height:_9sdp'
+              <TextView> id=weatherLastUpdate w=wrap_content h=wrap_content tsize=@dimen/_8sdp tcol=#99ffffff tag='marginStart:_5sdp;textSize:_8sdp'
+            <HorizontalScrollView> id= w=match_parent h=wrap_content tag='marginEnd:_10sdp;marginTop:_7sdp'
+              <FullMargeView> id=hoursWeatherFullView w=wrap_content h=wrap_content
+        <FrameLayout> id=bigWeatherErrorView w=match_parent h=match_parent
+          <ImageView> id= w=match_parent h=match_parent src=@drawable/back_weather_blur_big
+          <LinearLayout> id=weather_big_inner_error_view w=match_parent h=match_parent grav=center pad=@dimen/_3sdp tag='padding:_3sdp'
+            <ImageView> id= w=@dimen/_30sdp h=@dimen/_30sdp src=@drawable/weather_error_icon tag='width:_30sdp;height:_30sdp'
+            <MyLanguageTextView> id= w=wrap_content h=wrap_content tsize=@dimen/_15sdp tcol=@color/white tag='textSize:_15sdp'
+            <MyLanguageTextView> id= w=wrap_content h=wrap_content grav=center tsize=@dimen/_10sdp tcol=#bfffffff tag='textSize:_10sdp;marginVertical:_7sdp;marginHorizontal:_18sdp'
+            <LinearLayout> id=btnBigWeatherRefresh w=wrap_content h=wrap_content grav=center bg=@drawable/weather_error_retry_background tag='paddingHorizontal:_30sdp;paddingVertical:_7sdp'
+              <ImageView> id= w=@dimen/_13sdp h=@dimen/_13sdp src=@drawable/weather_icon_refresh tag='width:_13sdp;height:_13sdp'
+              <MyLanguageTextView> id= w=wrap_content h=wrap_content tsize=@dimen/_12sdp tcol=@color/white tag='textSize:_12sdp;marginStart:_5sdp'
+        <ProgressBar> id=weatherProgressBar w=@dimen/_30sdp h=@dimen/_30sdp tag='width:_30sdp;height:_30sdp'
+        <LinearLayout> id= w=wrap_content h=wrap_content
+          <LinearLayout> id=imgManualRefresh w=wrap_content h=wrap_content grav=center tag='paddingStart:_6sdp;paddingTop:_5sdp;paddingBottom:_4sdp'
+            <ImageView> id= w=@dimen/_30sdp h=@dimen/_30sdp pad=@dimen/_9sdp src=@drawable/weather_icon_refresh tag='width:_30sdp;height:_30sdp;marginEnd:_6sdp;padding:_9sdp'
+          <LinearLayout> id=layoutCloseWeather w=wrap_content h=wrap_content grav=center tag='paddingStart:_6sdp;paddingTop:_5sdp;paddingBottom:_4sdp'
+            <ImageView> id= w=@dimen/_30sdp h=@dimen/_30sdp pad=@dimen/_11sdp src=@drawable/close_weather tag='width:_30sdp;height:_30sdp;marginEnd:_6sdp;padding:_11sdp'
+
+================================================================================
+FILE: layout_notch_big_welcome.xml
+JAVA/KOTLIN REFS: None found
+--------------------------------------------------------------------------------
+Root: <com.dynamicisland.notchscreenview.utils.FlexibleRelativeLayout>
+  android = http://schemas.android.com/apk/res/android
+  app = http://schemas.android.com/apk/res-auto
+  id = @+id/layoutWelcome
+  tag = default;marginTop:_2sdp
+  visibility = gone
+  layout_width = match_parent
+  layout_height = wrap_content
+  layout_marginTop = @dimen/_2sdp
+  view_type = 4
+  <MotionLayout> id=welcomeMotionLayout w=match_parent h=@dimen/_156sdp tag='height:_156sdp'
+    <CustomRadiusCardView> id=bgWelcomeLayout w=match_parent h=match_parent bg=@drawable/expiry_bg
+      <RelativeLayout> id=visibleWelcomeLayout w=match_parent h=match_parent
+        <LottieAnimationView> id=lottieWelcome w=match_parent h=match_parent
+        <ConstraintLayout> id= w=match_parent h=wrap_content bg=@drawable/bg_grandient_dark_welcome_bottom
+          <MyLanguageTextView> id=txtWelcomeNotchDesc w=0dp h=wrap_content tsize=@dimen/_11sdp tcol=@color/white tag='marginStart:_15sdp;paddingVertical:_12sdp;textSize:_11sdp'
+          <MyLanguageTextView> id=linWelcomeCustomizeButton w=wrap_content h=wrap_content grav=center tsize=@dimen/_11sdp tcol=@color/white bg=@drawable/bg_gradient_purple tag='marginStart:_5sdp;marginEnd:_15sdp;backgroundCorner:_7sdp;paddingHorizontal:_22sdp;paddingVertical:_7sdp;textSize:_11sdp'
+        <LinearLayout> id=imgCloseWelcome w=wrap_content h=wrap_content grav=center
+          <ImageView> id= w=@dimen/_30sdp h=@dimen/_30sdp pad=@dimen/_9sdp src=@drawable/close_ic tag='width:_30sdp;height:_30sdp;marginEnd:_6sdp;padding:_9sdp'
+

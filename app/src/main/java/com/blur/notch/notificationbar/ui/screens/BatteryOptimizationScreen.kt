@@ -1,0 +1,74 @@
+package com.blur.notch.notificationbar.ui.screens
+
+import android.os.Build
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import com.blur.notch.notificationbar.ui.kit.AppListCard
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
+import com.blur.notch.notificationbar.service.AutoStartManager
+import com.blur.notch.notificationbar.service.PermissionUtils
+import com.blur.notch.notificationbar.ui.components.PillGlyph
+import com.blur.notch.notificationbar.ui.kit.AppFootnote
+import com.blur.notch.notificationbar.ui.kit.AppNavRow
+import com.blur.notch.notificationbar.ui.kit.AppRowDivider
+import com.blur.notch.notificationbar.ui.kit.AppScreen
+import com.blur.notch.notificationbar.ui.kit.AppSectionTitle
+import com.blur.notch.notificationbar.ui.kit.AppTopBar
+import com.blur.notch.notificationbar.ui.theme.AppTheme
+
+@Composable
+fun BatteryOptimizationScreen(
+    onBack: () -> Unit
+) {
+    val context = LocalContext.current
+    // Re-read on every return from Settings.
+    val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    val batteryDone = remember(lifecycleState) { PermissionUtils.isBatteryOptimizationIgnored(context) }
+    val autoStartAvailable = remember { AutoStartManager.isAutoStartAvailable(context) }
+    val autoStartOpened = remember(lifecycleState) { AutoStartManager.isAutoStartDone(context) }
+
+    val deviceBrand = Build.MANUFACTURER.replaceFirstChar { it.uppercase() }
+
+    AppScreen(
+        topBar = {
+            AppTopBar(
+                title = "Battery and background",
+                onBack = onBack
+            )
+        }
+    ) {
+        AppSectionTitle(text = "Keep running in background")
+        AppListCard {
+            AppNavRow(
+                title = "Unrestricted battery",
+                subtitle = "Find Blur Notch in the list and turn off battery limits",
+                value = if (batteryDone) "Done" else "Not done",
+                glyph = PillGlyph.Battery,
+                onClick = { PermissionUtils.openBatteryOptimizationSettings(context) }
+            )
+            if (autoStartAvailable) {
+                AppRowDivider()
+                AppNavRow(
+                    title = "Allow auto-start",
+                    subtitle = "$deviceBrand can stop apps from starting by themselves",
+                    value = if (autoStartOpened) "Opened" else null,
+                    glyph = PillGlyph.Controls,
+                    onClick = { AutoStartManager.openAutoStart(context) }
+                )
+            }
+        }
+        AppFootnote(
+            text = "Some phones stop background apps when the screen is off, which hides the island. You can also lock the app in Recents so it isn't closed.",
+            modifier = Modifier.padding(horizontal = AppTheme.spacing.xs, vertical = AppTheme.spacing.sm)
+        )
+
+        Spacer(modifier = Modifier.height(AppTheme.spacing.xxl))
+    }
+}

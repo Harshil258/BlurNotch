@@ -1,0 +1,259 @@
+package com.blur.notch.notificationbar.ui.navigation
+
+import com.blur.notch.notificationbar.ui.gallery.ComponentGalleryScreen
+import com.blur.notch.notificationbar.ui.platform.openPlayStore
+import com.blur.notch.notificationbar.ui.screens.AboutScreen
+import com.blur.notch.notificationbar.ui.screens.AppBlacklistScreen
+import com.blur.notch.notificationbar.ui.screens.BatteryOptimizationScreen
+import com.blur.notch.notificationbar.ui.screens.BatterySettingsScreen
+import com.blur.notch.notificationbar.ui.screens.BluetoothSettingsScreen
+import com.blur.notch.notificationbar.ui.screens.CallSettingsScreen
+import com.blur.notch.notificationbar.ui.screens.CameraAlignmentScreen
+import com.blur.notch.notificationbar.ui.screens.DisplaySettingsScreen
+import com.blur.notch.notificationbar.ui.screens.FAQScreen
+import com.blur.notch.notificationbar.ui.screens.FeedbackScreen
+import com.blur.notch.notificationbar.ui.screens.GesturesConfigScreen
+import com.blur.notch.notificationbar.ui.screens.GiveUsTreatScreen
+import com.blur.notch.notificationbar.ui.screens.HelpGuideScreen
+import com.blur.notch.notificationbar.ui.screens.HideInAppsScreen
+import com.blur.notch.notificationbar.ui.screens.LanguageScreen
+import com.blur.notch.notificationbar.ui.screens.MainContainerScreen
+import com.blur.notch.notificationbar.ui.screens.MusicSettingsScreen
+import com.blur.notch.notificationbar.ui.screens.NotificationSettingsScreen
+import com.blur.notch.notificationbar.ui.screens.OnboardingScreen
+import com.blur.notch.notificationbar.ui.screens.OrderTrackingSettingsScreen
+import com.blur.notch.notificationbar.ui.screens.OtherNotchSettingsScreen
+import com.blur.notch.notificationbar.ui.screens.PermissionScreen
+import com.blur.notch.notificationbar.ui.screens.PremiumScreen
+import com.blur.notch.notificationbar.ui.screens.QuickControlScreen
+import com.blur.notch.notificationbar.ui.screens.ReferralProgramScreen
+import com.blur.notch.notificationbar.ui.screens.SoundSettingsScreen
+import com.blur.notch.notificationbar.ui.screens.ThemeSettingsScreen
+import com.blur.notch.notificationbar.ui.screens.WeatherSettingsScreen
+import com.blur.notch.notificationbar.ui.screens.shareAuroraApp
+import com.blur.notch.notificationbar.ui.screens.style.StyleEditorScreen
+import com.blur.notch.notificationbar.ui.screens.style.StyleStudioScreen
+import com.blur.notch.notificationbar.ui.screens.style.StyleTrialHost
+import com.blur.notch.notificationbar.ui.theme.AppTheme
+import com.blur.notch.notificationbar.ui.theme.AppThemeMode
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.togetherWith
+import android.app.Activity
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import com.blur.notch.notificationbar.BuildConfig
+import com.blur.notch.notificationbar.data.preferences.AuroraPreferences
+import com.blur.notch.notificationbar.data.style.StyleFamily
+import com.blur.notch.notificationbar.data.premium.AdPlacements
+import com.blur.notch.notificationbar.data.premium.InterstitialAds
+import com.blur.notch.notificationbar.data.release.AppReleaseRuntimeConfig
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+
+@Composable
+fun AppNavHost(
+    backStack: NavBackStack<NavKey>,
+    themeMode: AppThemeMode,
+    onThemeModeChange: (AppThemeMode) -> Unit,
+    onOnboardingCompleted: () -> Unit,
+    requestedTab: Int?,
+    onRequestedTabConsumed: () -> Unit,
+    openRewardedPass: Boolean,
+    onRewardedPassConsumed: () -> Unit,
+    onExitRequested: () -> Unit,
+) {
+    val context = LocalContext.current
+    val isDarkTheme = AppTheme.isDark
+    val open: (AppKey) -> Unit = { backStack.openOrBringForward(it) }
+    val back: () -> Unit = { backStack.pop() }
+    val toPremium = { open(AppKey.Premium) }
+
+    // D-90: the overlay flags its first-ever attach; the alignment step opens over the hub once.
+    val preferences = remember { AuroraPreferences(context) }
+    val alignmentPending by preferences.cameraAlignmentPending.collectAsState(initial = false)
+    val topKey = backStack.lastOrNull()
+    LaunchedEffect(alignmentPending, topKey) {
+        if (alignmentPending && topKey == AppKey.MainHub) {
+            preferences.clearCameraAlignmentPending()
+            open(AppKey.CameraAlignment("first_activation"))
+        }
+    }
+
+    NavDisplay(
+        backStack = backStack,
+        onBack = back,
+        sceneStrategies = listOf(remember { StackSceneStrategy<NavKey>() }),
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator(),
+        ),
+        // Every scene is the stack scene (one key), which draws push, pop and the back gesture itself.
+        transitionSpec = { EnterTransition.None togetherWith ExitTransition.None },
+        popTransitionSpec = { EnterTransition.None togetherWith ExitTransition.None },
+        predictivePopTransitionSpec = { EnterTransition.None togetherWith ExitTransition.None },
+        entryProvider = { navKey ->
+            NavEntry(navKey, contentKey = navKey.toString()) { key ->
+                when (val appKey = key as AppKey) {
+                    AppKey.LanguageSelection -> LanguageScreen(
+                        onBack = {},
+                        onComplete = { backStack.resetTo(AppKey.Onboarding) }
+                    )
+                    AppKey.Onboarding -> OnboardingScreen(
+                        onComplete = {
+                            onOnboardingCompleted()
+                            open(AppKey.SetupPermission)
+                        },
+                        onSkip = {
+                            onOnboardingCompleted()
+                            open(AppKey.SetupPermission)
+                        }
+                    )
+                    AppKey.SetupPermission -> PermissionScreen(
+                        onContinue = { backStack.resetTo(AppKey.MainHub) },
+                        onBack = back
+                    )
+                    AppKey.MainHub -> MainContainerScreen(
+                        requestedTab = requestedTab,
+                        onRequestedTabConsumed = onRequestedTabConsumed,
+                        openRewardedPass = openRewardedPass,
+                        onRewardedPassConsumed = onRewardedPassConsumed,
+                        themeMode = themeMode,
+                        onThemeModeChange = onThemeModeChange,
+                        onOpen = open,
+                        onExitRequested = onExitRequested
+                    )
+                    AppKey.ActionIslandEditor -> QuickControlScreen(onBack = back, onNavigateToPremium = toPremium)
+                    AppKey.Premium -> PremiumScreen(onBack = back)
+                    AppKey.DisplaySettings -> SettingsExitInterstitial {
+                        DisplaySettingsScreen(
+                            onBack = back,
+                            onNavigateToPremium = toPremium,
+                            onCustomizeLook = { open(AppKey.StyleStudio) },
+                            onAlignCamera = { open(AppKey.CameraAlignment("display_settings")) }
+                        )
+                    }
+                    AppKey.Language -> LanguageScreen(onBack = back)
+                    AppKey.NotificationSettings -> SettingsExitInterstitial {
+                        NotificationSettingsScreen(
+                            onBack = back,
+                            onNavigateToPremium = toPremium,
+                            onStyleIsland = { open(AppKey.StyleEditor(StyleFamily.NOTIFICATIONS)) }
+                        )
+                    }
+                    AppKey.MusicSettings -> MusicSettingsScreen(
+                        onBack = back,
+                        onNavigateToPremium = toPremium,
+                        onStyleIsland = { open(AppKey.StyleEditor(StyleFamily.MUSIC)) }
+                    )
+                    AppKey.CallSettings -> CallSettingsScreen(
+                        onBack = back,
+                        onNavigateToPremium = toPremium,
+                        onStyleIsland = { open(AppKey.StyleEditor(StyleFamily.CALLS)) }
+                    )
+                    AppKey.BatterySettings -> SettingsExitInterstitial {
+                        BatterySettingsScreen(
+                            onBack = back,
+                            onStyleIsland = { open(AppKey.StyleEditor(StyleFamily.POWER)) }
+                        )
+                    }
+                    AppKey.SoundSettings -> SoundSettingsScreen(
+                        onBack = back,
+                        onNavigateToPremium = toPremium,
+                        onStyleIsland = { open(AppKey.StyleEditor(StyleFamily.HUDS)) }
+                    )
+                    AppKey.ThemeSettings -> SettingsExitInterstitial {
+                        ThemeSettingsScreen(
+                            themeMode = themeMode,
+                            onThemeModeChange = onThemeModeChange,
+                            onBack = back,
+                            onNavigateToPremium = toPremium
+                        )
+                    }
+                    AppKey.QuickControl -> QuickControlScreen(onBack = back, onNavigateToPremium = toPremium)
+                    AppKey.PermissionHub -> PermissionScreen(onContinue = back, onBack = back)
+                    AppKey.ComponentGallery -> ComponentGalleryScreen(
+                        isDarkTheme = isDarkTheme,
+                        onToggleTheme = {
+                            onThemeModeChange(if (isDarkTheme) AppThemeMode.Light else AppThemeMode.Dark)
+                        },
+                        onBack = back
+                    )
+                    AppKey.About -> AboutScreen(
+                        onBack = back,
+                        onRate = { openPlayStore(context) },
+                        onShare = { context.shareAuroraApp() },
+                        onNavigateFeedback = { open(AppKey.Feedback) },
+                        onNavigateFAQ = { open(AppKey.FAQ) },
+                        onNavigateHelpGuide = { open(AppKey.HelpGuide) },
+                        onNavigateGiveUsTreat = { open(AppKey.GiveUsTreat) }
+                    )
+                    AppKey.Feedback -> FeedbackScreen(onBack = back)
+                    AppKey.Gestures -> GesturesConfigScreen(onBack = back)
+                    AppKey.HideInApps -> HideInAppsScreen(onBack = back)
+                    AppKey.BatteryOptimization -> BatteryOptimizationScreen(onBack = back)
+                    AppKey.BluetoothSettings -> BluetoothSettingsScreen(onBack = back, onStyleIsland = { open(AppKey.StyleEditor(StyleFamily.CONNECTIVITY)) })
+                    AppKey.WeatherSettings -> WeatherSettingsScreen(onBack = back, onStyleIsland = { open(AppKey.StyleEditor(StyleFamily.LIVE)) })
+                    AppKey.OtherNotchSettings -> OtherNotchSettingsScreen(onBack = back)
+                    AppKey.FAQ -> FAQScreen(onBack = back, onNavigateFeedback = { open(AppKey.Feedback) })
+                    AppKey.HelpGuide -> HelpGuideScreen(onBack = back, onNavigateGestures = { open(AppKey.Gestures) })
+                    AppKey.OrderTracking -> OrderTrackingSettingsScreen(onBack = back, onStyleIsland = { open(AppKey.StyleEditor(StyleFamily.LIVE)) })
+                    AppKey.GiveUsTreat -> GiveUsTreatScreen(onBack = back)
+                    AppKey.ReferralProgram -> ReferralProgramScreen(onBack = back)
+                    is AppKey.AppBlacklist -> AppBlacklistScreen(mode = appKey.mode, onBack = back)
+                    AppKey.StyleStudio -> StyleStudioScreen(
+                        onBack = back,
+                        onOpenEditor = { open(AppKey.StyleEditor(it)) },
+                        onNavigateToPremium = toPremium
+                    )
+                    is AppKey.StyleEditor -> StyleEditorScreen(
+                        family = appKey.family,
+                        onBack = back,
+                        onNavigateToPremium = toPremium
+                    )
+                    is AppKey.CameraAlignment -> CameraAlignmentScreen(source = appKey.source, onDone = back)
+                }
+            }
+        },
+    )
+    StyleTrialHost(onUnlockPro = toPremium)
+}
+
+/** Experiment (D-62, default off): an interstitial when leaving a customization screen after a setting changed. */
+@Composable
+private fun SettingsExitInterstitial(content: @Composable () -> Unit) {
+    val context = LocalContext.current
+    val preferences = remember { AuroraPreferences(context) }
+    val fingerprint by preferences.settingsFingerprint.collectAsState(initial = null)
+    val initial = remember { mutableStateOf<Int?>(null) }
+    val latest by rememberUpdatedState(fingerprint)
+    LaunchedEffect(fingerprint) {
+        if (initial.value == null) initial.value = fingerprint
+    }
+    DisposableEffect(Unit) {
+        onDispose {
+            val activity = context as? Activity ?: return@onDispose
+            val start = initial.value ?: return@onDispose
+            if (activity.isChangingConfigurations || activity.isFinishing || latest == null || latest == start) return@onDispose
+            val config = AppReleaseRuntimeConfig.provider(context, BuildConfig.DEBUG).config.value
+            InterstitialAds.showIfEligible(
+                activity,
+                AdPlacements.SETTINGS_EXIT_INTERSTITIAL,
+                AdPlacements.isEnabled(AdPlacements.SETTINGS_EXIT_INTERSTITIAL, config),
+                countTabSwitches = false
+            )
+        }
+    }
+    content()
+}

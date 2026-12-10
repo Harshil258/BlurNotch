@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude domain="sharedpref" path="aurora_active_call_session.xml" />
+    <exclude domain="file" path="datastore/call_history_preferences.preferences_pb" />
+    <exclude domain="root" path="files/datastore/call_history_preferences.preferences_pb" />
+    <exclude domain="file" path="notification_artwork" />
+    <exclude domain="root" path="cache/notification_artwork" />
+</full-backup-content>

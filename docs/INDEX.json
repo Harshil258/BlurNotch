@@ -1,0 +1,674 @@
+{
+ "project": "Dynamic Island overlay (com.blur.notch.notificationbar / com.blur.notch.notificationbar)",
+ "generated": "2026-11-18",
+ "entry_point": "docs/README.md",
+ "statuses": {
+  "authoritative": "current, trust it",
+  "tracker": "live status log, PASS only with device evidence",
+  "snapshot": "dated audit, line refs stale",
+  "partly-superseded": "rules valid, some numbers replaced (see FACTS)",
+  "background": "external guidance, lower priority than measurements",
+  "evidence": "artifacts/index"
+ },
+ "docs": [
+  {
+   "path": "docs/02-design-reference/ISLAND_GEOMETRY_AUDIT.md",
+   "title": "Dynamic Island geometry rules and audit",
+   "summary": "Shared shell sizing, width profiles, inset ownership, and Android measurement methodology.",
+   "tags": [
+    "design",
+    "geometry",
+    "parity"
+   ],
+   "read_when": "Auditing shell geometry or responsive width",
+   "status": "tracker",
+   "last_verified": "2026-11-22"
+  },
+  {
+   "path": "docs/00-start-here/ARCHITECTURE.md",
+   "title": "Architecture",
+   "summary": "Package map with real file paths and the end-to-end data flow notification -> listener -> policy/engine -> IslandStateManager -> IslandState -> mapper -> DynamicIslandPill/IslandMorph -> overlay window.",
+   "tags": [
+    "architecture",
+    "data-flow",
+    "packages",
+    "runtime"
+   ],
+   "read_when": [
+    "first time in repo",
+    "data flow questions",
+    "where does X happen"
+   ],
+   "status": "authoritative",
+   "last_verified": "2026-11-18"
+  },
+  {
+   "path": "docs/00-start-here/GLOSSARY.md",
+   "title": "Glossary",
+   "summary": "Definitions of project terms (IslandState, IslandDemoState, compact/split/expanded, live activity, mini-island, action island, waist, contentScale, sdp, D-xx/UX-Cxx/PD-xxx...) with the file that defines each.",
+   "tags": [
+    "glossary",
+    "terms",
+    "onboarding"
+   ],
+   "read_when": [
+    "unknown term"
+   ],
+   "status": "authoritative",
+   "last_verified": "2026-11-18"
+  },
+  {
+   "path": "docs/00-start-here/ONBOARDING.md",
+   "title": "Onboarding - the app in 10 minutes",
+   "summary": "What the Dynamic Island app is, what it does, and the runtime pieces you must know before touching code.",
+   "tags": [
+    "onboarding",
+    "overview",
+    "runtime",
+    "features"
+   ],
+   "read_when": [
+    "first time in repo"
+   ],
+   "status": "authoritative",
+   "last_verified": "2026-11-18"
+  },
+  {
+   "path": "docs/01-product/ANDROID_PLATFORM_CAPABILITY_MATRIX.md",
+   "title": "Android platform capability matrix",
+   "summary": "Which Dynamic Island features Android can observe directly (A), only via notifications (B) or not at all, with risks.",
+   "tags": [
+    "product",
+    "android",
+    "feasibility",
+    "platform"
+   ],
+   "read_when": [
+    "feasibility of a feature on Android"
+   ],
+   "status": "authoritative",
+   "last_verified": "2026-11-16"
+  },
+  {
+   "path": "docs/01-product/DECISIONS.md",
+   "title": "Decisions and deviations",
+   "summary": "D-01..D-34 log of every deliberate deviation from the Apple recordings, reference app or UX spec, with reason and revisit trigger. Newest wins.",
+   "tags": [
+    "product",
+    "decisions",
+    "deviations",
+    "owner"
+   ],
+   "read_when": [
+    "behaviour",
+    "any deviation from reference",
+    "before changing a decided behaviour"
+   ],
+   "status": "authoritative",
+   "last_verified": "2026-11-18"
+  },
+  {
+   "path": "docs/01-product/DYNAMIC_ISLAND_ORIGINAL_APPROVED_UX_FLOW_COMPLETE.md",
+   "title": "Product spec - approved UX flow",
+   "summary": "Owner-approved interaction decisions UX-C01..C15, architect defaults PD-001..038, lifecycle, mini-islands, priorities, worked examples, plus the verbatim Nov-8 spec and 90-scenario acceptance matrix.",
+   "tags": [
+    "product",
+    "ux",
+    "behaviour",
+    "owner-decisions",
+    "spec"
+   ],
+   "read_when": [
+    "behaviour",
+    "gestures",
+    "notification lifecycle",
+    "priority between states"
+   ],
+   "status": "authoritative",
+   "last_verified": "2026-11-16"
+  },
+  {
+   "path": "docs/02-design-reference/APPLE_DEVICE_RECORDING_RULES.md",
+   "title": "Apple device recordings - measured rules",
+   "summary": "First-pass measurements from appleexample/ recordings, trigger->state rulebook T1..T14, motion grammar G1..G6, small-state rules S1..S7.",
+   "tags": [
+    "design",
+    "apple",
+    "motion",
+    "measurements",
+    "rules"
+   ],
+   "read_when": [
+    "trigger -> state rules",
+    "motion grammar",
+    "split/bubble rules"
+   ],
+   "status": "partly-superseded",
+   "last_verified": "2026-11-16"
+  },
+  {
+   "path": "docs/02-design-reference/APPLE_DYNAMIC_ISLAND_DESIGN_RULES.md",
+   "title": "Apple Dynamic Island design rules (HIG)",
+   "summary": "Apple HIG / WWDC rules translated to Compose: presentations and sizes, concentric corners, margins, typography, colour, multiple activities, lifetime, do-nots, gaps.",
+   "tags": [
+    "design",
+    "apple",
+    "hig",
+    "rules"
+   ],
+   "read_when": [
+    "Apple HIG rules",
+    "typography/margins"
+   ],
+   "status": "background",
+   "last_verified": "2026-11-16"
+  },
+  {
+   "path": "docs/02-design-reference/evidence/README.md",
+   "title": "Evidence index",
+   "summary": "What each evidence folder holds (iOS contact sheets, size logs, corner-fit overlays, ref-vs-ours parity sheets, result CSVs, notification payload sample, YouTube frames) and which doc cites it.",
+   "tags": [
+    "evidence",
+    "reference",
+    "parity",
+    "images",
+    "csv"
+   ],
+   "read_when": [
+    "looking for reference sheets, CSVs, payload samples"
+   ],
+   "status": "evidence",
+   "last_verified": "2026-11-18"
+  },
+  {
+   "path": "docs/02-design-reference/ISLAND_ANIMATION_SPECIFICATIONS.md",
+   "title": "Island animation specifications",
+   "summary": "T1..T14 transition specs, Apple spring -> Compose conversion, interruption and reduced-motion rules, spring table, and measured reference-video choreography (D-34).",
+   "tags": [
+    "design",
+    "motion",
+    "animation",
+    "springs"
+   ],
+   "read_when": [
+    "animation tuning",
+    "transition specs"
+   ],
+   "status": "authoritative",
+   "last_verified": "2026-11-18"
+  },
+  {
+   "path": "docs/02-design-reference/ISLAND_REFERENCE_LAYOUT_SPECS.md",
+   "title": "Island reference layout specs (measured)",
+   "summary": "Pixel-measured element sizes from appleexample/ vs ours, and the parity Results table (PASS/FAIL per state, folded/unfolded).",
+   "tags": [
+    "design",
+    "layout",
+    "measurements",
+    "parity",
+    "geometry"
+   ],
+   "read_when": [
+    "layout parity",
+    "measured sizes"
+   ],
+   "status": "authoritative",
+   "last_verified": "2026-11-18"
+  },
+  {
+   "path": "docs/02-design-reference/README.md",
+   "title": "Design reference - which doc to trust",
+   "summary": "Authority order for visual/motion numbers, one line per design doc, and the list of superseded values so nobody re-uses an old number.",
+   "tags": [
+    "design",
+    "reference",
+    "authority",
+    "superseded"
+   ],
+   "read_when": [
+    "which design doc to trust"
+   ],
+   "status": "authoritative",
+   "last_verified": "2026-11-18"
+  },
+  {
+   "path": "docs/02-design-reference/UI_RULES.md",
+   "title": "In-app UI rules",
+   "summary": "Binding rules and the one-component-per-job contract for every settings-app screen, plus the loop log.",
+   "tags": [
+    "design",
+    "app-ui",
+    "rules",
+    "components"
+   ],
+   "read_when": [
+    "settings-app screen work"
+   ],
+   "status": "authoritative",
+   "last_verified": "2026-11-17"
+  },
+  {
+   "path": "docs/02-design-reference/YOUTUBE_VIDEO_FRAME_ANALYSIS.md",
+   "title": "YouTube frame analysis + feature matrix",
+   "summary": "Section-by-section observations of a 15-minute Dynamic Island review video, motion facts table, and (appendix) the video -> reference -> Android feature matrix.",
+   "tags": [
+    "design",
+    "reference",
+    "video",
+    "features"
+   ],
+   "read_when": [
+    "feature ideas",
+    "third-party behaviour"
+   ],
+   "status": "background",
+   "last_verified": "2026-11-16"
+  },
+  {
+   "path": "docs/03-parity-and-qa/ACCESS_MATRIX.md",
+   "title": "Access matrix (2026-11-16)",
+   "summary": "What opens the island and how: gestures, notification access, states, holds, unread settings - reference vs ours vs decision.",
+   "tags": [
+    "parity",
+    "gestures",
+    "access",
+    "audit"
+   ],
+   "read_when": [
+    "gesture/access audit (historical)"
+   ],
+   "status": "snapshot",
+   "last_verified": "2026-11-16"
+  },
+  {
+   "path": "docs/03-parity-and-qa/BEHAVIOUR_BASELINE.md",
+   "title": "Behaviour baseline (2026-11-16)",
+   "summary": "Owner decisions UX-C01..C15 checked against code: status, evidence, gaps, P0 items.",
+   "tags": [
+    "parity",
+    "behaviour",
+    "owner-decisions",
+    "audit"
+   ],
+   "read_when": [
+    "owner decision coverage (historical)"
+   ],
+   "status": "snapshot",
+   "last_verified": "2026-11-16"
+  },
+  {
+   "path": "docs/03-parity-and-qa/D85_SCENARIO_QA.md",
+   "title": "D-85 scenario QA matrix",
+   "summary": "Device checklist for the D-85 interaction + concurrency contract - gestures, payload shapes, children + badge, burst, priority, reply, fullscreen, flood - driven by the debug notification poster.",
+   "tags": [
+    "qa",
+    "d-85",
+    "scenarios",
+    "gestures",
+    "notifications",
+    "debug-poster"
+   ],
+   "read_when": [
+    "verifying D-85 gestures or concurrency on a device",
+    "posting test notification payloads"
+   ],
+   "status": "tracker",
+   "last_verified": "2026-12-10"
+  },
+  {
+   "path": "docs/03-parity-and-qa/COMPOSE_IMPLEMENTATION_MATRIX.md",
+   "title": "Compose implementation matrix (2026-11-16)",
+   "summary": "Per-transition code audit: our composable/animation vs reference source, ranked gaps, playground vs production.",
+   "tags": [
+    "parity",
+    "compose",
+    "motion",
+    "audit"
+   ],
+   "read_when": [
+    "compose code audit (historical)"
+   ],
+   "status": "snapshot",
+   "last_verified": "2026-11-16"
+  },
+  {
+   "path": "docs/03-parity-and-qa/ISLAND_QA.md",
+   "title": "Island QA - full catalog review",
+   "summary": "IslandCatalogInstrumentedTest review of 327 rendered cases: baseline findings, re-run results.",
+   "tags": [
+    "qa",
+    "catalog",
+    "instrumented-test",
+    "review"
+   ],
+   "read_when": [
+    "catalog QA results"
+   ],
+   "status": "tracker",
+   "last_verified": "2026-11-17"
+  },
+  {
+   "path": "docs/03-parity-and-qa/OPEN_ITEMS.md",
+   "title": "Open items",
+   "summary": "Current open work, unverified items, missing references and owner questions (as of 2026-11-18). Start here when asked \"what is left\".",
+   "tags": [
+    "status",
+    "open-items",
+    "todo",
+    "owner-questions"
+   ],
+   "read_when": [
+    "status",
+    "what is left",
+    "owner questions"
+   ],
+   "status": "authoritative",
+   "last_verified": "2026-11-18"
+  },
+  {
+   "path": "docs/03-parity-and-qa/PARITY_REGISTER.md",
+   "title": "Reference parity register",
+   "summary": "Resume point per session vs the reference app: checkpoint log, accessibility/listener/state-inventory parity, Apple-recording parity.",
+   "tags": [
+    "parity",
+    "reference-app",
+    "register",
+    "status"
+   ],
+   "read_when": [
+    "reference-app parity resume"
+   ],
+   "status": "tracker",
+   "last_verified": "2026-11-18"
+  },
+  {
+   "path": "docs/03-parity-and-qa/PHASE_LOG_2026-11-18.md",
+   "title": "Complete-app plan phase log (2026-11-18)",
+   "summary": "What Phases 1-6 of the 2026-11-18 complete-app plan changed, skipped and left device-pending. Single copy; trackers link here.",
+   "tags": [
+    "parity",
+    "plan",
+    "phases",
+    "status"
+   ],
+   "read_when": [
+    "status of 2026-11-18 plan phases"
+   ],
+   "status": "authoritative",
+   "last_verified": "2026-11-18"
+  },
+  {
+   "path": "docs/03-parity-and-qa/PLAN_COVERAGE.md",
+   "title": "Plan coverage",
+   "summary": "Every point of the approved 2026-11-16 plan with status (code / partial / open / skip / device-pending), commits, and later passes.",
+   "tags": [
+    "parity",
+    "plan",
+    "coverage",
+    "status"
+   ],
+   "read_when": [
+    "status of plan points"
+   ],
+   "status": "tracker",
+   "last_verified": "2026-11-18"
+  },
+  {
+   "path": "docs/03-parity-and-qa/REFERENCE_PARITY_TRACKER.md",
+   "title": "Reference parity audit tracker",
+   "summary": "Subsystem-by-subsystem audit of the reference APK vs our app (accessibility, listener, notifications, live activities, rendering, inventory) with verified risks and progress log.",
+   "tags": [
+    "parity",
+    "reference-app",
+    "audit",
+    "tracker"
+   ],
+   "read_when": [
+    "reference APK subsystem audit"
+   ],
+   "status": "tracker",
+   "last_verified": "2026-11-18"
+  },
+  {
+   "path": "docs/04-workflows/ADD_OR_CHANGE_ISLAND_STATE.md",
+   "title": "Add or change an island state",
+   "summary": "Checklist for adding a new island design or runtime trigger end to end - model, producer, mapper, renderer, geometry, motion, playground, tests, docs.",
+   "tags": [
+    "workflow",
+    "states",
+    "renderer",
+    "geometry",
+    "live-activity"
+   ],
+   "read_when": [
+    "add a state",
+    "new live activity"
+   ],
+   "status": "authoritative",
+   "last_verified": "2026-11-18"
+  },
+  {
+   "path": "docs/04-workflows/BUILD_AND_VERIFY.md",
+   "title": "Build and verify",
+   "summary": "Owner rules for building (build once, no unit tests unless asked, no commits, never overwrite uncommitted work) and the exact commands.",
+   "tags": [
+    "workflow",
+    "build",
+    "gradle",
+    "git",
+    "rules"
+   ],
+   "read_when": [
+    "before finishing any code change",
+    "build",
+    "tests"
+   ],
+   "status": "authoritative",
+   "last_verified": "2026-11-18"
+  },
+  {
+   "path": "docs/04-workflows/DEBUG_NOTIFICATION_PAYLOAD.md",
+   "title": "Debug a notification payload",
+   "summary": "Trace why a real notification shows (or does not show) a given island, using the debug JSONL recorder, adb pull and IslandEngine logcat.",
+   "tags": [
+    "workflow",
+    "notifications",
+    "debug",
+    "payload",
+    "adb"
+   ],
+   "read_when": [
+    "notification not shown or wrong",
+    "live activity not detected"
+   ],
+   "status": "authoritative",
+   "last_verified": "2026-11-18"
+  },
+  {
+   "path": "docs/04-workflows/EMULATOR_AND_DEVICE_TESTING.md",
+   "title": "Emulator and device testing",
+   "summary": "Exact adb commands for the Fold emulator - install, permissions, light mode, notifications, timers, charging, ringer, fold, screenshots, recordings, playground states. Never automate on the owner's phone.",
+   "tags": [
+    "workflow",
+    "emulator",
+    "adb",
+    "testing",
+    "device"
+   ],
+   "read_when": [
+    "emulator",
+    "adb",
+    "trigger a state",
+    "screenshots"
+   ],
+   "status": "authoritative",
+   "last_verified": "2026-11-18"
+  },
+  {
+   "path": "docs/04-workflows/FIX_ISLAND_LAYOUT_PARITY.md",
+   "title": "Fix island layout parity",
+   "summary": "Step-by-step pixel-parity loop - measure the iOS reference frame, render ours, measure, compare side by side, fix tokens, re-measure. Tolerances and scale constants included.",
+   "tags": [
+    "workflow",
+    "parity",
+    "layout",
+    "geometry",
+    "measurement"
+   ],
+   "read_when": [
+    "layout parity",
+    "island size/padding wrong"
+   ],
+   "status": "authoritative",
+   "last_verified": "2026-11-18"
+  },
+  {
+   "path": "docs/04-workflows/TUNE_ANIMATION.md",
+   "title": "Tune an animation",
+   "summary": "How to change island motion safely - where each spring lives, how to measure the iOS reference timing frame by frame, and how to verify ours with a screen recording.",
+   "tags": [
+    "workflow",
+    "motion",
+    "animation",
+    "springs",
+    "morph"
+   ],
+   "read_when": [
+    "animation tuning"
+   ],
+   "status": "authoritative",
+   "last_verified": "2026-11-18"
+  },
+  {
+   "path": "docs/05-tools/TOOLS.md",
+   "title": "Tools",
+   "summary": "What every script in tools/ and tools/island_parity/ does, its inputs/outputs, and how to run it. Most reverse-engineering scripts are one-off and have hard-coded Windows paths.",
+   "tags": [
+    "tools",
+    "scripts",
+    "measurement",
+    "reverse-engineering",
+    "parity"
+   ],
+   "read_when": [
+    "run or fix a script"
+   ],
+   "status": "authoritative",
+   "last_verified": "2026-11-18"
+  },
+  {
+   "path": "docs/CODE_MAP.md",
+   "title": "Code map",
+   "summary": "Every important Kotlin file -> responsibility, key symbols, cross-package deps, and when to edit it. Machine copy in code_map.json.",
+   "tags": [
+    "code",
+    "architecture",
+    "files",
+    "routing"
+   ],
+   "read_when": [
+    "find which file to edit",
+    "architecture questions"
+   ],
+   "status": "authoritative",
+   "last_verified": "2026-11-18"
+  },
+  {
+   "path": "docs/FACTS.md",
+   "title": "Facts",
+   "summary": "Atomic numbered facts (one line each, with source) about the app, geometry, motion, behaviour and tooling. Grep by F-number or keyword and cite it.",
+   "tags": [
+    "facts",
+    "geometry",
+    "motion",
+    "behaviour",
+    "reference"
+   ],
+   "read_when": [
+    "need a number, size, timing, rule or path",
+    "layout parity",
+    "animation tuning"
+   ],
+   "status": "authoritative",
+   "last_verified": "2026-11-18"
+  },
+  {
+   "path": "docs/README.md",
+   "title": "Docs index - start here",
+   "summary": "Entry point for every agent - what the app is, the golden rules, reading order by task type, and a map of every doc. Machine-readable twin is INDEX.json.",
+   "tags": [
+    "index",
+    "start",
+    "navigation",
+    "onboarding"
+   ],
+   "read_when": [
+    "always first"
+   ],
+   "status": "authoritative",
+   "last_verified": "2026-11-18"
+  },
+  {
+   "path": "docs/STATE_CATALOG.md",
+   "title": "State catalog",
+   "summary": "Every IslandDemoState with its runtime IslandState/trigger, composable + file, geometry token, iOS reference measurement and parity status.",
+   "tags": [
+    "states",
+    "geometry",
+    "parity",
+    "renderer"
+   ],
+   "read_when": [
+    "change or add an island state",
+    "find a state composable",
+    "parity status of a state"
+   ],
+   "status": "authoritative",
+   "last_verified": "2026-11-18"
+  },
+  {
+   "path": "docs/TASK_ROUTER.md",
+   "title": "Task router",
+   "summary": "Decision table \"if the task is X -> read A, B; edit C; verify with D\" for 30 common tasks, so any model can route itself without reading everything.",
+   "tags": [
+    "routing",
+    "tasks",
+    "workflow",
+    "low-end-models"
+   ],
+   "read_when": [
+    "any task: pick files to read/edit"
+   ],
+   "status": "authoritative",
+   "last_verified": "2026-11-18"
+  },
+  {
+   "path": "docs/code_map.json",
+   "title": "Code map (JSON)",
+   "summary": "files[] with path, lines, responsibility, key_symbols, depends_on_packages, edit_here_when; other_files[]; debug_and_playground[]",
+   "tags": [
+    "code",
+    "json"
+   ],
+   "read_when": [
+    "programmatic file lookup"
+   ],
+   "status": "authoritative",
+   "last_verified": "2026-11-18"
+  },
+  {
+   "path": "docs/state_catalog.json",
+   "title": "State catalog (JSON)",
+   "summary": "One object per IslandDemoState: presentation, runtime_source, trigger, composable, composable_file, geometry_pt, corner, geometry_token, reference, parity",
+   "tags": [
+    "states",
+    "json"
+   ],
+   "read_when": [
+    "programmatic state lookup"
+   ],
+   "status": "authoritative",
+   "last_verified": "2026-11-18"
+  }
+ ]
+}

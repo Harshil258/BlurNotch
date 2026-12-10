@@ -1,0 +1,1176 @@
+[
+ {
+  "state": "Idle",
+  "presentation": "compact",
+  "runtime_source": [
+   "IslandState.Hidden",
+   "compact form of 15 expanded-only LiveActivity kinds"
+  ],
+  "trigger": "nothing active, or an expanded-only activity collapsed",
+  "composable": "IdleCutoutContent",
+  "composable_file": "ui/components/DynamicIslandPill.kt",
+  "geometry_pt": "125.33 x 36.67",
+  "corner": "capsule",
+  "geometry_token": "AppleIslandSpec.idleWidth",
+  "reference": "125.33 x 36.67 (HIG)",
+  "parity": "token"
+ },
+ {
+  "state": "Minimal",
+  "presentation": "compact",
+  "runtime_source": [
+   "IslandState.Minimal"
+  ],
+  "trigger": "default state (IslandStateManager init)",
+  "composable": "MinimalPillContent",
+  "composable_file": "ui/components/DynamicIslandPill.kt",
+  "geometry_pt": "125.33 x 36.67",
+  "corner": "capsule",
+  "geometry_token": "AppleIslandSpec.idleWidth",
+  "reference": "125.33 x 36.67 (HIG)",
+  "parity": "token"
+ },
+ {
+  "state": "MusicCompact",
+  "presentation": "compact",
+  "runtime_source": [
+   "IslandState.Music"
+  ],
+  "trigger": "media session (IslandNotificationListener -> postMusicPlayback)",
+  "composable": "AppleMusicCompact",
+  "composable_file": "ui/island/compact/AppleCompactPills.kt",
+  "geometry_pt": "218 x 36.67",
+  "corner": "capsule",
+  "geometry_token": "liveCompactWidth",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "MusicExpanded",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "IslandState.Music (expanded)"
+  ],
+  "trigger": "media session (IslandNotificationListener -> postMusicPlayback)",
+  "composable": "ExpandedMusicCard",
+  "composable_file": "ui/island/expanded/ExpandedMusicCard.kt",
+  "geometry_pt": "369 x 150",
+  "corner": "R44",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "CallCompact",
+  "presentation": "compact",
+  "runtime_source": [
+   "IslandState.OngoingCall"
+  ],
+  "trigger": "telephony / CallStyle notification (CallSessionCoordinator, listener)",
+  "composable": "AppleCallCompact / CompactCallPill (dialing)",
+  "composable_file": "ui/island/compact/AppleCompactPills.kt",
+  "geometry_pt": "218 x 36.67",
+  "corner": "capsule",
+  "geometry_token": "liveCompactWidth",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "CallExpanded",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "IslandState.OngoingCall (expanded)"
+  ],
+  "trigger": "telephony / CallStyle notification (CallSessionCoordinator, listener)",
+  "composable": "ExpandedOngoingCallCard",
+  "composable_file": "ui/island/expanded/ExpandedCallCard.kt",
+  "geometry_pt": "369 x 61",
+  "corner": "R30.5",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "CallSummaryExpanded",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "IslandState.CallSummary"
+  ],
+  "trigger": "call ended (CallSessionCoordinator)",
+  "composable": "CallSummaryExpandedContent",
+  "composable_file": "ui/components/CallSummaryIsland.kt",
+  "geometry_pt": "369 x 61",
+  "corner": "R30.5",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "FaceTimeCallExpanded",
+  "presentation": "expanded/other",
+  "runtime_source": [],
+  "trigger": "playground/gallery only (no runtime mapping)",
+  "composable": "ExpandedOngoingCallCard",
+  "composable_file": "ui/island/expanded/ExpandedCallCard.kt",
+  "geometry_pt": "369 x 61",
+  "corner": "R30.5",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "SharedMediaCallExpanded",
+  "presentation": "expanded/other",
+  "runtime_source": [],
+  "trigger": "playground/gallery only (no runtime mapping)",
+  "composable": "ExpandedOngoingCallCard",
+  "composable_file": "ui/island/expanded/ExpandedCallCard.kt",
+  "geometry_pt": "369 x 172.64",
+  "corner": "R44",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "OngoingCallBanner",
+  "presentation": "expanded/other",
+  "runtime_source": [],
+  "trigger": "playground/gallery only (no runtime mapping)",
+  "composable": "(inline Row)",
+  "composable_file": "",
+  "geometry_pt": "369 x 61",
+  "corner": "R30.5",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "NotificationCompact",
+  "presentation": "compact",
+  "runtime_source": [
+   "IslandState.Notification (1)"
+  ],
+  "trigger": "onNotificationPosted -> postNotification -> IslandBehaviorEngine",
+  "composable": "CompactNotificationPill",
+  "composable_file": "ui/island/compact/CompactNotificationPill.kt",
+  "geometry_pt": "189 x 36.67",
+  "corner": "capsule",
+  "geometry_token": "targets map width (content may widen)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "NotificationStacked",
+  "presentation": "compact",
+  "runtime_source": [
+   "IslandState.Notification (>1)"
+  ],
+  "trigger": "onNotificationPosted -> postNotification -> IslandBehaviorEngine",
+  "composable": "CompactNotificationPill",
+  "composable_file": "ui/island/compact/CompactNotificationPill.kt",
+  "geometry_pt": "189 x 36.67",
+  "corner": "capsule",
+  "geometry_token": "targets map width (content may widen)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "NotificationWithMusicCompact",
+  "presentation": "compact",
+  "runtime_source": [
+   "IslandState.NotificationWithMusic"
+  ],
+  "trigger": "notification while music is live",
+  "composable": "NotificationWithMusicCompactContent",
+  "composable_file": "ui/components/DynamicIslandPill.kt",
+  "geometry_pt": "190 x 36.67",
+  "corner": "capsule",
+  "geometry_token": "targets map width (content may widen)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "NotificationExpanded",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "IslandState.Notification (expanded)"
+  ],
+  "trigger": "onNotificationPosted -> postNotification -> IslandBehaviorEngine",
+  "composable": "NotificationExpandedContent",
+  "composable_file": "ui/components/DynamicIslandPill.kt",
+  "geometry_pt": "369 x 86",
+  "corner": "R43",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "no clean iOS frame",
+  "parity": "not compared"
+ },
+ {
+  "state": "SilentModeCompact",
+  "presentation": "compact",
+  "runtime_source": [
+   "IslandState.RingerMode(SILENT)"
+  ],
+  "trigger": "RINGER_MODE_CHANGED (overlay receiver); large = our Silent toggle (postRingerPending)",
+  "composable": "AppleRingerCompact",
+  "composable_file": "ui/island/compact/AppleCompactPills.kt",
+  "geometry_pt": "249.6 x 36.67",
+  "corner": "capsule",
+  "geometry_token": "silentAlertWidth",
+  "reference": "~250 (0.635 of screen, v7); no clean frame",
+  "parity": "not compared"
+ },
+ {
+  "state": "SilentModeExpanded",
+  "presentation": "expanded/other",
+  "runtime_source": [],
+  "trigger": "playground/gallery only (no runtime mapping)",
+  "composable": "ReferenceRingerBanner",
+  "composable_file": "ui/island/expanded/ExpandedRingerCard.kt",
+  "geometry_pt": "249.6 x 36.67",
+  "corner": "capsule",
+  "geometry_token": "silentAlertWidth",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "RingerModeExpanded",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "LiveActivity(VOLUME_ALERT) expanded"
+  ],
+  "trigger": "unverified producer",
+  "composable": "ReferenceRingerBanner",
+  "composable_file": "ui/island/expanded/ExpandedRingerCard.kt",
+  "geometry_pt": "249.6 x 36.67",
+  "corner": "capsule",
+  "geometry_token": "silentAlertWidth",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "VibrateModeCompact",
+  "presentation": "compact",
+  "runtime_source": [
+   "IslandState.RingerMode(VIBRATE)"
+  ],
+  "trigger": "RINGER_MODE_CHANGED (overlay receiver); large = our Silent toggle (postRingerPending)",
+  "composable": "AppleRingerCompact",
+  "composable_file": "ui/island/compact/AppleCompactPills.kt",
+  "geometry_pt": "232 x 36.67",
+  "corner": "capsule",
+  "geometry_token": "vibrateAlertWidth",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "SilentModeLarge",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "IslandState.RingerMode(large, SILENT)"
+  ],
+  "trigger": "RINGER_MODE_CHANGED (overlay receiver); large = our Silent toggle (postRingerPending)",
+  "composable": "AppleRingerLarge",
+  "composable_file": "ui/island/compact/AppleCompactPills.kt",
+  "geometry_pt": "285 x 56",
+  "corner": "capsule",
+  "geometry_token": "silentLargeWidth",
+  "reference": "~285 x 56 (v1, estimate)",
+  "parity": "not compared (no clean frame)"
+ },
+ {
+  "state": "NormalModeLarge",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "IslandState.RingerMode(large, NORMAL)"
+  ],
+  "trigger": "RINGER_MODE_CHANGED (overlay receiver); large = our Silent toggle (postRingerPending)",
+  "composable": "AppleRingerLarge",
+  "composable_file": "ui/island/compact/AppleCompactPills.kt",
+  "geometry_pt": "258 x 56",
+  "corner": "capsule",
+  "geometry_token": "ringLargeWidth",
+  "reference": "~258 x 56 (v1, estimate)",
+  "parity": "not compared"
+ },
+ {
+  "state": "VibrateModeLarge",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "IslandState.RingerMode(large, VIBRATE)"
+  ],
+  "trigger": "RINGER_MODE_CHANGED (overlay receiver); large = our Silent toggle (postRingerPending)",
+  "composable": "AppleRingerLarge",
+  "composable_file": "ui/island/compact/AppleCompactPills.kt",
+  "geometry_pt": "272 x 56",
+  "corner": "capsule",
+  "geometry_token": "vibrateLargeWidth",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "FaceUnlockCompact",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "LiveActivity(FACE_UNLOCK)"
+  ],
+  "trigger": "USER_PRESENT on secure keyguard (overlay)",
+  "composable": "AppleFaceUnlockCompact",
+  "composable_file": "ui/island/expanded/AppleSystemCards.kt",
+  "geometry_pt": "145 x 148",
+  "corner": "R39 s0.8",
+  "geometry_token": "faceUnlock*",
+  "reference": "145 x 148 R39 (459052)",
+  "parity": "PASS (gallery)"
+ },
+ {
+  "state": "FlashlightCompact",
+  "presentation": "compact",
+  "runtime_source": [
+   "LiveActivity(FLASHLIGHT)"
+  ],
+  "trigger": "torch callback (ActionSystemController)",
+  "composable": "AppleFlashlightCompact",
+  "composable_file": "ui/island/expanded/AppleSystemCards.kt",
+  "geometry_pt": "172 x 36.67",
+  "corner": "capsule",
+  "geometry_token": "recordingMinimalWidth",
+  "reference": "~172 (recording-dot pill)",
+  "parity": "unverified"
+ },
+ {
+  "state": "FlashlightExpanded",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "LiveActivity(FLASHLIGHT) expanded"
+  ],
+  "trigger": "torch callback (ActionSystemController)",
+  "composable": "AppleFlashlightCard",
+  "composable_file": "ui/island/expanded/AppleSystemCards.kt",
+  "geometry_pt": "241 x 348",
+  "corner": "R73 s0.8",
+  "geometry_token": "flashlight*",
+  "reference": "241 x 348 R73",
+  "parity": "PASS"
+ },
+ {
+  "state": "NormalModeCompact",
+  "presentation": "compact",
+  "runtime_source": [
+   "IslandState.RingerMode(NORMAL)"
+  ],
+  "trigger": "RINGER_MODE_CHANGED (overlay receiver); large = our Silent toggle (postRingerPending)",
+  "composable": "AppleRingerCompact",
+  "composable_file": "ui/island/compact/AppleCompactPills.kt",
+  "geometry_pt": "211 x 36.67",
+  "corner": "capsule",
+  "geometry_token": "ringAlertWidth",
+  "reference": "210.8 x 37.9 (ref 486215)",
+  "parity": "PASS folded + unfolded"
+ },
+ {
+  "state": "RingerVolumeCompact",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "IslandState.RingerVolume"
+  ],
+  "trigger": "volume change (AudioVolumeObserver)",
+  "composable": "RingerVolumeCompactContent",
+  "composable_file": "ui/components/DynamicIslandPill.kt",
+  "geometry_pt": "369 x 36.67",
+  "corner": "capsule",
+  "geometry_token": "expandedWidth",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "MediaVolumeCompact",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "IslandState.MediaVolume"
+  ],
+  "trigger": "volume change (AudioVolumeObserver)",
+  "composable": "MediaVolumeCompactContent",
+  "composable_file": "ui/components/DynamicIslandPill.kt",
+  "geometry_pt": "369 x 36.67",
+  "corner": "capsule",
+  "geometry_token": "expandedWidth",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "BluetoothConnected",
+  "presentation": "compact",
+  "runtime_source": [
+   "IslandState.BluetoothDevice"
+  ],
+  "trigger": "Bluetooth profile connect (overlay receiver)",
+  "composable": "AppleAirPodsCompact / ExpandedBluetoothCard",
+  "composable_file": "ui/island/compact/AppleCompactPills.kt",
+  "geometry_pt": "230 x 36.67",
+  "corner": "capsule",
+  "geometry_token": "targets map width (content may widen)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "BluetoothConnecting",
+  "presentation": "compact",
+  "runtime_source": [
+   "IslandState.BluetoothDevice(connecting)"
+  ],
+  "trigger": "Bluetooth profile connect (overlay receiver)",
+  "composable": "ExpandedBluetoothCard",
+  "composable_file": "ui/island/expanded/ExpandedBluetoothCard.kt",
+  "geometry_pt": "230 x 36.67",
+  "corner": "capsule",
+  "geometry_token": "targets map width (content may widen)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "ActionControlCompact",
+  "presentation": "compact",
+  "runtime_source": [],
+  "trigger": "playground/gallery only (no runtime mapping)",
+  "composable": "QuickControlIslandCompact",
+  "composable_file": "ui/components/ActionControlIsland.kt",
+  "geometry_pt": "140 x 36.67",
+  "corner": "capsule",
+  "geometry_token": "targets map width (content may widen)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "ActionControlExpanded",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "IslandState.ActionControl"
+  ],
+  "trigger": "idle tap / long press on notification (IslandInteractionPolicy)",
+  "composable": "ActionControlExpandedContent",
+  "composable_file": "ui/components/ActionControlIsland.kt",
+  "geometry_pt": "369 x 240",
+  "corner": "R44",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "PremiumExpiryExpanded",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "IslandState.PremiumExpiry"
+  ],
+  "trigger": "trial expiry (overlay)",
+  "composable": "ExpandedExpiryAlertCard",
+  "composable_file": "ui/island/expanded/ExpandedWeatherCard.kt",
+  "geometry_pt": "369 x 112",
+  "corner": "R44",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "WelcomeExpanded",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "IslandState.Welcome"
+  ],
+  "trigger": "first service connect (postWelcome)",
+  "composable": "WelcomeIslandCard",
+  "composable_file": "ui/island/expanded/ExpandedPromoCard.kt",
+  "geometry_pt": "369 x 156",
+  "corner": "R44",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "ChargingCompact",
+  "presentation": "compact",
+  "runtime_source": [],
+  "trigger": "playground/gallery only (no runtime mapping)",
+  "composable": "AppleChargingCompact",
+  "composable_file": "ui/island/compact/AppleCompactPills.kt",
+  "geometry_pt": "313 x 36.67",
+  "corner": "capsule",
+  "geometry_token": "wideAlertWidth",
+  "reference": "313.2 x 37.9 (ref 479172)",
+  "parity": "PASS folded + unfolded"
+ },
+ {
+  "state": "HotspotCompact",
+  "presentation": "compact",
+  "runtime_source": [
+   "LiveActivity(HOTSPOT)"
+  ],
+  "trigger": "WIFI_AP_STATE_CHANGED (overlay)",
+  "composable": "CompactHotspotPill",
+  "composable_file": "ui/island/compact/CompactSystemPills.kt",
+  "geometry_pt": "160 x 36.67",
+  "corner": "capsule",
+  "geometry_token": "targets map width (content may widen)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "ChargingExpanded",
+  "presentation": "expanded/other",
+  "runtime_source": [],
+  "trigger": "playground/gallery only (no runtime mapping)",
+  "composable": "ExpandedChargingCard",
+  "composable_file": "ui/island/expanded/ExpandedBatteryCard.kt",
+  "geometry_pt": "313 x 36.67",
+  "corner": "capsule",
+  "geometry_token": "wideAlertWidth",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "LowBatteryCompact",
+  "presentation": "compact",
+  "runtime_source": [
+   "IslandState.Charging (<20 %)"
+  ],
+  "trigger": "ACTION_POWER_CONNECTED (BatteryStateReceiver / overlay receiver)",
+  "composable": "CompactBatteryPill",
+  "composable_file": "ui/island/compact/CompactSystemPills.kt",
+  "geometry_pt": "313 x 36.67",
+  "corner": "capsule",
+  "geometry_token": "wideAlertWidth",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "LowBatteryExpanded",
+  "presentation": "expanded/other",
+  "runtime_source": [],
+  "trigger": "playground/gallery only (no runtime mapping)",
+  "composable": "ExpandedLowBatteryCard",
+  "composable_file": "ui/island/expanded/ExpandedBatteryCard.kt",
+  "geometry_pt": "313 x 36.67",
+  "corner": "capsule",
+  "geometry_token": "wideAlertWidth",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "TimerCompact",
+  "presentation": "compact",
+  "runtime_source": [
+   "LiveActivity(ALARM)",
+   "LiveActivity(STOPWATCH)",
+   "LiveActivity(TIMER)"
+  ],
+  "trigger": "Clock timer notification (NotificationLiveActivityMapper); firing alarm/timer notification, category=alarm; Clock stopwatch notification",
+  "composable": "CompactTimerPill",
+  "composable_file": "ui/island/compact/CompactLiveActivityPills.kt",
+  "geometry_pt": "218 x 36.67",
+  "corner": "capsule",
+  "geometry_token": "liveCompactWidth",
+  "reference": "215.8-218 W, glyph ~21 @ x 9.2; split main 160.7 / gap 7.2 / bubble 35.8",
+  "parity": "PASS folded (ISLAND_REFERENCE_LAYOUT_SPECS)"
+ },
+ {
+  "state": "TimerExpanded",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "LiveActivity(ALARM) expanded",
+   "LiveActivity(STOPWATCH) expanded",
+   "LiveActivity(TIMER) expanded"
+  ],
+  "trigger": "Clock timer notification (NotificationLiveActivityMapper); firing alarm/timer notification, category=alarm; Clock stopwatch notification",
+  "composable": "AppleTimerExpanded",
+  "composable_file": "ui/island/expanded/AppleTimerExpanded.kt",
+  "geometry_pt": "374 x 86",
+  "corner": "capsule",
+  "geometry_token": "timerExpandedWidth/Height",
+  "reference": "373.6 x 86.0, buttons 50 @ x 17.4, gap 11.3",
+  "parity": "PASS folded"
+ },
+ {
+  "state": "DeliveryCompact",
+  "presentation": "compact",
+  "runtime_source": [
+   "LiveActivity(DELIVERY)"
+  ],
+  "trigger": "delivery notification (e.g. Blinkit)",
+  "composable": "DeliveryIslandCompact",
+  "composable_file": "ui/components/live/DeliveryIsland.kt",
+  "geometry_pt": "218 x 36.67",
+  "corner": "capsule",
+  "geometry_token": "liveCompactWidth",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "DeliveryExpanded",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "LiveActivity(DELIVERY) expanded"
+  ],
+  "trigger": "delivery notification (e.g. Blinkit)",
+  "composable": "DeliveryIslandExpanded",
+  "composable_file": "ui/components/live/DeliveryIsland.kt",
+  "geometry_pt": "369 x 210",
+  "corner": "R44",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "FlightCompact",
+  "presentation": "compact",
+  "runtime_source": [
+   "LiveActivity(FLIGHT)"
+  ],
+  "trigger": "flight notification",
+  "composable": "FlightIslandCompact",
+  "composable_file": "ui/components/live/FlightIsland.kt",
+  "geometry_pt": "218 x 36.67",
+  "corner": "capsule",
+  "geometry_token": "liveCompactWidth",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "FlightExpanded",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "LiveActivity(FLIGHT) expanded"
+  ],
+  "trigger": "flight notification",
+  "composable": "FlightIslandExpanded",
+  "composable_file": "ui/components/live/FlightIsland.kt",
+  "geometry_pt": "369 x 144",
+  "corner": "R44",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "SportsCompact",
+  "presentation": "compact",
+  "runtime_source": [],
+  "trigger": "playground/gallery only (no runtime mapping)",
+  "composable": "SportsIslandCompact",
+  "composable_file": "ui/components/live/SportsIsland.kt",
+  "geometry_pt": "218 x 36.67",
+  "corner": "capsule",
+  "geometry_token": "liveCompactWidth",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "SportsExpanded",
+  "presentation": "expanded/other",
+  "runtime_source": [],
+  "trigger": "playground/gallery only (no runtime mapping)",
+  "composable": "SportsIslandExpanded",
+  "composable_file": "ui/components/live/SportsIsland.kt",
+  "geometry_pt": "369 x 200",
+  "corner": "R44",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "BasketballCompact",
+  "presentation": "compact",
+  "runtime_source": [
+   "LiveActivity(SPORTS, basketball)"
+  ],
+  "trigger": "score notification",
+  "composable": "BasketballIslandCompact",
+  "composable_file": "ui/components/live/BasketballIsland.kt",
+  "geometry_pt": "218 x 36.67",
+  "corner": "capsule",
+  "geometry_token": "liveCompactWidth",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "CricketCompact",
+  "presentation": "compact",
+  "runtime_source": [
+   "LiveActivity(SPORTS, cricket)"
+  ],
+  "trigger": "score notification",
+  "composable": "CricketIslandCompact",
+  "composable_file": "ui/components/live/CricketIsland.kt",
+  "geometry_pt": "218 x 36.67",
+  "corner": "capsule",
+  "geometry_token": "liveCompactWidth",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "CricketExpanded",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "LiveActivity(SPORTS, cricket) expanded"
+  ],
+  "trigger": "score notification",
+  "composable": "CricketIslandExpanded",
+  "composable_file": "ui/components/live/CricketIsland.kt",
+  "geometry_pt": "369 x 200",
+  "corner": "R44",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "NavigationCompact",
+  "presentation": "compact",
+  "runtime_source": [
+   "LiveActivity(NAVIGATION)"
+  ],
+  "trigger": "Maps navigation notification",
+  "composable": "NavigationIslandCompact",
+  "composable_file": "ui/components/live/NavigationIsland.kt",
+  "geometry_pt": "218 x 36.67",
+  "corner": "capsule",
+  "geometry_token": "liveCompactWidth",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "VoiceMemoCompact",
+  "presentation": "compact",
+  "runtime_source": [
+   "LiveActivity(VOICE_MEMO)"
+  ],
+  "trigger": "recorder notification (ReferenceRecordingNotificationCatalog)",
+  "composable": "VoiceRecordingIslandCompact",
+  "composable_file": "ui/components/RecordingIslands.kt",
+  "geometry_pt": "220.5 x 36.67",
+  "corner": "capsule",
+  "geometry_token": "voiceMemoCompactWidth",
+  "reference": "220.5 x 36 (photo 23-22-03)",
+  "parity": "token now 220.5; re-measure pending (was FAIL at 217.9)"
+ },
+ {
+  "state": "VoiceMemoExpanded",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "LiveActivity(VOICE_MEMO) expanded"
+  ],
+  "trigger": "recorder notification (ReferenceRecordingNotificationCatalog)",
+  "composable": "ExpandedRecordingCard",
+  "composable_file": "ui/island/expanded/ExpandedLiveActivityCards.kt",
+  "geometry_pt": "369 x 70",
+  "corner": "R35",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "369 x 83.9",
+  "parity": "PASS (W); height content-driven"
+ },
+ {
+  "state": "ScreenRecordingCompact",
+  "presentation": "compact",
+  "runtime_source": [
+   "LiveActivity(SCREEN_RECORDING)"
+  ],
+  "trigger": "screen-recorder notification",
+  "composable": "AppleRecordingDot",
+  "composable_file": "ui/island/compact/AppleCompactPills.kt",
+  "geometry_pt": "172 x 36.67",
+  "corner": "capsule",
+  "geometry_token": "recordingMinimalWidth",
+  "reference": "171.2-171.9 x 36",
+  "parity": "PASS"
+ },
+ {
+  "state": "ScreenRecordingExpanded",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "LiveActivity(SCREEN_RECORDING) expanded"
+  ],
+  "trigger": "screen-recorder notification",
+  "composable": "ExpandedRecordingCard",
+  "composable_file": "ui/island/expanded/ExpandedLiveActivityCards.kt",
+  "geometry_pt": "369 x 70",
+  "corner": "R35",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "369 x 83.3",
+  "parity": "PASS (W)"
+ },
+ {
+  "state": "ShortcutExpanded",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "LiveActivity(ASK_AI) expanded",
+   "LiveActivity(SHORTCUT) expanded"
+  ],
+  "trigger": "unverified producer; no producer (D-23)",
+  "composable": "ShortcutExpandedContent / AskAIIslandExpanded",
+  "composable_file": "ui/components/SystemAlertsIsland.kt",
+  "geometry_pt": "369 x 85.08",
+  "corner": "R42.54",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "FocusModeExpanded",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "LiveActivity(FOCUS_MODE) expanded"
+  ],
+  "trigger": "postFocusMode (overlay)",
+  "composable": "FocusModeExpandedContent / FlashlightIslandExpanded",
+  "composable_file": "ui/components/SystemAlertsIsland.kt",
+  "geometry_pt": "369 x 86",
+  "corner": "R43",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "AirPodsConnected",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "LiveActivity(AIRPODS) expanded"
+  ],
+  "trigger": "BluetoothAccessoryMonitor",
+  "composable": "ExpandedEarbudsCard",
+  "composable_file": "ui/island/expanded/ExpandedLiveActivityCards.kt",
+  "geometry_pt": "369 x 70",
+  "corner": "R35",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "SatelliteConnected",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "LiveActivity(SATELLITE) expanded"
+  ],
+  "trigger": "SatelliteActivityMonitor / mapper",
+  "composable": "SatelliteConnectionContent",
+  "composable_file": "ui/components/SystemAlertsIsland.kt",
+  "geometry_pt": "369 x 86",
+  "corner": "R43",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "FindMyAlert",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "LiveActivity(FIND_MY) expanded"
+  ],
+  "trigger": "unverified producer",
+  "composable": "FindMyAlertContent",
+  "composable_file": "ui/components/SystemAlertsIsland.kt",
+  "geometry_pt": "369 x 86",
+  "corner": "R43",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "MovedToIPhone",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "LiveActivity(MOVED_TO_IPHONE) expanded"
+  ],
+  "trigger": "unverified producer",
+  "composable": "MovedToIPhoneContent",
+  "composable_file": "ui/components/SystemAlertsIsland.kt",
+  "geometry_pt": "369 x 86",
+  "corner": "R43",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "AirDropActivity",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "LiveActivity(AIR_DROP) expanded"
+  ],
+  "trigger": "unverified producer",
+  "composable": "AirDropTransferContent",
+  "composable_file": "ui/components/SystemAlertsIsland.kt",
+  "geometry_pt": "369 x 70",
+  "corner": "R35",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "TimerImage",
+  "presentation": "expanded/other",
+  "runtime_source": [],
+  "trigger": "playground/gallery only (no runtime mapping)",
+  "composable": "TimerImageReferenceContent",
+  "composable_file": "ui/components/ReferenceActivityFamilies.kt",
+  "geometry_pt": "369 x 86",
+  "corner": "R43",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "NotificationImage",
+  "presentation": "expanded/other",
+  "runtime_source": [],
+  "trigger": "playground/gallery only (no runtime mapping)",
+  "composable": "NotificationExpandedContent",
+  "composable_file": "ui/components/DynamicIslandPill.kt",
+  "geometry_pt": "369 x 264",
+  "corner": "R44",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "CallAvatars",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "IslandState.IncomingCall"
+  ],
+  "trigger": "ringing call (telephony or CallStyle notification)",
+  "composable": "ExpandedIncomingCallCard / GroupCallReferenceContent",
+  "composable_file": "ui/island/expanded/ExpandedCallCard.kt",
+  "geometry_pt": "369 x 61",
+  "corner": "R30.5",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "TransportActivity",
+  "presentation": "expanded/other",
+  "runtime_source": [],
+  "trigger": "playground/gallery only (no runtime mapping)",
+  "composable": "TransportReferenceContent / NavigationIslandExpanded",
+  "composable_file": "ui/components/ReferenceActivityFamilies.kt",
+  "geometry_pt": "369 x 148",
+  "corner": "R44",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "FlightTrackerExpanded",
+  "presentation": "expanded/other",
+  "runtime_source": [],
+  "trigger": "playground/gallery only (no runtime mapping)",
+  "composable": "FlightTrackerReferenceContent",
+  "composable_file": "ui/components/ReferenceActivityFamilies.kt",
+  "geometry_pt": "369 x 144",
+  "corner": "R44",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "SubscriptionPricing",
+  "presentation": "expanded/other",
+  "runtime_source": [],
+  "trigger": "playground/gallery only (no runtime mapping)",
+  "composable": "WeatherIslandExpanded / pricing (inline)",
+  "composable_file": "ui/components/StandByWeatherIslands.kt",
+  "geometry_pt": "369 x 162",
+  "corner": "R44",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "AirplaneAlert",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "LiveActivity(AIRPLANE_ALERT) expanded"
+  ],
+  "trigger": "SystemLiveActivityMonitor",
+  "composable": "AirplaneAlertContent",
+  "composable_file": "ui/components/SystemAlertsIsland.kt",
+  "geometry_pt": "369 x 148",
+  "corner": "R44",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "ScreenMirroringAlert",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "LiveActivity(SCREEN_MIRRORING_ALERT) expanded"
+  ],
+  "trigger": "MediaRouteActivityMonitor / mapper",
+  "composable": "ScreenMirroringContent",
+  "composable_file": "ui/components/SystemAlertsIsland.kt",
+  "geometry_pt": "369 x 144",
+  "corner": "R44",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "MobileDataAlert",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "LiveActivity(MOBILE_DATA_ALERT) expanded"
+  ],
+  "trigger": "SystemLiveActivityMonitor",
+  "composable": "MobileDataContent",
+  "composable_file": "ui/components/SystemAlertsIsland.kt",
+  "geometry_pt": "369 x 162",
+  "corner": "R44",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "TransitRouteAlert",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "LiveActivity(TRANSIT_ROUTE_ALERT) expanded"
+  ],
+  "trigger": "mapper (unverified)",
+  "composable": "TransitRouteContent",
+  "composable_file": "ui/components/SystemAlertsIsland.kt",
+  "geometry_pt": "369 x 142",
+  "corner": "R44",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "WeatherExpanded",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "LiveActivity(WEATHER) expanded"
+  ],
+  "trigger": "no producer in production (D-23)",
+  "composable": "WeatherIslandExpanded",
+  "composable_file": "ui/components/StandByWeatherIslands.kt",
+  "geometry_pt": "369 x 145",
+  "corner": "R44",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "StandByClockExpanded",
+  "presentation": "expanded/other",
+  "runtime_source": [],
+  "trigger": "playground/gallery only (no runtime mapping)",
+  "composable": "StandByDigitalClockExpanded",
+  "composable_file": "ui/components/StandByWeatherIslands.kt",
+  "geometry_pt": "369 x 150",
+  "corner": "R44",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "BasketballExpanded",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "LiveActivity(SPORTS, basketball) expanded"
+  ],
+  "trigger": "score notification",
+  "composable": "BasketballIslandExpanded",
+  "composable_file": "ui/components/live/BasketballIsland.kt",
+  "geometry_pt": "369 x 190",
+  "corner": "R44",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "NavigationExpanded",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "LiveActivity(NAVIGATION) expanded"
+  ],
+  "trigger": "Maps navigation notification",
+  "composable": "NavigationIslandExpanded",
+  "composable_file": "ui/components/live/NavigationIsland.kt",
+  "geometry_pt": "369 x 140",
+  "corner": "R44",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "DownloadCompact",
+  "presentation": "compact",
+  "runtime_source": [
+   "LiveActivity(DOWNLOAD) compact"
+  ],
+  "trigger": "Ongoing progress notification classified as a download or transfer",
+  "composable": "DownloadProgressCompactContent",
+  "composable_file": "ui/components/DownloadProgressIsland.kt",
+  "geometry_pt": "189 dp base x shared capsule height",
+  "corner": "capsule",
+  "geometry_token": "IslandFamilyGeometry, CompactIconPair",
+  "reference": "Owner notification screenshot target (D-44)",
+  "parity": "device pending"
+ },
+ {
+  "state": "DownloadExpanded",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "LiveActivity(DOWNLOAD) expanded"
+  ],
+  "trigger": "progress notification",
+  "composable": "DownloadProgressExpandedContent",
+  "composable_file": "ui/components/DownloadProgressIsland.kt",
+  "geometry_pt": "369 x 70",
+  "corner": "R35",
+  "geometry_token": "expandedWidth x targets height (min; content-driven)",
+  "reference": "no iOS reference measured",
+  "parity": "reference-app / Figma only"
+ },
+ {
+  "state": "StopwatchExpanded",
+  "presentation": "expanded/other",
+  "runtime_source": [
+   "LiveActivity(STOPWATCH) expanded"
+  ],
+  "trigger": "Clock stopwatch notification or in-app preview",
+  "composable": "ClockIslandPresentation",
+  "composable_file": "ui/components/ClockIslandPresentation.kt",
+  "geometry_pt": "Timer-family width × 86 dp",
+  "corner": "capsule",
+  "geometry_token": "AppleIslandSpec.timerExpandedWidth",
+  "reference": "shared authored stopwatch presentation",
+  "parity": "device pending"
+ },
+ {
+  "state": "ChildBadge",
+  "presentation": "overlay",
+  "runtime_source": [
+   "IslandBehaviorEngine child notice (D-85)"
+  ],
+  "trigger": "notification posted while music, an ongoing call, a compact live activity or a user-expanded card owns the island; child retracts into the parent after 5 s and leaves an app-icon / +N badge",
+  "composable": "LayeredMiniIslands",
+  "composable_file": "ui/components/LayeredMiniIslands.kt",
+  "geometry_pt": "child 313 wide under a compact parent, card width under an expanded card",
+  "corner": "capsule",
+  "geometry_token": "PillIslandSpec.wideAlertWidth",
+  "reference": "no iOS equivalent (UX-C11 + D-85)",
+  "parity": "code done, device pending"
+ },
+ {
+  "state": "FullscreenHidden",
+  "presentation": "hidden",
+  "runtime_source": [
+   "IslandStateManager.setForegroundFullscreen(true)"
+  ],
+  "trigger": "foreground window fullscreen (video, game); incoming call, alarm and finished timer break through; on exit one summary child 'N new while you were watching' (D-85)",
+  "composable": "none (island hidden)",
+  "composable_file": "service/IslandOverlayService.kt",
+  "geometry_pt": "0 x 0",
+  "corner": "-",
+  "geometry_token": "-",
+  "reference": "Apple hides the island in fullscreen video",
+  "parity": "code done, device pending"
+ }
+]

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Platform-level colour tokens.
+
+  Values are the ones measured in the Blur notch notification bar reference exports
+  (see design/reference) so XML-level surfaces
+  match the Compose theme. The stock Material purple/teal palette that shipped
+  with the project template has been removed.
+-->
+<resources>
+    <color name="island_black">#FF000000</color>
+    <color name="island_surface">#FF101012</color>
+    <color name="island_elevated">#FF202024</color>
+    <color name="island_button_glass">#FF2A292D</color>
+    <color name="island_button_pill">#FF2C2C2D</color>
+
+    <color name="island_text_primary">#FFFFFFFF</color>
+    <color name="island_text_secondary">#FF8E8D94</color>
+    <color name="island_text_tertiary">#FF9A9A9A</color>
+
+    <color name="island_red">#FFFA3532</color>
+    <color name="island_green">#FF37C058</color>
+    <color name="island_orange">#FFFB8B28</color>
+    <color name="island_cyan">#FF37A3DE</color>
+    <color name="island_pink">#FFF84BAB</color>
+
+    <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
+</resources>

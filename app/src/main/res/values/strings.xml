@@ -1,0 +1,49 @@
+<resources>
+    <string name="app_name">Blur notch notification bar</string>
+    <string name="accessibility_service_description">Blur Notch is not an accessibility tool. It uses the AccessibilityService API only to: (1) show the island over the camera cutout above every app and the lock screen; (2) read the package name of the app in front and the type, position and size of the windows on screen, to hide the island on system screens, full-screen videos and games, and apps you choose; (3) run the Quick controls shortcut or island gesture you use (Back, Recent apps, notification shade, Quick settings, power menu, lock screen, screenshot). It never reads screen content, what you type or which keys you press, never acts on its own, and nothing it receives is stored or shared.</string>
+    <!-- Empty by default; a release flavor can supply an HTTPS JSON endpoint. -->
+    <string name="release_config_endpoint"></string>
+    <!-- AdMob test App ID for development and sandbox validation -->
+    <!-- Phase 3 system islands (D-37, D-38) -->
+    <string name="island_event_wifi">Wi-Fi</string>
+    <string name="island_event_vpn">VPN</string>
+    <string name="island_event_usb">USB</string>
+    <string name="island_event_headphones">Headphones</string>
+    <string name="island_event_battery_saver">Battery Saver</string>
+    <string name="island_event_camera">Camera</string>
+    <string name="island_event_microphone">Microphone</string>
+    <string name="island_value_on">On</string>
+    <string name="island_value_off">Off</string>
+    <string name="island_value_connected">Connected</string>
+    <string name="island_value_disconnected">Disconnected</string>
+    <string name="island_value_in_use">In use</string>
+    <string name="island_value_installing">Installing</string>
+    <string name="island_value_installed">Installed</string>
+    <string name="island_unlocked_fingerprint">Unlocked with fingerprint</string>
+    <string name="settings_system_alerts">System alerts</string>
+    <string name="settings_wifi_subtitle">When Wi-Fi connects</string>
+    <string name="settings_vpn_subtitle">When a VPN turns on or off</string>
+    <string name="settings_usb_subtitle">When a USB cable connects to a computer</string>
+    <string name="settings_headphones_subtitle">Wired headphones in or out</string>
+    <string name="settings_battery_saver_subtitle">When battery saver turns on or off</string>
+    <string name="settings_earbud_battery">Earbud battery</string>
+    <string name="settings_earbud_battery_subtitle">Battery level on Bluetooth connect, when the device reports it</string>
+    <string name="settings_transfers">Downloads and uploads</string>
+    <string name="settings_transfers_subtitle">Downloads, uploads, backups and app installs</string>
+    <string name="settings_privacy_dot">Camera and mic indicator</string>
+    <string name="settings_privacy_dot_subtitle">Green dot for camera, orange for microphone</string>
+    <string name="settings_idle_widgets">Idle widgets</string>
+    <string name="settings_idle_widgets_footnote">Off by default. When nothing is live, the idle island takes turns showing the widgets you turn on.</string>
+    <string name="idle_widget_clock">Clock</string>
+    <string name="idle_widget_clock_subtitle">Current time</string>
+    <string name="idle_widget_date">Date and next event</string>
+    <string name="idle_widget_date_subtitle">Next event needs calendar access</string>
+    <string name="idle_widget_alarm">Next alarm</string>
+    <string name="idle_widget_alarm_subtitle">Within the next 24 hours</string>
+    <string name="idle_widget_net_speed">Network speed</string>
+    <string name="idle_widget_net_speed_subtitle">Only while above 50 KB/s</string>
+    <string name="idle_widget_unread">Unread count</string>
+    <string name="idle_widget_unread_subtitle">Notifications you have not opened</string>
+    <string name="idle_widget_dnd">Do Not Disturb</string>
+    <string name="idle_widget_dnd_subtitle">While a focus mode is on</string>
+</resources>

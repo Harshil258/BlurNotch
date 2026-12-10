@@ -1,0 +1,2 @@
+referenceapp/*.apk filter=lfs diff=lfs merge=lfs -text
+referenceapp/*.xapk filter=lfs diff=lfs merge=lfs -text
