@@ -760,6 +760,11 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
     }
 
     // The live keyguard is the truth: a missed USER_PRESENT left deviceLocked stuck and silently blocked every tap.
+    // SHORT_EDGES is deprecated for edge-to-edge on Android 15; ALWAYS (API 30+) keeps the island over the cutout.
+    private fun overlayCutoutMode(): Int =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+        else WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+
     private fun isKeyguardLocked(): Boolean {
         // Screen off counts as locked (the keyguard may still be in its lock delay); content stays private.
         val interactive = getSystemService(android.os.PowerManager::class.java)?.isInteractive != false
@@ -904,10 +909,7 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
             windowAnimations = 0
             x = 0
             y = (initialVerticalOffset * resources.displayMetrics.density).toInt()
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                layoutInDisplayCutoutMode =
-                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
-            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) layoutInDisplayCutoutMode = overlayCutoutMode()
         }
         windowLayoutParams = layoutParams
 
@@ -1637,9 +1639,7 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
             windowAnimations = 0
             y = layoutParams.y
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
-            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) layoutInDisplayCutoutMode = overlayCutoutMode()
         }
         touchLayoutParams = touchParams
         touchView = android.view.View(this).apply {

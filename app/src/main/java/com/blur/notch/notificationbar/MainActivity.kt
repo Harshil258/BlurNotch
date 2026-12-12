@@ -159,28 +159,26 @@ class MainActivity : ComponentActivity() {
         super.onStop()
     }
 
+    // Play flags Window.setStatusBarColor/setNavigationBarColor as deprecated edge-to-edge APIs; SystemBarStyle replaces them.
+    private fun applySystemBars(dark: Boolean, navigationBarArgb: Int) {
+        val transparent = android.graphics.Color.TRANSPARENT
+        enableEdgeToEdge(
+            statusBarStyle = if (dark) androidx.activity.SystemBarStyle.dark(transparent) else androidx.activity.SystemBarStyle.light(transparent, transparent),
+            navigationBarStyle = if (dark) androidx.activity.SystemBarStyle.dark(navigationBarArgb) else androidx.activity.SystemBarStyle.light(navigationBarArgb, navigationBarArgb)
+        )
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         AdAnalytics.init(this)
         FullscreenAdCoordinator.init(this)
         if (savedInstanceState == null) FullscreenAdCoordinator.onSessionStart()
-        enableEdgeToEdge()
         extractCallSummaryFromIntent(intent)
         extractExpiryFromIntent(intent)
         // A recreated activity restores its back stack; only a fresh launch routes the intent.
         if (savedInstanceState == null) pendingNavIntent = intent
         val initiallyDark = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
-        @Suppress("DEPRECATION")
-        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-            window.navigationBarColor = if (initiallyDark) android.graphics.Color.BLACK else android.graphics.Color.rgb(248, 249, 251)
-        }
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-            window.isNavigationBarContrastEnforced = false
-        }
-        androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightNavigationBars = !initiallyDark
-            isAppearanceLightStatusBars = !initiallyDark
-        }
+        applySystemBars(initiallyDark, if (initiallyDark) android.graphics.Color.BLACK else android.graphics.Color.rgb(248, 249, 251))
 
         setContent {
             val systemDark = isSystemInDarkTheme()
@@ -337,17 +335,7 @@ class MainActivity : ComponentActivity() {
             AppTheme(darkTheme = isDarkTheme) {
                 val navigationBarArgb = AppTheme.colors.background.toArgb()
                 val appIsDark = AppTheme.isDark
-                SideEffect {
-                    @Suppress("DEPRECATION")
-                    if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-                        window.navigationBarColor = navigationBarArgb
-                        window.statusBarColor = android.graphics.Color.TRANSPARENT
-                    }
-                    androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
-                        isAppearanceLightNavigationBars = !appIsDark
-                        isAppearanceLightStatusBars = !appIsDark
-                    }
-                }
+                SideEffect { applySystemBars(appIsDark, navigationBarArgb) }
                 CompositionLocalProvider(
                     LocalAppLanguage provides savedLanguage,
                     com.blur.notch.notificationbar.ui.motion.LocalReducedMotion provides reduceMotion,
