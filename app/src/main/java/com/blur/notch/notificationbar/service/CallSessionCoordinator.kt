@@ -22,6 +22,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.util.UUID
 
 /**
@@ -64,6 +68,7 @@ data class ActiveCallSession(
 object CallSessionCoordinator {
 
     private val sessionLock = Any()
+    private val transitions = Mutex()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     @VisibleForTesting
@@ -115,9 +120,12 @@ object CallSessionCoordinator {
             ?: CallScreeningCoordinator.currentNumber()
             ?: "Unknown Caller"
 
-        scope.launch {
+        // Queue at receipt time, before contact lookup or preferences can suspend.
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
             try {
-                handleStateTransition(context, stateStr, rawNumber)
+                transitions.withLock {
+                    withContext(Dispatchers.IO) { handleStateTransition(context, stateStr, rawNumber) }
+                }
             } finally {
                 onComplete?.invoke()
             }
@@ -138,6 +146,26 @@ object CallSessionCoordinator {
             "OFFHOOK", TelephonyManager.EXTRA_STATE_OFFHOOK -> handleOffHook(context, normalizedNumber)
             "IDLE", TelephonyManager.EXTRA_STATE_IDLE -> handleIdle(context)
             else -> Unit
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    suspend fun reconcilePhoneState(context: Context, checkPersisted: Boolean = false) {
+        if (!checkPersisted && currentSessionSnapshot() == null && !IslandStateManager.hasPhoneCall()) return
+        withContext(Dispatchers.IO) {
+            transitions.withLock {
+                if (!IslandStateManager.hasPhoneCall() && currentSessionSnapshot() == null &&
+                    (!checkPersisted || restoreActiveSession(context) == null)
+                ) return@withLock
+                val phone = context.getSystemService(TelephonyManager::class.java) ?: return@withLock
+                val idle = runCatching { phone.callState == TelephonyManager.CALL_STATE_IDLE }.getOrNull()
+                if (idle != true) return@withLock
+                // A missed IDLE has no reliable end time. Discard it without creating a bogus history entry.
+                synchronized(sessionLock) { currentSession = null }
+                clearPersistedSession(context)
+                CallScreeningCoordinator.clear()
+                IslandStateManager.clearPhoneCalls()
+            }
         }
     }
 
@@ -353,8 +381,6 @@ object CallSessionCoordinator {
         val nowRealtime = elapsedRealtimeProvider()
         val nowWallClock = currentTimeMillisProvider()
         var completedRecord: CallRecord? = null
-        var wasConnected = false
-        var wasRinging = false
 
         synchronized(sessionLock) {
             var session = currentSession
@@ -370,8 +396,6 @@ object CallSessionCoordinator {
                 return@synchronized
             }
 
-            wasConnected = session.wasOffHook
-            wasRinging = session.state == CallSessionState.RINGING
 
             val (durationSeconds, accuracy) = if (session.wasOffHook) {
                 val wallClockElapsedSeconds = ((nowWallClock - session.startedWallClockMillis) / 1000L).coerceAtLeast(0L)
@@ -422,11 +446,7 @@ object CallSessionCoordinator {
         clearPersistedSession(context)
         CallScreeningCoordinator.clear()
 
-        if (wasConnected) {
-            IslandStateManager.endCall()
-        } else if (wasRinging) {
-            IslandStateManager.declineIncomingCall()
-        }
+        IslandStateManager.clearPhoneCalls()
 
         completedRecord?.let { record ->
             if (context != null) {

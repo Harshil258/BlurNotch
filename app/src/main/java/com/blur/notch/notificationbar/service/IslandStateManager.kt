@@ -678,9 +678,9 @@ object IslandStateManager {
     // Cached sub-states to resume when transient overlays expire
     private var activeMusicTrack: MusicTrack? = null
     private var isMusicPlaying: Boolean = false
-    private var activeCallContact: ContactInfo? = null
+    private var activeOngoingCall: IslandState.OngoingCall? = null
     private var callTimerEnabled = true
-    private var pendingIncomingCall: ContactInfo? = null
+    private var pendingIncomingCall: IslandState.IncomingCall? = null
     private var callStartedAtMillis: Long = 0L
     private var pendingCallSummary: com.blur.notch.notificationbar.data.model.CallRecord? = null
     private var interruptedByIncomingCall: IslandState? = null
@@ -774,7 +774,7 @@ object IslandStateManager {
 
             activeMusicTrack = null
             isMusicPlaying = false
-            activeCallContact = null
+            activeOngoingCall = null
             callTimerEnabled = true
             pendingIncomingCall = null
             callStartedAtMillis = 0L
@@ -902,9 +902,9 @@ object IslandStateManager {
             callDurationJob?.cancel()
             callDurationJob = null
             pendingCallSummary = null
-            pendingIncomingCall = contact
-            if (interruptedOngoingCall == null) activeCallContact = null
-            _currentState.value = IslandState.IncomingCall(contact)
+            if (interruptedOngoingCall == null) activeOngoingCall = null
+            pendingIncomingCall = IslandState.IncomingCall(contact)
+            _currentState.value = pendingIncomingCall!!
         }
     }
 
@@ -921,14 +921,14 @@ object IslandStateManager {
             callDurationJob?.cancel()
             callDurationJob = null
             pendingCallSummary = null
-            pendingIncomingCall = contact
-            if (interruptedOngoingCall == null) activeCallContact = null
-            _currentState.value = IslandState.IncomingCall(
+            if (interruptedOngoingCall == null) activeOngoingCall = null
+            pendingIncomingCall = IslandState.IncomingCall(
                 contact = contact,
                 sourceNotificationId = notificationId,
                 acceptActionId = acceptActionId,
                 declineActionId = declineActionId
             )
+            _currentState.value = pendingIncomingCall!!
         }
     }
 
@@ -938,8 +938,8 @@ object IslandStateManager {
         restoreInterrupted: Boolean = true
     ) {
         synchronized(stateLock) {
-            val current = _currentState.value as? IslandState.IncomingCall
-            if (notificationId != null && current?.sourceNotificationId != notificationId) return
+            val current = pendingIncomingCall ?: return
+            if (notificationId != null && current.sourceNotificationId != notificationId) return
             pendingIncomingCall = null
             cancelDismissTimer()
             dispatchBehaviorEvent(com.blur.notch.notificationbar.data.notification.IslandEngineEvent.CallEnded)
@@ -949,6 +949,7 @@ object IslandStateManager {
                 if (!restoreInterrupted) {
                     discardInterruptedPresentation()
                     interruptedOngoingCall = null
+                    activeOngoingCall = null
                 }
                 resumeBaseState()
             }
@@ -962,15 +963,26 @@ object IslandStateManager {
         isDialing: Boolean
     ) {
         synchronized(stateLock) {
+            val active = activeOngoingCall
+            if (active?.sourceNotificationId == notificationId) {
+                val updated = active.copy(contact = contact, endActionId = endActionId)
+                activeOngoingCall = updated
+                interruptedOngoingCall = interruptedOngoingCall?.copy(contact = contact, endActionId = endActionId)
+                val visible = _currentState.value as? IslandState.OngoingCall
+                if (visible?.sourceNotificationId == notificationId) {
+                    _currentState.value = visible.copy(contact = contact, endActionId = endActionId)
+                    updateCallDialing(isDialing)
+                }
+                return
+            }
             discardInterruptedPresentation()
             interruptedOngoingCall = null
-            activeCallContact = contact
             callTimerEnabled = true
             pendingIncomingCall = null
             callStartedAtMillis = if (isDialing) 0L else System.currentTimeMillis()
             cancelDismissTimer()
             callDurationJob?.cancel()
-            _currentState.value = IslandState.OngoingCall(
+            activeOngoingCall = IslandState.OngoingCall(
                 contact = contact,
                 durationSeconds = 0L,
                 showDuration = true,
@@ -979,16 +991,55 @@ object IslandStateManager {
                 sourceNotificationId = notificationId,
                 endActionId = endActionId
             )
+            _callDurationSeconds.value = elapsedCallSeconds()
+            _currentState.value = activeOngoingCall!!
             if (!isDialing) startCallDurationTicker()
         }
     }
 
     fun resolveNotificationOngoingCall(notificationId: String? = null) {
         synchronized(stateLock) {
-            val current = _currentState.value as? IslandState.OngoingCall
-            if (notificationId != null && current?.sourceNotificationId != notificationId) return
-            if (current?.sourceNotificationId == null && notificationId != null) return
+            val source = activeOngoingCall?.sourceNotificationId ?: return
+            if (notificationId != null && source != notificationId) return
+            clearOngoingSource()
+        }
+    }
+
+    private fun clearOngoingSource() {
+        interruptedOngoingCall = null
+        if (pendingIncomingCall == null) {
             endCall()
+        } else {
+            activeOngoingCall = null
+            callDurationJob?.cancel()
+            callDurationJob = null
+        }
+    }
+
+    fun callNotificationIds(): Set<String> = synchronized(stateLock) {
+        setOfNotNull(activeOngoingCall?.sourceNotificationId, pendingIncomingCall?.sourceNotificationId)
+    }
+
+    fun reconcileCallSources(keys: Set<String>) {
+        synchronized(stateLock) {
+            activeOngoingCall?.sourceNotificationId?.takeUnless(keys::contains)?.let {
+                resolveNotificationOngoingCall(it)
+            }
+            pendingIncomingCall?.sourceNotificationId?.takeUnless(keys::contains)?.let {
+                resolveNotificationIncomingCall(it)
+            }
+        }
+    }
+
+    fun hasPhoneCall(): Boolean = synchronized(stateLock) {
+        activeOngoingCall?.let { it.sourceNotificationId == null } == true ||
+            pendingIncomingCall?.let { it.sourceNotificationId == null } == true
+    }
+
+    fun clearPhoneCalls() {
+        synchronized(stateLock) {
+            if (activeOngoingCall?.let { it.sourceNotificationId == null } == true) clearOngoingSource()
+            if (pendingIncomingCall?.let { it.sourceNotificationId == null } == true) declineIncomingCall()
         }
     }
 
@@ -1001,7 +1052,6 @@ object IslandStateManager {
         synchronized(stateLock) {
             discardInterruptedPresentation()
             interruptedOngoingCall = null
-            activeCallContact = contact
             callTimerEnabled = showDuration
             pendingIncomingCall = null
             callStartedAtMillis = if (isDialing) {
@@ -1011,13 +1061,15 @@ object IslandStateManager {
             }
             cancelDismissTimer()
             callDurationJob?.cancel()
-            _currentState.value = IslandState.OngoingCall(
+            activeOngoingCall = IslandState.OngoingCall(
                 contact = contact,
                 durationSeconds = durationSeconds,
                 showDuration = showDuration,
                 isExpanded = false,
                 isDialing = isDialing
             )
+            _callDurationSeconds.value = elapsedCallSeconds()
+            _currentState.value = activeOngoingCall!!
             if (!isDialing) {
                 startCallDurationTicker()
             }
@@ -1029,6 +1081,7 @@ object IslandStateManager {
         synchronized(stateLock) {
             val current = _currentState.value as? IslandState.OngoingCall ?: return
             if (current.isDialing == isDialing) return
+            activeOngoingCall = current.copy(isDialing = isDialing, durationSeconds = 0L, isExpanded = false)
 
             callDurationJob?.cancel()
             if (isDialing) {
@@ -1054,7 +1107,7 @@ object IslandStateManager {
                 delay(1000L)
                 synchronized(stateLock) {
                     // The clock runs with the call, not with the surface; a child or alert on top must not stop it.
-                    if (activeCallContact == null) return@launch
+                    if (activeOngoingCall == null) return@launch
                     if ((_currentState.value as? IslandState.OngoingCall)?.isDialing == true) return@synchronized
                     _callDurationSeconds.value = elapsedCallSeconds()
                 }
@@ -1065,7 +1118,7 @@ object IslandStateManager {
     fun acceptIncomingCall() {
         synchronized(stateLock) {
             pendingIncomingCall?.let {
-                postOngoingCall(it, durationSeconds = 0L, showDuration = callTimerEnabled)
+                postOngoingCall(it.contact, durationSeconds = 0L, showDuration = callTimerEnabled)
             }
         }
     }
@@ -1078,7 +1131,7 @@ object IslandStateManager {
             cancelDismissTimer()
             dispatchBehaviorEvent(com.blur.notch.notificationbar.data.notification.IslandEngineEvent.CallEnded)
             if (restoreInterruptedOngoingCall()) return
-            activeCallContact = null
+            activeOngoingCall = null
             if (!restoreInterruptedPresentation()) {
                 resumeBaseState()
             }
@@ -1087,12 +1140,14 @@ object IslandStateManager {
 
     fun endCall() {
         synchronized(stateLock) {
-            val wasCallActive = activeCallContact != null ||
+            val wasCallActive = activeOngoingCall != null ||
                 pendingIncomingCall != null ||
                 _currentState.value is IslandState.IncomingCall ||
                 _currentState.value is IslandState.OngoingCall
-            activeCallContact = null
+            activeOngoingCall = null
             pendingIncomingCall = null
+            callStartedAtMillis = 0L
+            _callDurationSeconds.value = 0L
             callDurationJob?.cancel()
             callDurationJob = null
             dispatchBehaviorEvent(com.blur.notch.notificationbar.data.notification.IslandEngineEvent.CallEnded)
@@ -1177,17 +1232,10 @@ object IslandStateManager {
             } ?: com.blur.notch.notificationbar.data.notification.NotificationDisplayDurationPolicy
                 .expandedPreviewMs(boostedDisplaySeconds.coerceIn(1, 60))
 
-            // Edge case: If a missed-call alert arrives while in an incoming or ongoing call state,
-            // the caller has hung up or disconnected. Clean up the call so the missed call alert can display.
+            // An unrelated missed-call alert cannot end a different call.
             val isMissedCall = com.blur.notch.notificationbar.data.notification.CallNotificationPolicy.isMissedCall(notification)
-            if (!restored && isMissedCall && (pendingIncomingCall != null || _currentState.value is IslandState.IncomingCall)) {
-                pendingIncomingCall = null
-                activeCallContact = null
-                callDurationJob?.cancel()
-                callDurationJob = null
-                if (!restoreInterruptedPresentation()) {
-                    _currentState.value = IslandState.Minimal
-                }
+            if (!restored && isMissedCall && pendingIncomingCall?.sourceNotificationId == notification.id) {
+                declineIncomingCall()
             }
 
             val currentPresentation = _currentState.value
@@ -1355,6 +1403,7 @@ object IslandStateManager {
 
     fun reconcileNotificationSources(sourceIds: Set<String>) {
         synchronized(stateLock) {
+            reconcileCallSources(sourceIds)
             // D-95: only the card being read may outlive its source; older "Cleared" ids are stale.
             _clearedNotificationIds.value = setOfNotNull(readingNotificationId()?.takeIf { it !in sourceIds })
             val activeNotificationIds = sourceIds + _clearedNotificationIds.value
@@ -1386,6 +1435,7 @@ object IslandStateManager {
 
     fun clearNotificationSources() {
         synchronized(stateLock) {
+            reconcileCallSources(emptySet())
             notificationReplayGuard.clear()
             val hadVisibleCritical = notificationQueue.activeNotification
                 ?.let(NotificationInterruptionPolicy::isCriticalInterruption) == true
@@ -2258,12 +2308,8 @@ object IslandStateManager {
             android.util.Log.d(NotificationDiagnostics.TAG, "event=activity_return reason=${resolution.reason}")
         }
         val nextState = when {
-            pendingIncomingCall != null -> IslandState.IncomingCall(pendingIncomingCall!!)
-            activeCallContact != null -> IslandState.OngoingCall(
-                contact = activeCallContact!!,
-                showDuration = callTimerEnabled,
-                isDialing = false
-            )
+            pendingIncomingCall != null -> pendingIncomingCall!!
+            activeOngoingCall != null -> activeOngoingCall!!.copy(durationSeconds = elapsedCallSeconds())
             restingActivity != null -> restingActivity
             pendingCallSummary != null -> IslandState.CallSummary(pendingCallSummary!!)
             notificationQueue.notifications.isNotEmpty() && !notificationsIdled -> notificationState()
@@ -2293,7 +2339,7 @@ object IslandStateManager {
         val interrupted = interruptedOngoingCall ?: return false
         interruptedOngoingCall = null
         interruptedByIncomingCall = null
-        activeCallContact = interrupted.contact
+        activeOngoingCall = interrupted.copy(isExpanded = false)
         callTimerEnabled = interrupted.showDuration
         callStartedAtMillis = if (interrupted.isDialing) {
             0L

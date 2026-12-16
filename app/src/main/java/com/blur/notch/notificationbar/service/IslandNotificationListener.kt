@@ -265,6 +265,30 @@ class IslandNotificationListener : NotificationListenerService() {
         }
     }
 
+    suspend fun refreshCallSources() {
+        val ids = IslandStateManager.callNotificationIds()
+        if (ids.isEmpty()) return
+        val previous = ids.associateWith { activeSbnMap[it] }
+        val snapshot = kotlinx.coroutines.withContext(Dispatchers.IO) {
+            runCatching { getActiveNotifications(ids.toTypedArray()) }.getOrNull()
+        } ?: return
+        if (instance !== this) return
+        for (id in ids) {
+            if (activeSbnMap[id] !== previous[id]) continue
+            val source = snapshot.firstOrNull { it.key == id }
+            if (source == null) {
+                sourceEpochs.remove(id)
+                pendingPosts.remove(id)?.cancel()
+                activeSbnMap.remove(id)
+                IslandStateManager.resolveNotificationOngoingCall(id)
+                IslandStateManager.resolveNotificationIncomingCall(id)
+            } else if (source.postTime != previous[id]?.postTime || source.notification.actions.isNullOrEmpty()) {
+                activeSbnMap[id] = source
+                schedule(source, restored = true)
+            }
+        }
+    }
+
     override fun onListenerDisconnected() {
         reconnectJob?.cancel()
         reconnectJob = null
@@ -377,6 +401,7 @@ class IslandNotificationListener : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         super.onNotificationPosted(sbn)
         if (sbn == null || !isAcceptedUser(sbn)) return
+        sourceEpochs.remove(sbn.key)
         activeSbnMap[sbn.key] = sbn
         NotificationDebugRecorder.posted(this, sbn, rankingFor(sbn.key))
         pendingRecordingClears.remove(sbn.key)?.cancel()
@@ -463,6 +488,8 @@ class IslandNotificationListener : NotificationListenerService() {
     private fun retractSource(key: String, event: String, reason: String) {
         NotificationDiagnostics.lifecycle(event, key, reason)
         sourceEpochs.remove(key)
+        IslandStateManager.resolveNotificationOngoingCall(key)
+        IslandStateManager.resolveNotificationIncomingCall(key)
         NotificationActionRegistry.remove(key)
         mappedLiveActivityIds.remove(key)
         removeBlinkitImage(key)
@@ -486,7 +513,7 @@ class IslandNotificationListener : NotificationListenerService() {
         runCatching { getCharSequence(key) }.getOrNull()?.toString()?.take(MAX_TEXT_CHARS)
 
     private suspend fun processNotification(sbn: StatusBarNotification?, restored: Boolean) {
-        if (sbn == null || !isAcceptedUser(sbn)) return
+        if (sbn == null || !isAcceptedUser(sbn) || activeSbnMap[sbn.key] !== sbn) return
 
         // Ignore our own notifications
         if (isOwnNotification(sbn)) return
@@ -843,9 +870,12 @@ class IslandNotificationListener : NotificationListenerService() {
             IslandStateManager.updateNotificationArtwork(notifKey, avatarPath, picturePath)
         }
 
+        if (instance !== this || activeSbnMap[sbn.key] !== sbn || !sourceEpochs.isCurrent(sbn.key, sourceEpoch)) return
+        val missed = CallNotificationPolicy.isMissedCall(notifInfo)
         val incomingCallActionIds = CallNotificationPolicy.incomingActionIds(notifInfo, callStyle)
         val acceptActionId = incomingCallActionIds.first
-        if (acceptActionId != null) {
+        if (!missed && acceptActionId != null) {
+            IslandStateManager.resolveNotificationOngoingCall(notifInfo.id)
             IslandStateManager.postNotificationIncomingCall(
                 contact = ContactInfo(
                     name = notifInfo.title.ifBlank { notifInfo.appName },
@@ -866,12 +896,7 @@ class IslandNotificationListener : NotificationListenerService() {
         // over.
         IslandStateManager.resolveNotificationIncomingCall(notifInfo.id)
 
-        // A missed-call alert means any pending or ongoing call has ended.
-        if (CallNotificationPolicy.isMissedCall(notifInfo)) {
-            IslandStateManager.resolveNotificationOngoingCall(notifInfo.id)
-        }
-
-        val isOngoingCall = CallNotificationPolicy.isOngoing(notifInfo, callStyle)
+        val isOngoingCall = !missed && CallNotificationPolicy.isOngoing(notifInfo, callStyle)
         val isDialing = CallNotificationPolicy.isDialing(notifInfo, callStyle)
         val ongoingActionId = CallNotificationPolicy.ongoingActionId(notifInfo, callStyle)
         if (isOngoingCall && ongoingActionId != null) {
@@ -893,8 +918,8 @@ class IslandNotificationListener : NotificationListenerService() {
                 IslandStateManager.updateCallDialing(isDialing)
             }
             return
-        } else if (isOngoingCall) {
-            // VoIP call ended remotely (no more ongoing hang-up actions)
+        } else {
+            // Apps can reuse the same key for a regular notification after hang-up.
             IslandStateManager.resolveNotificationOngoingCall(notifInfo.id)
         }
 

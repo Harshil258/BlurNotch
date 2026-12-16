@@ -35,7 +35,7 @@ Enable the Google Play Android Developer API for the service account's project, 
 ## Release procedure
 
 1. Update `versionName` and increment `versionCode` in `app/build.gradle.kts`. The version code must be higher than previous Play uploads.
-2. Push the version change to `main` and check Android CI. Create and push a tag matching the version name, such as `v1.0` or `v1.2.3`. To dispatch manually, select that existing tag in **Actions → Signed Android release**.
+2. Push the version change to `main` and check Android CI. Create and push a tag matching the version name, such as `v1.0` or `v1.2.3`. A same-version GitHub rebuild may use `v1.5-hotfix` for version 1.5. To dispatch manually, select that existing tag in **Actions → Signed Android release**.
 3. Review the draft release and its APK, AAB, and checksum file. If a draft already exists for this tag, the workflow fails without replacing its assets.
 4. For Play internal testing, copy the numeric run ID from the successful signed release URL ending in `/actions/runs/<id>`. Dispatch **Upload to Google Play internal testing** from `main` with that ID within the signed artifact's 30-day retention period.
 5. Confirm the upload in the Play Console internal track. Production promotion is a separate action in Play Console.

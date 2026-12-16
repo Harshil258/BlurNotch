@@ -462,6 +462,7 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
                 Intent.ACTION_SCREEN_ON -> {
                     syncDeviceLockState()
                     onScreenInteractive(true)
+                    monitorCallSources()
                 }
                 Intent.ACTION_USER_PRESENT -> {
                     updateDeviceLockState(false)
@@ -652,8 +653,29 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
     override val viewModelStore: ViewModelStore get() = store
     override val savedStateRegistry: SavedStateRegistry get() = savedStateRegistryController.savedStateRegistry
 
+    private var callCheckJob: Job? = null
+
+    private fun monitorCallSources() {
+        callCheckJob?.cancel()
+        callCheckJob = scope.launch {
+            CallSessionCoordinator.reconcilePhoneState(applicationContext, checkPersisted = true)
+            IslandNotificationListener.instance?.refreshCallSources()
+            IslandStateManager.currentState.map {
+                it is IslandState.IncomingCall || it is IslandState.OngoingCall
+            }.distinctUntilChanged().collectLatest { visible ->
+                if (!visible) return@collectLatest
+                while (true) {
+                    kotlinx.coroutines.delay(15_000L)
+                    CallSessionCoordinator.reconcilePhoneState(applicationContext)
+                    IslandNotificationListener.instance?.refreshCallSources()
+                }
+            }
+        }
+    }
+
     override fun onServiceConnected() {
         super.onServiceConnected()
+        monitorCallSources()
         connectedInstance = this
         overlayServiceBound.value = true
         // onUnbind marks the island locked; without a live re-check it stayed compact-only until the next unlock.
@@ -689,6 +711,7 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
     }
 
     override fun onUnbind(intent: Intent?): Boolean {
+        callCheckJob?.cancel()
         if (connectedInstance === this) connectedInstance = null
         overlayServiceBound.value = false
         removeWindow()

@@ -21,7 +21,7 @@ apk=app/build/outputs/apk/release/app-release.apk
 bundle=app/build/outputs/bundle/release/app-release.aab
 build_tools="${ANDROID_HOME:?}/build-tools/36.0.0"
 version_name=$("$build_tools/aapt" dump badging "$apk" | awk -F"'" '/^package:/ { print $6 }')
-if [[ "v$version_name" != "$GITHUB_REF_NAME" ]]; then
+if [[ "v$version_name" != "${GITHUB_REF_NAME%-hotfix}" ]]; then
   printf '::error::Release tag %s must match versionName %s.\n' "$GITHUB_REF_NAME" "$version_name" >&2
   exit 1
 fi
