@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +46,10 @@ fun ProPaywallSheet(
     val pricing = remember(plans) { plans.associate { it.id to PaywallPricing.of(it) } }
     var selectedPlanId by remember { mutableStateOf<String?>(null) }
     val selectedPlan = plans.firstOrNull { it.id == selectedPlanId } ?: PaywallPlans.defaultSelection(plans)
+    val canPurchase = selectedPlan != null && pricing[selectedPlan.id] != null
+    LaunchedEffect(releaseConfig.weeklyPlanId, releaseConfig.monthlyPlanId, releaseConfig.yearlyPlanId, releaseConfig.lifetimePlanId) {
+        billingGateway.refreshPrices()
+    }
     val benefits = remember { ProBenefits.map { it.title } }
 
     HideIslandWhileVisible()
@@ -56,8 +61,8 @@ fun ProPaywallSheet(
         accent = AppTheme.colors.pro,
         actions = {
             AppDialogActions(
-                primary = PaywallPlans.ctaLabel(selectedPlan, selectedPlan?.let { pricing[it.id] }),
-                onPrimary = { selectedPlan?.let { onSelectPlan(it.id) } },
+                primary = if (canPurchase) PaywallPlans.ctaLabel(selectedPlan, pricing[selectedPlan.id]) else "Retry prices",
+                onPrimary = { if (canPurchase) onSelectPlan(selectedPlan.id) else billingGateway.refreshPrices() },
                 primaryStyle = AppButtonStyle.Pro,
                 primaryEnabled = selectedPlan != null,
                 secondary = "Restore purchases",
@@ -91,6 +96,8 @@ fun ProPaywallSheet(
                     plan = plan,
                     isSelected = selectedPlan?.id == plan.id,
                     onClick = { selectedPlanId = plan.id },
+                    enabled = pricing[plan.id] != null,
+                    priceText = if (pricing[plan.id] != null) plan.price else "—",
                     badge = PaywallPlans.badge(plan.id, pricing)
                 )
             }

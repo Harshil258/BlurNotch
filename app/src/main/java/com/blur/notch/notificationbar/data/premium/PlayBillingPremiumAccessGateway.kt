@@ -161,6 +161,10 @@ class PlayBillingPremiumAccessGateway private constructor(
 
     private val cachedProductDetails = mutableMapOf<String, ProductDetails>()
 
+    private var priceRequest = 0
+    private val _unavailablePlans = MutableStateFlow<Set<String>>(emptySet())
+    val unavailablePlans = _unavailablePlans.asStateFlow()
+
     private val purchasesUpdatedListener = PurchasesUpdatedListener { result, purchases ->
         when (result.responseCode) {
             BillingClient.BillingResponseCode.OK -> {
@@ -335,39 +339,85 @@ class PlayBillingPremiumAccessGateway private constructor(
         })
     }
 
+    fun refreshPrices() {
+        val client = billingClient
+        if (client?.isReady == true) {
+            queryAllProductDetails(client)
+        } else if (client?.connectionState != BillingClient.ConnectionState.CONNECTING) {
+            connect()
+        }
+    }
+
     private fun queryAllProductDetails(client: BillingClient) {
-        val subProducts = catalog.allPlans
-            .filter { it.productType == BillingClient.ProductType.SUBS }
-            .map {
-                QueryProductDetailsParams.Product.newBuilder()
-                    .setProductId(it.productId)
-                    .setProductType(BillingClient.ProductType.SUBS)
-                    .build()
-            }
-        val inAppProducts = catalog.allPlans
-            .filter { it.productType == BillingClient.ProductType.INAPP }
-            .map {
-                QueryProductDetailsParams.Product.newBuilder()
-                    .setProductId(it.productId)
-                    .setProductType(BillingClient.ProductType.INAPP)
-                    .build()
-            }
+        val request = ++priceRequest
+        _unavailablePlans.value = emptySet()
+        val plans = catalog.allPlans
+        cachedProductDetails.keys.retainAll(plans.map { it.productId }.toSet())
+        updateFormattedPlans()
+        plans.groupBy { it.productType }.values.forEach { group ->
+            queryPrices(client, group, request, retry = true)
+        }
+    }
 
-        val allProducts = subProducts + inAppProducts
-        if (allProducts.isEmpty()) return
-
+    private fun queryPrices(
+        client: BillingClient,
+        plans: List<PremiumBillingPlan>,
+        request: Int,
+        retry: Boolean
+    ) {
+        val products = plans.distinctBy { it.productId }.map { plan ->
+            QueryProductDetailsParams.Product.newBuilder()
+                .setProductId(plan.productId)
+                .setProductType(plan.productType)
+                .build()
+        }
         client.queryProductDetailsAsync(
-            QueryProductDetailsParams.newBuilder().setProductList(allProducts).build()
+            QueryProductDetailsParams.newBuilder().setProductList(products).build()
         ) { result, response ->
-            if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                response.productDetailsList.forEach { details ->
-                    cachedProductDetails[details.productId] = details
+            scope.launch(Dispatchers.Main.immediate) {
+                if (request != priceRequest) return@launch
+                val success = result.responseCode == BillingClient.BillingResponseCode.OK
+                val fetched = response.productDetailsList.associateBy { it.productId }
+                val missing = plans.filter { plan ->
+                    val details = fetched[plan.productId]
+                    if (success && details != null && details.hasPrice()) {
+                        cachedProductDetails[plan.productId] = details
+                        false
+                    } else {
+                        if (success) cachedProductDetails.remove(plan.productId)
+                        true
+                    }
                 }
                 updateFormattedPlans()
-            } else {
-                diagnosticReporter.onProductQueryFailed(result.responseCode, result.debugMessage)
+                if (missing.isEmpty()) return@launch
+                if (retry && client.isReady) {
+                    delay(1500)
+                    if (request == priceRequest && client.isReady) {
+                        queryPrices(client, missing, request, retry = false)
+                    }
+                    return@launch
+                }
+                _unavailablePlans.value += missing.map { it.planId }
+                for (plan in missing) {
+                    val unfetched = response.unfetchedProductList.firstOrNull { it.productId == plan.productId }
+                    val reason = when {
+                        !success -> result.debugMessage
+                        unfetched != null -> "unfetched status " + unfetched.statusCode
+                        else -> "No eligible price returned"
+                    }
+                    diagnosticReporter.onProductQueryFailed(result.responseCode, "${plan.productId}: $reason")
+                }
             }
         }
+    }
+
+    private fun ProductDetails.eligibleOffer() = subscriptionOfferDetails?.firstOrNull {
+        it.offerToken.isNotBlank() && it.pricingPhases.pricingPhaseList.lastOrNull()?.formattedPrice?.isNotBlank() == true
+    }
+
+    private fun ProductDetails.hasPrice() = when (productType) {
+        BillingClient.ProductType.SUBS -> eligibleOffer() != null
+        else -> !oneTimePurchaseOfferDetails?.formattedPrice.isNullOrBlank()
     }
 
     private fun updateFormattedPlans() {
@@ -376,7 +426,7 @@ class PlayBillingPremiumAccessGateway private constructor(
             if (details != null) {
                 when (plan.productType) {
                     BillingClient.ProductType.SUBS -> {
-                        val offer = details.subscriptionOfferDetails?.firstOrNull()
+                        val offer = details.eligibleOffer()
                         val pricingPhase = offer?.pricingPhases?.pricingPhaseList?.lastOrNull()
                         val trialPhase = offer?.pricingPhases?.pricingPhaseList?.firstOrNull {
                             it.priceAmountMicros == 0L
@@ -448,7 +498,7 @@ class PlayBillingPremiumAccessGateway private constructor(
                     return@queryProductDetailsAsync
                 }
                 val details = response.productDetailsList.firstOrNull()
-                if (details == null) {
+                if (details == null || !details.hasPrice()) {
                     reportStatus("This premium plan is not available in Google Play yet.")
                     return@queryProductDetailsAsync
                 }
@@ -469,14 +519,16 @@ class PlayBillingPremiumAccessGateway private constructor(
             .setProductDetails(details)
 
         if (plan.productType == BillingClient.ProductType.SUBS) {
-            val offerToken = details.subscriptionOfferDetails
-                ?.firstOrNull()
-                ?.offerToken
+            val offerToken = details.eligibleOffer()?.offerToken
             if (offerToken == null) {
                 reportStatus("No eligible offer is available for this plan.")
                 return
             }
             flowProduct.setOfferToken(offerToken)
+        } else {
+            details.oneTimePurchaseOfferDetails?.offerToken?.takeIf { it.isNotBlank() }?.let {
+                flowProduct.setOfferToken(it)
+            }
         }
 
         FullscreenAdCoordinator.suppressNextAppOpen()

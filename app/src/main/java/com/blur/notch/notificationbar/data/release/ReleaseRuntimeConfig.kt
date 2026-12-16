@@ -87,8 +87,8 @@ data class ReleaseRuntimeConfig(
     val rewardedAdCooldownSeconds: Int = 15,
     val rewardedAccessMaxVisibleDays: Int = 7,
     val premiumPaywallEnabled: Boolean = true,
-    // D-88: weekly hidden unless Remote Config turns it on.
-    val premiumWeeklyEnabled: Boolean = false,
+    // D-96: weekly visible unless Remote Config disables it.
+    val premiumWeeklyEnabled: Boolean = true,
     val premiumMonthlyEnabled: Boolean = true,
     val premiumYearlyEnabled: Boolean = true,
     val premiumLifetimeEnabled: Boolean = true,

@@ -2,7 +2,7 @@ package com.blur.notch.notificationbar.data.premium
 
 import com.blur.notch.notificationbar.data.release.ReleaseRuntimeConfig
 
-/** Plan order, visibility and copy shared by every paywall surface (D-88: Lifetime hero, weekly off by default). */
+/** Plan order, visibility and copy shared by every paywall surface (D-88: Lifetime hero, weekly configurable). */
 object PaywallPlans {
     const val LIFETIME = "lifetime"
     const val YEARLY = "yearly"
@@ -24,7 +24,7 @@ object PaywallPlans {
         plans.filter { isEnabled(it.id, config) }.sortedBy { order.indexOf(it.id).let { i -> if (i < 0) order.size else i } }
 
     fun defaultSelection(visible: List<FormattedPlanDetails>): FormattedPlanDetails? =
-        visible.firstOrNull { it.id == LIFETIME } ?: visible.firstOrNull { it.id == YEARLY } ?: visible.firstOrNull()
+        visible.firstOrNull { PaywallPricing.of(it) != null } ?: visible.firstOrNull()
 
     /** Yearly saving against the cheapest shorter plan the user can see; null when none applies. */
     fun yearlySavePercent(pricing: Map<String, PlanPricing?>): Int? {

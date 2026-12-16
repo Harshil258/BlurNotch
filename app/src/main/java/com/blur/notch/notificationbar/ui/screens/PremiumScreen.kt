@@ -198,6 +198,7 @@ fun PremiumScreen(onBack: () -> Unit) {
 
     val visiblePlans = remember(livePlans, releaseConfig) { PaywallPlans.visible(livePlans, releaseConfig) }
     val pricing = remember(visiblePlans) { visiblePlans.associate { it.id to PaywallPricing.of(it) } }
+    val unavailablePlans by billingGateway.unavailablePlans.collectAsState()
     val billingReady = pricing.values.any { it != null }
     val primaryPlans = visiblePlans.filter { it.id in PaywallPlans.primaryIds }
     val morePlans = visiblePlans.filterNot { it.id in PaywallPlans.primaryIds }
@@ -242,6 +243,9 @@ fun PremiumScreen(onBack: () -> Unit) {
     com.blur.notch.notificationbar.ui.dialogs.HideIslandWhileVisible()
     LaunchedEffect(releaseConfig.adsEnabled) {
         if (releaseConfig.adsEnabled) activity?.let(consentGateway::request)
+    }
+    LaunchedEffect(releaseConfig.weeklyPlanId, releaseConfig.monthlyPlanId, releaseConfig.yearlyPlanId, releaseConfig.lifetimePlanId) {
+        billingGateway.refreshPrices()
     }
     LaunchedEffect(Unit) { billingGateway.trackPaywallViewed("premium_screen") }
     LaunchedEffect(selectedPlan?.id) { selectedPlan?.let(billingGateway::trackPlanSelected) }
@@ -359,8 +363,14 @@ fun PremiumScreen(onBack: () -> Unit) {
                                     modifier = Modifier.align(Alignment.CenterHorizontally)
                                 )
                             }
-                            if (!billingReady) {
-                                BillingNotice(status = billingStatus, onRetry = ::restore)
+                            val missing = visiblePlans.filter { it.id in unavailablePlans && pricing[it.id] == null }
+                            if (missing.isNotEmpty()) {
+                                BillingNotice(
+                                    status = "Google Play did not return prices for " + missing.joinToString { it.title } + ".",
+                                    onRetry = billingGateway::refreshPrices
+                                )
+                            } else if (!billingReady) {
+                                BillingNotice(status = null, onRetry = billingGateway::refreshPrices)
                             }
                         }
                     }
@@ -400,7 +410,7 @@ fun PremiumScreen(onBack: () -> Unit) {
                     onCta = {
                         val plan = selectedPlan
                         if (plan == null || selectedPricing == null) {
-                            restore()
+                            billingGateway.refreshPrices()
                         } else {
                             billingGateway.clearStatus()
                             message = when (val result = billingGateway.startPurchase(plan.id)) {
@@ -1012,7 +1022,7 @@ private fun BillingNotice(status: String?, onRetry: () -> Unit) {
         PillIcon(glyph = PillGlyph.Info, tint = AppTheme.colors.warning, size = 18.dp)
         Column(Modifier.weight(1f)) {
             AppText(
-                text = if (status != null) "Billing service unavailable" else "Connecting to Google Play…",
+                text = if (status != null) "Some prices are unavailable" else "Connecting to Google Play…",
                 style = AppTheme.typography.bodySmall,
                 fontWeight = FontWeight.SemiBold,
                 color = AppTheme.colors.textPrimary
