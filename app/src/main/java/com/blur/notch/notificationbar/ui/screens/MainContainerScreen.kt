@@ -69,9 +69,6 @@ import com.blur.notch.notificationbar.data.premium.FullscreenAdCoordinator
 import com.blur.notch.notificationbar.data.premium.InterstitialAds
 import com.blur.notch.notificationbar.data.premium.EntitlementManager
 import com.blur.notch.notificationbar.data.premium.NativeAdConfiguration
-import com.blur.notch.notificationbar.data.premium.PurchaseFunnel
-import com.blur.notch.notificationbar.data.premium.PurchaseFunnelCatalog
-import com.blur.notch.notificationbar.data.premium.PurchaseFunnelStore
 import com.blur.notch.notificationbar.data.release.AppAnalytics
 import com.blur.notch.notificationbar.data.release.AppReleaseRuntimeConfig
 import com.blur.notch.notificationbar.data.release.UpdateCheckRepository
@@ -84,7 +81,6 @@ import com.blur.notch.notificationbar.ui.components.AppText
 import com.blur.notch.notificationbar.ui.components.PillGlyph
 import com.blur.notch.notificationbar.ui.components.PillIcon
 import com.blur.notch.notificationbar.ui.dialogs.ExitConfirmationDialog
-import com.blur.notch.notificationbar.ui.dialogs.PurchaseFunnelSheet
 import com.blur.notch.notificationbar.ui.dialogs.ForceUpdateDialog
 import com.blur.notch.notificationbar.ui.dialogs.SoftUpdateDialog
 import com.blur.notch.notificationbar.ui.kit.AppBackground
@@ -94,7 +90,6 @@ import com.blur.notch.notificationbar.ui.navigation.LocalIsKeptWarmBehindChild
 import com.blur.notch.notificationbar.ui.platform.openUpdateDestination
 import com.blur.notch.notificationbar.ui.theme.AppTheme
 import com.blur.notch.notificationbar.ui.theme.AppThemeMode
-import java.time.LocalDate
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -157,9 +152,6 @@ fun MainContainerScreen(
     val visitedTabs = remember { mutableStateListOf<Int>() }
     val covered = LocalIsKeptWarmBehindChild.current
     var showExitDialog by remember { mutableStateOf(false) }
-    var activeFunnel by remember { mutableStateOf<PurchaseFunnel?>(null) }
-    val funnelStore = remember { PurchaseFunnelStore(context) }
-    var funnelClaimed by remember { mutableStateOf(false) }
     var updateDecision by remember { mutableStateOf<UpdateDecision?>(null) }
 
     LaunchedEffect(requestedTab) {
@@ -204,18 +196,6 @@ fun MainContainerScreen(
     }
     LaunchedEffect(Unit) {
         ratingPromptRepository.recordAppOpenOnce()
-    }
-    LaunchedEffect(isAdFree, covered, releaseConfig.premiumEnabled, releaseConfig.premiumPaywallEnabled) {
-        if (isAdFree || covered || !releaseConfig.premiumEnabled || !releaseConfig.premiumPaywallEnabled) {
-            activeFunnel = null
-            return@LaunchedEffect
-        }
-        val today = LocalDate.now()
-        if (funnelStore.lastShownDay() == today.toString()) return@LaunchedEffect
-        if (!funnelClaimed && !FullscreenAdCoordinator.canInterrupt()) return@LaunchedEffect
-        funnelClaimed = true
-        FullscreenAdCoordinator.markInterrupted()
-        activeFunnel = PurchaseFunnelCatalog.select(today, funnelStore.welcomeSeen())
     }
     LaunchedEffect(selectedTab, covered, releaseConfig.ratingEnabled) {
         if (selectedTab != 0 || covered || !releaseConfig.ratingEnabled) {
@@ -376,16 +356,6 @@ fun MainContainerScreen(
                     .zIndex(2f)
             )
         }
-    }
-
-    activeFunnel?.let { funnel ->
-        PurchaseFunnelSheet(
-            funnel = funnel,
-            onDismiss = {
-                funnelStore.markShown(LocalDate.now(), funnel)
-                activeFunnel = null
-            }
-        )
     }
 
     if (showExitDialog) {

@@ -248,7 +248,7 @@ class EntitlementManager(
         )
     }
 
-    private val appContext = context.applicationContext
+    private val appContext = context.applicationContext.also(FeatureTrials::init)
     private val preferences = AuroraPreferences(appContext)
     val trialManager = TrialManager(appContext, preferences)
     val rewardedAccessManager = RewardedAccessManager(appContext, preferences)

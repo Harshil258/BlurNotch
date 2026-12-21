@@ -15,6 +15,8 @@ Decisions: D-60..D-66 in [DECISIONS](01-product/DECISIONS.md). Plan: `~/.claude/
 | Paid (weekly/monthly/yearly/lifetime, `isAdFreePaidUser`) | none: no init, no loads, preloaders destroyed the moment entitlement flips | hidden (D-61) |
 | Entitlement not loaded yet | treated as ad-free (no request) | — |
 
+> **2026-12-21 (D-101..D-106) supersedes the defaults below:** tab interstitial, app-open, call-end, exit and Vault natives default **off**; the only interstitial is `task_complete` (after a style apply / preset save, 2 tasks, 180 s, 3/day, 5 min after a paywall); no ads in the first 3 sessions; Home native is Medium. See DECISIONS D-101.
+
 ## Placement matrix (final)
 | Placement (`AdPlacements`) | Screen / trigger | Format | RC switch (default) |
 |---|---|---|---|

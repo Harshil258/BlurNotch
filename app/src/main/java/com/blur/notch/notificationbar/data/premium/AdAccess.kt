@@ -75,6 +75,8 @@ object AdPlacements {
     const val THEME_SETTINGS_BANNER = "theme_settings_banner"
     const val TAB_INTERSTITIAL = "tab_transition"
     const val SETTINGS_EXIT_INTERSTITIAL = "settings_exit_interstitial"
+    const val TASK_COMPLETE_INTERSTITIAL = "task_complete"
+    const val FEATURE_TRY = "feature_try"
     const val APP_OPEN = "app_resume"
     const val REWARDED_PASS = "rewarded_pass"
     const val REWARDED_INTERSTITIAL_BONUS = "rewarded_interstitial_bonus"
@@ -95,7 +97,8 @@ object AdPlacements {
         CALL_END_NATIVE -> config.callEndNativeEnabled
         in detailSettingsBanners -> config.settingsBannerEnabled
         TAB_INTERSTITIAL -> config.tabInterstitialEnabled
-        SETTINGS_EXIT_INTERSTITIAL -> config.isBackInterstitialEnabled
+        SETTINGS_EXIT_INTERSTITIAL, TASK_COMPLETE_INTERSTITIAL -> config.isBackInterstitialEnabled
+        FEATURE_TRY -> config.featureTryEnabled
         APP_OPEN -> config.resumeAdEnabled
         REWARDED_PASS -> config.rewardedPassEnabled
         REWARDED_INTERSTITIAL_BONUS -> config.premiumRewardedAccessEnabled

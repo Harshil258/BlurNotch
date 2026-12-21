@@ -6,6 +6,8 @@ import com.blur.notch.notificationbar.ui.theme.IslandReferenceFonts
 import com.blur.notch.notificationbar.ui.theme.LocalAppTypography
 import com.blur.notch.notificationbar.ui.theme.LocalAppFonts
 import com.blur.notch.notificationbar.ui.theme.withIslandReferenceFonts
+import com.blur.notch.notificationbar.ui.theme.textFamily
+import com.blur.notch.notificationbar.ui.theme.displayFamily
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -1166,9 +1168,9 @@ fun BlurNotchPill(
                 contentAlignment = if (isCompact || state.isFixedHeightPill()) Alignment.Center else Alignment.TopCenter
             ) {
                 CompositionLocalProvider(LocalContentColor provides islandContentColor, LocalIslandAvailableControls provides availableControlActions,
-                    LocalAppTypography provides com.blur.notch.notificationbar.ui.theme.AppTheme.typography.withIslandReferenceFonts(islandStyle.textWeight),
-                    LocalAppFonts provides com.blur.notch.notificationbar.ui.theme.AppTheme.fonts.copy(body = IslandReferenceFonts.Text, display = IslandReferenceFonts.Display, mono = IslandReferenceFonts.Text),
-                    LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = IslandReferenceFonts.Text,
+                    LocalAppTypography provides com.blur.notch.notificationbar.ui.theme.AppTheme.typography.withIslandReferenceFonts(islandStyle.textWeight, islandStyle.font),
+                    LocalAppFonts provides com.blur.notch.notificationbar.ui.theme.AppTheme.fonts.copy(body = islandStyle.font.textFamily(), display = islandStyle.font.displayFamily(), mono = islandStyle.font.textFamily()),
+                    LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = islandStyle.font.textFamily(),
                         fontWeight = islandStyle.textWeight.applyTo(LocalTextStyle.current.fontWeight),
                         platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false))) {
                     @Composable
@@ -1352,7 +1354,10 @@ fun BlurNotchPill(
                         IslandDemoState.SilentModeLarge -> com.blur.notch.notificationbar.ui.island.compact.PillRingerLarge(RingerModeType.SILENT, ringerConfirmed)
                         IslandDemoState.NormalModeLarge -> com.blur.notch.notificationbar.ui.island.compact.PillRingerLarge(RingerModeType.NORMAL, ringerConfirmed)
                         IslandDemoState.VibrateModeLarge -> com.blur.notch.notificationbar.ui.island.compact.PillRingerLarge(RingerModeType.VIBRATE, ringerConfirmed)
-                        IslandDemoState.FaceUnlockCompact -> com.blur.notch.notificationbar.ui.island.expanded.PillFaceUnlockCompact()
+                        IslandDemoState.FaceUnlockCompact ->
+                            if (liveActivityInfo?.sourceStyle == com.blur.notch.notificationbar.ui.island.system.FACE_SCAN_STYLE)
+                                com.blur.notch.notificationbar.ui.island.system.FaceScanCard()
+                            else com.blur.notch.notificationbar.ui.island.expanded.PillFaceUnlockCompact()
                         IslandDemoState.FingerprintUnlockCompact -> com.blur.notch.notificationbar.ui.island.system.FingerprintUnlockCard()
                         IslandDemoState.SystemEventAlert -> com.blur.notch.notificationbar.ui.island.system.SystemEventAlert(liveActivityInfo)
                         IslandDemoState.PrivacyDotCompact -> com.blur.notch.notificationbar.ui.island.system.PrivacyDotPill(liveActivityInfo)
@@ -1702,9 +1707,9 @@ fun BlurNotchPill(
                 ) {
                     CompositionLocalProvider(LocalContentColor provides islandContentColor, LocalIslandAvailableControls provides availableControlActions,
                     androidx.compose.ui.platform.LocalDensity provides com.blur.notch.notificationbar.ui.island.kit.compactClampedDensity(),
-                    LocalAppTypography provides com.blur.notch.notificationbar.ui.theme.AppTheme.typography.withIslandReferenceFonts(islandStyle.textWeight),
-                    LocalAppFonts provides com.blur.notch.notificationbar.ui.theme.AppTheme.fonts.copy(body = IslandReferenceFonts.Text, display = IslandReferenceFonts.Display, mono = IslandReferenceFonts.Text),
-                    LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = IslandReferenceFonts.Text,
+                    LocalAppTypography provides com.blur.notch.notificationbar.ui.theme.AppTheme.typography.withIslandReferenceFonts(islandStyle.textWeight, islandStyle.font),
+                    LocalAppFonts provides com.blur.notch.notificationbar.ui.theme.AppTheme.fonts.copy(body = islandStyle.font.textFamily(), display = islandStyle.font.displayFamily(), mono = islandStyle.font.textFamily()),
+                    LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = islandStyle.font.textFamily(),
                         fontWeight = islandStyle.textWeight.applyTo(LocalTextStyle.current.fontWeight),
                         platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false))) {
                         AnimatedContent(

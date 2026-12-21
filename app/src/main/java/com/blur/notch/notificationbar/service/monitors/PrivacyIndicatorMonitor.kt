@@ -35,6 +35,14 @@ class PrivacyIndicatorMonitor(
     private val keyguard = appContext.getSystemService(KeyguardManager::class.java)
     private val main = Handler(Looper.getMainLooper())
     private val busyCameras = mutableSetOf<String>()
+    private val faceScanWindow = HashMap<String, Runnable>()
+    private val frontCameras = HashMap<String, Boolean>()
+    private fun isFront(id: String) = frontCameras.getOrPut(id) {
+        runCatching {
+            cameraManager?.getCameraCharacteristics(id)?.get(android.hardware.camera2.CameraCharacteristics.LENS_FACING) ==
+                android.hardware.camera2.CameraCharacteristics.LENS_FACING_FRONT
+        }.getOrDefault(false)
+    }
     private var torchOn = false
     private var micBusy = false
     private var shown: SystemEventType? = null
@@ -42,9 +50,21 @@ class PrivacyIndicatorMonitor(
     private var started = false
 
     private val cameraCallback = object : CameraManager.AvailabilityCallback() {
-        override fun onCameraAvailable(cameraId: String) { busyCameras.remove(cameraId); reconcile() }
+        override fun onCameraAvailable(cameraId: String) {
+            faceScanWindow.remove(cameraId)?.let(main::removeCallbacks)
+            busyCameras.remove(cameraId); reconcile()
+        }
         override fun onCameraUnavailable(cameraId: String) {
-            if (cameraId in runCatching { cameraManager?.cameraIdList.orEmpty().toSet() }.getOrDefault(emptySet())) busyCameras.add(cameraId)
+            if (cameraId !in runCatching { cameraManager?.cameraIdList.orEmpty().toSet() }.getOrDefault(emptySet())) return
+            // D-133: face unlock (front camera while locked) is not "an app is using your camera" — but only for the
+            // face-scan window; a front camera still busy after it is a real user and gets the dot.
+            if (FaceScanPolicy.isFaceUnlock(isFront(cameraId), keyguard?.isKeyguardLocked == true)) {
+                val late = Runnable { faceScanWindow.remove(cameraId); busyCameras.add(cameraId); reconcile() }
+                faceScanWindow.put(cameraId, late)?.let(main::removeCallbacks)
+                main.postDelayed(late, FaceScanMonitor.MAX_SCAN_MS)
+                return
+            }
+            busyCameras.add(cameraId)
             reconcile()
         }
     }
@@ -81,6 +101,8 @@ class PrivacyIndicatorMonitor(
         runCatching { cameraManager?.unregisterTorchCallback(torchCallback) }
         runCatching { audio?.unregisterAudioRecordingCallback(recordingCallback) }
         pending?.cancel()
+        faceScanWindow.values.forEach(main::removeCallbacks)
+        faceScanWindow.clear()
         busyCameras.clear()
         if (shown != null) { shown = null; onChange(null) }
     }

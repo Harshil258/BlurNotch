@@ -32,28 +32,34 @@ data class ReleaseRuntimeConfig(
     val appOpenAdUnitId: String = "",
     val rewardedAdUnitId: String = "",
     val rewardedInterstitialAdUnitId: String = "",
-    val resumeAdEnabled: Boolean = true,
-    // Post-settings interstitial experiment (D-62), off until an A/B test turns it on.
-    val isBackInterstitialEnabled: Boolean = false,
-    val isExitNativeEnabled: Boolean = true,
-    val tabInterstitialEnabled: Boolean = true,
+    // D-101: calm defaults. Every switch stays remotely controllable.
+    val resumeAdEnabled: Boolean = false,
+    // D-101: the only interstitial, after a completed task (style applied or preset saved), capped below.
+    val isBackInterstitialEnabled: Boolean = true,
+    val isExitNativeEnabled: Boolean = false,
+    val tabInterstitialEnabled: Boolean = false,
     val playgroundNativeEnabled: Boolean = true,
     val studioNativeEnabled: Boolean = true,
     val liveNativeEnabled: Boolean = false,
-    val callEndNativeEnabled: Boolean = true,
+    val callEndNativeEnabled: Boolean = false,
     val settingsBannerEnabled: Boolean = true,
-    val settingsVaultNativeEnabled: Boolean = true,
+    val settingsVaultNativeEnabled: Boolean = false,
     val infoBannersEnabled: Boolean = true,
     val bigNativePercentage: Int = 100,
-    val screenCounterForInterstitial: Int = 4,
+    // Completed tasks per interstitial: AdMob allows at most one per two user actions.
+    val screenCounterForInterstitial: Int = 2,
     val adsStartFromScreen: Int = 0,
     val fullscreenCooldownSeconds: Int = 60,
-    val interstitialMinIntervalSeconds: Int = 90,
-    val interstitialDailyCap: Int = 6,
-    val interstitialGraceSessions: Int = 1,
+    val interstitialMinIntervalSeconds: Int = 180,
+    val interstitialDailyCap: Int = 3,
+    val interstitialGraceSessions: Int = 3,
     val appOpenMinBackgroundSeconds: Int = 30,
     val appOpenMinIntervalMinutes: Int = 240,
-    val appOpenGraceSessions: Int = 2,
+    val appOpenGraceSessions: Int = 3,
+    // No ad of any format during the first N sessions (D-101).
+    val adsGraceSessions: Int = 3,
+    // No full-screen ad this soon after a paywall was shown or a purchase started.
+    val adsAfterPaywallCooldownSeconds: Int = 300,
     val rewardedDailyCap: Int = 3,
     val adsTestMode: Boolean = false,
     val premiumEnabled: Boolean = true,
@@ -61,13 +67,12 @@ data class ReleaseRuntimeConfig(
     val monthlyPlanId: String = "blurnotch_monthly",
     val yearlyPlanId: String = "blurnotch_yearly",
     val lifetimePlanId: String = "blurnotch_lifetime",
+    // D-101: theme, turning off the after-call screen and close-after are free.
     val premiumFeatures: List<String> = listOf(
         "quick_control",
-        "theme_settings",
         "sound_settings",
-        "call_end_disable",
-        "compact_music",
-        "notification_duration"
+        "call_end_customization",
+        "compact_music"
     ),
     // Style/preset features are Pro by default; ids listed here are free (D-88).
     val freeFeatures: Set<String> = emptySet(),
@@ -86,6 +91,13 @@ data class ReleaseRuntimeConfig(
     val premiumRewardDaysPerAd: Int = 1,
     val rewardedAdCooldownSeconds: Int = 15,
     val rewardedAccessMaxVisibleDays: Int = 7,
+    // D-102: "Try free for 24 h" on a locked feature (first try free, later ones rewarded).
+    val featureTryEnabled: Boolean = true,
+    val featureTryHours: Int = 24,
+    // D-104: unsolicited upsell cards (post-delight, Day-14 intro offer).
+    val upsellCooldownHours: Int = 72,
+    // D-103: plan pre-selected on every paywall (yearly | lifetime | monthly).
+    val paywallDefaultPlan: String = "yearly",
     val premiumPaywallEnabled: Boolean = true,
     // D-96: weekly visible unless Remote Config disables it.
     val premiumWeeklyEnabled: Boolean = true,

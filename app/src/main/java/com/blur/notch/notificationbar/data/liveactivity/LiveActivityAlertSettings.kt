@@ -17,7 +17,16 @@ data class LiveActivityAlertSettings(
     val usb: Boolean = true,
     val headphones: Boolean = true,
     val batterySaver: Boolean = true,
-    val earbudBattery: Boolean = true
+    val earbudBattery: Boolean = true,
+    /** D-98 permissionless alerts; installs and removals are opt-in. */
+    val batteryFull: Boolean = true,
+    val bluetoothLow: Boolean = true,
+    val rotationLock: Boolean = true,
+    val location: Boolean = true,
+    val appInstalled: Boolean = false,
+    val appRemoved: Boolean = false,
+    /** P1-9: no signal / signal back. */
+    val signal: Boolean = true
 )
 
 object LiveActivityAlertPolicy {
@@ -37,3 +46,14 @@ object LiveActivityAlertPolicy {
         else -> true
     }
 }
+
+/** P1 Features IA: (switched on, total) for the summary value on the Notifications row. */
+fun LiveActivityAlertSettings.liveFamiliesOn(): Pair<Int, Int> =
+    listOf(mapsNavigation, alarm, timer, stopwatch, screenRecording, voiceRecording, transfers).countOn()
+
+fun LiveActivityAlertSettings.deviceAlertsOn(): Pair<Int, Int> = listOf(
+    wifi, vpn, usb, headphones, batterySaver, earbudBattery, batteryFull, bluetoothLow, rotationLock, location,
+    appInstalled, appRemoved, signal
+).countOn()
+
+fun List<Boolean>.countOn(): Pair<Int, Int> = count { it } to size

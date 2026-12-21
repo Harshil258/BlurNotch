@@ -151,7 +151,12 @@ object IslandStateManager {
         }
     }
 
-    private fun publishSurface(surface: IslandState) {
+    private fun publishSurface(logical: IslandState) {
+        val foreground = foregroundApp
+        val surface = com.blur.notch.notificationbar.data.model.ForegroundSourcePolicy.visible(
+            logical, foreground, hideForegroundSource, deviceLocked, callUiPackages
+        ) { foregroundAlternative(foreground!!) }
+        foregroundSubstituted = surface !== logical
         val shown = if (fullscreenActive && !breaksFullscreen(surface)) IslandState.Hidden
         else com.blur.notch.notificationbar.data.model.LockScreenPrivacyPolicy.lockedSurface(
             lockScreenMode, deviceLocked, surface.withLiveQueue(), lastCompactSurface.withLiveQueue(), breaksFullscreen(surface)
@@ -161,6 +166,69 @@ object IslandStateManager {
     }
 
     @Volatile private var deviceLocked = false
+
+    // D-97: the app in front (from the accessibility service) and whether its own activities step aside.
+    @Volatile private var foregroundApp: String? = null
+    @Volatile private var hideForegroundSource = true
+    @Volatile private var callUiPackages: Set<String> = emptySet()
+    private var foregroundSubstituted = false
+
+    fun setForegroundApp(packageName: String?, callUi: Set<String>) {
+        synchronized(stateLock) {
+            if (packageName == foregroundApp && callUi == callUiPackages) return
+            foregroundApp = packageName
+            callUiPackages = callUi
+            publishSurface(_currentState.value)
+        }
+    }
+
+    fun setHideForegroundSource(enabled: Boolean) {
+        synchronized(stateLock) {
+            if (hideForegroundSource == enabled) return
+            hideForegroundSource = enabled
+            publishSurface(_currentState.value)
+        }
+    }
+
+    /** What the island shows while the app in front owns the logical surface: the next activity, other music, or nothing. */
+    private fun foregroundAlternative(foreground: String): IslandState {
+        val music = activeMusicTrack?.takeUnless { it.packageName == foreground }
+        val sources = activeLiveActivities.values.filter { it.sourcePackage != foreground }
+        RestingActivityResolver.resolve(sources, System.currentTimeMillis(), null, iconOnlyTimer, music).surface?.let { return it }
+        return music?.let { IslandState.Music(it, isPlaying = isMusicPlaying) } ?: IslandState.Minimal
+    }
+
+    /**
+     * A tap acts on what is shown: adopt the stand-in before expanding, so the hidden app's card never opens instead.
+     * False when the stand-in is idle: there is nothing to expand, and adopting it would drop the hidden surface for good.
+     */
+    private fun adoptForegroundSubstitute(): Boolean {
+        if (!foregroundSubstituted) return true
+        val shown = _publishedState.value
+        if (shown is IslandState.Hidden || shown is IslandState.Minimal) return false
+        foregroundSubstituted = false
+        // Review fix 1: keep the hidden logical surface (VoIP call ids, a quiet ride) so closing the stand-in returns to it.
+        standInHeld = _currentState.value
+        _currentState.value = shown
+        return true
+    }
+
+    /** The logical surface a tapped stand-in replaced; restored by the next collapse while its source is still live. */
+    private var standInHeld: IslandState? = null
+
+    private fun takeHeldSurface(): IslandState? {
+        val held = standInHeld ?: return null
+        standInHeld = null
+        if (pendingIncomingCall != null) return null
+        return when (held) {
+            // activeOngoingCall tracks the call even while a stand-in is shown, so its notification still ends it.
+            is IslandState.OngoingCall -> activeOngoingCall?.takeIf { it.contact == held.contact }
+                ?.copy(isExpanded = false, durationSeconds = _callDurationSeconds.value)
+            is IslandState.LiveActivity -> activeLiveActivities[held.activity.id]?.let(::restingLiveActivity)
+            is IslandState.Music -> activeMusicTrack?.let { IslandState.Music(it, isPlaying = isMusicPlaying) }
+            else -> null
+        }
+    }
     private var lockScreenMode = com.blur.notch.notificationbar.data.model.LockScreenPrivacyPolicy.LOCK_COMPACT
     private var lastCompactSurface: IslandState = IslandState.Minimal
 
@@ -206,10 +274,17 @@ object IslandStateManager {
         userOwnedVisible = owned
     }
 
+    /** Delay of the idle-close timer now running (JVM tests have no main looper, so they read this instead of waiting). */
+    @androidx.annotation.VisibleForTesting
+    internal var userIdleArmedDelayMs = 0L
+        private set
+
     private fun armUserIdleClose() {
         userIdleJob?.cancel()
+        val wait = idleCloseAfterMs
+        userIdleArmedDelayMs = wait
         userIdleJob = scope.launch {
-            delay(USER_IDLE_CLOSE_MS)
+            delay(wait)
             synchronized(stateLock) {
                 val current = _currentState.value
                 if (!IslandPresentationOwnershipPolicy.isUserOwned(current)) return@synchronized
@@ -221,7 +296,19 @@ object IslandStateManager {
         }
     }
 
-    /** Any touch on the island or a child: restarts the 8 s auto-close of a user-owned surface. */
+    @Volatile private var idleCloseAfterMs = USER_IDLE_CLOSE_MS
+
+    /** D-96: the service forwards the "Close after" preference (4-30 s, default 8 s). */
+    fun setUserIdleCloseMs(ms: Long) {
+        // The service sends only changes (distinctUntilChanged), so no equality guard here.
+        synchronized(stateLock) {
+            idleCloseAfterMs = ms.coerceIn(4_000L, 30_000L)
+            // Review fix 9: a card already open follows the new "Close after" value.
+            if (userOwnedVisible) armUserIdleClose()
+        }
+    }
+
+    /** Any touch on the island or a child: restarts the auto-close (D-96, default 8 s) of a user-owned surface. */
     fun noteUserTouch() {
         synchronized(stateLock) {
             if (IslandPresentationOwnershipPolicy.isUserOwned(_currentState.value)) armUserIdleClose()
@@ -823,6 +910,9 @@ object IslandStateManager {
             fullscreenActive = false
             fullscreenArrivals.clear()
             deviceLocked = false
+            foregroundApp = null
+            foregroundSubstituted = false
+            standInHeld = null
             lockScreenMode = com.blur.notch.notificationbar.data.model.LockScreenPrivacyPolicy.LOCK_COMPACT
             lastCompactSurface = IslandState.Minimal
             interruptedWhileReplying = false
@@ -960,17 +1050,18 @@ object IslandStateManager {
         contact: ContactInfo,
         notificationId: String,
         endActionId: String,
-        isDialing: Boolean
+        isDialing: Boolean,
+        muteActionId: String? = null
     ) {
         synchronized(stateLock) {
             val active = activeOngoingCall
             if (active?.sourceNotificationId == notificationId) {
-                val updated = active.copy(contact = contact, endActionId = endActionId)
+                val updated = active.copy(contact = contact, endActionId = endActionId, muteActionId = muteActionId)
                 activeOngoingCall = updated
-                interruptedOngoingCall = interruptedOngoingCall?.copy(contact = contact, endActionId = endActionId)
+                interruptedOngoingCall = interruptedOngoingCall?.copy(contact = contact, endActionId = endActionId, muteActionId = muteActionId)
                 val visible = _currentState.value as? IslandState.OngoingCall
                 if (visible?.sourceNotificationId == notificationId) {
-                    _currentState.value = visible.copy(contact = contact, endActionId = endActionId)
+                    _currentState.value = visible.copy(contact = contact, endActionId = endActionId, muteActionId = muteActionId)
                     updateCallDialing(isDialing)
                 }
                 return
@@ -989,7 +1080,8 @@ object IslandStateManager {
                 isExpanded = false,
                 isDialing = isDialing,
                 sourceNotificationId = notificationId,
-                endActionId = endActionId
+                endActionId = endActionId,
+                muteActionId = muteActionId
             )
             _callDurationSeconds.value = elapsedCallSeconds()
             _currentState.value = activeOngoingCall!!
@@ -1578,6 +1670,9 @@ object IslandStateManager {
 
     @Volatile var weatherAllowed: Boolean = true
 
+    /** P1-11: user "Stays for" for transient alerts; null = each kind's calibrated time. */
+    @Volatile var alertStaysForMs: Long? = null
+
     fun postLiveActivity(activity: LiveActivityInfo) {
         if (activity.kind == LiveActivityKind.WEATHER && !weatherAllowed) return
         synchronized(stateLock) {
@@ -1586,7 +1681,8 @@ object IslandStateManager {
             val resolvedExpiry = activity.expiresAtMillis
                 ?: activity.lingerMillis()?.let { System.currentTimeMillis() + it }
                 ?: if (activity.kind.isTransientAlert) {
-                System.currentTimeMillis() + activity.kind.defaultTransientDurationMillis
+                System.currentTimeMillis() + com.blur.notch.notificationbar.data.style.AlertStaysFor
+                    .durationFor(activity.kind, alertStaysForMs)
             } else (existingActivity?.startedAtMillis ?: activity.startedAtMillis) + LIVE_ACTIVITY_MAX_MS // P16: 8 h auto-end
 
             val normalizedActivity = (if (activity.id == "preview-timer") {
@@ -1828,11 +1924,12 @@ object IslandStateManager {
         }
     }
 
-    fun postVolumeLevel(level: Float, isRinger: Boolean = false) {
+    /** [tracksSlider] = false for call / alarm volume (P2-10): show the HUD, keep the media / ringer sliders' value. */
+    fun postVolumeLevel(level: Float, isRinger: Boolean = false, tracksSlider: Boolean = true) {
         synchronized(stateLock) {
             val normalizedLevel = level.coerceIn(0f, 1f)
-            if (isRinger) _observedRingerVolume.value = normalizedLevel
-            else _observedMediaVolume.value = normalizedLevel
+            if (tracksSlider && isRinger) _observedRingerVolume.value = normalizedLevel
+            else if (tracksSlider) _observedMediaVolume.value = normalizedLevel
             if (IslandPresentationOwnershipPolicy.blocksTransient(_currentState.value)) {
                 return
             }
@@ -2003,6 +2100,8 @@ object IslandStateManager {
     fun onDeviceLocked() {
         synchronized(stateLock) {
             deviceLocked = true
+            // D-97: the lock screen shows everything, including what the app in front had hidden.
+            if (foregroundSubstituted) publishSurface(_currentState.value)
             (notificationReturnSurface as? IslandState.LiveActivity)?.let { endLiveActivityExpansion(it.activity.id) }
             (interruptedByIncomingCall as? IslandState.LiveActivity)?.let { endLiveActivityExpansion(it.activity.id) }
             (interruptedByCriticalNotification as? IslandState.LiveActivity)?.let { endLiveActivityExpansion(it.activity.id) }
@@ -2198,6 +2297,7 @@ object IslandStateManager {
 
     fun toggleExpansion() {
         synchronized(stateLock) {
+            if (!adoptForegroundSubstitute()) return
             val current = _currentState.value
             _currentState.value = when (current) {
                 is IslandState.Music -> {
@@ -2300,6 +2400,11 @@ object IslandStateManager {
             return
         }
         cancelDismissTimer()
+        takeHeldSurface()?.let { held ->
+            liveActivityExpansionOrigin = null
+            _currentState.value = held
+            return
+        }
         val origin = liveActivityExpansionOrigin
         liveActivityExpansionOrigin = null
         val resolution = RestingActivityResolver.resolve(activeLiveActivities.values, System.currentTimeMillis(), origin, iconOnlyTimer, activeMusicTrack, userPrimaryId)

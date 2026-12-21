@@ -1,6 +1,7 @@
 package com.blur.notch.notificationbar.data.premium
 
 import com.blur.notch.notificationbar.data.style.IslandFill
+import com.blur.notch.notificationbar.data.style.IslandFont
 import com.blur.notch.notificationbar.data.style.IslandMaterial
 import com.blur.notch.notificationbar.data.style.IslandStyle
 import com.blur.notch.notificationbar.data.style.IslandTextWeight
@@ -22,6 +23,7 @@ object StyleGate {
         if (style.borderEnabled == true && style.border?.animated == true) add(Feature.STYLE_GLOW_BORDER)
         if (style.motion in proMotions) add(Feature.STYLE_MOTION_PRO)
         if (style.textWeight in proWeights) add(Feature.STYLE_TEXT_WEIGHT)
+        if (style.font != null && style.font != IslandFont.INTER) add(Feature.STYLE_FONT)
     }
 
     // Overrides are sparse, so each is checked merged over global (e.g. global enables the border, override animates it).
@@ -74,6 +76,7 @@ object StyleGate {
             textWeight = if (style.textWeight in proWeights && !canUse(Feature.STYLE_TEXT_WEIGHT)) {
                 IslandTextWeight.MEDIUM
             } else style.textWeight,
+            font = if (style.font != null && style.font != IslandFont.INTER && !canUse(Feature.STYLE_FONT)) IslandFont.INTER else style.font,
         )
     }
 }

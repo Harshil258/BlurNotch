@@ -95,7 +95,10 @@ class IslandStyleRepository private constructor(context: Context) {
             }
         }
 
-    fun builtInPresets(): List<BuiltInPreset> = BuiltInPresets.all
+    fun builtInPresets(): List<BuiltInPreset> {
+        BuiltInPresets.initDynamic(appContext)
+        return BuiltInPresets.all
+    }
 
     suspend fun apply(
         global: IslandStyle,
@@ -104,6 +107,7 @@ class IslandStyleRepository private constructor(context: Context) {
     ): ApplyResult = applyInternal(global, overrides, presetId, extraRequired = emptySet())
 
     suspend fun applyPreset(presetId: String): ApplyResult {
+        BuiltInPresets.initDynamic(appContext)
         val builtIn = BuiltInPresets.byId(presetId)
         val preset = builtIn?.preset ?: currentDocument().userPresets.firstOrNull { it.id == presetId }
             ?: return ApplyResult.Applied

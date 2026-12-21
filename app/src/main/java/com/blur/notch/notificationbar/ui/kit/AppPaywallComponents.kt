@@ -318,7 +318,7 @@ val ProBenefits = listOf(
     ProBenefit(PillGlyph.Palette, "Style every island type", "Give each of the 10 island types its own look in Style Studio."),
     ProBenefit(PillGlyph.Sparkles, "Gradients, frosted glass and glow", "Gradient fills, frosted glass and animated glow borders."),
     ProBenefit(PillGlyph.Expand, "Bouncy and Liquid motion", "Two more ways for the island to open and close."),
-    ProBenefit(PillGlyph.Star, "8 Pro presets and 50 saved looks", "Including seasonal presets. Free has 4 presets and 3 saved looks."),
+    ProBenefit(PillGlyph.Star, "9 Pro presets and 50 saved looks", "Including seasonal presets. Free has the basic presets, Material You and 3 saved looks."),
     ProBenefit(PillGlyph.Controls, "Bigger Quick Controls", "8 apps, 6 contacts and 4 actions, plus compact music controls."),
     ProBenefit(PillGlyph.Shield, "No ads on paid plans", "Free trials and ad-unlocked passes still show ads."),
 )

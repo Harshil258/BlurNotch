@@ -147,7 +147,10 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         val backgroundMillis = FullscreenAdCoordinator.onForeground()
         // Every foreground re-reads Play: a renewal, cancellation or refund applies without a restart.
-        PlayBillingPremiumAccessGateway.getInstance(this).reconcilePurchases()
+        PlayBillingPremiumAccessGateway.getInstance(this).run {
+            reconcilePurchases()
+            showInAppMessages(this@MainActivity)
+        }
         if (!appOpenColdLaunch) {
             AppOpenAds.showIfEligible(this, appOpenBlocked, backgroundMillis, appOpenPlacementEnabled)
         }
@@ -260,8 +263,10 @@ class MainActivity : ComponentActivity() {
             }
             LaunchedEffect(releaseConfig, canRequestAds, entitlement) {
                 // Until entitlement has loaded, treat the user as ad-free so a paid user never triggers a request.
+                FullscreenAdCoordinator.updateLimits(releaseConfig)
                 AdRuntime.update(
-                    adsEnabled = releaseConfig.adsEnabled,
+                    // D-101: no ad of any format in the first adsGraceSessions sessions.
+                    adsEnabled = releaseConfig.adsEnabled && FullscreenAdCoordinator.adsAllowedInSession(),
                     canRequestAds = canRequestAds,
                     adFree = !entitlement.isResolved || AdFreePolicy.isAdFree(entitlement)
                 )
@@ -273,7 +278,7 @@ class MainActivity : ComponentActivity() {
             // First launch never preloads: session 1 has no full-screen ad (D-64) and the setup flow must stay light.
             var preloadAllowed by remember { mutableStateOf(false) }
             LaunchedEffect(topKey) {
-                if (topKey == AppKey.MainHub && FullscreenAdCoordinator.sessionCount() > 1) preloadAllowed = true
+                if (topKey == AppKey.MainHub && FullscreenAdCoordinator.adsAllowedInSession()) preloadAllowed = true
             }
             LaunchedEffect(adsReady, adAccess, releaseConfig, preloadAllowed) {
                 if (preloadAllowed) AdPreloadManager.sync(releaseConfig)
@@ -337,7 +342,7 @@ class MainActivity : ComponentActivity() {
                 val appIsDark = AppTheme.isDark
                 SideEffect { applySystemBars(appIsDark, navigationBarArgb) }
                 CompositionLocalProvider(
-                    LocalAppLanguage provides savedLanguage,
+                    LocalAppLanguage provides com.blur.notch.notificationbar.data.model.AppLanguages.effectiveCode(savedLanguage),
                     com.blur.notch.notificationbar.ui.motion.LocalReducedMotion provides reduceMotion,
                     LocalAnalyticsTracker provides analyticsTracker,
                     LocalScreenDeduplicator provides screenDeduplicator

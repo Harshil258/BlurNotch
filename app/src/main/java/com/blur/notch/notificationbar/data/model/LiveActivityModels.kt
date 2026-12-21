@@ -6,6 +6,8 @@ import androidx.compose.runtime.Immutable
 enum class LiveActivityKind {
     TIMER,
     DELIVERY,
+    /** D-97: taxi / ride-hailing trip (Uber, Ola, Lyft...), separate from food and parcel delivery. */
+    RIDE,
     FLIGHT,
     SPORTS,
     NAVIGATION,
@@ -59,7 +61,8 @@ internal val LiveActivityKind.displayPriority: Int
         LiveActivityKind.SYSTEM_EVENT,
         LiveActivityKind.FLASHLIGHT -> 82
         LiveActivityKind.TRANSIT_ROUTE_ALERT -> 80
-        LiveActivityKind.DELIVERY -> 75
+        LiveActivityKind.DELIVERY,
+        LiveActivityKind.RIDE -> 75
         LiveActivityKind.FLIGHT -> 70
         LiveActivityKind.SPORTS -> 65
         LiveActivityKind.WEATHER,

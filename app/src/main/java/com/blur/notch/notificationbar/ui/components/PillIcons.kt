@@ -34,6 +34,9 @@ enum class PillGlyph {
     Forward,
     SkipBack15,
     SkipForward15,
+    Shuffle,
+    Repeat,
+    RepeatOne,
     AudioRoute,
     Speaker,
     Mute,
@@ -199,6 +202,9 @@ val PillGlyph.vector: IslandVector
         PillGlyph.Sparkles -> IslandVectorCatalog.Sparkles
         PillGlyph.Crown -> IslandVectorCatalog.Crown
         PillGlyph.Heart -> IslandVectorCatalog.Heart
+        PillGlyph.Shuffle -> IslandVectorCatalog.Shuffle
+        PillGlyph.Repeat -> IslandVectorCatalog.Repeat
+        PillGlyph.RepeatOne -> IslandVectorCatalog.RepeatOne
         PillGlyph.Palette -> IslandVectorCatalog.Palette
         PillGlyph.Camera -> IslandVectorCatalog.Camera
         PillGlyph.Search -> IslandVectorCatalog.Search

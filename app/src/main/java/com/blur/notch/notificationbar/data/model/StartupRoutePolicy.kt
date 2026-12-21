@@ -10,10 +10,12 @@ enum class StartupRoute {
 
 fun initialStartupRoute(
     onboardingCompleted: Boolean,
-    languageSelectionCompleted: Boolean
+    languageSelectionCompleted: Boolean,
+    languageChoices: Int = AppLanguages.all.size
 ): StartupRoute = when {
     onboardingCompleted -> StartupRoute.MAIN_HUB
-    !languageSelectionCompleted -> StartupRoute.LANGUAGE_SELECTION
+    // D-121: no language step while English is the only choice.
+    !languageSelectionCompleted && languageChoices > 1 -> StartupRoute.LANGUAGE_SELECTION
     else -> StartupRoute.ONBOARDING
 }
 

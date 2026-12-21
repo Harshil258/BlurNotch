@@ -136,6 +136,8 @@ object ReleaseRuntimeConfigDecoder {
             ),
             isBackInterstitialEnabled = booleanValue(
                 fallback.isBackInterstitialEnabled,
+                "taskCompleteInterstitialEnabled",
+                "task_complete_interstitial_enabled",
                 "isBackInterstitialEnabled",
                 "is_back_interstitial_enabled"
             ),
@@ -174,6 +176,8 @@ object ReleaseRuntimeConfigDecoder {
             appOpenMinBackgroundSeconds = intValue(fallback.appOpenMinBackgroundSeconds, "appOpenMinBackgroundSeconds", "app_open_min_background_seconds").coerceIn(0, 3600),
             appOpenMinIntervalMinutes = intValue(fallback.appOpenMinIntervalMinutes, "appOpenMinIntervalMinutes", "app_open_min_interval_minutes").coerceIn(0, 24 * 60),
             appOpenGraceSessions = intValue(fallback.appOpenGraceSessions, "appOpenGraceSessions", "app_open_grace_sessions").coerceIn(0, 100),
+            adsGraceSessions = intValue(fallback.adsGraceSessions, "adsGraceSessions", "ads_grace_sessions").coerceIn(0, 100),
+            adsAfterPaywallCooldownSeconds = intValue(fallback.adsAfterPaywallCooldownSeconds, "adsAfterPaywallCooldownSeconds", "ads_after_paywall_cooldown_seconds").coerceIn(0, 3600),
             rewardedDailyCap = intValue(fallback.rewardedDailyCap, "rewardedDailyCap", "rewarded_daily_cap").coerceIn(0, 100),
             // Debug builds default to test mode and Remote Config must never switch them to live units.
             adsTestMode = fallback.adsTestMode || booleanValue(false, "adsTestMode", "ads_test_mode", "isTestModeEnabled"),
@@ -212,6 +216,10 @@ object ReleaseRuntimeConfigDecoder {
             ).coerceIn(1, 30),
             rewardedAdCooldownSeconds = intValue(fallback.rewardedAdCooldownSeconds, "rewardedAdCooldownSeconds", "rewarded_ad_cooldown_seconds").coerceIn(0, 300),
             rewardedAccessMaxVisibleDays = intValue(fallback.rewardedAccessMaxVisibleDays, "rewardedAccessMaxVisibleDays", "rewarded_access_max_visible_days").coerceIn(1, 30),
+            featureTryEnabled = booleanValue(fallback.featureTryEnabled, "featureTryEnabled", "feature_try_enabled"),
+            featureTryHours = intValue(fallback.featureTryHours, "featureTryHours", "feature_try_hours").coerceIn(1, 72),
+            upsellCooldownHours = intValue(fallback.upsellCooldownHours, "upsellCooldownHours", "upsell_cooldown_hours").coerceIn(24, 24 * 30),
+            paywallDefaultPlan = stringValue(fallback.paywallDefaultPlan, "paywallDefaultPlan", "paywall_default_plan").trim().lowercase(),
             premiumPaywallEnabled = booleanValue(fallback.premiumPaywallEnabled, "premiumPaywallEnabled", "premium_paywall_enabled"),
             premiumWeeklyEnabled = booleanValue(fallback.premiumWeeklyEnabled, "premiumWeeklyEnabled", "premium_weekly_enabled"),
             premiumMonthlyEnabled = booleanValue(fallback.premiumMonthlyEnabled, "premiumMonthlyEnabled", "premium_monthly_enabled"),

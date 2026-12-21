@@ -337,7 +337,28 @@ object NotificationLiveActivityMapper {
             )
         }
 
-        val isDelivery = deliveryPackages.any(packageName::contains) &&
+        // D-97: package lists are a secondary signal (D-95 signal-first); the ongoing post must also read like a trip.
+        val isRide = packageName in ridePackages && (rideWords.any(searchableText::contains) ||
+            notification.progressMax > 0 || notification.showChronometer || !notification.sourceShortCriticalText.isNullOrBlank())
+        if (isRide) {
+            val title = notification.title.ifBlank { notification.appName }
+            return LiveActivityInfo(
+                id = notification.id,
+                kind = LiveActivityKind.RIDE,
+                title = title,
+                subtitle = notification.text.ifBlank { notification.expandedText },
+                progress = notification.progressFraction(),
+                entityName = title,
+                secondaryText = notification.expandedText.takeUnless { it.isBlank() || it == notification.text },
+                primaryMetric = notification.sourceShortCriticalText?.trim()?.ifBlank { null } ?: extractDeliveryEta(searchableText),
+                secondaryMetric = notification.subText,
+                actionPhoneNumber = notification.actions.firstOrNull { it.label.contains("call", ignoreCase = true) }?.id,
+                sourceImagePath = notification.picturePath ?: notification.imagePath,
+                isLiveSource = true
+            )
+        }
+
+        val isDelivery = (deliveryPackages.any(packageName::contains) || packageName in deliveryAppPackages) &&
             deliveryWords.any(searchableText::contains)
         val isBlinkitDelivery = packageName == "com.grofers.customerapp" &&
             notification.channelId.equals("live_order_updates", ignoreCase = true)
@@ -674,13 +695,33 @@ object NotificationLiveActivityMapper {
         "screen sharing"
     )
 
+    // "ubercab" was dropped: com.ubercab is the ride app; Uber Eats is com.ubercab.eats below.
     private val deliveryPackages = setOf(
         "swiggy",
         "zomato",
-        "ubercab",
         "ubereats",
         "doordash",
         "wolt"
+    )
+
+    // Motu 1.3.9 allowlists (lower-cased; matched exactly).
+    private val ridePackages = setOf(
+        "com.ubercab", "com.taxis99", "ee.mtakso.client", "me.lyft.android", "com.grabtaxi.passenger", "com.cabify.rider",
+        "com.olacabs.customer", "sinet.startup.indriver", "ru.yandex.taxi", "com.careem.acma", "com.didiglobal.passenger",
+        "com.gojek.app", "com.freenow.android", "taxi.android.client", "com.indriver.app"
+    )
+
+    private val deliveryAppPackages = setOf(
+        "br.com.brainweb.ifood", "com.ubercab.eats", "com.dd.doordash", "com.grubhub.android", "com.deliveroo.orderapp",
+        "com.global.foodpanda.android", "com.glovo", "com.grability.rappi", "com.instacart.client", "com.justeat.app.uk",
+        "com.takeaway.android", "com.application.zomato", "in.swiggy.android", "com.wolt.android", "com.postmates.android",
+        "com.amazon.mshop.android.shopping", "com.mercadolibre", "com.shopee.br", "com.aliexpress.buyer", "com.einnovation.temu",
+        "com.zzkko"
+    )
+
+    private val rideWords = setOf(
+        "driver", "pickup", "pick-up", "pick up", "arriving", "arrived", "trip", "ride", "on the way", "min away",
+        "en route", "captain", "your cab", "heading to"
     )
 
     private val deliveryWords = setOf(

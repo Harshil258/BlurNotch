@@ -165,7 +165,7 @@ fun FeedbackScreen(
                 )
             }
         }
-        AppFootnote("Device and app version are added to your email. ${feedbackText.length}/1000")
+        AppFootnote("Device, app version and island status (permissions, stops this week) are added to your email. You can edit them before sending. ${feedbackText.length}/1000")
 
         AppSectionSpacer()
         AppButton(
@@ -184,7 +184,9 @@ fun FeedbackScreen(
                     Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})
                     Rating: $ratingStr
                     Category: ${selectedCategory.label}
-                """.trimIndent()
+                """.trimIndent() + "\n" + com.blur.notch.notificationbar.data.support.FeedbackPolicy.diagnostics(
+                    com.blur.notch.notificationbar.service.health.IslandHealth.refresh(context)
+                )
 
                 val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
                     data = Uri.parse("mailto:")

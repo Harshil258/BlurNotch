@@ -75,7 +75,10 @@ data class RewardedAdConfiguration(
  */
 class MobileAdsRewardedPassGateway(
     context: Context,
-    private val configuration: RewardedAdConfiguration
+    private val configuration: RewardedAdConfiguration,
+    private val placement: String = AdPlacements.REWARDED_PASS,
+    // D-102: a feature try grants only that feature; null keeps the legacy Pro-days pass.
+    private val grant: (suspend () -> Unit)? = null
 ) : RewardedPassGateway {
     private val appContext = context.applicationContext
     private val preferences = AuroraPreferences(appContext)
@@ -83,7 +86,6 @@ class MobileAdsRewardedPassGateway(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val _status = MutableStateFlow<String?>(null)
     override val status: StateFlow<String?> = _status.asStateFlow()
-    private val placement = AdPlacements.REWARDED_PASS
 
     override fun show(activity: Activity): RewardedPassResult = show(activity, {}, {}, {})
 
@@ -191,6 +193,12 @@ class MobileAdsRewardedPassGateway(
             rewardGranted = true
             AdAnalytics.rewardEarned(AdFormat.REWARDED, placement, reward.type)
             scope.launch {
+                val customGrant = grant
+                if (customGrant != null) {
+                    customGrant()
+                    mainHandler.post(onRewarded)
+                    return@launch
+                }
                 RewardedAccessManager(appContext, preferences)
                     .recordAdReward(daysToAdd = RewardedPassPolicy.rewardDays(configuration.passHours))
                 val label = RewardedPassPolicy.durationLabel(configuration.passHours)

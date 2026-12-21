@@ -87,10 +87,13 @@ fun NotificationSettingsScreen(
     val liveAlertStopwatch by preferences.liveAlertStopwatch.collectAsState(initial = true)
     val liveAlertScreenRec by preferences.liveAlertScreenRec.collectAsState(initial = true)
     val liveAlertVoiceRec by preferences.liveAlertVoiceRec.collectAsState(initial = true)
+    val hideSourceApp by preferences.hideSourceApp.collectAsState(initial = true)
+    val moreLiveUpdates by preferences.moreLiveUpdates.collectAsState(initial = true)
     val alertSettings by preferences.liveActivityAlertSettings.collectAsState(
         initial = com.blur.notch.notificationbar.data.liveactivity.LiveActivityAlertSettings()
     )
     val privacyDot by preferences.liveAlertPrivacyDot.collectAsState(initial = true)
+    val quietInDnd by preferences.quietDeviceAlertsInDnd.collectAsState(initial = true)
 
     var isSimulating by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
@@ -150,6 +153,24 @@ fun NotificationSettingsScreen(
 
         AppSectionTitle("Ongoing activity alerts")
         AppListCard(modifier = Modifier.appReveal(2)) {
+            AppToggleRow(
+                title = stringResource(R.string.settings_hide_source_app),
+                subtitle = stringResource(R.string.settings_hide_source_app_subtitle),
+                glyph = PillGlyph.Expand,
+                checked = hideSourceApp,
+                onCheckedChange = { scope.launch { preferences.setHideSourceApp(it) } }
+            )
+            AppRowDivider()
+            AppToggleRow(
+                title = stringResource(R.string.settings_more_live_updates),
+                subtitle = stringResource(R.string.settings_more_live_updates_subtitle),
+                glyph = PillGlyph.Sparkles,
+                checked = moreLiveUpdates,
+                onCheckedChange = { scope.launch { preferences.setMoreLiveUpdates(it) } }
+            )
+            AppRowDivider()
+            CalendarCountdownRow(onNavigateToPremium = onNavigateToPremium)
+            AppRowDivider()
             AppToggleRow(
                 title = "Maps navigation",
                 subtitle = "Turn-by-turn directions",
@@ -218,7 +239,16 @@ fun NotificationSettingsScreen(
                 SystemAlertRow(R.string.island_event_headphones, R.string.settings_headphones_subtitle, PillGlyph.Earbuds, alertSettings.headphones, preferences::setLiveAlertHeadphones),
                 SystemAlertRow(R.string.island_event_battery_saver, R.string.settings_battery_saver_subtitle, PillGlyph.Battery, alertSettings.batterySaver, preferences::setLiveAlertBatterySaver),
                 SystemAlertRow(R.string.settings_earbud_battery, R.string.settings_earbud_battery_subtitle, PillGlyph.Bluetooth, alertSettings.earbudBattery, preferences::setLiveAlertEarbudBattery),
+                SystemAlertRow(R.string.settings_bluetooth_low, R.string.settings_bluetooth_low_subtitle, PillGlyph.Earbuds, alertSettings.bluetoothLow, preferences::setLiveAlertBluetoothLow),
+                SystemAlertRow(R.string.island_event_battery_full, R.string.settings_battery_full_subtitle, PillGlyph.Charging, alertSettings.batteryFull, preferences::setLiveAlertBatteryFull),
+                SystemAlertRow(R.string.island_event_rotation_lock, R.string.settings_rotation_lock_subtitle, PillGlyph.Rotate, alertSettings.rotationLock, preferences::setLiveAlertRotationLock),
+                SystemAlertRow(R.string.island_event_location, R.string.settings_location_subtitle, PillGlyph.Location, alertSettings.location, preferences::setLiveAlertLocation),
+                SystemAlertRow(R.string.settings_app_installed, R.string.settings_app_installed_subtitle, PillGlyph.Check, alertSettings.appInstalled, preferences::setLiveAlertAppInstalled),
+                SystemAlertRow(R.string.settings_app_removed, R.string.settings_app_removed_subtitle, PillGlyph.Trash, alertSettings.appRemoved, preferences::setLiveAlertAppRemoved),
+                SystemAlertRow(R.string.island_event_signal, R.string.settings_signal_subtitle, PillGlyph.Cellular, alertSettings.signal, preferences::setLiveAlertSignal),
                 SystemAlertRow(R.string.settings_privacy_dot, R.string.settings_privacy_dot_subtitle, PillGlyph.Camera, privacyDot, preferences::setLiveAlertPrivacyDot),
+                // D-123: one switch for the whole card; camera / mic dots always pass.
+                SystemAlertRow(R.string.settings_quiet_in_dnd, R.string.settings_quiet_in_dnd_subtitle, PillGlyph.Moon, quietInDnd, preferences::setQuietDeviceAlertsInDnd),
             )
             rows.forEachIndexed { index, row ->
                 if (index > 0) AppRowDivider()
@@ -285,6 +315,8 @@ fun NotificationSettingsScreen(
                     scope.launch { preferences.setLockScreenIsland(LOCK_SCREEN_ISLAND_OPTIONS[index].first) }
                 }
             )
+            AppRowDivider()
+            UnlockAnimationRows(onNavigateToPremium = onNavigateToPremium)
         }
 
         AppSectionSpacer()

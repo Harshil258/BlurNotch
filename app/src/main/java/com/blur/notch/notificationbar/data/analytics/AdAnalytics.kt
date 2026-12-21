@@ -12,7 +12,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 /** Why a due full-screen/rewarded opportunity did not become an impression. */
 enum class AdSkipReason {
-    CAP_DAILY, COOLDOWN, FIRST_SESSION, NOT_READY, CONSENT, AD_FREE, BLOCKED_SCREEN, DEMO_RUNNING, FLAG_OFF;
+    CAP_DAILY, COOLDOWN, FIRST_SESSION, NOT_READY, CONSENT, AD_FREE, BLOCKED_SCREEN, DEMO_RUNNING, FLAG_OFF, PAYWALL_COOLDOWN;
 
     val wireName: String get() = name.lowercase()
 }

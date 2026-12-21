@@ -35,8 +35,17 @@ import com.blur.notch.notificationbar.ui.kit.AppToggleRow
 import com.blur.notch.notificationbar.ui.kit.AppTopBar
 import com.blur.notch.notificationbar.ui.motion.appReveal
 import com.blur.notch.notificationbar.ui.theme.AppTheme
+import com.blur.notch.notificationbar.ui.kit.AppChip
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+
+private val CLOSE_AFTER_PRESETS = listOf(4, 8, 12, 20, 30)
 
 @Composable
 fun OtherNotchSettingsScreen(
@@ -53,6 +62,7 @@ fun OtherNotchSettingsScreen(
     val idleAutoHideEnabled by preferences.idleAutoHideEnabled.collectAsState(initial = false)
     val idleAutoHideTimeoutSeconds by preferences.idleAutoHideTimeoutSeconds.collectAsState(initial = 10)
     val idleWidgets by preferences.idleWidgets.collectAsState(initial = emptySet())
+    val closeAfterSeconds by preferences.closeAfterSeconds.collectAsState(initial = AuroraPreferences.DEFAULT_CLOSE_AFTER_SECONDS)
     // Calendar access is asked only when the date widget is turned on; the widget works without it.
     val calendarPermission = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
@@ -121,6 +131,34 @@ fun OtherNotchSettingsScreen(
 
         AppSectionSpacer()
 
+        AppSectionTitle(stringResource(R.string.settings_close_after_section))
+        AppListCard(modifier = Modifier.appReveal(3)) {
+            Column(modifier = sliderPadding, verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.md)) {
+                AppSlider(
+                    title = stringResource(R.string.settings_close_after),
+                    value = closeAfterSeconds.toFloat(),
+                    valueRange = AuroraPreferences.CLOSE_AFTER_RANGE.first.toFloat()..AuroraPreferences.CLOSE_AFTER_RANGE.last.toFloat(),
+                    valueFormatter = { context.getString(R.string.settings_close_after_value, it.roundToInt()) },
+                    onValueChange = { scope.launch { preferences.setCloseAfterSeconds(it.roundToInt()) } }
+                )
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)
+                ) {
+                    CLOSE_AFTER_PRESETS.forEach { seconds ->
+                        AppChip(
+                            label = stringResource(R.string.settings_close_after_value, seconds),
+                            selected = closeAfterSeconds == seconds,
+                            onClick = { scope.launch { preferences.setCloseAfterSeconds(seconds) } }
+                        )
+                    }
+                }
+            }
+        }
+        AppFootnote(stringResource(R.string.settings_close_after_footnote))
+
+        AppSectionSpacer()
+
         AppSectionTitle(stringResource(R.string.settings_idle_widgets))
         AppListCard(modifier = Modifier.appReveal(3)) {
             IdleWidgetKind.entries.forEachIndexed { index, kind ->
@@ -160,7 +198,7 @@ fun OtherNotchSettingsScreen(
             glyph = PillGlyph.Reset,
             onClick = { showResetDialog = true }
         )
-        AppFootnote("Restores idle auto-hide, idle widgets and fullscreen hiding to factory configuration.")
+        AppFootnote("Restores idle auto-hide, close timing, idle widgets and fullscreen hiding to factory configuration.")
         QuietBannerPlacement(
             placement = AdPlacements.OTHER_NOTCH_SETTINGS_BANNER,
             modifier = Modifier.padding(top = AppTheme.spacing.lg)
@@ -169,7 +207,7 @@ fun OtherNotchSettingsScreen(
         if (showResetDialog) {
             ResetConfirmationDialog(
                 title = "Reset other settings?",
-                message = "Idle auto-hide, idle widgets and fullscreen hiding go back to their defaults.",
+                message = "Idle auto-hide, close timing, idle widgets and fullscreen hiding go back to their defaults.",
                 onDismiss = { showResetDialog = false },
                 onConfirmReset = {
                     scope.launch {

@@ -99,4 +99,19 @@ class ActivityGlanceCollapseTest {
         assertEquals("1:00:00", formatTimer(3_600))
         assertTrue(formatTimer(-3) == "0:00")
     }
+
+    // Old: the setter only stored the value; the running 30 s job kept going.
+    // Review fix 9: shortening "Close after" while a card is open re-arms the running timer.
+    @Test fun reveals_bug_changingCloseAfterReArmsTheRunningIdleTimer() {
+        try {
+            IslandStateManager.openActionControl() // user-owned: arms the idle close
+            assertTrue(IslandStateManager.currentState.value is IslandState.ActionControl)
+            IslandStateManager.setUserIdleCloseMs(4_000L)
+            assertEquals("re-armed at 4 s", 4_000L, IslandStateManager.userIdleArmedDelayMs)
+            IslandStateManager.setUserIdleCloseMs(30_000L)
+            assertEquals("re-armed at 30 s", 30_000L, IslandStateManager.userIdleArmedDelayMs)
+        } finally {
+            IslandStateManager.setUserIdleCloseMs(8_000L)
+        }
+    }
 }

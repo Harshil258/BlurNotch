@@ -34,7 +34,8 @@ class InstallSessionMonitor(context: Context, private val scope: CoroutineScope)
             if (info.installerPackageName == PLAY_STORE) return
             val label = info.appLabel?.toString()?.ifBlank { null } ?: info.appPackageName ?: return
             labels[sessionId] = label
-            post(sessionId, label, progress.coerceIn(0f, 0.99f), appContext.getString(R.string.island_value_installing))
+            // D-97: the installer (another store) is the source, so its progress steps aside while that store is in front.
+            post(sessionId, label, progress.coerceIn(0f, 0.99f), appContext.getString(R.string.island_value_installing), info.installerPackageName)
         }
 
         override fun onFinished(sessionId: Int, success: Boolean) {
@@ -59,7 +60,7 @@ class InstallSessionMonitor(context: Context, private val scope: CoroutineScope)
         labels.clear()
     }
 
-    private fun post(sessionId: Int, label: String, progress: Float, status: String) {
+    private fun post(sessionId: Int, label: String, progress: Float, status: String, installer: String? = null) {
         scope.launch {
             if (!preferences.liveActivityAlertSettings.first().transfers) return@launch
             IslandStateManager.postLiveActivity(
@@ -70,6 +71,7 @@ class InstallSessionMonitor(context: Context, private val scope: CoroutineScope)
                     subtitle = status,
                     progress = progress,
                     sourceStyle = NotificationLiveActivityMapper.TRANSFER_INSTALL,
+                    sourcePackage = installer,
                     isLiveSource = true
                 )
             )

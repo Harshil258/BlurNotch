@@ -46,7 +46,9 @@ fun QuietBannerPlacement(
 fun QuietNativePlacement(
     placement: String,
     size: NativeAdSize,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    // ponytail: shown whenever the slot may load an ad, even if this fill fails; fine for a "Remove ads" link.
+    footer: (@Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val access by AdRuntime.access.collectAsState()
@@ -55,11 +57,13 @@ fun QuietNativePlacement(
     if (!AdPlacements.isEnabled(placement, releaseConfig)) return
     val consent by remember { AppAdConsentRuntime.gateway(context) }.state.collectAsState()
     val configuration = remember(releaseConfig) { NativeAdConfiguration.fromReleaseConfig(releaseConfig) }
-    NativeAdCard(
-        configuration = configuration,
-        canRequestAds = AdConsentPolicy.canRequestAds(consent),
-        placement = placement,
-        size = size,
-        modifier = modifier
-    )
+    androidx.compose.foundation.layout.Column(modifier) {
+        NativeAdCard(
+            configuration = configuration,
+            canRequestAds = AdConsentPolicy.canRequestAds(consent),
+            placement = placement,
+            size = size
+        )
+        footer?.invoke(this)
+    }
 }

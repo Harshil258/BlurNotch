@@ -136,22 +136,18 @@ fun AppNavHost(
                     )
                     AppKey.ActionIslandEditor -> QuickControlScreen(onBack = back, onNavigateToPremium = toPremium)
                     AppKey.Premium -> PremiumScreen(onBack = back)
-                    AppKey.DisplaySettings -> SettingsExitInterstitial {
-                        DisplaySettingsScreen(
-                            onBack = back,
-                            onNavigateToPremium = toPremium,
-                            onCustomizeLook = { open(AppKey.StyleStudio) },
-                            onAlignCamera = { open(AppKey.CameraAlignment("display_settings")) }
-                        )
-                    }
+                    AppKey.DisplaySettings -> DisplaySettingsScreen(
+                        onBack = back,
+                        onNavigateToPremium = toPremium,
+                        onCustomizeLook = { open(AppKey.StyleStudio) },
+                        onAlignCamera = { open(AppKey.CameraAlignment("display_settings")) }
+                    )
                     AppKey.Language -> LanguageScreen(onBack = back)
-                    AppKey.NotificationSettings -> SettingsExitInterstitial {
-                        NotificationSettingsScreen(
-                            onBack = back,
-                            onNavigateToPremium = toPremium,
-                            onStyleIsland = { open(AppKey.StyleEditor(StyleFamily.NOTIFICATIONS)) }
-                        )
-                    }
+                    AppKey.NotificationSettings -> NotificationSettingsScreen(
+                        onBack = back,
+                        onNavigateToPremium = toPremium,
+                        onStyleIsland = { open(AppKey.StyleEditor(StyleFamily.NOTIFICATIONS)) }
+                    )
                     AppKey.MusicSettings -> MusicSettingsScreen(
                         onBack = back,
                         onNavigateToPremium = toPremium,
@@ -162,25 +158,21 @@ fun AppNavHost(
                         onNavigateToPremium = toPremium,
                         onStyleIsland = { open(AppKey.StyleEditor(StyleFamily.CALLS)) }
                     )
-                    AppKey.BatterySettings -> SettingsExitInterstitial {
-                        BatterySettingsScreen(
-                            onBack = back,
-                            onStyleIsland = { open(AppKey.StyleEditor(StyleFamily.POWER)) }
-                        )
-                    }
+                    AppKey.BatterySettings -> BatterySettingsScreen(
+                        onBack = back,
+                        onStyleIsland = { open(AppKey.StyleEditor(StyleFamily.POWER)) }
+                    )
                     AppKey.SoundSettings -> SoundSettingsScreen(
                         onBack = back,
                         onNavigateToPremium = toPremium,
                         onStyleIsland = { open(AppKey.StyleEditor(StyleFamily.HUDS)) }
                     )
-                    AppKey.ThemeSettings -> SettingsExitInterstitial {
-                        ThemeSettingsScreen(
-                            themeMode = themeMode,
-                            onThemeModeChange = onThemeModeChange,
-                            onBack = back,
-                            onNavigateToPremium = toPremium
-                        )
-                    }
+                    AppKey.ThemeSettings -> ThemeSettingsScreen(
+                        themeMode = themeMode,
+                        onThemeModeChange = onThemeModeChange,
+                        onBack = back,
+                        onNavigateToPremium = toPremium
+                    )
                     AppKey.QuickControl -> QuickControlScreen(onBack = back, onNavigateToPremium = toPremium)
                     AppKey.PermissionHub -> PermissionScreen(onContinue = back, onBack = back)
                     AppKey.ComponentGallery -> ComponentGalleryScreen(
@@ -200,7 +192,7 @@ fun AppNavHost(
                         onNavigateGiveUsTreat = { open(AppKey.GiveUsTreat) }
                     )
                     AppKey.Feedback -> FeedbackScreen(onBack = back)
-                    AppKey.Gestures -> GesturesConfigScreen(onBack = back)
+                    AppKey.Gestures -> GesturesConfigScreen(onBack = back, onNavigateToPremium = toPremium)
                     AppKey.HideInApps -> HideInAppsScreen(onBack = back)
                     AppKey.BatteryOptimization -> BatteryOptimizationScreen(onBack = back)
                     AppKey.BluetoothSettings -> BluetoothSettingsScreen(onBack = back, onStyleIsland = { open(AppKey.StyleEditor(StyleFamily.CONNECTIVITY)) })
@@ -212,16 +204,20 @@ fun AppNavHost(
                     AppKey.GiveUsTreat -> GiveUsTreatScreen(onBack = back)
                     AppKey.ReferralProgram -> ReferralProgramScreen(onBack = back)
                     is AppKey.AppBlacklist -> AppBlacklistScreen(mode = appKey.mode, onBack = back)
-                    AppKey.StyleStudio -> StyleStudioScreen(
-                        onBack = back,
-                        onOpenEditor = { open(AppKey.StyleEditor(it)) },
-                        onNavigateToPremium = toPremium
-                    )
-                    is AppKey.StyleEditor -> StyleEditorScreen(
-                        family = appKey.family,
-                        onBack = back,
-                        onNavigateToPremium = toPremium
-                    )
+                    AppKey.StyleStudio -> TaskCompleteInterstitial(appKey, backStack) {
+                        StyleStudioScreen(
+                            onBack = back,
+                            onOpenEditor = { open(AppKey.StyleEditor(it)) },
+                            onNavigateToPremium = toPremium
+                        )
+                    }
+                    is AppKey.StyleEditor -> TaskCompleteInterstitial(appKey, backStack) {
+                        StyleEditorScreen(
+                            family = appKey.family,
+                            onBack = back,
+                            onNavigateToPremium = toPremium
+                        )
+                    }
                     is AppKey.CameraAlignment -> CameraAlignmentScreen(source = appKey.source, onDone = back)
                 }
             }
@@ -230,28 +226,29 @@ fun AppNavHost(
     StyleTrialHost(onUnlockPro = toPremium)
 }
 
-/** Experiment (D-62, default off): an interstitial when leaving a customization screen after a setting changed. */
+/**
+ * D-101: the only interstitial. Shown when the user leaves a style screen after finishing a task there
+ * (style applied or preset saved) and pops back out, never on open, forward navigation, exit, tab switch or a settings edit. Caps in FullscreenAdPolicy.
+ */
 @Composable
-private fun SettingsExitInterstitial(content: @Composable () -> Unit) {
+private fun TaskCompleteInterstitial(key: AppKey, backStack: NavBackStack<NavKey>, content: @Composable () -> Unit) {
     val context = LocalContext.current
-    val preferences = remember { AuroraPreferences(context) }
-    val fingerprint by preferences.settingsFingerprint.collectAsState(initial = null)
-    val initial = remember { mutableStateOf<Int?>(null) }
-    val latest by rememberUpdatedState(fingerprint)
-    LaunchedEffect(fingerprint) {
-        if (initial.value == null) initial.value = fingerprint
-    }
+    val upsell = remember { com.blur.notch.notificationbar.data.premium.UpsellStore(context) }
+    val tasksAtEntry = remember { upsell.tasksTotal }
     DisposableEffect(Unit) {
         onDispose {
             val activity = context as? Activity ?: return@onDispose
-            val start = initial.value ?: return@onDispose
-            if (activity.isChangingConfigurations || activity.isFinishing || latest == null || latest == start) return@onDispose
+            if (activity.isChangingConfigurations || activity.isFinishing || upsell.tasksTotal == tasksAtEntry) return@onDispose
+            // Only a pop (back) leaves the editor: forward navigation (editor, paywall) keeps this key on the stack.
+            // The paywall cooldown itself is enforced in FullscreenAdPolicy.interstitialSkipReason.
+            if (key in backStack || backStack.lastOrNull() == AppKey.Premium) return@onDispose
             val config = AppReleaseRuntimeConfig.provider(context, BuildConfig.DEBUG).config.value
             InterstitialAds.showIfEligible(
                 activity,
-                AdPlacements.SETTINGS_EXIT_INTERSTITIAL,
-                AdPlacements.isEnabled(AdPlacements.SETTINGS_EXIT_INTERSTITIAL, config),
-                countTabSwitches = false
+                AdPlacements.TASK_COMPLETE_INTERSTITIAL,
+                AdPlacements.isEnabled(AdPlacements.TASK_COMPLETE_INTERSTITIAL, config),
+                countTabSwitches = false,
+                afterTask = true
             )
         }
     }

@@ -89,6 +89,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation("com.airbnb.android:lottie-compose:6.6.0")
     implementation(libs.androidx.core.ktx)
+    implementation("androidx.media:media:1.7.0")
     implementation(libs.androidx.browser)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)

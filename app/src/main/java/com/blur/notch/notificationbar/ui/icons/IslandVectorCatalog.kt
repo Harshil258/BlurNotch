@@ -579,6 +579,35 @@ internal object IslandVectorCatalog {
         ),
     )
 
+    /** P1-10 shuffle: two crossing arrows. Source: authored on the 24pt grid. */
+    val Shuffle: IslandVector = IslandVector(
+        name = "shuffle",
+        paths = listOf(
+            IslandPath(d = "M3 7H6.4C8.4 7 9.6 8.1 10.6 9.6L13.4 14.4C14.4 15.9 15.6 17 17.6 17H20.5", stroked = true, strokeWidth = 2f),
+            IslandPath(d = "M3 17H6.4C8.2 17 9.3 16.1 10.2 14.9M13.8 9.1C14.7 7.9 15.8 7 17.6 7H20.5", stroked = true, strokeWidth = 2f),
+            IslandPath(d = "M18 4.4L20.6 7L18 9.6M18 14.4L20.6 17L18 19.6", stroked = true, strokeWidth = 2f),
+        ),
+    )
+
+    /** P1-10 repeat: closed loop with two arrows. Source: authored on the 24pt grid. */
+    val Repeat: IslandVector = IslandVector(
+        name = "repeat",
+        paths = listOf(
+            IslandPath(d = "M3.6 11.2V9.6C3.6 8.2 4.7 7 6.2 7H19.8M17.2 4.4L19.8 7L17.2 9.6", stroked = true, strokeWidth = 2f),
+            IslandPath(d = "M20.4 12.8V14.4C20.4 15.8 19.3 17 17.8 17H4.2M6.8 14.4L4.2 17L6.8 19.6", stroked = true, strokeWidth = 2f),
+        ),
+    )
+
+    /** P1-10 repeat one: the repeat loop with a small 1. Source: authored on the 24pt grid. */
+    val RepeatOne: IslandVector = IslandVector(
+        name = "repeat_one",
+        paths = listOf(
+            IslandPath(d = "M3.6 11.2V9.6C3.6 8.2 4.7 7 6.2 7H19.8M17.2 4.4L19.8 7L17.2 9.6", stroked = true, strokeWidth = 2f),
+            IslandPath(d = "M20.4 12.8V14.4C20.4 15.8 19.3 17 17.8 17H4.2M6.8 14.4L4.2 17L6.8 19.6", stroked = true, strokeWidth = 2f),
+            IslandPath(d = "M11 10.6L12.4 9.8V14.2", stroked = true, strokeWidth = 1.6f),
+        ),
+    )
+
     /** Appearance – palette with colour wells. Source: authored on the 24pt grid. */
     val Palette: IslandVector = IslandVector(
         name = "palette",

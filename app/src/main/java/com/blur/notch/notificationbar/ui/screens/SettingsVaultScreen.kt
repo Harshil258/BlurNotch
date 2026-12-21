@@ -229,7 +229,9 @@ fun SettingsVaultScreen(
                     Spacer(modifier = Modifier.height(AppTheme.spacing.xxs))
                     AppText(
                         text = when {
-                            isPaidPro -> "No ads and the full Style Studio unlocked"
+                            entitlementSnapshot.source == EntitlementSource.LIFETIME -> androidx.compose.ui.res.stringResource(com.blur.notch.notificationbar.R.string.membership_lifetime)
+                            isPaidPro && entitlementSnapshot.isAutoRenewing -> androidx.compose.ui.res.stringResource(com.blur.notch.notificationbar.R.string.membership_renews, entitlementSnapshot.planDisplayName)
+                            isPaidPro -> androidx.compose.ui.res.stringResource(com.blur.notch.notificationbar.R.string.membership_ends, entitlementSnapshot.planDisplayName)
                             entitlementSnapshot.isTrial -> "${entitlementSnapshot.remainingDays} days left in your trial"
                             entitlementSnapshot.isRewarded -> "${entitlementSnapshot.remainingDays} days left on your pass"
                             else -> "Remove ads and style every island type in the Style Studio"
@@ -282,12 +284,15 @@ fun SettingsVaultScreen(
                 }
             } else {
                 Spacer(modifier = Modifier.height(AppTheme.spacing.lg))
-                AppButton(
-                    text = "Manage membership",
-                    glyph = PillGlyph.Crown,
-                    style = AppButtonStyle.Secondary,
-                    onClick = onNavigatePremium
-                )
+                // D-106: Play's subscription centre (P3); lifetime has nothing to manage.
+                if (entitlementSnapshot.source != EntitlementSource.LIFETIME) {
+                    AppButton(
+                        text = androidx.compose.ui.res.stringResource(com.blur.notch.notificationbar.R.string.membership_manage),
+                        glyph = PillGlyph.Settings,
+                        style = AppButtonStyle.Secondary,
+                        onClick = { com.blur.notch.notificationbar.data.premium.PlayBillingPremiumAccessGateway.getInstance(context).openManageSubscription(context) }
+                    )
+                }
             }
 
             if (nativeConfiguration.enabled && AdPlacements.isEnabled(AdPlacements.SETTINGS_NATIVE, releaseConfig)) {
@@ -309,10 +314,10 @@ fun SettingsVaultScreen(
             }
         }
 
-        if (!isPaidPro) {
+        run {
             Spacer(modifier = Modifier.height(AppTheme.spacing.md))
             AppListCard {
-                if (rewardedConfiguration.enabled) {
+                if (!isPaidPro && rewardedConfiguration.enabled) {
                     AppNavRow(
                         title = "Try Pro with an ad",
                         subtitle = "${RewardedPassPolicy.durationLabel(rewardedConfiguration.passHours)} of Pro features",
@@ -322,8 +327,8 @@ fun SettingsVaultScreen(
                     AppRowDivider()
                 }
                 AppNavRow(
-                    title = "Restore purchases",
-                    subtitle = "Get back a previous purchase from Google Play",
+                    title = androidx.compose.ui.res.stringResource(com.blur.notch.notificationbar.R.string.membership_restore),
+                    subtitle = androidx.compose.ui.res.stringResource(com.blur.notch.notificationbar.R.string.membership_restore_subtitle),
                     glyph = PillGlyph.Reset,
                     onClick = {
                         premiumMessage = when (val result = premiumGateway.restorePurchases()) {
@@ -349,14 +354,17 @@ fun SettingsVaultScreen(
                 glyph = PillGlyph.Moon,
                 onClick = onNavigateTheme
             )
-            AppRowDivider()
-            AppNavRow(
-                title = "App language",
-                subtitle = "Choose from ${AppLanguages.all.size} supported languages",
-                value = AppLanguages.displayName(savedLanguage),
-                glyph = PillGlyph.Globe,
-                onClick = onNavigateLanguage
-            )
+            // D-121: hidden while English is the only translated language.
+            if (AppLanguages.all.size > 1) {
+                AppRowDivider()
+                AppNavRow(
+                    title = "App language",
+                    subtitle = "Choose from ${AppLanguages.all.size} supported languages",
+                    value = AppLanguages.displayName(savedLanguage),
+                    glyph = PillGlyph.Globe,
+                    onClick = onNavigateLanguage
+                )
+            }
         }
 
         AppSectionSpacer()
@@ -390,6 +398,11 @@ fun SettingsVaultScreen(
                 onCheckedChange = { value -> scope.launch { preferences.setReduceMotion(value) } }
             )
         }
+
+        AppSectionSpacer()
+
+        // D-122: free full-setup backup and restore.
+        SetupBackupSection(modifier = Modifier.appReveal(3), onNavigateToPremium = onNavigatePremium)
 
         AppSectionSpacer()
 

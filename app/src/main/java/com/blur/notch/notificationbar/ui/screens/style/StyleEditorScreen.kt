@@ -47,6 +47,8 @@ import com.blur.notch.notificationbar.data.style.ApplyResult
 import com.blur.notch.notificationbar.data.style.IslandBorder
 import com.blur.notch.notificationbar.data.style.IslandFill
 import com.blur.notch.notificationbar.data.style.IslandMaterial
+import com.blur.notch.notificationbar.data.style.IslandTextWeight
+import com.blur.notch.notificationbar.data.style.IslandFont
 import com.blur.notch.notificationbar.data.style.IslandStyle
 import com.blur.notch.notificationbar.data.style.IslandStyleRepository
 import com.blur.notch.notificationbar.data.style.IslandStyleSheet
@@ -187,6 +189,7 @@ fun StyleEditorScreen(
                 is ApplyResult.Locked -> paywall = PaywallRequest(result.features.minByOrNull { it.ordinal }, "editor_apply", true)
                 ApplyResult.Applied -> {
                     baseline = target
+                    com.blur.notch.notificationbar.data.premium.recordTaskCompleted(context)
                     context.styleToast("Style applied to your island")
                 }
             }
@@ -238,7 +241,7 @@ fun StyleEditorScreen(
                         EditorTab.Appearance -> AppearanceTab(family, current, canUse, ::update, ::commit)
                         EditorTab.Layout -> LayoutTab(family, current, ::update, ::commit)
                         EditorTab.Motion -> MotionTab(family, current, canUse, ::update, ::commit, ::replay)
-                        EditorTab.Behaviour -> BehaviourTab(family, current, ::update, ::commit)
+                        EditorTab.Behaviour -> BehaviourTab(family, current, canUse, ::update, ::commit)
                     }
                     Spacer(Modifier.height(AppTheme.spacing.xxl))
                 }
@@ -292,7 +295,10 @@ fun StyleEditorScreen(
                 val target = draft ?: return@PresetNameDialog
                 scope.launch {
                     when (val result = repository.savePreset(name, target.global, target.overrides)) {
-                        is SaveResult.Saved -> context.styleToast("Saved \"${result.preset.name}\" to My presets")
+                        is SaveResult.Saved -> {
+                            com.blur.notch.notificationbar.data.premium.recordTaskCompleted(context)
+                            context.styleToast("Saved \"${result.preset.name}\" to My presets")
+                        }
                         is SaveResult.LimitReached -> paywall = PaywallRequest(Feature.USER_PRESETS_UNLIMITED, "preset_limit", false)
                     }
                 }
@@ -801,6 +807,7 @@ private fun MotionCard(preset: MotionPreset, selected: Boolean, pro: Boolean, on
 private fun BehaviourTab(
     family: StyleFamily?,
     draft: EditorDraft,
+    canUse: (Feature) -> Boolean,
     update: ((IslandStyle) -> IslandStyle) -> Unit,
     commit: (String, String) -> Unit,
 ) {
@@ -815,6 +822,21 @@ private fun BehaviourTab(
             source = sourceOf(layer.previewMillis == null, family),
             onChange = { v -> update { it.copy(previewMillis = (v * 1_000).roundToInt()) } },
             onCommit = { commit("preview_duration", bucketOf(it, 2f..8f)) },
+            onReset = { update { it.copy(previewMillis = null) } },
+            format = { "%.1f s".format(it) },
+        )
+    }
+    if (family == StyleFamily.SYSTEM) {
+        // P1-11: untouched = each alert's calibrated time (about 2 s), shown as that.
+        val untouched = effective.previewMillis == ResolvedIslandStyle.Default.previewMillis
+        SectionLabel("Alerts")
+        StyleSliderField(
+            title = "Stays for",
+            value = if (untouched) com.blur.notch.notificationbar.data.style.AlertStaysFor.DEFAULT_ALERT_MS / 1_000f else effective.previewMillis / 1_000f,
+            range = 2f..8f,
+            source = sourceOf(layer.previewMillis == null, family),
+            onChange = { v -> update { it.copy(previewMillis = (v * 1_000).roundToInt()) } },
+            onCommit = { commit("alert_stays_for", bucketOf(it, 2f..8f)) },
             onReset = { update { it.copy(previewMillis = null) } },
             format = { "%.1f s".format(it) },
         )
@@ -841,5 +863,31 @@ private fun BehaviourTab(
         onCommit = { commit("text_size", bucketOf(it, 0.9f..1.15f)) },
         onReset = { update { it.copy(textScale = null) } },
         format = ::percent,
+    )
+    StyleChoiceField(
+        title = "Weight",
+        options = IslandTextWeight.entries.map { w ->
+            ChoiceOption(w, w.label, pro = w != IslandTextWeight.MEDIUM && !canUse(Feature.STYLE_TEXT_WEIGHT))
+        },
+        selected = effective.textWeight,
+        source = sourceOf(layer.textWeight == null, family),
+        onSelect = { w ->
+            update { it.copy(textWeight = w) }
+            commit("text_weight", w.name.lowercase())
+        },
+        onReset = { update { it.copy(textWeight = null) } },
+    )
+    StyleChoiceField(
+        title = "Typeface",
+        options = IslandFont.entries.map { f ->
+            ChoiceOption(f, f.label, pro = f != IslandFont.INTER && !canUse(Feature.STYLE_FONT))
+        },
+        selected = effective.font,
+        source = sourceOf(layer.font == null, family),
+        onSelect = { f ->
+            update { it.copy(font = f) }
+            commit("font", f.name.lowercase())
+        },
+        onReset = { update { it.copy(font = null) } },
     )
 }

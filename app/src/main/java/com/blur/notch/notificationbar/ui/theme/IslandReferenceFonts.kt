@@ -6,6 +6,7 @@ import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import com.blur.notch.notificationbar.data.style.IslandFont
 
 /** Official Inter4.1 static files. No runtime font download or API26-only variation requirement. */
 object IslandReferenceFonts {
@@ -39,14 +40,27 @@ object IslandReferenceFonts {
     )
 }
 
+private val CondensedFamily = FontFamily(android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.NORMAL))
+
+/** D-135: the island's body family for a style typeface. */
+internal fun IslandFont.textFamily(): FontFamily = when (this) {
+    IslandFont.INTER -> IslandReferenceFonts.Text
+    IslandFont.SYSTEM -> FontFamily.Default
+    IslandFont.CONDENSED -> CondensedFamily
+    IslandFont.MONO -> FontFamily.Monospace
+}
+
+internal fun IslandFont.displayFamily(): FontFamily = if (this == IslandFont.INTER) IslandReferenceFonts.Display else textFamily()
+
 internal fun AppTypographyTokens.withIslandReferenceFonts(
     weight: com.blur.notch.notificationbar.data.style.IslandTextWeight =
         com.blur.notch.notificationbar.data.style.IslandTextWeight.MEDIUM,
+    font: IslandFont = IslandFont.INTER,
 ): AppTypographyTokens {
-    fun androidx.compose.ui.text.TextStyle.text() = copy(fontFamily = IslandReferenceFonts.Text,
+    fun androidx.compose.ui.text.TextStyle.text() = copy(fontFamily = font.textFamily(),
         fontWeight = weight.applyTo(fontWeight),
         platformStyle = PlatformTextStyle(includeFontPadding = false))
-    fun androidx.compose.ui.text.TextStyle.display() = text().copy(fontFamily = IslandReferenceFonts.Display)
+    fun androidx.compose.ui.text.TextStyle.display() = text().copy(fontFamily = font.displayFamily())
     return copy(h1 = h1.display(), h2 = h2.display(), h3 = h3.display(),
         body = body.text(), bodySmall = bodySmall.text(), button = button.text(), caption = caption.text(),
         islandTitle = islandTitle.text(), islandSubtitle = islandSubtitle.text(),

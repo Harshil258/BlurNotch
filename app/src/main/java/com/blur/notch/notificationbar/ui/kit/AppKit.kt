@@ -49,7 +49,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.semantics.heading
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -134,6 +140,12 @@ fun AppScreen(
     val scrollState = rememberScrollState()
     val scrolled by remember { derivedStateOf { scrollState.value > 0 } }
     val layoutDirection = LocalLayoutDirection.current
+    // P1 (1.1): a root tab's large title collapses into the glass status bar once it scrolls away.
+    val titleSlot = remember { LargeTitleSlot() }
+    val collapsePx = with(androidx.compose.ui.platform.LocalDensity.current) { LargeTitleCollapseOffset.toPx() }
+    val collapsed by remember { derivedStateOf { scrollState.value > collapsePx } }
+    val statusBarTopPx = WindowInsets.statusBars.getTop(androidx.compose.ui.platform.LocalDensity.current)
+    androidx.compose.runtime.CompositionLocalProvider(LocalLargeTitleSlot provides titleSlot) {
     AppBackground(modifier = modifier) {
         Scaffold(
             containerColor = Color.Transparent,
@@ -141,13 +153,44 @@ fun AppScreen(
             modifier = Modifier.imePadding(),
             topBar = {
                 if (topBar == null) {
-                    // Root tabs: the status bar turns to glass once content scrolls beneath it.
+                    // Root tabs: the status bar turns to glass once content scrolls beneath it. The collapsed
+                    // title draws below it without changing the measured height, so content never jumps.
+                    val showTitle = scrollable && collapsed && titleSlot.title != null
                     Box(
                         Modifier
                             .fillMaxWidth()
-                            .then(if (scrollable && scrolled) Modifier.appGlass(state = haze) else Modifier)
-                            .windowInsetsTopHeight(WindowInsets.statusBars)
-                    )
+                            .layout { measurable, constraints ->
+                                val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = androidx.compose.ui.unit.Constraints.Infinity))
+                                layout(placeable.width, statusBarTopPx) { placeable.place(0, 0) }
+                            }
+                    ) {
+                        Column(
+                            Modifier
+                                .fillMaxWidth()
+                                .then(if (scrollable && scrolled) Modifier.appGlass(state = haze) else Modifier)
+                        ) {
+                            Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
+                            AnimatedVisibility(
+                                visible = showTitle,
+                                enter = fadeIn() + expandVertically(),
+                                exit = fadeOut() + shrinkVertically()
+                            ) {
+                                Box(
+                                    Modifier.fillMaxWidth().height(LargeTitleCollapsedHeight).semantics { heading() },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    AppText(
+                                        text = titleSlot.title.orEmpty(),
+                                        style = AppTheme.typography.body,
+                                        fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                                        color = AppTheme.colors.textPrimary,
+                                        maxLines = 1
+                                    )
+                                }
+                            }
+                        }
+                        if (showTitle) AppGlassEdge(Modifier.align(Alignment.BottomCenter))
+                    }
                 } else {
                     Box(
                         Modifier
@@ -217,9 +260,18 @@ fun AppScreen(
             }
         }
     }
+    }
 }
 
-/** Large title used by the four root tabs. */
+private class LargeTitleSlot {
+    var title by mutableStateOf<String?>(null)
+}
+
+private val LocalLargeTitleSlot = androidx.compose.runtime.staticCompositionLocalOf<LargeTitleSlot?> { null }
+private val LargeTitleCollapseOffset = 72.dp
+private val LargeTitleCollapsedHeight = 44.dp
+
+/** Large title used by the four root tabs; it collapses into the status bar on scroll (P1 1.1). */
 @Composable
 fun AppLargeTitle(
     title: String,
@@ -227,6 +279,7 @@ fun AppLargeTitle(
     modifier: Modifier = Modifier,
     trailing: (@Composable () -> Unit)? = null
 ) {
+    LocalLargeTitleSlot.current?.let { slot -> androidx.compose.runtime.SideEffect { slot.title = title } }
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -429,6 +482,7 @@ private fun rowPressedBackground(interaction: MutableInteractionSource): Color {
 /**
  * Navigational row: icon tile, title, optional subtitle and value, chevron.
  * [accent] is for meaning only (status, selection); leave it null for a neutral tile.
+ * [pro] shows the same gold Pro pill as [AppToggleRow]'s trailingLabel.
  */
 @Composable
 fun AppNavRow(
@@ -438,7 +492,8 @@ fun AppNavRow(
     subtitle: String? = null,
     value: String? = null,
     glyph: PillGlyph? = null,
-    accent: Color? = null
+    accent: Color? = null,
+    pro: Boolean = false
 ) {
     val interaction = remember { MutableInteractionSource() }
     Row(
@@ -460,6 +515,14 @@ fun AppNavRow(
                 Spacer(modifier = Modifier.height(AppTheme.spacing.xxs))
                 AppText(text = subtitle, style = AppTheme.typography.bodySmall, color = AppTheme.colors.textSecondary)
             }
+        }
+        if (pro) {
+            AppStatusPill(
+                text = androidx.compose.ui.res.stringResource(com.blur.notch.notificationbar.R.string.pro_mark),
+                tone = Tone.Pro,
+                showDot = false,
+                modifier = Modifier.padding(start = AppTheme.spacing.sm)
+            )
         }
         if (value != null) {
             AppText(

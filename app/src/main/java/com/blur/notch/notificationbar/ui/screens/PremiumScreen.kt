@@ -106,11 +106,13 @@ import com.blur.notch.notificationbar.data.premium.EntitlementSource
 import com.blur.notch.notificationbar.data.premium.FormattedPlanDetails
 import com.blur.notch.notificationbar.data.premium.MobileAdsRewardedInterstitialGateway
 import com.blur.notch.notificationbar.data.premium.PaywallPlans
+import com.blur.notch.notificationbar.R
+import androidx.compose.ui.res.stringResource
 import com.blur.notch.notificationbar.data.premium.PaywallPricing
 import com.blur.notch.notificationbar.data.premium.PlanPricing
 import com.blur.notch.notificationbar.data.premium.PlayBillingPremiumAccessGateway
 import com.blur.notch.notificationbar.data.premium.PremiumAccessResult
-import com.blur.notch.notificationbar.data.premium.PurchaseFunnelStore
+import com.blur.notch.notificationbar.data.premium.UpsellStore
 import com.blur.notch.notificationbar.data.premium.RewardedAdConfiguration
 import com.blur.notch.notificationbar.data.premium.RewardedInterstitialConfiguration
 import com.blur.notch.notificationbar.data.premium.RewardedPassPolicy
@@ -207,21 +209,22 @@ fun PremiumScreen(onBack: () -> Unit) {
     var message by remember { mutableStateOf<String?>(null) }
     var showRewardDialog by remember { mutableStateOf(false) }
     var showExitOfferDialog by remember { mutableStateOf(false) }
+    var showLifetimeNotice by remember { mutableStateOf(false) }
     var showMorePlans by remember { mutableStateOf(false) }
     var showCompare by remember { mutableStateOf(false) }
     var celebrate by remember { mutableStateOf(false) }
     var purchaseStarted by remember { mutableStateOf(false) }
-    val selectedPlan = visiblePlans.firstOrNull { it.id == selectedPlanId } ?: PaywallPlans.defaultSelection(visiblePlans)
+    val selectedPlan = visiblePlans.firstOrNull { it.id == selectedPlanId } ?: PaywallPlans.defaultSelection(visiblePlans, releaseConfig.paywallDefaultPlan)
     val selectedPricing = selectedPlan?.let { pricing[it.id] }
 
-    val funnelStore = remember { PurchaseFunnelStore(context) }
-    // The exit offer shows at most once a day.
-    var exitOfferDue by remember { mutableStateOf(!funnelStore.exitOfferShownOn(LocalDate.now())) }
+    val upsellStore = remember { UpsellStore(context) }
+    // The exit offer shows at most once per 7 days (D-104).
+    var exitOfferDue by remember { mutableStateOf(upsellStore.exitOfferDue()) }
 
     fun handleBack() {
         if (!isPaidPro && exitOfferDue && !showExitOfferDialog) {
             exitOfferDue = false
-            funnelStore.markExitOfferShown(LocalDate.now())
+            upsellStore.markExitOfferShown()
             showExitOfferDialog = true
         } else {
             onBack()
@@ -322,6 +325,15 @@ fun PremiumScreen(onBack: () -> Unit) {
                             style = AppButtonStyle.Secondary,
                             onClick = { billingGateway.openManageSubscription(context) }
                         )
+                        val lifetimePlan = visiblePlans.firstOrNull { it.id == PaywallPlans.LIFETIME }
+                        if (lifetimePlan != null && PaywallPlans.lifetimeUpgradeOffered(entitlement.source, pricing[lifetimePlan.id] != null)) {
+                            AppButton(
+                                text = stringResource(R.string.lifetime_switch_cta, lifetimePlan.price),
+                                glyph = PillGlyph.Crown,
+                                style = AppButtonStyle.Plain,
+                                onClick = { showLifetimeNotice = true }
+                            )
+                        }
                         (billingStatus ?: message)?.let {
                             AppText(it, style = AppTheme.typography.caption, color = AppTheme.colors.textSecondary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                         }
@@ -456,6 +468,31 @@ fun PremiumScreen(onBack: () -> Unit) {
         }
     }
 
+    if (showLifetimeNotice) {
+        AppDialog(
+            onDismiss = { showLifetimeNotice = false },
+            title = stringResource(R.string.lifetime_switch_title),
+            subtitle = stringResource(R.string.lifetime_switch_body, entitlement.planDisplayName),
+            glyph = PillGlyph.Crown,
+            accent = AppTheme.colors.pro,
+            actions = {
+                AppDialogActions(
+                    primary = stringResource(R.string.lifetime_switch_buy),
+                    onPrimary = {
+                        showLifetimeNotice = false
+                        billingGateway.clearStatus()
+                        message = when (val result = billingGateway.startPurchase(PaywallPlans.LIFETIME)) {
+                            is PremiumAccessResult.Unavailable -> result.message
+                            is PremiumAccessResult.Started -> result.message
+                        }
+                    },
+                    secondary = stringResource(R.string.lifetime_switch_keep),
+                    onSecondary = { showLifetimeNotice = false }
+                )
+            }
+        )
+    }
+
     if (showExitOfferDialog) {
         ExitOfferDialog(
             passHours = rewardedConfiguration.passHours.takeIf { rewardedConfiguration.enabled },
@@ -482,19 +519,8 @@ fun PremiumScreen(onBack: () -> Unit) {
 
 private fun daysLabel(days: Int) = "$days day${if (days == 1) "" else "s"}"
 
-private fun disclosureFor(plan: FormattedPlanDetails?, pricing: PlanPricing?): String = when {
-    plan == null || pricing == null -> "Prices and payment are handled by Google Play."
-    pricing.billingPeriod == null -> "One-time payment. No subscription."
-    else -> {
-        val period = PaywallPricing.periodLabel(pricing.billingPeriod)
-        val trial = PaywallPricing.trialLabel(pricing.trialPeriod)
-        if (trial != null) {
-            "Free for $trial, then ${plan.price}/$period. Renews automatically, cancel anytime in Google Play."
-        } else {
-            "${plan.price}/$period, renews automatically. Cancel anytime in Google Play."
-        }
-    }
-}
+private fun disclosureFor(plan: FormattedPlanDetails?, pricing: PlanPricing?): String =
+    PaywallPricing.disclosure(plan?.price.orEmpty(), pricing.takeIf { plan != null }, System.currentTimeMillis())
 
 @Composable
 private fun TopBar(collapsed: Boolean, onClose: () -> Unit, onRestore: () -> Unit, modifier: Modifier = Modifier) {
@@ -966,20 +992,18 @@ private fun PlanCard(
 ) {
     val own = pricing[plan.id]
     val trial = own?.let { PaywallPricing.trialLabel(it.trialPeriod) }
-    val perWeek = if (plan.id == PaywallPlans.YEARLY && own != null) {
-        PaywallPricing.weeklyMicros(own.priceMicros, own.billingPeriod)
-            ?.let { "≈ ${PaywallPricing.formatMicros(it, own.currencyCode)} / week" }
-    } else null
+    // D-103: the billed total leads; the per-month equivalent is secondary (P2).
+    val perMonth = own?.let(PaywallPricing::perMonthLabel)
     AppPlanSelectorRow(
         plan = plan,
         isSelected = selected,
         onClick = onClick,
         priceText = if (own != null) plan.price else "—",
-        priceCaption = perWeek,
+        priceCaption = perMonth,
         detail = when {
-            plan.id == PaywallPlans.LIFETIME -> "One-time payment · yours forever"
-            trial != null -> "Free for $trial"
-            else -> plan.note
+            own == null -> plan.note
+            trial != null -> "Free for $trial, then ${PaywallPricing.billedLabel(plan.price, own).lowercase()}"
+            else -> PaywallPricing.billedLabel(plan.price, own)
         },
         badge = PaywallPlans.badge(plan.id, pricing),
         enabled = own != null
@@ -1179,7 +1203,7 @@ private fun RewardedLink(
 }
 
 @Composable
-private fun LegalLinks(config: ReleaseRuntimeConfig) {
+internal fun LegalLinks(config: ReleaseRuntimeConfig) {
     if (config.termsUrl.isBlank() && config.privacyUrl.isBlank()) {
         Spacer(Modifier.height(AppTheme.spacing.sm))
         return

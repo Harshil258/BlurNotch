@@ -52,6 +52,13 @@ import com.blur.notch.notificationbar.ui.kit.AppGlyphBadge
 import com.blur.notch.notificationbar.ui.kit.AppStage
 import com.blur.notch.notificationbar.ui.screens.style.StyleIslandPreview
 import com.blur.notch.notificationbar.ui.theme.Tone
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
+import com.blur.notch.notificationbar.data.premium.Entitlements
+import com.blur.notch.notificationbar.data.premium.Feature
+import com.blur.notch.notificationbar.data.liveactivity.deviceAlertsOn
+import com.blur.notch.notificationbar.data.liveactivity.liveFamiliesOn
+import com.blur.notch.notificationbar.data.liveactivity.countOn
 
 private data class FeatureEntry(
     val title: String,
@@ -59,6 +66,7 @@ private data class FeatureEntry(
     val statusText: String?,
     val glyph: PillGlyph,
     val accent: Color? = null,
+    val pro: Boolean = false,
     val onClick: () -> Unit
 )
 
@@ -116,6 +124,37 @@ fun StudioScreen(
 
     val colors = AppTheme.colors
 
+    val entitlements = remember { Entitlements.getInstance(context) }
+    val proActive by entitlements.isProActive.collectAsState()
+    fun proMark(feature: Feature) = !proActive && entitlements.isPro(feature)
+    val soundPro = proMark(Feature.SOUND_SETTINGS)
+
+    val callsOn by preferences.callBannerEnabled.collectAsState(initial = true)
+    val musicOn by preferences.musicIslandEnabled.collectAsState(initial = true)
+    val weatherOn by preferences.weatherEnabled.collectAsState(initial = true)
+    val batteryOn by preferences.showBatteryNotifications.collectAsState(initial = true)
+    val ringerOn by preferences.showRingerModeIndicator.collectAsState(initial = true)
+    val volumeOn by preferences.showVolumeIndicator.collectAsState(initial = true)
+    val quickControlsOn by preferences.quickControlsEnabled.collectAsState(initial = true)
+    val hiddenApps by preferences.appHideIslandPackages.collectAsState(initial = emptySet())
+    val mutedApps by preferences.blockedNotificationPackages.collectAsState(initial = emptySet())
+    val ignoredMusicApps by preferences.ignoredMusicPackages.collectAsState(initial = emptySet())
+    val alertSettings by preferences.liveActivityAlertSettings.collectAsState(
+        initial = com.blur.notch.notificationbar.data.liveactivity.LiveActivityAlertSettings()
+    )
+
+    val on = stringResource(R.string.feature_value_on)
+    val off = stringResource(R.string.feature_value_off)
+    fun onOff(value: Boolean) = if (value) on else off
+    val res = context.resources
+    fun apps(set: Set<String>) = set.size.takeIf { it > 0 }?.let { res.getQuantityString(R.plurals.feature_value_apps, it, it) }
+    // P1 IA: "n of m on" so each row answers "what is on?" before it is opened.
+    fun countValue(counts: Pair<Int, Int>) = res.getString(R.string.feature_value_count, counts.first, counts.second)
+    val alertsCount = alertSettings.liveFamiliesOn().let { live ->
+        val device = alertSettings.deviceAlertsOn()
+        (live.first + device.first) to (live.second + device.second)
+    }
+
     val notifActionStatus = when {
         !isIslandEnabled -> "Island off"
         !notificationsWorking -> "Needs access"
@@ -127,20 +166,26 @@ fun StudioScreen(
         else -> null
     }
 
-    val sections = remember(colors, notifActionStatus, overlayActionStatus) {
+    val callsValue = overlayActionStatus ?: onOff(callsOn)
+    val musicValue = notifActionStatus ?: onOff(musicOn)
+    val sections = remember(
+        colors, notifActionStatus, overlayActionStatus, callsValue, musicValue, weatherOn, batteryOn,
+        ringerOn, volumeOn, quickControlsOn, hiddenApps, mutedApps, ignoredMusicApps, alertsCount,
+        soundPro, on, off
+    ) {
         listOf(
             "Alerts & communication" to listOf(
                 FeatureEntry(
                     title = "Notifications",
-                    description = "Show incoming messages and app alerts as expandable banners",
-                    statusText = notifActionStatus,
+                    description = "Messages, ongoing activities and device alerts on the island",
+                    statusText = notifActionStatus ?: countValue(alertsCount),
                     glyph = PillGlyph.Bell,
                     onClick = onNavigateNotifications
                 ),
                 FeatureEntry(
                     title = "Phone calls",
                     description = "Caller identity, live call duration, and quick actions",
-                    statusText = overlayActionStatus,
+                    statusText = callsValue,
                     glyph = PillGlyph.Phone,
                     onClick = onNavigateCalls
                 ),
@@ -156,7 +201,7 @@ fun StudioScreen(
                 FeatureEntry(
                     title = "Music & media",
                     description = "Album art and media transport controls",
-                    statusText = notifActionStatus,
+                    statusText = musicValue,
                     glyph = PillGlyph.Music,
                     onClick = onNavigateMusic
                 ),
@@ -170,7 +215,7 @@ fun StudioScreen(
                 FeatureEntry(
                     title = "Weather",
                     description = "Display live conditions and temperature updates in the pill",
-                    statusText = null,
+                    statusText = onOff(weatherOn),
                     glyph = PillGlyph.Sparkles,
                     onClick = onNavigateWeather
                 )
@@ -179,29 +224,16 @@ fun StudioScreen(
                 FeatureEntry(
                     title = "Battery & charging",
                     description = "Charging alerts and low-battery warnings",
-                    statusText = null,
+                    statusText = onOff(batteryOn),
                     glyph = PillGlyph.Battery,
                     onClick = onNavigateBattery
                 ),
                 FeatureEntry(
-                    title = "Charging look",
-                    description = "Style the charging and low-battery islands",
-                    statusText = null,
-                    glyph = PillGlyph.Charging,
-                    onClick = { onOpenStyleEditor(StyleFamily.POWER) }
-                ),
-                FeatureEntry(
-                    title = "Border glow",
-                    description = "Border colour and animated glow for every island",
-                    statusText = null,
-                    glyph = PillGlyph.Sparkles,
-                    onClick = { onOpenStyleEditor(null) }
-                ),
-                FeatureEntry(
                     title = "Sound",
                     description = "Ringer mode switches and volume adjustment indicators",
-                    statusText = null,
+                    statusText = countValue(listOf(ringerOn, volumeOn).countOn()),
                     glyph = PillGlyph.Speaker,
+                    pro = soundPro,
                     onClick = onNavigateSound
                 )
             ),
@@ -230,7 +262,7 @@ fun StudioScreen(
                 FeatureEntry(
                     title = "Quick controls",
                     description = "System toggles, sliders, and app shortcuts inside the island",
-                    statusText = null,
+                    statusText = onOff(quickControlsOn),
                     glyph = PillGlyph.Controls,
                     onClick = onNavigateQuickControl
                 )
@@ -239,21 +271,21 @@ fun StudioScreen(
                 FeatureEntry(
                     title = "Hide in selected apps",
                     description = "Automatically hide the island while chosen apps are open",
-                    statusText = null,
+                    statusText = apps(hiddenApps),
                     glyph = PillGlyph.Shield,
                     onClick = onNavigateHideInApps
                 ),
                 FeatureEntry(
                     title = "Muted notification apps",
                     description = "Prevent specific apps from expanding notification banners",
-                    statusText = null,
+                    statusText = apps(mutedApps),
                     glyph = PillGlyph.Shield,
                     onClick = onNavigateBlockedNotificationApps
                 ),
                 FeatureEntry(
                     title = "Ignored music apps",
                     description = "Exclude selected media players from appearing on the island",
-                    statusText = null,
+                    statusText = apps(ignoredMusicApps),
                     glyph = PillGlyph.Shield,
                     onClick = onNavigateBlockedMusicApps
                 )
@@ -312,6 +344,7 @@ fun StudioScreen(
                         value = item.statusText,
                         glyph = item.glyph,
                         accent = item.accent,
+                        pro = item.pro,
                         onClick = item.onClick
                     )
                     if (index < items.lastIndex) AppRowDivider()

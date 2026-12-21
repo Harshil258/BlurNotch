@@ -22,7 +22,8 @@ data class AppLanguage(
 
 object AppLanguages {
 
-    val all: List<AppLanguage> = listOf(
+    /** Every language we plan to ship; only those in [TRANSLATED] are offered (D-121). */
+    val catalogue: List<AppLanguage> = listOf(
         AppLanguage("en", "English", "English", "Global"),
         AppLanguage("hi", "हिंदी", "Hindi", "India"),
         AppLanguage("gu", "ગુજરાતી", "Gujarati", "India"),
@@ -46,10 +47,19 @@ object AppLanguages {
         AppLanguage("ko", "한국어", "Korean", "Korea")
     )
 
+    /** Codes with a full `values-xx` translation. Add a code here only when its strings.xml ships. */
+    val TRANSLATED = setOf("en")
+
+    /** D-121: a half-translated language in the picker reads as broken, so it stays hidden until translated. */
+    val all: List<AppLanguage> = catalogue.filter { it.code in TRANSLATED }
+
     /** The handful we surface first, before the full alphabetical list. */
     val suggested: List<AppLanguage> = listOf("en", "hi", "gu", "es").mapNotNull(::byCode)
 
     fun byCode(code: String): AppLanguage? = all.firstOrNull { it.code == code }
+
+    /** A saved code that is no longer offered falls back to English. */
+    fun effectiveCode(saved: String): String = byCode(saved)?.code ?: "en"
 
     fun displayName(code: String): String = byCode(code)?.name ?: "English"
 

@@ -82,6 +82,15 @@ internal fun Feature.headline(): String = when (this) {
     Feature.STYLE_PER_FAMILY -> "Styling each island is Pro"
     Feature.PRESET_PRO -> "This preset is Pro"
     Feature.USER_PRESETS_UNLIMITED -> "Save more presets with Pro"
+    Feature.SOUND_SETTINGS -> "Volume and ringer looks are Pro"
+    Feature.COMPACT_MUSIC -> "Compact music controls are Pro"
+    Feature.QUICK_CONTROL -> "Quick Controls are Pro"
+    Feature.CALL_END_CUSTOMIZATION -> "After-call screen options are Pro"
+    Feature.CALENDAR_COUNTDOWN -> "Meeting countdown is Pro"
+    Feature.UNLOCK_SCAN -> "Face unlock scan is Pro"
+    Feature.STYLE_FONT -> "Typefaces are Pro"
+    Feature.AUTO_BACKUP -> "Automatic backup is Pro"
+    Feature.GESTURE_RULES -> "More rules are Pro"
     else -> "Unlock the full Style Studio"
 }
 
@@ -118,3 +127,14 @@ internal fun bucketOf(value: Float, range: ClosedFloatingPointRange<Float>): Str
         else -> "high"
     }
 }
+
+internal val com.blur.notch.notificationbar.data.style.IslandTextWeight.label: String
+    get() = name.lowercase().replaceFirstChar { it.uppercase() }
+
+internal val com.blur.notch.notificationbar.data.style.IslandFont.label: String
+    get() = when (this) {
+        com.blur.notch.notificationbar.data.style.IslandFont.INTER -> "Default"
+        com.blur.notch.notificationbar.data.style.IslandFont.SYSTEM -> "System"
+        com.blur.notch.notificationbar.data.style.IslandFont.CONDENSED -> "Condensed"
+        com.blur.notch.notificationbar.data.style.IslandFont.MONO -> "Mono"
+    }

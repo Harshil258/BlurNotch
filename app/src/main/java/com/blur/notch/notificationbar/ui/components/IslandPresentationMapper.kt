@@ -55,7 +55,8 @@ fun resolveOverlayDemoState(state: IslandState, unseenCount: Int = 0): IslandDem
 private fun com.blur.notch.notificationbar.data.model.LiveActivityInfo.toDemoState(): IslandDemoState {
         return when (kind) {
             com.blur.notch.notificationbar.data.model.LiveActivityKind.TIMER -> if (isExpanded) IslandDemoState.TimerExpanded else IslandDemoState.TimerCompact
-            com.blur.notch.notificationbar.data.model.LiveActivityKind.DELIVERY -> if (isExpanded) IslandDemoState.DeliveryExpanded else IslandDemoState.DeliveryCompact
+            com.blur.notch.notificationbar.data.model.LiveActivityKind.DELIVERY,
+            com.blur.notch.notificationbar.data.model.LiveActivityKind.RIDE -> if (isExpanded) IslandDemoState.DeliveryExpanded else IslandDemoState.DeliveryCompact
             com.blur.notch.notificationbar.data.model.LiveActivityKind.FLIGHT -> if (isExpanded) IslandDemoState.FlightExpanded else IslandDemoState.FlightCompact
             com.blur.notch.notificationbar.data.model.LiveActivityKind.SPORTS -> when {
                 sourceStyle == "cricket" && isExpanded -> IslandDemoState.CricketExpanded

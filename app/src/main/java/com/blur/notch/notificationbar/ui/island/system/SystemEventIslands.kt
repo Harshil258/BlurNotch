@@ -42,6 +42,13 @@ enum class SystemEventType(val glyph: PillGlyph, val accent: Color, @StringRes v
     USB(PillGlyph.Link, Color.White, R.string.island_event_usb),
     HEADPHONES(PillGlyph.Earbuds, Color.White, R.string.island_event_headphones),
     BATTERY_SAVER(PillGlyph.Battery, IslandAccent.yellow, R.string.island_event_battery_saver),
+    BATTERY_FULL(PillGlyph.Charging, IslandAccent.green, R.string.island_event_battery_full),
+    BLUETOOTH_LOW(PillGlyph.Bluetooth, IslandAccent.red, R.string.island_event_bluetooth_low),
+    ROTATION_LOCK(PillGlyph.Rotate, Color.White, R.string.island_event_rotation_lock),
+    LOCATION(PillGlyph.Location, IslandAccent.blue, R.string.island_event_location),
+    APP_INSTALLED(PillGlyph.Check, IslandAccent.green, R.string.island_event_app_installed),
+    APP_REMOVED(PillGlyph.Trash, Color.White, R.string.island_event_app_removed),
+    SIGNAL(PillGlyph.Cellular, IslandAccent.orange, R.string.island_event_signal),
     CAMERA(PillGlyph.Camera, IslandAccent.green, R.string.island_event_camera),
     MICROPHONE(PillGlyph.Microphone, IslandAccent.orange, R.string.island_event_microphone);
 

@@ -279,6 +279,7 @@ private fun activityGlyph(kind: com.blur.notch.notificationbar.data.model.LiveAc
         com.blur.notch.notificationbar.data.model.LiveActivityKind.NAVIGATION -> com.blur.notch.notificationbar.ui.components.PillGlyph.Maps to com.blur.notch.notificationbar.ui.island.kit.IslandAccent.blue
         com.blur.notch.notificationbar.data.model.LiveActivityKind.TRANSIT_ROUTE_ALERT -> com.blur.notch.notificationbar.ui.components.PillGlyph.TransitTrain to com.blur.notch.notificationbar.ui.island.kit.IslandAccent.green
         com.blur.notch.notificationbar.data.model.LiveActivityKind.DELIVERY -> com.blur.notch.notificationbar.ui.components.PillGlyph.Car to com.blur.notch.notificationbar.ui.island.kit.IslandAccent.orange
+        com.blur.notch.notificationbar.data.model.LiveActivityKind.RIDE -> com.blur.notch.notificationbar.ui.components.PillGlyph.Car to com.blur.notch.notificationbar.ui.island.kit.IslandAccent.green
         com.blur.notch.notificationbar.data.model.LiveActivityKind.FLIGHT -> com.blur.notch.notificationbar.ui.components.PillGlyph.Airplane to com.blur.notch.notificationbar.ui.island.kit.IslandAccent.teal
         com.blur.notch.notificationbar.data.model.LiveActivityKind.SPORTS -> com.blur.notch.notificationbar.ui.components.PillGlyph.Star to com.blur.notch.notificationbar.ui.island.kit.IslandAccent.yellow
         com.blur.notch.notificationbar.data.model.LiveActivityKind.SHORTCUT -> com.blur.notch.notificationbar.ui.components.PillGlyph.Shortcut to com.blur.notch.notificationbar.ui.island.kit.IslandAccent.indigo

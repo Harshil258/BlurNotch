@@ -27,8 +27,24 @@ object IslandPause {
 
     fun isPaused(context: Context): Boolean = paused(context).value
 
+    /** P1-7 "Hide for now": hidden in memory only, back at the next screen-off ([endHideForNow]); never persisted. */
+    @Volatile private var hiddenForNow = false
+
+    fun hideForNow(context: Context) {
+        paused(context)
+        hiddenForNow = true
+        _paused.value = true
+    }
+
+    fun endHideForNow(context: Context) {
+        if (!hiddenForNow) return
+        hiddenForNow = false
+        _paused.value = prefs(context).getBoolean(KEY_PAUSED, false)
+    }
+
     fun set(context: Context, paused: Boolean) {
         paused(context)
+        hiddenForNow = false
         prefs(context).edit().putBoolean(KEY_PAUSED, paused).apply()
         _paused.value = paused
         runCatching {

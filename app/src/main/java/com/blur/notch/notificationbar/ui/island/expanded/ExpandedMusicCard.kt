@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Arrangement
 import android.os.Build
 import androidx.compose.ui.draw.drawWithContent
 import com.blur.notch.notificationbar.R
+import com.blur.notch.notificationbar.data.media.MusicCardPolicy
+import androidx.compose.ui.graphics.asAndroidBitmap
 import com.blur.notch.notificationbar.data.model.MusicTrack
 import com.blur.notch.notificationbar.ui.components.PillGlyph
 import com.blur.notch.notificationbar.ui.components.PillIcon
@@ -36,6 +38,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -49,6 +52,9 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
@@ -86,17 +92,74 @@ fun ExpandedMusicCard(
 
     val L = com.blur.notch.notificationbar.ui.island.tokens.IslandLayout
     val T = com.blur.notch.notificationbar.ui.island.tokens.IslandType
-    Box(modifier = modifier.fillMaxWidth()) {
+    // D-97: the scrim takes the cover's darkened colour; its alpha is computed so the artist line keeps 4.5:1 (R-19).
+    val artState = com.blur.notch.notificationbar.ui.components.rememberSourceImage(artUri)
+    val readyArt = (artState as? com.blur.notch.notificationbar.ui.components.IslandImageState.Ready)?.bitmap
+    // Review fix 6: the 8x8 sample (and a HARDWARE bitmap copy) runs off the main thread.
+    val tint by androidx.compose.runtime.produceState<Color?>(null, readyArt) {
+        value = readyArt?.let { art ->
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { coverAccent(art) }
+        }?.let { Color(MusicCardPolicy.cardTint(it)) }
+    }
+    val scrim = tint ?: Color.Black
+    val blurredScrimAlpha = remember(scrim) { MusicCardPolicy.scrimAlpha(scrim.toArgb(), artAlpha = 0.35f, floor = if (tint != null) 0.55f else 0.45f) }
+    val flatScrimAlpha = remember(scrim) { MusicCardPolicy.scrimAlpha(scrim.toArgb(), artAlpha = 1f, floor = if (tint != null) 0.75f else 0.72f) }
+    val isRtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    val longPressMs = androidx.compose.ui.platform.LocalViewConfiguration.current.longPressTimeoutMillis
+    val swipePx = with(androidx.compose.ui.platform.LocalDensity.current) { MusicCardPolicy.SWIPE_DP.dp.toPx() }
+    val latestNext by androidx.compose.runtime.rememberUpdatedState(onNext)
+    val latestPrevious by androidx.compose.runtime.rememberUpdatedState(onPrevious)
+    val downAt = remember { longArrayOf(0L) }
+    // D-124 lyric line + P1-10 like: only for the session the card shows (demo / preview cards have none).
+    val session by com.blur.notch.notificationbar.service.MediaPlaybackRegistry.snapshot.collectAsState()
+    val ownSession = session?.takeIf { track != null && it.packageName == track.packageName }
+    val lyric by com.blur.notch.notificationbar.service.MediaPlaybackRegistry.lyricLine.collectAsState()
+    val lyricLine = lyric?.takeIf { ownSession != null && it.isNotBlank() }
+    val like = ownSession?.likeAction
+    // P1-10: music players with shuffle / repeat swap them in for the 15 s skips (podcasts keep the skips).
+    val shuffleMode = ownSession?.shuffleMode
+    val repeatMode = ownSession?.repeatMode
+    Box(modifier = modifier.fillMaxWidth().pointerInput(Unit) {
+        awaitEachGesture {
+            downAt[0] = awaitFirstDown(
+                requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial
+            ).uptimeMillis
+        }
+    }.pointerInput(swipePx, isRtl, longPressMs) {
+        // Motu parity: > 56 dp and 1.5x more horizontal than vertical; the scrubber consumes its own drags first.
+        // Review fix 4: a hold before the move is the island's hold-to-slide volume gesture, so it never skips.
+        var dx = 0f
+        var dy = 0f
+        var heldMs = -1L
+        detectHorizontalDragGestures(
+            onDragStart = { dx = 0f; dy = 0f; heldMs = -1L },
+            onDragEnd = {
+                when (MusicCardPolicy.swipe(dx, dy, swipePx, heldMs.coerceAtLeast(0L), longPressMs, isRtl)) {
+                    1 -> latestNext()
+                    -1 -> latestPrevious()
+                }
+            }
+        ) { change, amount ->
+            if (heldMs < 0L) heldMs = change.uptimeMillis - downAt[0]
+            dx += amount
+            dy += change.position.y - change.previousPosition.y
+            change.consume()
+        }
+    }) {
         if (!artUri.isNullOrBlank()) {
             UriArtwork(
                 uri = artUri,
                 fallbackRes = R.drawable.music_default_art,
                 contentDescription = null,
                 // Modifier.blur is a no-op below API 31: dim the sharp art under a dark scrim instead.
-                // R-19: art at 35 % under a 45 % black scrim keeps the 60 % white artist line >= 4.5:1 on bright covers.
+                // R-19: the scrim alpha is computed (MusicCardPolicy.scrimAlpha) so the 60 % white artist line keeps >= 4.5:1 on a white cover.
                 modifier = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
-                    Modifier.matchParentSize().blur(24.dp).alpha(0.35f).drawWithContent { drawContent(); drawRect(Color.Black.copy(alpha = 0.45f)) }
-                else Modifier.matchParentSize().drawWithContent { drawContent(); drawRect(Color.Black.copy(alpha = 0.72f)) },
+                    Modifier.matchParentSize().blur(24.dp).alpha(0.35f).drawWithContent {
+                        drawContent(); drawRect(scrim.copy(alpha = blurredScrimAlpha))
+                    }
+                else Modifier.matchParentSize().drawWithContent {
+                    drawContent(); drawRect(scrim.copy(alpha = flatScrimAlpha))
+                },
                 contentScale = ContentScale.Crop
             )
         }
@@ -121,7 +184,19 @@ fun ExpandedMusicCard(
                 Spacer(Modifier.width(L.identityGap))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(L.textGap)) {
                     IslandLine(title, T.title)
-                    if (artist.isNotBlank()) IslandLine(artist, T.subtitle)
+                    // The current lyric replaces the artist line while the player publishes one (Flyme ticker).
+                    if (lyricLine != null) IslandLine(lyricLine, T.subtitle.copy(color = Color.White))
+                    else if (artist.isNotBlank()) IslandLine(artist, T.subtitle)
+                }
+                if (like != null) {
+                    Spacer(Modifier.width(L.rowGap))
+                    IslandRoundControl(
+                        PillGlyph.Heart,
+                        { com.blur.notch.notificationbar.service.MediaPlaybackRegistry.sendCustomAction(like.action) },
+                        appString(if (like.liked) "Remove like" else "Like"),
+                        size = L.closeVisual, glyphSize = L.closeVisual * 0.5f,
+                        tint = if (like.liked) com.blur.notch.notificationbar.ui.island.kit.IslandAccent.red else Color.White
+                    )
                 }
                 if (onOpenApp != null) {
                     Spacer(Modifier.width(L.rowGap))
@@ -145,7 +220,12 @@ fun ExpandedMusicCard(
                 Modifier.fillMaxWidth().height(L.touchTarget).padding(end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                TransportCell(weight = 0.2f, label = appString("Back 15 seconds"), onClick = {
+                if (shuffleMode != null) {
+                    val on = shuffleMode != MusicCardPolicy.MODE_NONE
+                    TransportCell(weight = 0.2f, label = appString(if (on) "Shuffle on" else "Shuffle off"),
+                        onClick = com.blur.notch.notificationbar.service.MediaPlaybackRegistry::toggleShuffle
+                    ) { ModeGlyph(PillGlyph.Shuffle, on) }
+                } else TransportCell(weight = 0.2f, label = appString("Back 15 seconds"), onClick = {
                     val next = (seekProgress - SKIP_MS / totalMs.coerceAtLeast(1L)).coerceAtLeast(0f)
                     seekProgress = next
                     onSeek(next)
@@ -155,7 +235,19 @@ fun ExpandedMusicCard(
                     TransportGlyph(if (isPlaying) PillGlyph.Pause else PillGlyph.Play)
                 }
                 TransportCell(weight = 0.2f, label = appString("Next"), onClick = onNext) { TransportGlyph(PillGlyph.Forward) }
-                TransportCell(weight = 0.2f, label = appString("Forward 15 seconds"), onClick = {
+                if (repeatMode != null) {
+                    val label = when (repeatMode) {
+                        MusicCardPolicy.MODE_NONE -> "Repeat off"
+                        MusicCardPolicy.REPEAT_ONE -> "Repeat one"
+                        else -> "Repeat all"
+                    }
+                    TransportCell(weight = 0.2f, label = appString(label),
+                        onClick = com.blur.notch.notificationbar.service.MediaPlaybackRegistry::cycleRepeat
+                    ) {
+                        ModeGlyph(if (repeatMode == MusicCardPolicy.REPEAT_ONE) PillGlyph.RepeatOne else PillGlyph.Repeat,
+                            repeatMode != MusicCardPolicy.MODE_NONE)
+                    }
+                } else TransportCell(weight = 0.2f, label = appString("Forward 15 seconds"), onClick = {
                     val next = (seekProgress + SKIP_MS / totalMs.coerceAtLeast(1L)).coerceAtMost(1f)
                     seekProgress = next
                     onSeek(next)
@@ -170,6 +262,11 @@ private const val SKIP_MS = 15000f
 // One family: every transport glyph at its native Figma ink size, so weights match.
 @Composable
 private fun TransportGlyph(glyph: PillGlyph) = PillIcon(glyph, tint = Color.White, size = glyph.figmaInkSize())
+
+/** Shuffle / repeat: full white when on, 40 % when off (state also in the cell's label). */
+@Composable
+private fun ModeGlyph(glyph: PillGlyph, on: Boolean) =
+    PillIcon(glyph, tint = Color.White, size = 22.dp, alpha = if (on) 1f else 0.4f)
 
 @Composable
 private fun androidx.compose.foundation.layout.RowScope.TransportCell(
@@ -255,3 +352,13 @@ private fun formatDuration(ms: Long): String {
     val seconds = totalSeconds % 60
     return "%d:%02d".format(minutes, seconds)
 }
+
+/** 8x8 sample of the cover; hardware bitmaps are copied first because software scaling cannot read them. */
+private fun coverAccent(image: androidx.compose.ui.graphics.ImageBitmap): Int? = runCatching {
+    val source = image.asAndroidBitmap().let {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && it.config == android.graphics.Bitmap.Config.HARDWARE)
+            it.copy(android.graphics.Bitmap.Config.ARGB_8888, false) else it
+    }
+    val small = android.graphics.Bitmap.createScaledBitmap(source, 8, 8, true)
+    IntArray(64).also { small.getPixels(it, 0, 8, 0, 0, 8, 8) }
+}.getOrNull()?.let(MusicCardPolicy::pickAccent)

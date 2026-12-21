@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.data.style
 
+import com.blur.notch.notificationbar.data.model.defaultTransientDurationMillis
+
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -11,6 +13,10 @@ enum class IslandMaterial { SOLID, TINTED, FROSTED }
 
 @Serializable
 enum class IslandTextWeight { MEDIUM, SEMIBOLD, BOLD }
+
+/** D-135 typefaces. INTER is the reference face; the others are platform families (no font download). No serif (D-70). */
+@Serializable
+enum class IslandFont { INTER, SYSTEM, CONDENSED, MONO }
 
 // Every preset settles the compact->expanded morph inside D-86 #13 (350-450 ms).
 @Serializable
@@ -52,6 +58,7 @@ data class IslandStyle(
     val motionSpeed: Float? = null,
     val previewMillis: Int? = null,
     val haptic: Boolean? = null,
+    val font: IslandFont? = null,
 ) {
     fun merge(over: IslandStyle?): IslandStyle = if (over == null) this else IslandStyle(
         fill = over.fill ?: fill,
@@ -70,6 +77,7 @@ data class IslandStyle(
         motionSpeed = over.motionSpeed ?: motionSpeed,
         previewMillis = over.previewMillis ?: previewMillis,
         haptic = over.haptic ?: haptic,
+        font = over.font ?: font,
     )
 
     fun sanitize(): IslandStyle = copy(
@@ -134,6 +142,7 @@ data class IslandStyle(
             motionSpeed = 1f,
             previewMillis = 3_500,
             haptic = true,
+            font = IslandFont.INTER,
         )
     }
 }
@@ -155,6 +164,7 @@ data class ResolvedIslandStyle(
     val motionSpeed: Float,
     val previewMillis: Int,
     val haptic: Boolean,
+    val font: IslandFont = IslandFont.INTER,
 ) {
     companion object {
         fun of(style: IslandStyle): ResolvedIslandStyle {
@@ -165,7 +175,7 @@ data class ResolvedIslandStyle(
                 cornerScale = s.cornerScale!!, flatTop = s.flatTop!!, textScale = s.textScale!!,
                 textWeight = s.textWeight!!, accentArgb = s.accentArgb, widthScale = s.widthScale!!,
                 pillHeightScale = s.pillHeightScale!!, motion = s.motion!!, motionSpeed = s.motionSpeed!!,
-                previewMillis = s.previewMillis!!, haptic = s.haptic!!,
+                previewMillis = s.previewMillis!!, haptic = s.haptic!!, font = s.font!!,
             )
         }
         val Default = of(IslandStyle())
@@ -209,4 +219,21 @@ data class StyleDocument(
     fun sheet(): IslandStyleSheet = IslandStyleSheet.resolve(global, overrides)
 
     companion object { const val CURRENT_VERSION = 1 }
+}
+
+/**
+ * P1-11 "Stays for": the SYSTEM family's preview duration also sets how long transient alerts stay.
+ * Only a value the user picked counts; the untouched default keeps every alert's calibrated time
+ * (face unlock keeps its choreography). ponytail: HUD / ringer holds stay constants; add a HUDS slider if asked.
+ */
+object AlertStaysFor {
+    const val DEFAULT_ALERT_MS = 2_000
+
+    fun millis(sheet: IslandStyleSheet): Long? =
+        sheet[StyleFamily.SYSTEM].previewMillis.takeIf { it != ResolvedIslandStyle.Default.previewMillis }?.toLong()
+
+    fun durationFor(kind: com.blur.notch.notificationbar.data.model.LiveActivityKind, staysForMs: Long?): Long =
+        if (staysForMs == null || kind == com.blur.notch.notificationbar.data.model.LiveActivityKind.FACE_UNLOCK) {
+            kind.defaultTransientDurationMillis
+        } else staysForMs
 }

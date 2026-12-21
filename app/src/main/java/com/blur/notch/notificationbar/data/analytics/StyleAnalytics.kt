@@ -56,10 +56,19 @@ object StyleAnalytics {
     fun trialEnded(context: Context, outcome: String, seconds: Long) =
         log(context, AnalyticsEvent.StyleTrialEnded(token(outcome), secondsBucket(seconds)))
 
+    fun trialCardView(context: Context, card: String) = log(context, AnalyticsEvent.TrialCardView(token(card)))
+
+    fun upsellCard(context: Context, card: String, action: String) =
+        log(context, AnalyticsEvent.UpsellCardAction(token(card), token(action)))
+
+    fun featureTryStarted(context: Context, feature: String, kind: String) =
+        log(context, AnalyticsEvent.FeatureTryStarted(token(feature), token(kind)))
+
     fun gateHit(context: Context, feature: String, surface: String) =
         log(context, AnalyticsEvent.PremiumGateHit(token(feature), token(surface)))
 
     fun paywallViewed(context: Context, trigger: String, feature: String?) {
+        com.blur.notch.notificationbar.data.premium.FullscreenAdCoordinator.onPaywallShown()
         val params = AnalyticsEvent.PaywallViewed(CONTEXTUAL_SOURCE, token(trigger), feature?.let(::token))
             .toParameterMap() + AdAnalytics.attributionParams()
         tracker(context).logEvent(AnalyticsEventNames.PAYWALL_VIEWED, params)

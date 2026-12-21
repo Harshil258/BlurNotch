@@ -18,7 +18,9 @@ data class IslandHealthSnapshot(
     val listenerConnected: Boolean = true,
     val overlayPermission: Boolean = true,
     val batteryExempt: Boolean = true,
-    val wasHealthy: Boolean = false
+    val wasHealthy: Boolean = false,
+    /** D-100: stops and OS restarts in the last 7 days (IslandHealthLog). */
+    val stopsThisWeek: Int = 0
 ) {
     val issue: IslandHealthIssue?
         get() = when {
@@ -47,7 +49,8 @@ object IslandHealth {
             listenerConnected = PermissionUtils.isNotificationListenerWorking(context),
             overlayPermission = PermissionUtils.canDrawOverlays(context),
             batteryExempt = PermissionUtils.isBatteryRequirementMet(context),
-            wasHealthy = prefs.getBoolean(KEY_WAS_HEALTHY, false)
+            wasHealthy = prefs.getBoolean(KEY_WAS_HEALTHY, false),
+            stopsThisWeek = IslandHealthLog.stopsThisWeek(context)
         ).let { s ->
             if (s.issue == null && !s.wasHealthy) {
                 prefs.edit().putBoolean(KEY_WAS_HEALTHY, true).apply()

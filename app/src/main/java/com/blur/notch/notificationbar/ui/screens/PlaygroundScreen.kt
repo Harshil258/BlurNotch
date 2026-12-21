@@ -1,5 +1,11 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import com.blur.notch.notificationbar.R
+
+import androidx.compose.ui.res.stringResource
+
+import androidx.compose.ui.res.pluralStringResource
+
 import com.blur.notch.notificationbar.ui.components.NativeAdSize
 import com.blur.notch.notificationbar.ui.components.QuietNativePlacement
 import com.blur.notch.notificationbar.data.premium.AdPlacements
@@ -58,6 +64,8 @@ import com.blur.notch.notificationbar.ui.components.PillGlyph
 import com.blur.notch.notificationbar.ui.components.BlurNotchPill
 import com.blur.notch.notificationbar.ui.components.HomePremiumStatusCard
 import com.blur.notch.notificationbar.ui.components.IslandActivationCard
+import com.blur.notch.notificationbar.ui.components.HomeMonetization
+import com.blur.notch.notificationbar.ui.kit.AppTextButton
 import com.blur.notch.notificationbar.ui.components.IslandDemoState
 import com.blur.notch.notificationbar.ui.dialogs.AccessibilityDisclosureSheet
 import com.blur.notch.notificationbar.ui.dialogs.AdRewardDialog
@@ -290,18 +298,30 @@ fun PlaygroundScreen(
 
         // R-26: optional keep-alive health; never the one-tap exemption request.
         val heartbeatStale = heartbeatAt > 0L && System.currentTimeMillis() - heartbeatAt > HEARTBEAT_STALE_MS
-        if (activationSnapshot.isRunning && (!batteryExempt || heartbeatStale)) {
+        val stopsThisWeek = health.stopsThisWeek
+        if (activationSnapshot.isRunning && (!batteryExempt || heartbeatStale || stopsThisWeek > 0)) {
             AppSectionSpacer()
             AppListCard {
                 AppNavRow(
-                    title = if (heartbeatStale) "Island was stopped by the system" else "Keep running",
-                    subtitle = "Allow unrestricted battery so Android doesn't close the island",
+                    title = when {
+                        stopsThisWeek > 0 -> pluralStringResource(R.plurals.health_stopped_week, stopsThisWeek, stopsThisWeek)
+                        heartbeatStale -> "Island was stopped by the system"
+                        else -> "Keep running"
+                    },
+                    subtitle = if (stopsThisWeek > 0) stringResource(R.string.health_stopped_week_subtitle)
+                        else "Allow unrestricted battery so Android doesn't close the island",
                     glyph = PillGlyph.Battery,
                     accent = AppTheme.colors.warning,
                     onClick = onNavigateBatteryOptimization
                 )
             }
         }
+
+        HomeMonetization(
+            islandReady = activationSnapshot.isRunning,
+            onNavigateToPremium = onNavigateToPremium,
+            modifier = Modifier.padding(top = AppTheme.spacing.lg)
+        )
 
         AppSectionSpacer()
 
@@ -441,6 +461,20 @@ fun PlaygroundScreen(
         // ---------------------------------------------------------------
         // 5. Purposeful Shortcuts to Other Tabs & Calibration
         // ---------------------------------------------------------------
+        // D-101: Home's one ad, Medium, with a section between it and the Pro card.
+        QuietNativePlacement(
+            placement = AdPlacements.PLAYGROUND_NATIVE,
+            size = NativeAdSize.Medium,
+            modifier = Modifier.padding(bottom = AppTheme.spacing.lg),
+            footer = {
+                AppTextButton(
+                    text = stringResource(R.string.remove_ads_link),
+                    onClick = onNavigateToPremium,
+                    color = AppTheme.colors.textSecondary,
+                    modifier = Modifier.align(Alignment.End)
+                )
+            }
+        )
         AppSectionTitle("Calibration")
         AppListCard(modifier = Modifier.appReveal(3)) {
             AppNavRow(
@@ -450,12 +484,6 @@ fun PlaygroundScreen(
                 onClick = onNavigateDisplaySettings
             )
         }
-
-        QuietNativePlacement(
-            placement = AdPlacements.PLAYGROUND_NATIVE,
-            size = NativeAdSize.Big,
-            modifier = Modifier.padding(top = AppTheme.spacing.lg)
-        )
         AppSectionSpacer()
         HomePremiumStatusCard(
             snapshot = entitlementSnapshot,

@@ -72,6 +72,7 @@ fun CallSettingsScreen(
         .collectAsState(initial = entitlements.canUse(Feature.CALL_END_CUSTOMIZATION))
     val effectiveCallSummaryEnabled = callSummaryEnabled
     val scope = rememberCoroutineScope()
+    var showLock by remember { mutableStateOf(false) }
     val screeningAvailable = remember { CallScreeningRole.isAvailable(context) }
     var screeningHeld by remember { mutableStateOf(CallScreeningRole.isHeld(context)) }
     val screeningLauncher = rememberLauncherForActivityResult(
@@ -156,7 +157,7 @@ fun CallSettingsScreen(
                     value = if (callCustomizationPro) "6s" else "PRO",
                     accent = if (callCustomizationPro) AppTheme.colors.accent else AppTheme.colors.textTertiary,
                     onClick = {
-                        if (!callCustomizationPro) onNavigateToPremium()
+                        if (!callCustomizationPro) showLock = true
                     }
                 )
             }
@@ -268,6 +269,14 @@ fun CallSettingsScreen(
                 val perms = if (item.id == "contacts") listOf(android.Manifest.permission.READ_CONTACTS) else PermissionUtils.phonePermissions
                 callPermissionLauncher.launch(perms.toTypedArray())
             }
+        )
+    }
+    if (showLock) {
+        com.blur.notch.notificationbar.ui.dialogs.LockedFeaturePaywall(
+            feature = com.blur.notch.notificationbar.data.premium.Feature.CALL_END_CUSTOMIZATION,
+            surface = "call_settings",
+            onUnlockPro = onNavigateToPremium,
+            onDismiss = { showLock = false }
         )
     }
 }

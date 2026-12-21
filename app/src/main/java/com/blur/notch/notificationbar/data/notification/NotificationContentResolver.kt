@@ -22,15 +22,22 @@ fun resolveNotificationContent(
     subText: String?,
     summaryText: String?,
     conversationTitle: String?,
-    inboxLines: List<String> = emptyList()
+    inboxLines: List<String> = emptyList(),
+    titleBig: String? = null,
+    lastMessageText: String? = null,
+    infoText: String? = null,
+    tickerText: String? = null
 ): ResolvedNotificationContent {
-    val shortText = text.clean() ?: summaryText.clean() ?: bigText.clean() ?: subText.clean().orEmpty()
+    // Tail fallbacks run only after the primary sources, so a post with any of those keeps its copy.
+    val tail = titleBig.clean() ?: lastMessageText.clean() ?: infoText.clean() ?: tickerText.clean()
+    val shortText = text.clean() ?: summaryText.clean() ?: bigText.clean() ?: subText.clean() ?: tail.orEmpty()
     val cleanInboxLines = inboxLines.mapNotNull { it.clean() }
     val expandedText = cleanInboxLines.takeIf { it.isNotEmpty() }?.joinToString("\n")
         ?: bigText.clean()
         ?: text.clean()
         ?: summaryText.clean()
-        ?: subText.clean().orEmpty()
+        ?: subText.clean()
+        ?: tail.orEmpty()
     return ResolvedNotificationContent(
         title = title.clean() ?: conversationTitle.clean() ?: appName,
         compactText = shortText,

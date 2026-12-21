@@ -28,6 +28,7 @@ import com.blur.notch.notificationbar.data.liveactivity.NotificationLiveActivity
 import com.blur.notch.notificationbar.data.liveactivity.LiveActivityAlertPolicy
 import com.blur.notch.notificationbar.data.liveactivity.LiveActivityAlertSettings
 import com.blur.notch.notificationbar.data.liveactivity.LiveUpdatePolicy
+import com.blur.notch.notificationbar.data.liveactivity.GenericLivePolicy
 import com.blur.notch.notificationbar.data.notification.NotificationArtworkRepository
 import com.blur.notch.notificationbar.data.notification.NotificationChronometerPolicy
 import com.blur.notch.notificationbar.data.notification.CallNotificationPolicy
@@ -126,6 +127,8 @@ class IslandNotificationListener : NotificationListenerService() {
                 .build()
             runCatching { manager.notify(PAUSED_NOTIFICATION_ID, notice) }
                 .onSuccess { pausedNotice = reason }
+            // D-100: the paused notice is also a stop in the 7-day health log.
+            com.blur.notch.notificationbar.service.health.IslandHealthLog.recordStop(context, reason.name.lowercase())
         }
         private val backgroundKinds = setOf(
             NotificationActionKind.REPLY, NotificationActionKind.MARK_READ, NotificationActionKind.ARCHIVE,
@@ -158,6 +161,17 @@ class IslandNotificationListener : NotificationListenerService() {
     )
     private val notificationLiveActivityKinds = mutableMapOf<String, NotificationLiveActivitySource>()
     private val blinkitImagePaths = mutableMapOf<String, String>()
+    private val genericLiveTicks = GenericLivePolicy.TickTracker()
+    private val lyricTickerKeys = java.util.Collections.synchronizedSet(mutableSetOf<String>())
+    private val systemAppCache = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
+
+    private fun isSystemApp(packageName: String): Boolean = systemAppCache.getOrPut(packageName) {
+        runCatching {
+            val flags = packageManager.getApplicationInfo(packageName, 0).flags
+            flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM != 0 &&
+                flags and android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP == 0
+        }.getOrDefault(false)
+    }
     @Volatile private var currentLiveActivityAlertSettings: LiveActivityAlertSettings? = null
     private lateinit var preferences: AuroraPreferences
     private lateinit var artworkRepository: NotificationArtworkRepository
@@ -224,6 +238,8 @@ class IslandNotificationListener : NotificationListenerService() {
         }.getOrNull().orEmpty() + android.os.Process.myUserHandle()
         PermissionUtils.sendPermissionsChangedBroadcast(this)
         setupMediaSessionListener()
+        com.blur.notch.notificationbar.service.monitors.CalendarCountdownMonitor.start(this, scope)
+        com.blur.notch.notificationbar.service.monitors.FaceScanMonitor.start(this, scope)
         pausedCheckJob?.cancel()
         pausedCheckJob = scope.launch {
             // Boot race: the accessibility service usually connects a few seconds after the listener.
@@ -290,6 +306,8 @@ class IslandNotificationListener : NotificationListenerService() {
     }
 
     override fun onListenerDisconnected() {
+        com.blur.notch.notificationbar.service.monitors.CalendarCountdownMonitor.stop()
+        com.blur.notch.notificationbar.service.monitors.FaceScanMonitor.stop()
         reconnectJob?.cancel()
         reconnectJob = null
         pausedCheckJob?.cancel()
@@ -304,6 +322,7 @@ class IslandNotificationListener : NotificationListenerService() {
         blinkitImagePaths.values.forEach { path -> runCatching { File(path).delete() } }
         blinkitImagePaths.clear()
         android.util.Log.i(NotificationDiagnostics.TAG, "event=listener_disconnected")
+        com.blur.notch.notificationbar.service.health.IslandHealthLog.recordStop(applicationContext, "listener_disconnected")
         instance = null
         mappedLiveActivityIds.toList().forEach(IslandStateManager::clearLiveActivity)
         mappedLiveActivityIds.clear()
@@ -322,6 +341,8 @@ class IslandNotificationListener : NotificationListenerService() {
     }
 
     override fun onDestroy() {
+        com.blur.notch.notificationbar.service.monitors.CalendarCountdownMonitor.stop()
+        com.blur.notch.notificationbar.service.monitors.FaceScanMonitor.stop()
         activeSbnMap.clear()
         clearScreenCapture()
         sourceEpochs.clear()
@@ -536,6 +557,13 @@ class IslandNotificationListener : NotificationListenerService() {
 
         val notification = sbn.notification ?: return
         val extras = notification.extras ?: return
+        // D-124: a Flyme lyric ticker from the playing app updates the music card's lyric line.
+        com.blur.notch.notificationbar.data.media.LyricTickerPolicy.line(
+            notification.flags, notification.tickerText, MediaPlaybackRegistry.currentPackage(), sbn.packageName
+        )?.let { line ->
+            if (preferences.tickerLyrics.hot()) MediaPlaybackRegistry.setLyricLine(line)
+            lyricTickerKeys += sbn.key
+        }
         val rankingNow = rankingFor(sbn.key)
         val rankState = rankingNow?.state()
         if (rankState?.suspended == true) {
@@ -564,12 +592,17 @@ class IslandNotificationListener : NotificationListenerService() {
         val progressPoints = if (liveUpdateApi) extras.bundleList("android.progressPoints").map {
             com.blur.notch.notificationbar.data.model.LiveProgressPoint(it.getInt("position", 0), it.elementColor())
         } else emptyList()
+        // D-97: HyperOS / Samsung ongoing-activity extras count as Live Updates on any API level.
+        val oemLiveKeys = extras.keySet().filter(LiveUpdatePolicy::isOemLiveKey)
+        @Suppress("DEPRECATION")
+        val samsungProgress = if (oemLiveKeys.isEmpty()) null else LiveUpdatePolicy.samsungProgress(oemLiveKeys.associateWith { extras.get(it) })
         val progressMax = LiveUpdatePolicy.progressMax(extras.getInt(Notification.EXTRA_PROGRESS_MAX, 0), progressSegments)
-        val isPromotedOngoing = liveUpdateApi && LiveUpdatePolicy.isPromoted(
+            .takeIf { it > 0 } ?: samsungProgress?.second ?: 0
+        val isPromotedOngoing = (liveUpdateApi && LiveUpdatePolicy.isPromoted(
             notification.flags,
             extras.getBoolean("android.requestPromotedOngoing", false),
             isOngoing
-        )
+        )) || LiveUpdatePolicy.isOemPromoted(oemLiveKeys, isOngoing)
         val hasProgress = progressMax > 0 ||
             extras.getBoolean(Notification.EXTRA_PROGRESS_INDETERMINATE, false)
         val showChronometer = extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER, false)
@@ -646,6 +679,31 @@ class IslandNotificationListener : NotificationListenerService() {
         val conversationTitle = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             extras.text(Notification.EXTRA_CONVERSATION_TITLE)?.trim()?.ifEmpty { null }
         } else null
+        // MessagingStyle via public extras (Parcelable[] of Bundles); EXTRA_HISTORIC_MESSAGES is context only, never shown.
+        val messageBundles: List<Bundle> = runCatching {
+            @Suppress("DEPRECATION")
+            extras.getParcelableArray(Notification.EXTRA_MESSAGES)?.filterIsInstance<Bundle>().orEmpty()
+        }.getOrDefault(emptyList())
+        val isConversationSource = messageBundles.isNotEmpty() ||
+            extras.containsKey(Notification.EXTRA_CONVERSATION_TITLE)
+        val conversationMessages = messageBundles.mapNotNull(::messageInfo).takeLast(6)
+        // D-97: the newest message is the user's own reply (sent from the island or the app): update quietly.
+        val selfPerson = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) runCatching {
+            @Suppress("DEPRECATION")
+            extras.getParcelable<android.app.Person>(Notification.EXTRA_MESSAGING_PERSON)
+        }.getOrNull() else null
+        val lastSenderKey = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) runCatching {
+            @Suppress("DEPRECATION")
+            messageBundles.lastOrNull { messageInfo(it) != null }?.getParcelable<android.app.Person>("sender_person")?.key
+        }.getOrNull() else null
+        val ownOutgoing = com.blur.notch.notificationbar.data.notification.OwnMessagePolicy.isOwnOutgoing(
+            conversationMessages.map { it.sender },
+            extras.text(Notification.EXTRA_SELF_DISPLAY_NAME)?.trim() ?: selfPerson?.name?.toString(),
+            lastSenderKey = lastSenderKey,
+            selfKey = selfPerson?.key,
+            isGroup = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && extras.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION, false)
+        )
+
         val content = resolveNotificationContent(
             appName = appName,
             title = rawTitle.ifEmpty { null } ?: blinkitCopy?.title ?: customCopy?.title,
@@ -656,18 +714,13 @@ class IslandNotificationListener : NotificationListenerService() {
             conversationTitle = conversationTitle,
             inboxLines = runCatching { extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES) }.getOrNull()
                 ?.mapNotNull { it?.toString()?.take(MAX_TEXT_CHARS) }
-                .orEmpty()
+                .orEmpty(),
+            titleBig = extras.text(Notification.EXTRA_TITLE_BIG),
+            lastMessageText = conversationMessages.lastOrNull()?.text,
+            infoText = extras.text(Notification.EXTRA_INFO_TEXT),
+            tickerText = notification.tickerText?.toString()?.take(MAX_TEXT_CHARS)
         )
         val template = extras.getString(Notification.EXTRA_TEMPLATE).orEmpty()
-
-        // MessagingStyle via public extras (Parcelable[] of Bundles); EXTRA_HISTORIC_MESSAGES is context only, never shown.
-        val messageBundles: List<Bundle> = runCatching {
-            @Suppress("DEPRECATION")
-            extras.getParcelableArray(Notification.EXTRA_MESSAGES)?.filterIsInstance<Bundle>().orEmpty()
-        }.getOrDefault(emptyList())
-        val isConversationSource = messageBundles.isNotEmpty() ||
-            extras.containsKey(Notification.EXTRA_CONVERSATION_TITLE)
-        val conversationMessages = messageBundles.mapNotNull(::messageInfo).takeLast(6)
 
         val actionIntents = mutableMapOf<String, NotificationActionRegistry.Target>()
         val replyChoices = mutableListOf<String>()
@@ -745,6 +798,20 @@ class IslandNotificationListener : NotificationListenerService() {
             sbn.packageName, content.title, content.compactText, content.expandedText
         )
         val publicExtras = notification.publicVersion?.extras
+        // D-120 (P1-1): an unclaimed ongoing post whose text ticks counts as a Live Update.
+        val ticked = genericLiveTicks.observe(
+            sbn.key, listOf(rawTitle, rawText, rawBigText, extras.text(Notification.EXTRA_SUB_TEXT), extras.text("android.shortCriticalText"))
+        )
+        val genericLive = !isPromotedOngoing && preferences.moreLiveUpdates.hot() && GenericLivePolicy.isLive(
+            GenericLivePolicy.Input(
+                ongoing = isOngoing,
+                category = notification.category,
+                systemApp = isSystemApp(sbn.packageName),
+                importance = importance,
+                texts = listOf(rawTitle, rawText, rawBigText, extras.text(Notification.EXTRA_SUB_TEXT), notification.tickerText?.toString(), customCopy?.title, customCopy?.body),
+            ),
+            ticked = ticked || (customCopy != null && rawTitle.isEmpty() && rawText.isEmpty())
+        )
         var notifInfo = NotificationInfo(
             id = sbn.key,
             packageName = sbn.packageName,
@@ -768,7 +835,8 @@ class IslandNotificationListener : NotificationListenerService() {
             isOngoing = isOngoing,
             isClearable = sbn.isClearable,
             progress = blinkitCopy?.progress?.coerceAtLeast(0)
-                ?: extras.getInt(Notification.EXTRA_PROGRESS, 0).coerceIn(0, progressMax.coerceAtLeast(0)),
+                ?: (samsungProgress?.first?.takeIf { extras.getInt(Notification.EXTRA_PROGRESS_MAX, 0) <= 0 }
+                    ?: extras.getInt(Notification.EXTRA_PROGRESS, 0)).coerceIn(0, progressMax.coerceAtLeast(0)),
             progressMax = blinkitCopy?.progressMax?.coerceAtLeast(0) ?: progressMax.coerceAtLeast(0),
             isProgressIndeterminate = extras.getBoolean(Notification.EXTRA_PROGRESS_INDETERMINATE, false),
             showChronometer = showChronometer || clockCopy?.hasChronometer == true || metricTime != null,
@@ -814,7 +882,7 @@ class IslandNotificationListener : NotificationListenerService() {
             expandedTitle = extras.text(Notification.EXTRA_TITLE_BIG)?.trim()?.ifEmpty { null },
             infoText = extras.text(Notification.EXTRA_INFO_TEXT)?.trim()?.ifEmpty { null },
             showWhen = extras.getBoolean(Notification.EXTRA_SHOW_WHEN, true),
-            isPromotedOngoing = isPromotedOngoing,
+            isPromotedOngoing = isPromotedOngoing || genericLive,
             whenMillis = notification.`when`,
             progressSegments = progressSegments,
             progressPoints = progressPoints,
@@ -912,7 +980,8 @@ class IslandNotificationListener : NotificationListenerService() {
                     ),
                     notificationId = notifInfo.id,
                     endActionId = ongoingActionId,
-                    isDialing = isDialing
+                    isDialing = isDialing,
+                    muteActionId = CallNotificationPolicy.muteActionId(notifInfo)
                 )
             } else {
                 IslandStateManager.updateCallDialing(isDialing)
@@ -995,7 +1064,7 @@ class IslandNotificationListener : NotificationListenerService() {
             val bubbleShowing = notification.flags and Notification.FLAG_BUBBLE != 0 &&
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && notification.bubbleMetadata != null
             val groupSilenced = isGroupSummary && groupAlertBehavior == Notification.GROUP_ALERT_CHILDREN
-            val quiet = heldByDnd || quietChannel || bubbleShowing || groupSilenced || finished
+            val quiet = heldByDnd || quietChannel || bubbleShowing || groupSilenced || finished || ownOutgoing
             IslandStateManager.postNotification(
                 notification = notifInfo.copy(suppressAutomaticPresentation = quiet),
                 autoExpand = autoExpand && !quiet && !(notifInfo.isOngoing && hasProgress) &&
@@ -1028,6 +1097,8 @@ class IslandNotificationListener : NotificationListenerService() {
         pendingPosts.remove(sbn.key)?.cancel()
         sourceEpochs.remove(sbn.key)
         knownRanking.remove(sbn.key)
+        genericLiveTicks.remove(sbn.key)
+        if (lyricTickerKeys.remove(sbn.key)) MediaPlaybackRegistry.setLyricLine(null)
         notificationLiveActivityKinds.remove(sbn.key)
         NotificationDiagnostics.lifecycle("removed", sbn.key, if (sourceRetracted) "source_retracted" else "source_removed")
         // A retracted alert stays readable for a moment, so its buttons must keep working (D-79).

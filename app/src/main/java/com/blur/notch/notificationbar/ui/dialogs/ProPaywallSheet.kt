@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -33,7 +34,9 @@ import com.blur.notch.notificationbar.ui.theme.AppTheme
 @Composable
 fun ProPaywallSheet(
     onDismiss: () -> Unit,
-    onSelectPlan: (String) -> Unit
+    onSelectPlan: (String) -> Unit,
+    // D-104 intro offer: preselect Yearly and disclose intro → renewal terms; caller buys with the intro token.
+    introOffer: Boolean = false
 ) {
     val context = LocalContext.current
     val billingGateway = remember { PlayBillingPremiumAccessGateway.getInstance(context) }
@@ -44,8 +47,8 @@ fun ProPaywallSheet(
     val billingStatus by billingGateway.status.collectAsState()
     val plans = remember(livePlans, releaseConfig) { PaywallPlans.visible(livePlans, releaseConfig) }
     val pricing = remember(plans) { plans.associate { it.id to PaywallPricing.of(it) } }
-    var selectedPlanId by remember { mutableStateOf<String?>(null) }
-    val selectedPlan = plans.firstOrNull { it.id == selectedPlanId } ?: PaywallPlans.defaultSelection(plans)
+    var selectedPlanId by remember { mutableStateOf(if (introOffer) "yearly" else null) }
+    val selectedPlan = plans.firstOrNull { it.id == selectedPlanId } ?: PaywallPlans.defaultSelection(plans, releaseConfig.paywallDefaultPlan)
     val canPurchase = selectedPlan != null && pricing[selectedPlan.id] != null
     LaunchedEffect(releaseConfig.weeklyPlanId, releaseConfig.monthlyPlanId, releaseConfig.yearlyPlanId, releaseConfig.lifetimePlanId) {
         billingGateway.refreshPrices()
@@ -102,6 +105,18 @@ fun ProPaywallSheet(
                 )
             }
         }
+        AppText(
+            text = PaywallPricing.disclosure(
+                selectedPlan?.price.orEmpty(),
+                selectedPlan?.let { pricing[it.id] },
+                System.currentTimeMillis(),
+                intro = selectedPlan?.takeIf { introOffer && it.id == "yearly" }?.introPhase
+            ),
+            style = AppTheme.typography.caption,
+            color = AppTheme.colors.textSecondary,
+            modifier = Modifier.appReveal(3).padding(top = AppTheme.spacing.sm)
+        )
         AppSubscriptionDisclosures(modifier = Modifier.appReveal(3))
+        com.blur.notch.notificationbar.ui.screens.LegalLinks(releaseConfig)
     }
 }

@@ -18,7 +18,9 @@ data class FullscreenAdLimits(
     val appOpenMinIntervalMillis: Long = 4L * 60L * 60L * 1000L,
     val appOpenGraceSessions: Int = 2,
     val rewardedDailyCap: Int = 3,
-    val adsStartFromScreen: Int = 0
+    val adsStartFromScreen: Int = 0,
+    val adsGraceSessions: Int = 3,
+    val paywallCooldownMillis: Long = 300_000L
 ) {
     companion object {
         fun from(config: ReleaseRuntimeConfig) = FullscreenAdLimits(
@@ -31,7 +33,9 @@ data class FullscreenAdLimits(
             appOpenMinIntervalMillis = config.appOpenMinIntervalMinutes * 60_000L,
             appOpenGraceSessions = config.appOpenGraceSessions,
             rewardedDailyCap = config.rewardedDailyCap,
-            adsStartFromScreen = config.adsStartFromScreen
+            adsStartFromScreen = config.adsStartFromScreen,
+            adsGraceSessions = config.adsGraceSessions,
+            paywallCooldownMillis = config.adsAfterPaywallCooldownSeconds * 1000L
         )
     }
 }
@@ -44,7 +48,9 @@ data class FullscreenAdHistory(
     val lastAppOpenAt: Long = 0L,
     val day: Long = 0L,
     val interstitialsToday: Int = 0,
-    val rewardedToday: Int = 0
+    val rewardedToday: Int = 0,
+    val tasksSinceInterstitial: Int = 0,
+    val lastPaywallAt: Long = 0L
 ) {
     fun interstitialsOn(today: Long) = if (day == today) interstitialsToday else 0
     fun rewardedOn(today: Long) = if (day == today) rewardedToday else 0
@@ -58,13 +64,21 @@ object FullscreenAdPolicy {
             if (history.lastInterstitialAt == 0L) limits.adsStartFromScreen else 0
         )
 
+    /** D-101: no ad of any format in the first [FullscreenAdLimits.adsGraceSessions] sessions. */
+    fun adsAllowedInSession(sessions: Int, limits: FullscreenAdLimits): Boolean = sessions > limits.adsGraceSessions
+
+    /** D-101: the task-complete interstitial needs N completed tasks since the last one (AdMob: ≤1 per 2 actions). */
+    fun isTaskInterstitialDue(history: FullscreenAdHistory, limits: FullscreenAdLimits): Boolean =
+        limits.interstitialEvery > 0 && history.tasksSinceInterstitial >= limits.interstitialEvery
+
     fun interstitialSkipReason(
         history: FullscreenAdHistory,
         limits: FullscreenAdLimits,
         nowMillis: Long,
         today: Long
     ): AdSkipReason? = when {
-        history.sessions <= limits.interstitialGraceSessions -> AdSkipReason.FIRST_SESSION
+        history.sessions <= maxOf(limits.interstitialGraceSessions, limits.adsGraceSessions) -> AdSkipReason.FIRST_SESSION
+        history.lastPaywallAt > 0L && nowMillis - history.lastPaywallAt < limits.paywallCooldownMillis -> AdSkipReason.PAYWALL_COOLDOWN
         history.interstitialsOn(today) >= limits.interstitialDailyCap -> AdSkipReason.CAP_DAILY
         nowMillis - history.lastFullscreenAt < limits.cooldownMillis ||
             nowMillis - history.lastInterstitialAt < limits.interstitialMinIntervalMillis -> AdSkipReason.COOLDOWN
@@ -72,7 +86,8 @@ object FullscreenAdPolicy {
     }
 
     fun appOpenSkipReason(history: FullscreenAdHistory, limits: FullscreenAdLimits, nowMillis: Long): AdSkipReason? = when {
-        history.sessions <= limits.appOpenGraceSessions -> AdSkipReason.FIRST_SESSION
+        history.sessions <= maxOf(limits.appOpenGraceSessions, limits.adsGraceSessions) -> AdSkipReason.FIRST_SESSION
+        history.lastPaywallAt > 0L && nowMillis - history.lastPaywallAt < limits.paywallCooldownMillis -> AdSkipReason.PAYWALL_COOLDOWN
         nowMillis - history.lastAppOpenAt < limits.appOpenMinIntervalMillis ||
             nowMillis - history.lastFullscreenAt < limits.cooldownMillis -> AdSkipReason.COOLDOWN
         else -> null
@@ -94,7 +109,8 @@ object FullscreenAdPolicy {
             AdFormat.INTERSTITIAL -> base.copy(
                 lastInterstitialAt = nowMillis,
                 interstitialsToday = base.interstitialsToday + 1,
-                tabSwitches = 0
+                tabSwitches = 0,
+                tasksSinceInterstitial = 0
             )
             AdFormat.APP_OPEN -> base.copy(lastAppOpenAt = nowMillis)
             AdFormat.REWARDED, AdFormat.REWARDED_INTERSTITIAL -> base.copy(rewardedToday = base.rewardedToday + 1)
@@ -172,6 +188,20 @@ object FullscreenAdCoordinator {
         suppressNextAppOpen = true
     }
 
+    /** A finished task (style applied, preset saved): the only moment an interstitial may follow (D-101). */
+    @Synchronized
+    fun onTaskCompleted() = edit { it.copy(tasksSinceInterstitial = it.tasksSinceInterstitial + 1) }
+
+    @Synchronized
+    fun isTaskInterstitialDue(): Boolean = FullscreenAdPolicy.isTaskInterstitialDue(history(), limits)
+
+    /** Paywall shown or purchase started: full-screen ads wait [FullscreenAdLimits.paywallCooldownMillis]. */
+    @Synchronized
+    fun onPaywallShown(nowMillis: Long = System.currentTimeMillis()) = edit { it.copy(lastPaywallAt = nowMillis) }
+
+    @Synchronized
+    fun adsAllowedInSession(): Boolean = FullscreenAdPolicy.adsAllowedInSession(history().sessions, limits)
+
     @Synchronized
     fun resetTabSwitches() = edit { it.copy(tabSwitches = 0) }
 
@@ -205,8 +235,11 @@ object FullscreenAdCoordinator {
         else FullscreenAdPolicy.rewardedSkipReason(history(), limits, FullscreenAdPolicy.localDay(nowMillis))
 
     @Synchronized
-    fun recordShown(format: AdFormat, nowMillis: Long = System.currentTimeMillis()) =
+    fun recordShown(format: AdFormat, nowMillis: Long = System.currentTimeMillis()) {
+        // A full-screen ad is this session's interruption: no trial/try-ended sheet right after it.
+        markInterrupted()
         edit { FullscreenAdPolicy.recordShown(it, format, nowMillis, FullscreenAdPolicy.localDay(nowMillis)) }
+    }
 
     private fun history(): FullscreenAdHistory {
         val prefs = store ?: return FullscreenAdHistory()
@@ -218,7 +251,9 @@ object FullscreenAdCoordinator {
             lastAppOpenAt = prefs.getLong("last_app_open_at", 0L),
             day = prefs.getLong("day", 0L),
             interstitialsToday = prefs.getInt("interstitials_today", 0),
-            rewardedToday = prefs.getInt("rewarded_today", 0)
+            rewardedToday = prefs.getInt("rewarded_today", 0),
+            tasksSinceInterstitial = prefs.getInt("tasks_since_interstitial", 0),
+            lastPaywallAt = prefs.getLong("last_paywall_at", 0L)
         )
     }
 
@@ -234,6 +269,8 @@ object FullscreenAdCoordinator {
             .putLong("day", next.day)
             .putInt("interstitials_today", next.interstitialsToday)
             .putInt("rewarded_today", next.rewardedToday)
+            .putInt("tasks_since_interstitial", next.tasksSinceInterstitial)
+            .putLong("last_paywall_at", next.lastPaywallAt)
             .apply()
     }
 }

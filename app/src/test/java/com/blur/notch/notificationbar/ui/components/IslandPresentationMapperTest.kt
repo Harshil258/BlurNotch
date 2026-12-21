@@ -8,6 +8,7 @@ class IslandPresentationMapperTest {
     @Test fun unsupportedCompactActivitiesNeverExposeDiagnosticRedOwner() {
         val dedicated = setOf(
             LiveActivityKind.TIMER, LiveActivityKind.DELIVERY, LiveActivityKind.FLIGHT,
+            LiveActivityKind.RIDE, // D-97: rides reuse the delivery renderer
             LiveActivityKind.SPORTS, LiveActivityKind.NAVIGATION,
             LiveActivityKind.SCREEN_RECORDING, LiveActivityKind.VOICE_MEMO,
             LiveActivityKind.ALARM, LiveActivityKind.STOPWATCH, LiveActivityKind.HOTSPOT,

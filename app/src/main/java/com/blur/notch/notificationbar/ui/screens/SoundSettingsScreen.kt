@@ -40,6 +40,7 @@ fun SoundSettingsScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    var showLock by remember { mutableStateOf(false) }
     val preferences = remember { AuroraPreferences(context) }
     val entitlements = remember { Entitlements.getInstance(context) }
     val canUseSound by remember { entitlements.canUseFlow(Feature.SOUND_SETTINGS) }
@@ -93,7 +94,7 @@ fun SoundSettingsScreen(
                 checked = showRingerMode,
                 trailingLabel = if (soundLocked) "PRO" else null,
                 onCheckedChange = {
-                    if (soundLocked) onNavigateToPremium()
+                    if (soundLocked) showLock = true
                     else scope.launch { preferences.setShowRingerModeIndicator(it) }
                 }
             )
@@ -106,7 +107,7 @@ fun SoundSettingsScreen(
                 enabled = showRingerMode,
                 trailingLabel = if (soundLocked) "PRO" else null,
                 onCheckedChange = {
-                    if (soundLocked) onNavigateToPremium()
+                    if (soundLocked) showLock = true
                     else scope.launch { preferences.setMuteIndicatorEnabled(it) }
                 }
             )
@@ -119,7 +120,7 @@ fun SoundSettingsScreen(
                 enabled = showRingerMode,
                 trailingLabel = if (soundLocked) "PRO" else null,
                 onCheckedChange = {
-                    if (soundLocked) onNavigateToPremium()
+                    if (soundLocked) showLock = true
                     else scope.launch { preferences.setVibrateIndicatorEnabled(it) }
                 }
             )
@@ -131,7 +132,7 @@ fun SoundSettingsScreen(
                 checked = showVolume,
                 trailingLabel = if (soundLocked) "PRO" else null,
                 onCheckedChange = {
-                    if (soundLocked) onNavigateToPremium()
+                    if (soundLocked) showLock = true
                     else scope.launch { preferences.setShowVolumeIndicator(it) }
                 }
             )
@@ -143,6 +144,14 @@ fun SoundSettingsScreen(
         QuietBannerPlacement(
             placement = AdPlacements.SOUND_SETTINGS_BANNER,
             modifier = Modifier.padding(top = AppTheme.spacing.lg)
+        )
+    }
+    if (showLock) {
+        com.blur.notch.notificationbar.ui.dialogs.LockedFeaturePaywall(
+            feature = com.blur.notch.notificationbar.data.premium.Feature.SOUND_SETTINGS,
+            surface = "sound_settings",
+            onUnlockPro = onNavigateToPremium,
+            onDismiss = { showLock = false }
         )
     }
 }

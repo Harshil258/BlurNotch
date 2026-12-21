@@ -8,8 +8,20 @@ class StartupRoutePolicyTest {
     fun freshInstallStartsWithLanguageBeforeOnboarding() {
         assertEquals(
             StartupRoute.LANGUAGE_SELECTION,
-            initialStartupRoute(false, false)
+            initialStartupRoute(false, false, languageChoices = 2)
         )
+    }
+
+    @Test
+    fun singleTranslatedLanguageSkipsTheLanguageStep() {
+        assertEquals(StartupRoute.ONBOARDING, initialStartupRoute(false, false, languageChoices = 1))
+    }
+
+    @Test
+    fun untranslatedLanguagesAreHiddenAndFallBackToEnglish() {
+        assertEquals(AppLanguages.TRANSLATED, AppLanguages.all.map { it.code }.toSet())
+        assertEquals("en", AppLanguages.effectiveCode("hi"))
+        assertEquals(true, AppLanguages.catalogue.size > AppLanguages.all.size)
     }
 
     @Test

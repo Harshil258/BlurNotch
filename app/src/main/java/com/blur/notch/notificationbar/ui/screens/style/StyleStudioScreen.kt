@@ -164,7 +164,10 @@ fun StyleStudioScreen(
         scope.launch {
             when (val result = repository.applyPreset(preset.id)) {
                 is ApplyResult.Locked -> gate(preset, result.features.minByOrNull { it.ordinal }, "user_preset")
-                ApplyResult.Applied -> context.styleToast("${preset.name} applied")
+                ApplyResult.Applied -> {
+                    com.blur.notch.notificationbar.data.premium.recordTaskCompleted(context)
+                    context.styleToast("${preset.name} applied")
+                }
             }
         }
     }
@@ -173,7 +176,10 @@ fun StyleStudioScreen(
         scope.launch {
             when (val result = repository.apply(preset.global, preset.overrides)) {
                 is ApplyResult.Locked -> gate(preset, result.features.minByOrNull { it.ordinal }, "import")
-                ApplyResult.Applied -> context.styleToast("${preset.name} applied")
+                ApplyResult.Applied -> {
+                    com.blur.notch.notificationbar.data.premium.recordTaskCompleted(context)
+                    context.styleToast("${preset.name} applied")
+                }
             }
         }
     }
@@ -183,7 +189,10 @@ fun StyleStudioScreen(
         scope.launch {
             val result = repository.savePreset(name, preset?.global ?: doc.global, preset?.overrides ?: doc.overrides)
             when (result) {
-                is SaveResult.Saved -> context.styleToast("Saved \"${result.preset.name}\"")
+                is SaveResult.Saved -> {
+                    com.blur.notch.notificationbar.data.premium.recordTaskCompleted(context)
+                    context.styleToast("Saved \"${result.preset.name}\"")
+                }
                 is SaveResult.LimitReached -> paywall = StudioPaywall(Feature.USER_PRESETS_UNLIMITED, "preset_limit", null, null)
             }
         }

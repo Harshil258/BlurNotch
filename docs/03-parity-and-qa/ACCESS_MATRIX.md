@@ -26,6 +26,10 @@ tags: [parity, gestures, access, audit]
 | 7 | Tap partition: left = Quick Controls / right = notifications | MISSING | Opt-in, off by default | E17 |
 | 8 | Long-press partition: left = weather / right = volume | Toggle exists (GesturesConfigScreen:187-190) but nothing reads it. Its label wrongly says left = Quick Controls | Wire it and fix the label | E17 |
 
+| 11a | Source app in front (Motu `hideSourceApp`, iPhone) | **D-97:** a live activity, song or call whose app is in front steps aside (next activity, other music or idle shows instead); a user-opened card stays; the shade / QS / keyboard / our windows keep the previous app; the lock screen shows everything. Toggle Notifications › "Hide while the app is open" (`hide_source_app`, default on, Free). `ForegroundSourcePolicy`, SM `publishSurface` | Adopt (Motu parity) | D-97 |
+| 11b | Gesture action catalogue | **D-99:** grouped picker (Island / System / Media / Apps) adds Home, Power menu, Assistant, Play/pause, Next, Previous, Open app… (`GestureActionCatalog`, Svc `executeConfiguredAction`) | Adopt (Motu parity) | D-99 |
+| 11c | Music card swipe | **D-97:** horizontal drag > 56 dp and 1.5x vertical on the expanded music card = next (left) / previous (right); drags on the seek bar stay seeks | Adopt (Motu parity) | D-97 |
+
 ## Notification access
 | # | Target | Ours today | Step |
 |---|---|---|---|

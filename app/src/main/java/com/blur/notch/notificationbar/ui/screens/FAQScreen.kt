@@ -99,6 +99,31 @@ private val FAQ_ITEMS get() = listOf(
         category = "Privacy",
         question = "Is my notification or caller data collected?",
         answer = "No. Notification text, contact names and caller details stay on your device."
+    ),
+    // P1-12: a truthful "what we read" answer and the common complaints Motu's FAQ covers.
+    FaqItem(
+        id = "what_we_read",
+        category = "Privacy",
+        question = "What does the app read, and what leaves my phone?",
+        answer = "It reads notifications (to show them on the island), which app is open (to hide the island in it and in full screen), media playback and, if you allow it, caller names from your contacts. All of that stays on this phone. What leaves: ads from Google AdMob in the free version, and anonymous usage stats and crash reports through Firebase. Pro removes the ads. A backup file you save stays wherever you put it."
+    ),
+    FaqItem(
+        id = "bank_app_warning",
+        category = "Permissions",
+        question = "My bank app warns about an Accessibility app. Is that safe?",
+        answer = "Some bank apps warn about every app that uses Accessibility. Blur Notch only uses it to see which app is in front and to draw the island; it never reads what you type and never taps for you. If the bank app refuses to open, pause the island from the quick settings tile while you bank."
+    ),
+    FaqItem(
+        id = "restricted_setting",
+        category = "Permissions",
+        question = "The Accessibility switch is greyed out",
+        answer = "Android 13 and later restrict this for apps installed outside the Play Store. Open Settings > Apps > Blur Notch, tap the three-dot menu, choose Allow restricted settings, then turn the service on again."
+    ),
+    FaqItem(
+        id = "burn_in",
+        category = "Battery",
+        question = "Can the island burn in on an OLED screen?",
+        answer = "The resting pill is black over the camera area, which OLED pixels draw as off. Live content moves and times out, and the island hides while the screen is off, so burn-in is unlikely. Turn off idle widgets if you keep the screen on for hours."
     )
 )
 

@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.service
 
+import com.blur.notch.notificationbar.data.model.GestureActionCatalog
+
 import android.Manifest
 import android.accessibilityservice.AccessibilityService
 import android.bluetooth.BluetoothAdapter
@@ -12,6 +14,7 @@ import android.content.IntentFilter
 import android.graphics.PixelFormat
 import android.app.KeyguardManager
 import android.media.AudioManager
+import kotlinx.coroutines.flow.stateIn
 import android.app.NotificationManager
 import android.net.Uri
 import android.net.wifi.WifiManager
@@ -280,7 +283,7 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // Reference MyAccesibilityService:9047: the in-app toggle sends this when the overlay can't be removed.
-        if (intent?.getIntExtra(EXTRA_OFF_MESSAGE, -1) == 0) disableSelf()
+        if (intent?.getIntExtra(EXTRA_OFF_MESSAGE, -1) == 0) { userDisabling = true; disableSelf() }
         return START_STICKY
     }
 
@@ -429,9 +432,11 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
 
     private val overlayServiceBound = MutableStateFlow(false)
     private val deviceLocked = MutableStateFlow(false)
-    private val batteryReceiver = BatteryStateReceiver()
+    private val batteryReceiver = BatteryStateReceiver(onBatteryFull = { if (::systemEventMonitor.isInitialized) systemEventMonitor.batteryFull() })
     private val packageChangeReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            if (::systemEventMonitor.isInitialized) systemEventMonitor.onPackageChanged(intent)
+            if (intent.action == Intent.ACTION_PACKAGE_FULLY_REMOVED) return
             scope.launch(Dispatchers.IO) { actionIslandRepository.pruneMissingApps() }
         }
     }
@@ -456,6 +461,7 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
                 Intent.ACTION_SCREEN_OFF -> {
+                    com.blur.notch.notificationbar.service.health.IslandPause.endHideForNow(applicationContext)
                     updateDeviceLockState(true)
                     onScreenInteractive(false)
                 }
@@ -587,6 +593,11 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
                     if (::bluetoothAccessoryMonitor.isInitialized) {
                         bluetoothAccessoryMonitor.onBatteryLevel(device, batteryLevel ?: -1)
                     }
+                    if (::systemEventMonitor.isInitialized && device != null) {
+                        val canName = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+                            checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
+                        systemEventMonitor.bluetoothBattery(device.address, if (canName) runCatching { device.name }.getOrNull() else null, batteryLevel ?: -1)
+                    }
                     // Earbuds often report battery a few seconds after connecting: reshow the banner with it.
                     // Earbuds are skipped; BluetoothAccessoryMonitor owns their battery card.
                     val (address, name, at) = lastBluetoothConnect ?: return
@@ -676,6 +687,8 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
     override fun onServiceConnected() {
         super.onServiceConnected()
         monitorCallSources()
+        com.blur.notch.notificationbar.service.health.IslandHealthLog.recordConnect(applicationContext)
+        cachedCallUiPackages = null
         connectedInstance = this
         overlayServiceBound.value = true
         // onUnbind marks the island locked; without a live re-check it stayed compact-only until the next unlock.
@@ -695,6 +708,12 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
                 appHideIslandPackages = it
             }
         }
+        scope.launch { preferences.hideSourceApp.collect(IslandStateManager::setHideForegroundSource) }
+        // P1-11: Style Studio › System › "Stays for" sets how long alerts stay; the default style keeps each alert's own time.
+        scope.launch {
+            com.blur.notch.notificationbar.data.style.IslandStyleRepository.getInstance(applicationContext).effectiveSheet
+                .collect { sheet -> IslandStateManager.alertStaysForMs = com.blur.notch.notificationbar.data.style.AlertStaysFor.millis(sheet) }
+        }
 
         if (PermissionUtils.isAwaitingAccessibilityReturn) {
             PermissionUtils.isAwaitingAccessibilityReturn = false
@@ -710,8 +729,16 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
         }
     }
 
+    /** Set when our own off switch calls disableSelf(); the unbind that follows is the user's choice. */
+    private var userDisabling = false
+
     override fun onUnbind(intent: Intent?): Boolean {
         callCheckJob?.cancel()
+        // Review fix 5: the in-app switch or Settings turning us off is not a stop (the service is gone from the enabled list).
+        val userOff = userDisabling || !PermissionUtils.isAccessibilityServiceEnabled(this)
+        com.blur.notch.notificationbar.service.health.IslandHealthLog.recordStop(applicationContext,
+            if (userOff) com.blur.notch.notificationbar.service.health.IslandHealthLog.REASON_USER_DISABLED else "accessibility_unbound")
+        IslandStateManager.setForegroundApp(null, emptySet())
         if (connectedInstance === this) connectedInstance = null
         overlayServiceBound.value = false
         removeWindow()
@@ -730,6 +757,7 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
 
         windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
         preferences = AuroraPreferences(applicationContext)
+        gestureRules // D-138: start reading rules now so the first gesture sees them
         scope.launch { preferences.volumeHud.collect { showVolumeHud = it } }
         scope.launch { preferences.showRingerModeIndicator.collect { showRingerHud = it } }
         scope.launch { preferences.isProActive.collect { volumeProActive = it } }
@@ -831,7 +859,9 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
         private const val SYSTEM_UI_PACKAGE = "com.android.systemui"
         /** Reference key_off_message: an intent extra of 0 turns the service off via disableSelf(). */
         const val EXTRA_OFF_MESSAGE = "key_off_message"
+        private const val SLEEP_TIMER_ID = "sleep-timer"
         // Reference gb/a.java f29050b: call notifications from these apps use the *_other_call layouts.
+        private val IN_CALL_UI_PACKAGES = setOf("com.android.incallui", "com.samsung.android.incallui", "com.google.android.dialer")
         private val VOIP_CALL_PACKAGES = setOf(
             "com.whatsapp", "com.whatsapp.w4b", "com.instagram.android", "com.instagram.lite",
             "org.telegram.messenger", "org.thunderdog.challegram", "com.zing.zalo", "im.thebot.botim",
@@ -908,6 +938,7 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
                 addAction(Intent.ACTION_PACKAGE_ADDED)
                 addAction(Intent.ACTION_PACKAGE_REPLACED)
                 addAction(Intent.ACTION_PACKAGE_REMOVED)
+                addAction(Intent.ACTION_PACKAGE_FULLY_REMOVED)
                 addDataScheme("package")
             },
             ContextCompat.RECEIVER_EXPORTED
@@ -1244,7 +1275,10 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
                             val quickControlsOn = actionConfig.isEnabled && settings.quickControlsEnabled
                             val gesture: (IslandInteractionAction, String, Boolean, String) -> Unit = { action, customAction, companion, source ->
                                 isIdleAutoHideActive.value = false
-                                performIslandInteraction(action, IslandStateManager.currentState.value, quickControlsOn, customAction, companion, source)
+                                // D-138: a matching rule replaces the gesture's normal action.
+                                val ruleAction = if (companion) null else ruleActionFor(source)
+                                if (ruleAction != null) executeConfiguredAction(ruleAction, quickControlsOn, source)
+                                else performIslandInteraction(action, IslandStateManager.currentState.value, quickControlsOn, customAction, companion, source)
                             }
                             val mainIslandTap: () -> Unit = tap@{
                                 val current = IslandStateManager.currentState.value
@@ -1508,7 +1542,11 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
                                 showCallDuration = showCallDuration,
                                 callIsDialing = callIsDialing,
                                 callCanDecline = callCanDecline,
-                                callIsMuted = runCatching { callSystemController.isMicrophoneMute }.getOrNull(),
+                                callIsMuted = com.blur.notch.notificationbar.data.notification.CallNotificationPolicy.shownMicMuted(
+                                    (renderedState as? IslandState.OngoingCall)?.sourceNotificationId,
+                                    (renderedState as? IslandState.OngoingCall)?.muteActionId,
+                                    runCatching { callSystemController.isMicrophoneMute }.getOrNull()
+                                ),
                                 callIsSpeaker = runCatching { callSystemController.isSpeakerphoneOn }.getOrNull(),
                                 musicTrack = musicState?.track,
                                 musicIsPlaying = musicState?.isPlaying ?: true,
@@ -1836,7 +1874,12 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
                 IslandStateManager.clearCallSummary()
             }
             IslandControlAction.CallSummaryDismiss -> IslandStateManager.clearCallSummary()
-            IslandControlAction.CallToggleMute -> callSystemController.toggleMute()
+            IslandControlAction.CallToggleMute -> {
+                val ongoing = IslandStateManager.currentState.value as? IslandState.OngoingCall
+                val sentToApp = ongoing?.sourceNotificationId != null && ongoing.muteActionId != null &&
+                    NotificationActionRegistry.send(ongoing.sourceNotificationId, ongoing.muteActionId)
+                if (!sentToApp) callSystemController.toggleMute()
+            }
             IslandControlAction.CallToggleSpeaker -> callSystemController.toggleSpeaker()
             IslandControlAction.SilentToggle -> {
                 val dndGranted = runCatching {
@@ -2084,7 +2127,7 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
             IslandInteractionAction.SHOW_CARD_MENU -> cardMenuTarget(state)?.let(com.blur.notch.notificationbar.ui.island.kit.IslandCardMenuState::open)
             // D-76: the user's Gestures action runs only on the idle island.
             IslandInteractionAction.CUSTOM_ACTION ->
-                if (state is IslandState.Minimal) executeConfiguredAction(IslandInteractionPolicy.idleGestureAction(customAction), quickControlsEnabled)
+                if (state is IslandState.Minimal) executeConfiguredAction(IslandInteractionPolicy.idleGestureAction(customAction), quickControlsEnabled, source)
             // No openable source (locked, no intent, system activity): expand instead.
             IslandInteractionAction.OPEN_SOURCE -> if (!openSource(state, companion)) {
                 val fallback = if (companion) IslandInteractionPolicy.companionLongPress(state) else IslandInteractionPolicy.mainExpand(state)
@@ -2149,16 +2192,19 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
 
     // Notification paging only means something while notifications own the island.
     private fun executeSwipeAction(action: String, quickControlsEnabled: Boolean, forward: Boolean) {
+        val source = if (forward) "overlay_swipe_left" else "overlay_swipe_right"
+        ruleActionFor(source)?.let { executeConfiguredAction(it, quickControlsEnabled, source); return }
         val state = IslandStateManager.currentState.value
         (state as? IslandState.LiveActivity)?.takeIf(IslandInteractionPolicy::swipeCyclesActivity)?.let {
             if (swipeActivity(it, forward)) return
         }
         val paging = action == "PREV_NOTIFICATION" || action == "NEXT_NOTIFICATION"
         if (paging && state !is IslandState.Notification && state !is IslandState.NotificationWithMusic) return
-        executeConfiguredAction(action, quickControlsEnabled)
+        executeConfiguredAction(action, quickControlsEnabled, source)
     }
 
-    private fun executeConfiguredAction(action: String, quickControlsEnabled: Boolean) {
+    // [source] is the overlay gesture ("overlay_tap", "overlay_swipe_left", …) that triggered [action].
+    private fun executeConfiguredAction(action: String, quickControlsEnabled: Boolean, source: String) {
         when (action) {
             "EXPAND_COLLAPSE" -> IslandStateManager.toggleExpansion()
             IslandInteractionPolicy.QUICK_CONTROLS -> openQuickControls(quickControlsEnabled)
@@ -2195,8 +2241,108 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
             }
             "PREV_NOTIFICATION" -> IslandStateManager.selectPreviousNotification()
             "NEXT_NOTIFICATION" -> IslandStateManager.selectNextNotification()
-            else -> Unit
+            // D-99: Home and Power menu are user-started global actions, declared in D-97 / D-94.
+            GestureActionCatalog.HOME -> performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
+            GestureActionCatalog.POWER_MENU -> performGlobalAction(AccessibilityService.GLOBAL_ACTION_POWER_DIALOG)
+            GestureActionCatalog.ASSISTANT -> actionSystemController.openAssistant()
+            GestureActionCatalog.PLAY_PAUSE -> MediaPlaybackRegistry.playPause()
+            GestureActionCatalog.NEXT_TRACK -> MediaPlaybackRegistry.skipNext()
+            GestureActionCatalog.PREVIOUS_TRACK -> MediaPlaybackRegistry.skipPrevious()
+            GestureActionCatalog.QUICK_TIMER -> startQuickTimer()
+            GestureActionCatalog.SLEEP_TIMER -> toggleSleepTimer()
+            GestureActionCatalog.HIDE_FOR_NOW -> {
+                IslandStateManager.collapseExpanded()
+                com.blur.notch.notificationbar.service.health.IslandPause.hideForNow(applicationContext)
+            }
+            GestureActionCatalog.MUTE -> {
+                val audio = getSystemService(AUDIO_SERVICE) as AudioManager
+                runCatching { audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_TOGGLE_MUTE, 0) }
+                IslandStateManager.postVolumeLevel(
+                    if (audio.isStreamMute(AudioManager.STREAM_MUSIC)) 0f else actionSystemController.readMediaVolume()
+                )
+            }
+            GestureActionCatalog.TASKER -> sendBroadcast(
+                Intent(GestureActionCatalog.TASKER_INTENT).putExtra(GestureActionCatalog.TASKER_EXTRA_GESTURE, source.removePrefix("overlay_"))
+            )
+            else -> GestureActionCatalog.openAppPackage(action)?.let { pkg ->
+                packageManager.getLaunchIntentForPackage(pkg)?.let { intent ->
+                    runCatching { startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                }
+            }
         }
+    }
+
+    // D-138: rules are read hot; empty (the default) means every gesture keeps its normal action.
+    private val gestureRules by lazy {
+        preferences.gestureRules.stateIn(scope, kotlinx.coroutines.flow.SharingStarted.Eagerly, emptyList())
+    }
+
+    private fun ruleActionFor(source: String): String? {
+        val gestureName = com.blur.notch.notificationbar.data.model.GestureRuleEngine.gestureForSource(source) ?: return null
+        val rules = com.blur.notch.notificationbar.data.model.GestureRuleEngine.usable(
+            gestureRules.value,
+            com.blur.notch.notificationbar.data.premium.Entitlements.getInstance(this)
+                .canUse(com.blur.notch.notificationbar.data.premium.Feature.GESTURE_RULES)
+        )
+        if (rules.isEmpty()) return null
+        val audio = getSystemService(AudioManager::class.java)
+        val ctx = com.blur.notch.notificationbar.data.model.RuleContext(
+            musicPlaying = MediaPlaybackRegistry.snapshot.value?.isPlaying == true,
+            charging = runCatching { getSystemService(android.os.BatteryManager::class.java)?.isCharging == true }.getOrDefault(false),
+            locked = deviceLocked.value,
+            headphones = audio?.getDevices(AudioManager.GET_DEVICES_OUTPUTS).orEmpty().any {
+                it.type in setOf(android.media.AudioDeviceInfo.TYPE_WIRED_HEADSET, android.media.AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
+                    android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, android.media.AudioDeviceInfo.TYPE_USB_HEADSET)
+            },
+            dnd = runCatching {
+                (getSystemService(NOTIFICATION_SERVICE) as android.app.NotificationManager).currentInterruptionFilter >
+                    android.app.NotificationManager.INTERRUPTION_FILTER_ALL
+            }.getOrDefault(false),
+            landscape = landscape.value,
+            minuteOfDay = java.util.Calendar.getInstance().let { it.get(java.util.Calendar.HOUR_OF_DAY) * 60 + it.get(java.util.Calendar.MINUTE) }
+        )
+        return com.blur.notch.notificationbar.data.model.GestureRuleEngine.resolve(rules, gestureName, ctx, "").takeIf { it.isNotEmpty() }
+    }
+
+    /** P1-6: the clock app runs the timer (SKIP_UI); its notification becomes the timer island. No clock app → nothing. */
+    private fun startQuickTimer() {
+        val intent = Intent(android.provider.AlarmClock.ACTION_SET_TIMER)
+            .putExtra(android.provider.AlarmClock.EXTRA_LENGTH, GestureActionCatalog.QUICK_TIMER_SECONDS)
+            .putExtra(android.provider.AlarmClock.EXTRA_SKIP_UI, true)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching { startActivity(intent) }
+    }
+
+    /** P2-4: pause media after 30 min, shown as a countdown activity; using it again cancels. ponytail: lost if the service dies. */
+    private var sleepTimerArmed = false
+    private val sleepTimerRunnable = Runnable {
+        sleepTimerArmed = false
+        MediaPlaybackRegistry.pause()
+        IslandStateManager.clearLiveActivity(SLEEP_TIMER_ID)
+    }
+
+    private fun toggleSleepTimer() {
+        if (sleepTimerArmed) {
+            sleepTimerArmed = false
+            mainHandler.removeCallbacks(sleepTimerRunnable)
+            IslandStateManager.clearLiveActivity(SLEEP_TIMER_ID)
+            return
+        }
+        val ms = GestureActionCatalog.SLEEP_TIMER_MINUTES * 60_000L
+        sleepTimerArmed = true
+        mainHandler.postDelayed(sleepTimerRunnable, ms)
+        IslandStateManager.postLiveActivity(
+            com.blur.notch.notificationbar.data.model.LiveActivityInfo(
+                id = SLEEP_TIMER_ID,
+                kind = com.blur.notch.notificationbar.data.model.LiveActivityKind.TIMER,
+                title = getString(com.blur.notch.notificationbar.R.string.sleep_timer_title),
+                subtitle = getString(com.blur.notch.notificationbar.R.string.sleep_timer_subtitle),
+                showChronometer = true,
+                chronometerBaseElapsedRealtime = android.os.SystemClock.elapsedRealtime() + ms,
+                chronometerCountDown = true,
+                expiresAtMillis = System.currentTimeMillis() + ms + 500L
+            )
+        )
     }
 
     // R-09: TalkBack names what the island shows, then what a tap does.
@@ -2327,6 +2473,7 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
                 .collectLatest { islandActive = it }
         }
         scope.launch { preferences.notifCompactDisappearSeconds.collectLatest { IslandStateManager.setCompactDelayMs(it * 1_000L) } }
+        scope.launch { preferences.closeAfterSeconds.distinctUntilChanged().collectLatest { IslandStateManager.setUserIdleCloseMs(it * 1_000L) } }
         scope.launch {
             preferences.notifGameModeAllow.collectLatest {
                 showOverFullscreen = it
@@ -2535,9 +2682,14 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
                 com.blur.notch.notificationbar.data.premium.PremiumFeaturePolicy.soundSettingEnabled(volumeProActive, showVolumeHud)
             VolumeStreamPolicy.Kind.RINGER ->
                 com.blur.notch.notificationbar.data.premium.PremiumFeaturePolicy.soundSettingEnabled(volumeProActive, showRingerHud)
+            // P2-10: call / alarm follow the media HUD switch; the call surface itself is never replaced (blocksTransient).
+            VolumeStreamPolicy.Kind.CALL, VolumeStreamPolicy.Kind.ALARM ->
+                com.blur.notch.notificationbar.data.premium.PremiumFeaturePolicy.soundSettingEnabled(volumeProActive, showVolumeHud)
         }
         android.util.Log.d(TAG, "volume stream=$stream value=$value/$max level=$level kind=$kind shown=$allowed")
-        if (allowed) IslandStateManager.postVolumeLevel(level, isRinger = kind == VolumeStreamPolicy.Kind.RINGER)
+        if (allowed) IslandStateManager.postVolumeLevel(
+            level, isRinger = kind == VolumeStreamPolicy.Kind.RINGER, tracksSlider = kind == VolumeStreamPolicy.Kind.MEDIA || kind == VolumeStreamPolicy.Kind.RINGER
+        )
     }
 
     private var windowCheckPending = false
@@ -2552,7 +2704,8 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
             currentEvent.eventType != AccessibilityEvent.TYPE_WINDOWS_CHANGED) return
         noteHeartbeat()
         val eventPackage = currentEvent.packageName?.toString()
-        if (eventPackage == packageName) return
+        // Our overlay's own window events are skipped; our settings activity coming to front is a real app switch (D-97).
+        if (eventPackage == packageName && currentEvent.className?.toString() != MainActivity::class.java.name) return
         if (eventPackage != null) pendingEventPackage = eventPackage
         if (windowCheckPending) return
         windowCheckPending = true
@@ -2593,7 +2746,28 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
         }
         windowList?.let(::updateForegroundFullscreen)
         windowList?.let(::updateShade)
+        updateForegroundSource(currentPackage, windowList)
     }
+
+    // D-97: same package and window type the hide rules already read; no new event types or window fields.
+    private var foregroundSourcePackage: String? = null
+    private fun updateForegroundSource(candidate: String?, windowList: List<android.view.accessibility.AccessibilityWindowInfo>?) {
+        val activeAppWindow = windowList?.firstOrNull {
+            (it.isActive || it.isFocused) && it.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_APPLICATION
+        }
+        val appWindow = windowList == null || activeAppWindow != null
+        // Only read the window's package when it can change the answer (our own activity, SystemUI recents).
+        val appWindowPackage = if (candidate == packageName || candidate == "com.android.systemui")
+            runCatching { activeAppWindow?.root?.packageName?.toString() }.getOrNull() else candidate
+        foregroundSourcePackage = com.blur.notch.notificationbar.data.model.ForegroundSourcePolicy
+            .nextForeground(foregroundSourcePackage, candidate, packageName, appWindow, appWindowPackage)
+        IslandStateManager.setForegroundApp(foregroundSourcePackage, callUiPackages())
+    }
+
+    private var cachedCallUiPackages: Set<String>? = null
+    private fun callUiPackages(): Set<String> = cachedCallUiPackages ?: (IN_CALL_UI_PACKAGES + listOfNotNull(
+        runCatching { getSystemService(android.telecom.TelecomManager::class.java)?.defaultDialerPackage }.getOrNull()
+    )).also { cachedCallUiPackages = it }
 
     private val shadeRestore = Runnable {
         shadeRestorePending = false
@@ -2651,6 +2825,7 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
     }
 
     override fun onDestroy() {
+        mainHandler.removeCallbacks(sleepTimerRunnable)
         overlayServiceBound.value = false
         super.onDestroy()
         if (connectedInstance === this) connectedInstance = null

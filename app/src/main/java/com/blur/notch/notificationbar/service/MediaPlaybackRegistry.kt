@@ -24,19 +24,34 @@ data class MediaPlaybackSnapshot(
     val positionMs: Long,
     val isPlaying: Boolean,
     val albumArtUri: String?,
-    val supportedActions: Long = 0L
+    val supportedActions: Long = 0L,
+    /** P1-10: the player's custom "like" action id, if it offers one. */
+    val likeAction: com.blur.notch.notificationbar.data.media.MusicCardPolicy.LikeAction? = null,
+    /** P1-10: PlaybackStateCompat shuffle / repeat mode; null when the player has none. */
+    val shuffleMode: Int? = null,
+    val repeatMode: Int? = null
 )
 
 /** Platform command boundary for the media actions rendered by the island. */
 object MediaPlaybackRegistry {
     private var controller: MediaController? = null
     private var callback: MediaController.Callback? = null
+    // P1-10: shuffle / repeat live only in the compat (androidx / media3) session API, not on the framework controller.
+    private var compat: android.support.v4.media.session.MediaControllerCompat? = null
+    private var compatCallback: android.support.v4.media.session.MediaControllerCompat.Callback? = null
     private val refreshScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var tickerJob: kotlinx.coroutines.Job? = null
     private var pauseTimeoutJob: kotlinx.coroutines.Job? = null
     private var lastSessionSwitchTimestamp: Long = 0L
     private val _snapshot = MutableStateFlow<MediaPlaybackSnapshot?>(null)
     val snapshot: StateFlow<MediaPlaybackSnapshot?> = _snapshot.asStateFlow()
+    private val _lyricLine = MutableStateFlow<String?>(null)
+    /** D-124: current on-device lyric line (Flyme ticker) for the playing song; null when none. */
+    val lyricLine: StateFlow<String?> = _lyricLine.asStateFlow()
+
+    fun currentPackage(): String? = controller?.packageName
+
+    fun setLyricLine(line: String?) { _lyricLine.value = line }
 
     const val PAUSE_AUTO_COLLAPSE_DELAY_MS = 3500L
     private const val SESSION_SWITCH_DEBOUNCE_MS = 500L
@@ -126,6 +141,18 @@ object MediaPlaybackRegistry {
                 clearController()
             }
         }.also { next.registerCallback(it) }
+        compat = runCatching {
+            android.support.v4.media.session.MediaControllerCompat(
+                MediaControllerHolder.appContext(),
+                android.support.v4.media.session.MediaSessionCompat.Token.fromToken(next.sessionToken)
+            )
+        }.getOrNull()?.also { c ->
+            compatCallback = object : android.support.v4.media.session.MediaControllerCompat.Callback() {
+                override fun onSessionReady() = publishSnapshot()
+                override fun onShuffleModeChanged(shuffleMode: Int) = publishSnapshot()
+                override fun onRepeatModeChanged(repeatMode: Int) = publishSnapshot()
+            }.also { runCatching { c.registerCallback(it, android.os.Handler(android.os.Looper.getMainLooper())) } }
+        }
         publishSnapshot()
     }
 
@@ -138,6 +165,27 @@ object MediaPlaybackRegistry {
                 active.transportControls.play()
             }
         }
+    }
+
+    /** P1-10: cycle shuffle off <-> on. */
+    fun toggleShuffle() {
+        val mode = _snapshot.value?.shuffleMode ?: return
+        runCatching { compat?.transportControls?.setShuffleMode(com.blur.notch.notificationbar.data.media.MusicCardPolicy.nextShuffleMode(mode)) }
+    }
+
+    /** P1-10: cycle repeat off -> all -> one -> off. */
+    fun cycleRepeat() {
+        val mode = _snapshot.value?.repeatMode ?: return
+        runCatching { compat?.transportControls?.setRepeatMode(com.blur.notch.notificationbar.data.media.MusicCardPolicy.nextRepeatMode(mode)) }
+    }
+
+    fun sendCustomAction(action: String) {
+        runCatching { controller?.transportControls?.sendCustomAction(action, null) }
+    }
+
+    /** P2-4 sleep timer: pause only (never starts playback). */
+    fun pause() {
+        runCatching { controller?.transportControls?.pause() }
     }
 
     fun skipNext() {
@@ -231,7 +279,22 @@ object MediaPlaybackRegistry {
             ),
             isPlaying = isPlaying,
             albumArtUri = metadata?.getString(MediaMetadata.METADATA_KEY_ART_URI),
-            supportedActions = playbackState?.actions ?: 0L
+            supportedActions = playbackState?.actions ?: 0L,
+            likeAction = com.blur.notch.notificationbar.data.media.MusicCardPolicy.likeAction(
+                playbackState?.customActions.orEmpty().map { it.action to it.name.toString() }
+            ),
+            shuffleMode = compat?.let { c ->
+                com.blur.notch.notificationbar.data.media.MusicCardPolicy.shownMode(
+                    playbackState?.actions ?: 0L, com.blur.notch.notificationbar.data.media.MusicCardPolicy.ACTION_SET_SHUFFLE_MODE,
+                    runCatching { c.shuffleMode }.getOrNull()
+                )
+            },
+            repeatMode = compat?.let { c ->
+                com.blur.notch.notificationbar.data.media.MusicCardPolicy.shownMode(
+                    playbackState?.actions ?: 0L, com.blur.notch.notificationbar.data.media.MusicCardPolicy.ACTION_SET_REPEAT_MODE,
+                    runCatching { c.repeatMode }.getOrNull()
+                )
+            }
         )
         updateTicker(isPlaying)
     }
@@ -260,11 +323,19 @@ object MediaPlaybackRegistry {
         if (previous != null && previousCallback != null) {
             runCatching { previous.unregisterCallback(previousCallback) }
         }
+        val previousCompat = compat
+        val previousCompatCallback = compatCallback
+        if (previousCompat != null && previousCompatCallback != null) {
+            runCatching { previousCompat.unregisterCallback(previousCompatCallback) }
+        }
+        compat = null
+        compatCallback = null
         controller = null
         callback = null
         tickerJob?.cancel()
         tickerJob = null
         _snapshot.value = null
+        _lyricLine.value = null
     }
 
     private object MediaControllerHolder {
@@ -273,6 +344,8 @@ object MediaPlaybackRegistry {
         fun initialize(context: android.content.Context) {
             this.context = context.applicationContext
         }
+
+        fun appContext(): android.content.Context = context
 
         fun create(token: MediaSession.Token): MediaController {
             check(::context.isInitialized) { "MediaPlaybackRegistry is not initialized" }

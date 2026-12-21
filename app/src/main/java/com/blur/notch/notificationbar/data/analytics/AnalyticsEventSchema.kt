@@ -463,6 +463,22 @@ sealed interface AnalyticsEvent {
         override fun toParameterMap(): Map<String, Any> = mapOf("feature" to feature, "surface" to surface)
     }
 
+    // Monetisation funnel (D-101..D-106). Values are short tokens, never user data.
+    data class TrialCardView(val card: String) : AnalyticsEvent {
+        override val name = "trial_card_view"
+        override fun toParameterMap(): Map<String, Any> = mapOf("card" to card)
+    }
+
+    data class UpsellCardAction(val card: String, val action: String) : AnalyticsEvent {
+        override val name = "upsell_card"
+        override fun toParameterMap(): Map<String, Any> = mapOf("card" to card, "action" to action)
+    }
+
+    data class FeatureTryStarted(val feature: String, val kind: String) : AnalyticsEvent {
+        override val name = "feature_try_started"
+        override fun toParameterMap(): Map<String, Any> = mapOf("feature" to feature, "kind" to kind)
+    }
+
     // 7. Camera alignment (D-90)
     data class CameraAlignmentShown(val source: String) : AnalyticsEvent {
         override val name = "camera_alignment_shown"

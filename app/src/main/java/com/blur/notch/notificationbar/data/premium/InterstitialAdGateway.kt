@@ -40,10 +40,12 @@ object InterstitialAds {
         activity: Activity,
         placement: String,
         placementEnabled: Boolean,
-        countTabSwitches: Boolean
+        countTabSwitches: Boolean,
+        afterTask: Boolean = false
     ): Boolean {
         if (activity.isFinishing || activity.isDestroyed) return false
         if (countTabSwitches && !FullscreenAdCoordinator.isTabInterstitialDue()) return false
+        if (afterTask && !FullscreenAdCoordinator.isTaskInterstitialDue()) return false
         val format = AdFormat.INTERSTITIAL
         val reason = if (!placementEnabled) AdSkipReason.FLAG_OFF
         else AdRuntime.skipReason(format) ?: FullscreenAdCoordinator.interstitialSkipReason()

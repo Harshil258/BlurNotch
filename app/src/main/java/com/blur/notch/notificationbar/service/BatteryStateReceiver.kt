@@ -16,7 +16,7 @@ import kotlinx.coroutines.launch
 /**
  * System BroadcastReceiver monitoring device charging events and battery level changes.
  */
-class BatteryStateReceiver : BroadcastReceiver() {
+class BatteryStateReceiver(private val onBatteryFull: () -> Unit = {}) : BroadcastReceiver() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -57,6 +57,13 @@ class BatteryStateReceiver : BroadcastReceiver() {
             Intent.ACTION_BATTERY_CHANGED -> {
                 val percent = intent.batteryPercent() ?: return
                 val plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
+                // D-98: one "Battery full" alert per charge.
+                val full = com.blur.notch.notificationbar.data.model.DeviceAlertPolicy.fullLatched(
+                    fullAlerted, intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1), percent, plugged
+                )
+                // The sticky replay on registration only seeds the latch; a phone already full never alerts.
+                if (full && !fullAlerted && !isInitialStickyBroadcast) onBatteryFull()
+                fullAlerted = full
                 scope.launch {
                     val preferences = AuroraPreferences(context)
                     val threshold = preferences.syncLowBatteryThreshold()
@@ -78,6 +85,7 @@ class BatteryStateReceiver : BroadcastReceiver() {
 
     private companion object {
         @Volatile var lowAlerted = false
+        @Volatile var fullAlerted = false
 
         fun Intent.batteryPercent(): Int? {
             val level = getIntExtra(BatteryManager.EXTRA_LEVEL, -1)

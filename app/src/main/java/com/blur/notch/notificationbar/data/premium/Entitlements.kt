@@ -33,13 +33,19 @@ enum class Feature(val id: String) {
     CALL_END_CUSTOMIZATION("call_end_customization"),
     NOTIFICATION_DURATION("notification_duration"),
     DISPLAY_HORIZONTAL_OFFSET("display_horizontal_offset"),
+    CALENDAR_COUNTDOWN("calendar_countdown"),
+    STYLE_FONT("style_font"),
+    AUTO_BACKUP("auto_backup"),
+    UNLOCK_SCAN("unlock_scan"),
+    GESTURE_RULES("gesture_rules"),
     AD_FREE("ad_free"),
 }
 
 private val proByDefaultIds = setOf(
     Feature.STYLE_PER_FAMILY, Feature.STYLE_GRADIENT, Feature.STYLE_FROSTED, Feature.STYLE_GLOW_BORDER,
     Feature.STYLE_MOTION_PRO, Feature.STYLE_TEXT_WEIGHT, Feature.PRESET_PRO, Feature.USER_PRESETS_UNLIMITED,
-    Feature.AD_FREE,
+    Feature.AD_FREE, Feature.CALENDAR_COUNTDOWN, Feature.UNLOCK_SCAN, Feature.STYLE_FONT, Feature.AUTO_BACKUP,
+    Feature.GESTURE_RULES,
 ).mapTo(HashSet()) { it.id }
 
 /** The one rule for "is this a Pro feature right now"; [PremiumFeaturePolicy] delegates here. */
@@ -55,9 +61,15 @@ internal fun isProFeatureId(featureId: String, config: ReleaseRuntimeConfig): Bo
 }
 
 // Unresolved snapshots are never entitled; callers that strip/revoke must wait for isResolved first.
-internal fun canUseFeature(feature: Feature, snapshot: EntitlementSnapshot, config: ReleaseRuntimeConfig): Boolean =
+// A 24 h feature try (D-102) unlocks only that feature, never ad-free.
+internal fun canUseFeature(
+    feature: Feature,
+    snapshot: EntitlementSnapshot,
+    config: ReleaseRuntimeConfig,
+    tried: Boolean = false
+): Boolean =
     if (feature == Feature.AD_FREE) snapshot.isResolved && snapshot.isAdFree
-    else !isProFeatureId(feature.id, config) || (snapshot.isResolved && snapshot.isActive)
+    else !isProFeatureId(feature.id, config) || tried || (snapshot.isResolved && snapshot.isActive)
 
 class Entitlements private constructor(context: Context) {
     companion object {
@@ -79,13 +91,20 @@ class Entitlements private constructor(context: Context) {
 
     fun isPro(feature: Feature): Boolean = isProFeatureId(feature.id, AppReleaseRuntimeConfig.current())
 
-    fun canUse(feature: Feature): Boolean =
-        canUseFeature(feature, snapshot.value, AppReleaseRuntimeConfig.current())
+    private val upsellStore = UpsellStore(context)
 
-    /** Emits only once the snapshot is resolved, and again on entitlement or Remote Config changes. */
+    fun canUse(feature: Feature): Boolean {
+        val config = AppReleaseRuntimeConfig.current()
+        val s = snapshot.value
+        // ponytail: "used" = a gate was asked while the trial was on; good enough for the expiry sheet list.
+        if (s.isTrial && isProFeatureId(feature.id, config)) upsellStore.recordProFeatureUsed(feature.id)
+        return canUseFeature(feature, s, config, FeatureTrials.isActive(feature.id))
+    }
+
+    /** Emits only once the snapshot is resolved, and again on entitlement, Remote Config or try grant/expiry changes. */
     fun canUseFlow(feature: Feature): Flow<Boolean> =
-        combine(snapshot.filter { it.isResolved }, AppReleaseRuntimeConfig.updates) { s, config ->
-            canUseFeature(feature, s, config)
+        combine(snapshot.filter { it.isResolved }, AppReleaseRuntimeConfig.updates, FeatureTrials.changes) { s, config, _ ->
+            canUseFeature(feature, s, config, FeatureTrials.isActive(feature.id))
         }.distinctUntilChanged()
 
     suspend fun awaitResolved(): EntitlementSnapshot = snapshot.first { it.isResolved }

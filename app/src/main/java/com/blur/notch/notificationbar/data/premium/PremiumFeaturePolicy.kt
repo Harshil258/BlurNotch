@@ -22,7 +22,7 @@ object PremiumFeaturePolicy {
         isProFeatureId(featureId, config)
 
     fun isLocked(featureId: String, isProActive: Boolean): Boolean =
-        !isProActive && isPremium(featureId)
+        !isProActive && isPremium(featureId) && !FeatureTrials.isActive(featureId)
 
     fun compactMusicControlsEnabled(
         isProActive: Boolean,

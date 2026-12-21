@@ -103,6 +103,7 @@ fun PermissionScreen(
     fun refresh() { tick++ }
 
     var isMonitoringAccessibility by remember { mutableStateOf(false) }
+    var triedAccessibility by remember { mutableStateOf(false) }
     var isMonitoringNotification by remember { mutableStateOf(false) }
     var explanationPermission by remember { mutableStateOf<PermissionItemData?>(null) }
     var isFinishing by remember { mutableStateOf(false) }
@@ -207,6 +208,7 @@ fun PermissionScreen(
         )
         when (id) {
             "accessibility" -> {
+                triedAccessibility = true
                 isMonitoringAccessibility = true
                 PermissionUtils.openAccessibilitySettings(context) { isMonitoringAccessibility = true }
             }
@@ -243,6 +245,7 @@ fun PermissionScreen(
             try {
                 preferences.setIslandEnabled(true)
                 preferences.setSetupDone(true)
+                if (!skipped) postSetupDemo()
                 onContinue()
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
@@ -347,6 +350,22 @@ fun PermissionScreen(
                     onClick = { explanationPermission = item }
                 )
             }
+        }
+        val installer = remember {
+            runCatching {
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+                    context.packageManager.getInstallSourceInfo(context.packageName).installingPackageName
+                } else {
+                    @Suppress("DEPRECATION") context.packageManager.getInstallerPackageName(context.packageName)
+                }
+            }.getOrNull()
+        }
+        if (com.blur.notch.notificationbar.data.support.RestrictedSettingsHint.shows(
+                android.os.Build.VERSION.SDK_INT, triedAccessibility,
+                remember(tick) { PermissionUtils.isAccessibilityServiceEnabled(context) }, installer
+            )
+        ) {
+            AppFootnote(androidx.compose.ui.res.stringResource(com.blur.notch.notificationbar.R.string.setup_restricted_settings_hint))
         }
 
         if (recommended.isNotEmpty()) {
@@ -544,5 +563,25 @@ private fun PermissionRow(
         glyph = item.glyph,
         accent = if (ready) AppTheme.colors.success else null,
         onClick = onClick
+    )
+}
+
+/**
+ * P1-12 (D-134): the moment setup finishes, the island does one real thing: a 10-second countdown that ticks on its
+ * own (system chronometer, no loop) and then leaves. People see it work before they read anything.
+ */
+private fun postSetupDemo() {
+    val seconds = 10L
+    com.blur.notch.notificationbar.service.IslandStateManager.postLiveActivity(
+        com.blur.notch.notificationbar.data.model.LiveActivityInfo(
+            id = "setup-demo",
+            kind = com.blur.notch.notificationbar.data.model.LiveActivityKind.TIMER,
+            title = "You're all set",
+            subtitle = "This is a live activity",
+            showChronometer = true,
+            chronometerBaseElapsedRealtime = android.os.SystemClock.elapsedRealtime() + seconds * 1000L,
+            chronometerCountDown = true,
+            expiresAtMillis = System.currentTimeMillis() + seconds * 1000L + 500L,
+        )
     )
 }

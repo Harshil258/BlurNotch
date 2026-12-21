@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 /**
@@ -46,6 +47,21 @@ class AuroraPreferences(private val context: Context) {
         const val DEFAULT_VERTICAL_OFFSET_DP = 11
         const val DEFAULT_PREVIEW_MS = 3_500
         const val DEFAULT_HORIZONTAL_OFFSET_DP = 0
+
+        /**
+         * name → value type of every key this class declares. The factories below shadow the DataStore
+         * imports inside this class, so each KEY_* registers itself; [restoreSetup] validates against it.
+         * Must stay above the first KEY_* (companion init order).
+         */
+        private val DECLARED_KEY_TYPES = java.util.concurrent.ConcurrentHashMap<String, kotlin.reflect.KClass<*>>()
+        private fun <T : Any> declare(key: Preferences.Key<T>, type: kotlin.reflect.KClass<*>): Preferences.Key<T> =
+            key.also { DECLARED_KEY_TYPES[it.name] = type }
+        private fun booleanPreferencesKey(name: String) = declare(androidx.datastore.preferences.core.booleanPreferencesKey(name), Boolean::class)
+        private fun intPreferencesKey(name: String) = declare(androidx.datastore.preferences.core.intPreferencesKey(name), Int::class)
+        private fun longPreferencesKey(name: String) = declare(androidx.datastore.preferences.core.longPreferencesKey(name), Long::class)
+        private fun floatPreferencesKey(name: String) = declare(androidx.datastore.preferences.core.floatPreferencesKey(name), Float::class)
+        private fun stringPreferencesKey(name: String) = declare(androidx.datastore.preferences.core.stringPreferencesKey(name), String::class)
+        private fun stringSetPreferencesKey(name: String) = declare(androidx.datastore.preferences.core.stringSetPreferencesKey(name), Set::class)
 
         private val KEY_ISLAND_ENABLED = booleanPreferencesKey("island_enabled")
         private val KEY_SETUP_DONE = booleanPreferencesKey("setup_done")
@@ -109,6 +125,9 @@ class AuroraPreferences(private val context: Context) {
         private val KEY_QUICK_CONTROLS_ENABLED = booleanPreferencesKey("quick_controls_enabled")
         private val KEY_IDLE_AUTO_HIDE_ENABLED = booleanPreferencesKey("idle_auto_hide_enabled")
         private val KEY_IDLE_AUTO_HIDE_TIMEOUT_SECONDS = intPreferencesKey("idle_auto_hide_timeout_seconds")
+        private val KEY_USER_CLOSE_AFTER_SECONDS = intPreferencesKey("user_close_after_seconds")
+        const val DEFAULT_CLOSE_AFTER_SECONDS = 8
+        val CLOSE_AFTER_RANGE = 4..30
         private val KEY_CAMERA_CUTOUT_MODE = booleanPreferencesKey("camera_cutout_mode")
         private val KEY_CUTOUT_SIZE_PX = intPreferencesKey("cutout_size_px")
         private val KEY_NOTCH_FLAT_TOP = booleanPreferencesKey("notch_flat_top")
@@ -182,6 +201,22 @@ class AuroraPreferences(private val context: Context) {
         private val KEY_LIVE_ALERT_HEADPHONES = booleanPreferencesKey("live_alert_headphones")
         private val KEY_LIVE_ALERT_BATTERY_SAVER = booleanPreferencesKey("live_alert_battery_saver")
         private val KEY_LIVE_ALERT_EARBUD_BATTERY = booleanPreferencesKey("live_alert_earbud_battery")
+        private val KEY_LIVE_ALERT_BATTERY_FULL = booleanPreferencesKey("live_alert_battery_full")
+        private val KEY_LIVE_ALERT_BT_LOW = booleanPreferencesKey("live_alert_bt_low")
+        private val KEY_LIVE_ALERT_ROTATION_LOCK = booleanPreferencesKey("live_alert_rotation_lock")
+        private val KEY_LIVE_ALERT_LOCATION = booleanPreferencesKey("live_alert_location")
+        private val KEY_LIVE_ALERT_APP_INSTALLED = booleanPreferencesKey("live_alert_app_installed")
+        private val KEY_LIVE_ALERT_APP_REMOVED = booleanPreferencesKey("live_alert_app_removed")
+        private val KEY_LIVE_ALERT_SIGNAL = booleanPreferencesKey("live_alert_signal")
+        private val KEY_GESTURE_RULES = stringPreferencesKey("gesture_rules")
+        private val KEY_HIDE_SOURCE_APP = booleanPreferencesKey("hide_source_app")
+        // P1 (D-120..D-124)
+        private val KEY_MORE_LIVE_UPDATES = booleanPreferencesKey("more_live_updates")
+        private val KEY_TICKER_LYRICS = booleanPreferencesKey("ticker_lyrics")
+        private val KEY_QUIET_ALERTS_IN_DND = booleanPreferencesKey("quiet_device_alerts_in_dnd")
+        // P2 (D-130..)
+        private val KEY_CALENDAR_COUNTDOWN = booleanPreferencesKey("calendar_countdown")
+        private val KEY_UNLOCK_SCAN = booleanPreferencesKey("unlock_scan")
         private val KEY_IDLE_WIDGETS = stringSetPreferencesKey("idle_widgets")
         private val KEY_IDLE_WIDGETS_CLOCK_DATE_OFF = booleanPreferencesKey("idle_widgets_clock_date_default_off")
 
@@ -277,21 +312,9 @@ class AuroraPreferences(private val context: Context) {
         val reconciliationState = preferences[KEY_PRO_RECONCILIATION_STATE] ?: "verified"
 
         val now = System.currentTimeMillis()
-        // A rewarded pass is never paid ad-free (D-60); legacy installs stored it here.
-        val isPaid = enabled && source != "rewarded_pass" && when {
-            isLifetime -> true
-            expiresAt != null -> expiresAt > now
-            source.startsWith("play_billing") && (lastVerifiedAt ?: 0L) > 0L -> {
-                // Bounded offline cache tolerance (7 days from last verified purchase for Google Play subscriptions)
-                (now - lastVerifiedAt!!) <= 7 * 24 * 60 * 60 * 1000L
-            }
-            // Legacy migration: bounded 72-hour grace period while pending reconciliation
-            source == "play_billing" || source == "legacy" -> {
-                val legacyObserved = lastVerifiedAt ?: now
-                (now - legacyObserved) <= 72 * 60 * 60 * 1000L
-            }
-            else -> false
-        }
+        val isPaid = com.blur.notch.notificationbar.data.premium.PaidAccessPolicy.isPaid(
+            enabled, source, isLifetime, expiresAt, lastVerifiedAt, now
+        )
 
         BillingEntitlementRecord(
             isPaidPro = isPaid,
@@ -363,6 +386,10 @@ class AuroraPreferences(private val context: Context) {
     val quickControlsEnabled: Flow<Boolean> = context.auroraDataStore.data.map { it[KEY_QUICK_CONTROLS_ENABLED] ?: true }
     val idleAutoHideEnabled: Flow<Boolean> = context.auroraDataStore.data.map { it[KEY_IDLE_AUTO_HIDE_ENABLED] ?: false }
     val idleAutoHideTimeoutSeconds: Flow<Int> = context.auroraDataStore.data.map { it[KEY_IDLE_AUTO_HIDE_TIMEOUT_SECONDS] ?: 10 }
+    // D-96: how long an opened card stays after the last touch.
+    val closeAfterSeconds: Flow<Int> = context.auroraDataStore.data.map {
+        (it[KEY_USER_CLOSE_AFTER_SECONDS] ?: DEFAULT_CLOSE_AFTER_SECONDS).coerceIn(CLOSE_AFTER_RANGE)
+    }
     val cameraCutoutMode: Flow<Boolean> = context.auroraDataStore.data.map { it[KEY_CAMERA_CUTOUT_MODE] ?: false }
     val cutoutSizePx: Flow<Int> = context.auroraDataStore.data.map { it[KEY_CUTOUT_SIZE_PX] ?: 80 }
 
@@ -430,9 +457,18 @@ class AuroraPreferences(private val context: Context) {
             usb = prefs[KEY_LIVE_ALERT_USB] ?: true,
             headphones = prefs[KEY_LIVE_ALERT_HEADPHONES] ?: true,
             batterySaver = prefs[KEY_LIVE_ALERT_BATTERY_SAVER] ?: true,
-            earbudBattery = prefs[KEY_LIVE_ALERT_EARBUD_BATTERY] ?: true
+            earbudBattery = prefs[KEY_LIVE_ALERT_EARBUD_BATTERY] ?: true,
+            batteryFull = prefs[KEY_LIVE_ALERT_BATTERY_FULL] ?: true,
+            bluetoothLow = prefs[KEY_LIVE_ALERT_BT_LOW] ?: true,
+            rotationLock = prefs[KEY_LIVE_ALERT_ROTATION_LOCK] ?: true,
+            location = prefs[KEY_LIVE_ALERT_LOCATION] ?: true,
+            appInstalled = prefs[KEY_LIVE_ALERT_APP_INSTALLED] ?: false,
+            appRemoved = prefs[KEY_LIVE_ALERT_APP_REMOVED] ?: false,
+            signal = prefs[KEY_LIVE_ALERT_SIGNAL] ?: true
         )
     }
+    /** D-97: hide a live activity, call or song while its own app is in front (default on, free). */
+    val hideSourceApp: Flow<Boolean> = context.auroraDataStore.data.map { it[KEY_HIDE_SOURCE_APP] ?: true }
     val liveAlertFaceUnlockEnabled: Flow<Boolean> = context.auroraDataStore.data.map { it[KEY_LIVE_ALERT_FACE_UNLOCK_ENABLED] ?: true }
     /** D-37: opt-in, empty (off) by default; holds IdleWidgetKind names. */
     val idleWidgets: Flow<Set<String>> = context.auroraDataStore.data.map { it[KEY_IDLE_WIDGETS] ?: emptySet() }
@@ -486,6 +522,70 @@ class AuroraPreferences(private val context: Context) {
     suspend fun setLiveAlertHeadphones(enabled: Boolean) { context.auroraDataStore.edit { it[KEY_LIVE_ALERT_HEADPHONES] = enabled } }
     suspend fun setLiveAlertBatterySaver(enabled: Boolean) { context.auroraDataStore.edit { it[KEY_LIVE_ALERT_BATTERY_SAVER] = enabled } }
     suspend fun setLiveAlertEarbudBattery(enabled: Boolean) { context.auroraDataStore.edit { it[KEY_LIVE_ALERT_EARBUD_BATTERY] = enabled } }
+    suspend fun setLiveAlertBatteryFull(enabled: Boolean) { context.auroraDataStore.edit { it[KEY_LIVE_ALERT_BATTERY_FULL] = enabled } }
+    suspend fun setLiveAlertBluetoothLow(enabled: Boolean) { context.auroraDataStore.edit { it[KEY_LIVE_ALERT_BT_LOW] = enabled } }
+    suspend fun setLiveAlertRotationLock(enabled: Boolean) { context.auroraDataStore.edit { it[KEY_LIVE_ALERT_ROTATION_LOCK] = enabled } }
+    suspend fun setLiveAlertLocation(enabled: Boolean) { context.auroraDataStore.edit { it[KEY_LIVE_ALERT_LOCATION] = enabled } }
+    suspend fun setLiveAlertAppInstalled(enabled: Boolean) { context.auroraDataStore.edit { it[KEY_LIVE_ALERT_APP_INSTALLED] = enabled } }
+    suspend fun setLiveAlertAppRemoved(enabled: Boolean) { context.auroraDataStore.edit { it[KEY_LIVE_ALERT_APP_REMOVED] = enabled } }
+    suspend fun setLiveAlertSignal(enabled: Boolean) { context.auroraDataStore.edit { it[KEY_LIVE_ALERT_SIGNAL] = enabled } }
+
+    /** D-138 gesture rules (JSON list of GestureRule); empty = every gesture runs its normal action. */
+    val gestureRules: Flow<List<com.blur.notch.notificationbar.data.model.GestureRule>> =
+        context.auroraDataStore.data.map { com.blur.notch.notificationbar.data.model.GestureRuleEngine.decode(it[KEY_GESTURE_RULES]) }
+    suspend fun setGestureRules(rules: List<com.blur.notch.notificationbar.data.model.GestureRule>) {
+        context.auroraDataStore.edit { it[KEY_GESTURE_RULES] = com.blur.notch.notificationbar.data.model.GestureRuleEngine.encode(rules) }
+    }
+    suspend fun setHideSourceApp(enabled: Boolean) { context.auroraDataStore.edit { it[KEY_HIDE_SOURCE_APP] = enabled } }
+
+    // ---- P2 block (D-130..) ----
+    /** D-132: next-meeting countdown live activity (Pro, needs READ_CALENDAR; off until the user turns it on). */
+    val calendarCountdown: Flow<Boolean> = context.auroraDataStore.data.map { it[KEY_CALENDAR_COUNTDOWN] ?: false }
+    suspend fun setCalendarCountdown(enabled: Boolean) { context.auroraDataStore.edit { it[KEY_CALENDAR_COUNTDOWN] = enabled } }
+    /** D-133: face-unlock scan ring while the system face unlock looks (Pro; camera availability only). */
+    val unlockScan: Flow<Boolean> = context.auroraDataStore.data.map { it[KEY_UNLOCK_SCAN] ?: false }
+    suspend fun setUnlockScan(enabled: Boolean) { context.auroraDataStore.edit { it[KEY_UNLOCK_SCAN] = enabled } }
+
+    // ---- P1 block (D-120..D-124) ----
+    /** D-120: unclaimed ongoing notifications whose text keeps changing show as Live Updates. */
+    val moreLiveUpdates: Flow<Boolean> = context.auroraDataStore.data.map { it[KEY_MORE_LIVE_UPDATES] ?: true }
+    suspend fun setMoreLiveUpdates(enabled: Boolean) { context.auroraDataStore.edit { it[KEY_MORE_LIVE_UPDATES] = enabled } }
+    /** D-124: on-device lyric lines from the playing app's status-bar ticker. */
+    val tickerLyrics: Flow<Boolean> = context.auroraDataStore.data.map { it[KEY_TICKER_LYRICS] ?: true }
+    suspend fun setTickerLyrics(enabled: Boolean) { context.auroraDataStore.edit { it[KEY_TICKER_LYRICS] = enabled } }
+    /** D-123: device alerts stay quiet while Do Not Disturb is on (the DND alert itself still shows). */
+    val quietDeviceAlertsInDnd: Flow<Boolean> = context.auroraDataStore.data.map { it[KEY_QUIET_ALERTS_IN_DND] ?: true }
+    suspend fun setQuietDeviceAlertsInDnd(enabled: Boolean) { context.auroraDataStore.edit { it[KEY_QUIET_ALERTS_IN_DND] = enabled } }
+
+    /** D-122: every stored setting by name; [SetupBackupCodec] drops the non-portable ones. */
+    suspend fun exportSetup(): Map<String, Any?> =
+        context.auroraDataStore.data.first().asMap().mapKeys { it.key.name }
+
+    /** D-122: replaces every portable setting with the backup's; purchase, trial and setup state are untouched. */
+    suspend fun restoreSetup(values: Map<String, Any>) {
+        context.auroraDataStore.edit { prefs ->
+            val stored = prefs.asMap().entries.associate { (k, v) -> k.name to (if (v is Set<*>) Set::class else v::class) }
+            // Declared type first, then the type already on disk, then the base of a per-display "name@display" key.
+            val safe = SetupBackupCodec.restorable(values) { name ->
+                DECLARED_KEY_TYPES[name] ?: stored[name] ?: name.substringBefore('@', "").let { DECLARED_KEY_TYPES[it] }
+            }
+            prefs.asMap().keys.filter { SetupBackupCodec.isPortable(it.name) }
+                .forEach { @Suppress("UNCHECKED_CAST") prefs.remove(it as Preferences.Key<Any>) }
+            safe.forEach { (name, value) ->
+                if (!SetupBackupCodec.isPortable(name)) return@forEach
+                when (value) {
+                    is Boolean -> prefs[booleanPreferencesKey(name)] = value
+                    is Int -> prefs[intPreferencesKey(name)] = value
+                    is Long -> prefs[longPreferencesKey(name)] = value
+                    is Float -> prefs[floatPreferencesKey(name)] = value
+                    is Double -> prefs[androidx.datastore.preferences.core.doublePreferencesKey(name)] = value
+                    is String -> prefs[stringPreferencesKey(name)] = value
+                    is Set<*> -> prefs[stringSetPreferencesKey(name)] = value.filterIsInstance<String>().toSet()
+                }
+            }
+        }
+    }
+    // ---- end P1 block ----
     suspend fun setIdleWidgetEnabled(name: String, enabled: Boolean) {
         context.auroraDataStore.edit { it[KEY_IDLE_WIDGETS] = (it[KEY_IDLE_WIDGETS] ?: emptySet()).let { set -> if (enabled) set + name else set - name } }
     }
@@ -522,6 +622,7 @@ class AuroraPreferences(private val context: Context) {
             it[KEY_IDLE_AUTO_HIDE_TIMEOUT_SECONDS] = 10
             it[KEY_NOTCH_GAME_MODE_HIDE] = false
             it.remove(KEY_IDLE_WIDGETS)
+            it.remove(KEY_USER_CLOSE_AFTER_SECONDS)
         }
     }
 
@@ -842,6 +943,10 @@ class AuroraPreferences(private val context: Context) {
 
     suspend fun setIdleAutoHideTimeoutSeconds(seconds: Int) {
         context.auroraDataStore.edit { it[KEY_IDLE_AUTO_HIDE_TIMEOUT_SECONDS] = seconds }
+    }
+
+    suspend fun setCloseAfterSeconds(seconds: Int) {
+        context.auroraDataStore.edit { it[KEY_USER_CLOSE_AFTER_SECONDS] = seconds.coerceIn(CLOSE_AFTER_RANGE) }
     }
 
     suspend fun setCameraCutoutMode(enabled: Boolean) {

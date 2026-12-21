@@ -36,6 +36,31 @@ import kotlinx.coroutines.withTimeoutOrNull
 import com.blur.notch.notificationbar.data.style.IslandStyleRepository
 import com.blur.notch.notificationbar.data.style.StyleTrial
 
+/**
+ * D-105: whether a stored Play record still grants paid Pro. Play keeps a subscription in grace period
+ * in queryPurchases (we stay entitled) and drops it on account hold (the next reconcile revokes it);
+ * between reconciles a verified subscription stays paid for 7 days so offline users keep Pro.
+ */
+object PaidAccessPolicy {
+    const val OFFLINE_GRACE_MILLIS = 7 * 24 * 60 * 60 * 1000L
+    private const val LEGACY_GRACE_MILLIS = 72 * 60 * 60 * 1000L
+
+    fun isPaid(
+        enabled: Boolean,
+        source: String,
+        isLifetime: Boolean,
+        expiresAt: Long?,
+        lastVerifiedAt: Long?,
+        nowMillis: Long
+    ): Boolean = enabled && source != "rewarded_pass" && when {
+        isLifetime -> true
+        expiresAt != null -> expiresAt > nowMillis
+        source.startsWith("play_billing") && (lastVerifiedAt ?: 0L) > 0L -> nowMillis - lastVerifiedAt!! <= OFFLINE_GRACE_MILLIS
+        source == "play_billing" || source == "legacy" -> nowMillis - (lastVerifiedAt ?: nowMillis) <= LEGACY_GRACE_MILLIS
+        else -> false
+    }
+}
+
 data class PremiumBillingPlan(
     val planId: String,
     val productId: String,
@@ -55,7 +80,11 @@ data class FormattedPlanDetails(
     val badge: String? = null,
     val freeTrialPeriod: String? = null,
     val productDetails: ProductDetails? = null,
-    val offerToken: String? = null
+    val offerToken: String? = null,
+    // D-104: a real Play intro offer on this plan (e.g. first year cheaper); null when Play has none.
+    val introPrice: String? = null,
+    val introOfferToken: String? = null,
+    val introPhase: PaywallPricing.Phase? = null
 )
 
 class PremiumBillingCatalog(
@@ -130,6 +159,7 @@ class PlayBillingPremiumAccessGateway private constructor(
     private var billingClient: BillingClient? = null
     private var pendingPlanId: String? = null
     private var pendingActivity: Activity? = null
+    private var pendingOfferToken: String? = null
     private var restorePending = false
     private var connectionRetryCount = 0
 
@@ -192,7 +222,11 @@ class PlayBillingPremiumAccessGateway private constructor(
         connect()
     }
 
-    override fun startPurchase(planId: String): PremiumAccessResult {
+    override fun startPurchase(planId: String): PremiumAccessResult = startPurchase(planId, null)
+
+    /** [offerToken] picks a specific Play offer (the Day-14 intro offer); null = the regular price. */
+    fun startPurchase(planId: String, offerToken: String?): PremiumAccessResult {
+        pendingOfferToken = offerToken
         val plan = catalog.plan(planId)
             ?: return PremiumAccessResult.Unavailable("This premium plan is not configured.")
         val activity = foregroundActivity?.get() ?: hostContext.findActivity()
@@ -205,6 +239,7 @@ class PlayBillingPremiumAccessGateway private constructor(
 
         pendingPlanId = planId
         pendingActivity = activity
+        FullscreenAdCoordinator.onPaywallShown()
 
         val client = billingClient
         if (client?.isReady == true) {
@@ -237,11 +272,31 @@ class PlayBillingPremiumAccessGateway private constructor(
         if (client?.isReady == true) queryOwnedPurchases(client, silent = true) else connect()
     }
 
+    /**
+     * D-105: Play's own payment-declined / grace-period message (TRANSACTIONAL). After the user fixes
+     * the payment, reconcile so the entitlement flips back without a restart. Grace period keeps the
+     * purchase in queryPurchases (still entitled); account hold drops it (revoked on reconcile).
+     */
+    fun showInAppMessages(activity: Activity) {
+        val client = billingClient?.takeIf { it.isReady } ?: return
+        val params = com.android.billingclient.api.InAppMessageParams.newBuilder()
+            .addInAppMessageCategoryToShow(com.android.billingclient.api.InAppMessageParams.InAppMessageCategoryId.TRANSACTIONAL)
+            .build()
+        runCatching {
+            client.showInAppMessages(activity, params) { result ->
+                if (result.responseCode == com.android.billingclient.api.InAppMessageResult.InAppMessageResponseCode.SUBSCRIPTION_STATUS_UPDATED) {
+                    reconcilePurchases()
+                }
+            }
+        }
+    }
+
     fun clearStatus() {
         _status.value = null
     }
 
     fun trackPaywallViewed(source: String) {
+        FullscreenAdCoordinator.onPaywallShown()
         conversionTracker.trackPaywallViewed(source)
     }
 
@@ -411,9 +466,10 @@ class PlayBillingPremiumAccessGateway private constructor(
         }
     }
 
-    private fun ProductDetails.eligibleOffer() = subscriptionOfferDetails?.firstOrNull {
-        it.offerToken.isNotBlank() && it.pricingPhases.pricingPhaseList.lastOrNull()?.formattedPrice?.isNotBlank() == true
-    }
+    private fun ProductDetails.SubscriptionOfferDetails.isEligible() =
+        offerToken.isNotBlank() && pricingPhases.pricingPhaseList.lastOrNull()?.formattedPrice?.isNotBlank() == true
+
+    private fun ProductDetails.eligibleOffer() = regularOffer(this)
 
     private fun ProductDetails.hasPrice() = when (productType) {
         BillingClient.ProductType.SUBS -> eligibleOffer() != null
@@ -426,7 +482,8 @@ class PlayBillingPremiumAccessGateway private constructor(
             if (details != null) {
                 when (plan.productType) {
                     BillingClient.ProductType.SUBS -> {
-                        val offer = details.eligibleOffer()
+                        val offer = regularOffer(details)
+                        val intro = introOffer(details)
                         val pricingPhase = offer?.pricingPhases?.pricingPhaseList?.lastOrNull()
                         val trialPhase = offer?.pricingPhases?.pricingPhaseList?.firstOrNull {
                             it.priceAmountMicros == 0L
@@ -442,7 +499,10 @@ class PlayBillingPremiumAccessGateway private constructor(
                             badge = plan.badge,
                             freeTrialPeriod = trialText,
                             productDetails = details,
-                            offerToken = offer?.offerToken
+                            offerToken = offer?.offerToken,
+                            introPrice = intro?.second?.formattedPrice,
+                            introOfferToken = intro?.first?.offerToken,
+                            introPhase = intro?.second
                         )
                     }
                     BillingClient.ProductType.INAPP -> {
@@ -519,7 +579,9 @@ class PlayBillingPremiumAccessGateway private constructor(
             .setProductDetails(details)
 
         if (plan.productType == BillingClient.ProductType.SUBS) {
-            val offerToken = details.eligibleOffer()?.offerToken
+            val offerToken = pendingOfferToken
+                ?.takeIf { token -> details.subscriptionOfferDetails.orEmpty().any { it.offerToken == token } }
+                ?: regularOffer(details)?.offerToken
             if (offerToken == null) {
                 reportStatus("No eligible offer is available for this plan.")
                 return
@@ -540,7 +602,19 @@ class PlayBillingPremiumAccessGateway private constructor(
         )
         pendingPlanId = null
         pendingActivity = null
+        pendingOfferToken = null
     }
+
+    private fun phasesOf(offer: ProductDetails.SubscriptionOfferDetails) = offer.pricingPhases.pricingPhaseList.map {
+        PaywallPricing.Phase(it.priceAmountMicros, it.billingPeriod, it.formattedPrice, it.billingCycleCount)
+    }
+
+    // The regular paywall never charges an intro price it does not show.
+    private fun regularOffer(details: ProductDetails) = details.subscriptionOfferDetails.orEmpty().filter { it.isEligible() }
+        .let { offers -> offers.firstOrNull { PaywallPricing.introPhase(phasesOf(it)) == null } ?: offers.firstOrNull() }
+
+    private fun introOffer(details: ProductDetails) = details.subscriptionOfferDetails.orEmpty().filter { it.isEligible() }
+        .firstNotNullOfOrNull { offer -> PaywallPricing.introPhase(phasesOf(offer))?.let { offer to it } }
 
     private fun queryOwnedPurchases(client: BillingClient, silent: Boolean = false) {
         var foundAny = false

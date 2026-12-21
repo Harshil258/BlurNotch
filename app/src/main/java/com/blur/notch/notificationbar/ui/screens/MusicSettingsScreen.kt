@@ -41,6 +41,7 @@ fun MusicSettingsScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    var showLock by remember { mutableStateOf(false) }
     val preferences = remember { AuroraPreferences(context) }
     val entitlements = remember { Entitlements.getInstance(context) }
 
@@ -114,7 +115,7 @@ fun MusicSettingsScreen(
                     if (canUseCompactMusic) {
                         scope.launch { preferences.setCompactMusicControls(it) }
                     } else {
-                        onNavigateToPremium()
+                        showLock = true
                     }
                 }
             )
@@ -140,6 +141,14 @@ fun MusicSettingsScreen(
         QuietBannerPlacement(
             placement = AdPlacements.MUSIC_SETTINGS_BANNER,
             modifier = Modifier.padding(top = AppTheme.spacing.lg)
+        )
+    }
+    if (showLock) {
+        com.blur.notch.notificationbar.ui.dialogs.LockedFeaturePaywall(
+            feature = com.blur.notch.notificationbar.data.premium.Feature.COMPACT_MUSIC,
+            surface = "music_settings",
+            onUnlockPro = onNavigateToPremium,
+            onDismiss = { showLock = false }
         )
     }
 }

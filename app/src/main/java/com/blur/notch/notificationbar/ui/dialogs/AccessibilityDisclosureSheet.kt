@@ -31,12 +31,12 @@ private val accessibilityUses = listOf(
     AccessibilityUse(
         PillGlyph.Expand,
         "Hide the island when it would get in the way",
-        "The API tells Blur Notch which app is in front and which windows are on screen. Blur Notch uses this only to step aside on the notification shade, permission and other system screens, full-screen videos and games, and apps you add to Hide in apps."
+        "The API tells Blur Notch which app is in front and which windows are on screen. Blur Notch uses this only to step aside on the notification shade, permission and other system screens, full-screen videos and games, and apps you add to Hide in apps. It also hides a download, ride, call or song while you are in the app that shows it (you can turn this off in Notifications)."
     ),
     AccessibilityUse(
         PillGlyph.Sparkles,
         "Quick controls shortcuts",
-        "When you tap a Quick controls shortcut, or use an island gesture you set up in Gestures, Blur Notch runs that one action: Back, Recent apps, notification shade, Quick settings, power menu, lock screen or screenshot. Android saves the screenshot; Blur Notch never sees it."
+        "When you tap a Quick controls shortcut, or use an island gesture you set up in Gestures, Blur Notch runs that one action: Back, Home, Recent apps, notification shade, Quick settings, power menu, lock screen or screenshot. Android saves the screenshot; Blur Notch never sees it."
     )
 )
 

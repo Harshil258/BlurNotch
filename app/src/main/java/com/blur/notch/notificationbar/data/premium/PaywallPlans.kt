@@ -2,15 +2,15 @@ package com.blur.notch.notificationbar.data.premium
 
 import com.blur.notch.notificationbar.data.release.ReleaseRuntimeConfig
 
-/** Plan order, visibility and copy shared by every paywall surface (D-88: Lifetime hero, weekly configurable). */
+/** Plan order, visibility and copy shared by every paywall surface (D-103: Yearly pre-selected, Monthly + Lifetime beside it; weekly off). */
 object PaywallPlans {
     const val LIFETIME = "lifetime"
     const val YEARLY = "yearly"
     const val MONTHLY = "monthly"
     const val WEEKLY = "weekly"
 
-    private val order = listOf(LIFETIME, YEARLY, MONTHLY, WEEKLY)
-    val primaryIds = setOf(LIFETIME, YEARLY)
+    private val order = listOf(YEARLY, MONTHLY, LIFETIME, WEEKLY)
+    val primaryIds = setOf(YEARLY, MONTHLY, LIFETIME)
 
     fun isEnabled(planId: String, config: ReleaseRuntimeConfig): Boolean = when (planId) {
         WEEKLY -> config.premiumWeeklyEnabled
@@ -23,8 +23,11 @@ object PaywallPlans {
     fun visible(plans: List<FormattedPlanDetails>, config: ReleaseRuntimeConfig): List<FormattedPlanDetails> =
         plans.filter { isEnabled(it.id, config) }.sortedBy { order.indexOf(it.id).let { i -> if (i < 0) order.size else i } }
 
-    fun defaultSelection(visible: List<FormattedPlanDetails>): FormattedPlanDetails? =
-        visible.firstOrNull { PaywallPricing.of(it) != null } ?: visible.firstOrNull()
+    /** Preferred plan (RC, default Yearly) among plans Play priced; unpriced plans are picked only when none is priced. */
+    fun defaultSelection(visible: List<FormattedPlanDetails>, preferred: String = YEARLY): FormattedPlanDetails? =
+        visible.filter { PaywallPricing.of(it) != null }.let { priced ->
+            priced.firstOrNull { it.id == preferred } ?: priced.firstOrNull { it.id == YEARLY } ?: priced.firstOrNull()
+        } ?: visible.firstOrNull { it.id == preferred } ?: visible.firstOrNull()
 
     /** Yearly saving against the cheapest shorter plan the user can see; null when none applies. */
     fun yearlySavePercent(pricing: Map<String, PlanPricing?>): Int? {
@@ -44,4 +47,8 @@ object PaywallPlans {
         pricing.trialPeriod != null -> "Start free trial"
         else -> "Subscribe ${plan.title.lowercase()}"
     }
+
+    /** D-131: a Weekly/Monthly/Yearly subscriber may switch to Lifetime; Play never cancels the old subscription, so we say so first. */
+    fun lifetimeUpgradeOffered(source: EntitlementSource, lifetimePriced: Boolean): Boolean =
+        lifetimePriced && source in setOf(EntitlementSource.WEEKLY, EntitlementSource.MONTHLY, EntitlementSource.YEARLY)
 }

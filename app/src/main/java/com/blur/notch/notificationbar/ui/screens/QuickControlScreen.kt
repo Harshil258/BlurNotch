@@ -38,7 +38,6 @@ import com.blur.notch.notificationbar.data.model.ActionSystemTile
 import com.blur.notch.notificationbar.data.model.ActionCustomPreset
 import com.blur.notch.notificationbar.data.model.ActionCustomShortcut
 import com.blur.notch.notificationbar.data.model.InstalledAppInfo
-import com.blur.notch.notificationbar.data.premium.PremiumAccessResult
 import com.blur.notch.notificationbar.data.premium.PlayBillingPremiumAccessGateway
 import com.blur.notch.notificationbar.data.repository.ActionIslandRepository
 import com.blur.notch.notificationbar.ui.components.AppText
@@ -46,7 +45,6 @@ import com.blur.notch.notificationbar.ui.components.PillGlyph
 import com.blur.notch.notificationbar.ui.components.PillIcon
 import com.blur.notch.notificationbar.ui.components.BlurNotchPill
 import com.blur.notch.notificationbar.ui.components.IslandDemoState
-import com.blur.notch.notificationbar.ui.dialogs.ProPaywallSheet
 import com.blur.notch.notificationbar.ui.kit.AppCard
 import com.blur.notch.notificationbar.ui.kit.AppButton
 import com.blur.notch.notificationbar.ui.kit.AppFootnote
@@ -74,6 +72,7 @@ fun QuickControlScreen(
     val repository = remember { ActionIslandRepository(context) }
     val premiumGateway = remember { PlayBillingPremiumAccessGateway.getInstance(context) }
     val scope = rememberCoroutineScope()
+    var showLock by remember { mutableStateOf(false) }
     val billingStatus by premiumGateway.status.collectAsState(initial = null)
     val config by repository.config.collectAsState(initial = com.blur.notch.notificationbar.data.model.ActionIslandConfig())
     val entitlements = remember { com.blur.notch.notificationbar.data.premium.Entitlements.getInstance(context) }
@@ -81,8 +80,6 @@ fun QuickControlScreen(
         .collectAsState(initial = entitlements.canUse(com.blur.notch.notificationbar.data.premium.Feature.QUICK_CONTROL))
     var installedApps by remember { mutableStateOf<List<InstalledAppInfo>>(emptyList()) }
     var searchQuery by remember { mutableStateOf("") }
-    var showPaywall by remember { mutableStateOf(false) }
-    var premiumMessage by remember { mutableStateOf<String?>(null) }
 
     val effectiveMaxApps = if (quickControlPro) config.maxApps else minOf(config.maxApps, 3)
     val effectiveMaxContacts = if (quickControlPro) config.maxContacts else minOf(config.maxContacts, 2)
@@ -367,9 +364,9 @@ fun QuickControlScreen(
                 text = "Unlock ${config.maxApps} apps, ${config.maxContacts} contacts, ${config.maxCustomActions} actions",
                 glyph = PillGlyph.Crown,
                 style = com.blur.notch.notificationbar.ui.kit.AppButtonStyle.Secondary,
-                onClick = onNavigateToPremium
+                onClick = { showLock = true }
             )
-            (premiumMessage ?: billingStatus)?.let { message ->
+            billingStatus?.let { message ->
                 Spacer(modifier = Modifier.height(AppTheme.spacing.sm))
                 AppText(
                     text = message,
@@ -382,16 +379,12 @@ fun QuickControlScreen(
         AppFootnote("Pinned apps open from the island. Contacts open the dialler.")
     }
 
-    if (showPaywall) {
-        ProPaywallSheet(
-            onDismiss = { showPaywall = false },
-            onSelectPlan = { planId ->
-                premiumMessage = when (val result = premiumGateway.startPurchase(planId)) {
-                    is PremiumAccessResult.Unavailable -> result.message
-                    is PremiumAccessResult.Started -> result.message
-                }
-                showPaywall = false
-            }
+    if (showLock) {
+        com.blur.notch.notificationbar.ui.dialogs.LockedFeaturePaywall(
+            feature = com.blur.notch.notificationbar.data.premium.Feature.QUICK_CONTROL,
+            surface = "quick_control",
+            onUnlockPro = onNavigateToPremium,
+            onDismiss = { showLock = false }
         )
     }
 }
