@@ -6,7 +6,10 @@ package com.blur.notch.notificationbar.data.liveactivity
  */
 object GenericLivePolicy {
     private val REJECT_CATEGORIES = setOf("service", "sys", "status")
-    /** Android categories that are live by definition (Motu's set minus the ones we already map). */
+    /**
+     * Android categories that are live by definition (Motu's set minus the ones we already map).
+     * "transport" is CATEGORY_TRANSPORT (media playback controls); MediaStyle posts are claimed earlier as music.
+     */
     val LIVE_CATEGORIES = setOf("transport", "workout", "location_sharing", "progress")
     private val TEMPERATURE = Regex("""\d\s?[°℃℉]""")
     private const val IMPORTANCE_LOW = 2

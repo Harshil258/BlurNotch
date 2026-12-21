@@ -337,6 +337,34 @@ object NotificationLiveActivityMapper {
             )
         }
 
+        // W3-WORKOUT (D-95 signal-first): a running workout needs a live signal (count-up chronometer, progress or
+        // short critical text); CATEGORY_WORKOUT or a fitness package is only the hint. Reuses the stopwatch /
+        // Live Update layouts, no new family.
+        val hasLiveSignal = notification.showChronometer || notification.progressMax > 0 ||
+            !notification.sourceShortCriticalText.isNullOrBlank()
+        if (hasLiveSignal && (notification.category == CATEGORY_WORKOUT || packageName in workoutPackages)) {
+            if (!notification.showChronometer || notification.chronometerCountDown) {
+                return mapLiveUpdate(notification).copy(sourceStyle = WORKOUT_STYLE)
+            }
+            val title = notification.title.ifBlank { notification.appName }
+            return LiveActivityInfo(
+                id = notification.id,
+                kind = LiveActivityKind.STOPWATCH,
+                title = title,
+                subtitle = notification.text,
+                showChronometer = true,
+                chronometerBaseElapsedRealtime = notification.chronometerBaseElapsedRealtime,
+                chronometerCountDown = false,
+                isRunning = !stopwatchPaused,
+                entityName = notification.appName,
+                primaryMetric = notification.sourceShortCriticalText?.trim()?.ifBlank { null },
+                sourceStyle = WORKOUT_STYLE,
+                isLiveSource = true,
+            )
+        }
+
+        // W3-TRANSPORT: Android's CATEGORY_TRANSPORT ("transport") means media playback controls, not vehicles,
+        // so trips are recognised by the ride package hint plus a trip signal below (RIDE layout).
         // D-97: package lists are a secondary signal (D-95 signal-first); the ongoing post must also read like a trip.
         val isRide = packageName in ridePackages && (rideWords.any(searchableText::contains) ||
             notification.progressMax > 0 || notification.showChronometer || !notification.sourceShortCriticalText.isNullOrBlank())
@@ -708,15 +736,25 @@ object NotificationLiveActivityMapper {
     private val ridePackages = setOf(
         "com.ubercab", "com.taxis99", "ee.mtakso.client", "me.lyft.android", "com.grabtaxi.passenger", "com.cabify.rider",
         "com.olacabs.customer", "sinet.startup.indriver", "ru.yandex.taxi", "com.careem.acma", "com.didiglobal.passenger",
-        "com.gojek.app", "com.freenow.android", "taxi.android.client", "com.indriver.app"
+        "com.gojek.app", "com.freenow.android", "taxi.android.client", "com.indriver.app",
+        // W3-RAPIDO: Play Store id of Rapido (bike taxi / auto / cab). Not in Motu's list; widely known public id.
+        "com.rapido.passenger"
     )
+
+    const val WORKOUT_STYLE = "workout"
+    private const val CATEGORY_WORKOUT = "workout" // Notification.CATEGORY_WORKOUT, API 31
+
+    // W3-WORKOUT package hints (Play Store ids): Strava, Google Fit, Samsung Health. Hint only, never sufficient alone.
+    private val workoutPackages = setOf("com.strava", "com.google.android.apps.fitness", "com.sec.android.app.shealth")
 
     private val deliveryAppPackages = setOf(
         "br.com.brainweb.ifood", "com.ubercab.eats", "com.dd.doordash", "com.grubhub.android", "com.deliveroo.orderapp",
         "com.global.foodpanda.android", "com.glovo", "com.grability.rappi", "com.instacart.client", "com.justeat.app.uk",
         "com.takeaway.android", "com.application.zomato", "in.swiggy.android", "com.wolt.android", "com.postmates.android",
         "com.amazon.mshop.android.shopping", "com.mercadolibre", "com.shopee.br", "com.aliexpress.buyer", "com.einnovation.temu",
-        "com.zzkko"
+        "com.zzkko",
+        // W3-ZEPTO: Play Store id of Zepto (quick commerce). Not in Motu's list; widely known public id.
+        "com.zeptoconsumerapp"
     )
 
     private val rideWords = setOf(

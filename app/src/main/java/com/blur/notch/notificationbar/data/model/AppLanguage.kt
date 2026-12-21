@@ -48,13 +48,16 @@ object AppLanguages {
     )
 
     /** Codes with a full `values-xx` translation. Add a code here only when its strings.xml ships. */
-    val TRANSLATED = setOf("en")
+    val TRANSLATED = setOf("en", "hi", "gu", "es", "pt", "id")
 
     /** D-121: a half-translated language in the picker reads as broken, so it stays hidden until translated. */
     val all: List<AppLanguage> = catalogue.filter { it.code in TRANSLATED }
 
     /** The handful we surface first, before the full alphabetical list. */
     val suggested: List<AppLanguage> = listOf("en", "hi", "gu", "es").mapNotNull(::byCode)
+
+    /** Resource locale tag for a code: `pt` ships as `values-pt-rBR`; `id` resolves to `values-in`. */
+    fun localeTag(code: String): String = if (code == "pt") "pt-BR" else code
 
     fun byCode(code: String): AppLanguage? = all.firstOrNull { it.code == code }
 

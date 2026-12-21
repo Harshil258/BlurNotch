@@ -67,6 +67,15 @@ object GestureRuleEngine {
 
     fun encode(rules: List<GestureRule>): String = json.encodeToString(kotlinx.serialization.builtins.ListSerializer(GestureRule.serializer()), rules)
 
+    /** Minutes after midnight as 24 h "HH:mm" (the editor's summary is locale-neutral on purpose: 22:00–07:00). */
+    fun clock(minute: Int): String = "%02d:%02d".format(java.util.Locale.ROOT, (minute / 60).mod(24), minute.mod(60))
+
+    /** TIME_BETWEEN window as "22:00–07:00" (end exclusive; may wrap past midnight, see [matches]). */
+    fun windowText(fromMinute: Int, toMinute: Int): String = "${clock(fromMinute)}\u2013${clock(toMinute)}"
+
+    /** Default window when the editor turns the time condition on: a night window. */
+    val DEFAULT_WINDOW = RuleCondition(RuleConditionKind.TIME_BETWEEN, fromMinute = 22 * 60, toMinute = 7 * 60)
+
     /** D-139: the first rule is free; more rules need Pro. */
     const val FREE_RULES = 1
 

@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.screens.style
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
@@ -55,7 +57,7 @@ internal fun Context.shareStylePreset(preset: StylePreset, method: String) {
                     putExtra(Intent.EXTRA_SUBJECT, "Blur Notch island style: ${preset.name}")
                     putExtra(Intent.EXTRA_TEXT, text)
                 },
-                "Share island style",
+                getString(R.string.style_share_chooser),
             )
         )
     }.onSuccess { StyleAnalytics.presetExported(this, method) }
@@ -103,16 +105,17 @@ private fun StyleTextField(
 @Composable
 internal fun PresetNameDialog(onDismiss: () -> Unit, onSave: (String) -> Unit, initial: String = "") {
     var name by rememberSaveable { mutableStateOf(initial) }
+    val defaultName = stringResource(R.string.style_preset_default_name)
     AppDialog(
         onDismiss = onDismiss,
-        title = "Save as preset",
-        subtitle = "Name this look so you can switch back to it anytime.",
+        title = stringResource(R.string.style_save_as_preset),
+        subtitle = stringResource(R.string.style_save_dialog_subtitle),
         glyph = PillGlyph.Palette,
         actions = {
             AppDialogActions(
                 primary = "Save",
                 onPrimary = {
-                    onSave(name.trim().ifEmpty { "My look" })
+                    onSave(name.trim().ifEmpty { defaultName })
                     onDismiss()
                 },
                 secondary = "Cancel",
@@ -123,8 +126,8 @@ internal fun PresetNameDialog(onDismiss: () -> Unit, onSave: (String) -> Unit, i
         StyleTextField(
             value = name,
             onValueChange = { name = it.take(MAX_PRESET_NAME) },
-            placeholder = "My look",
-            label = "Preset name",
+            placeholder = defaultName,
+            label = stringResource(R.string.style_preset_name),
             singleLine = true,
         )
     }
@@ -134,8 +137,8 @@ internal fun PresetNameDialog(onDismiss: () -> Unit, onSave: (String) -> Unit, i
 internal fun DeletePresetDialog(name: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
     AppDialog(
         onDismiss = onDismiss,
-        title = "Delete \"$name\"?",
-        subtitle = "This removes the saved preset. Your current island style stays as it is.",
+        title = stringResource(R.string.style_delete_title, name),
+        subtitle = stringResource(R.string.style_delete_subtitle),
         glyph = PillGlyph.Trash,
         accent = AppTheme.colors.error,
         actions = {
@@ -157,13 +160,13 @@ internal fun DeletePresetDialog(name: String, onDismiss: () -> Unit, onConfirm: 
 internal fun DiscardChangesDialog(onDismiss: () -> Unit, onDiscard: () -> Unit) {
     AppDialog(
         onDismiss = onDismiss,
-        title = "Discard changes?",
-        subtitle = "Your edits haven't been applied to the island yet.",
+        title = stringResource(R.string.style_discard_title),
+        subtitle = stringResource(R.string.style_discard_subtitle),
         actions = {
             AppDialogActions(
-                primary = "Keep editing",
+                primary = stringResource(R.string.style_keep_editing),
                 onPrimary = onDismiss,
-                secondary = "Discard",
+                secondary = stringResource(R.string.style_discard),
                 secondaryStyle = AppButtonStyle.DestructiveTonal,
                 onSecondary = {
                     onDismiss()
@@ -190,7 +193,7 @@ internal fun ImportStyleDialog(
 
     AppDialog(
         onDismiss = onDismiss,
-        title = preset?.name ?: "Import a style",
+        title = preset?.name ?: stringResource(R.string.style_import_title),
         subtitle = if (preset == null) "Paste a style someone shared with you." else "Preview the imported look.",
         glyph = PillGlyph.Link,
         actions = {
@@ -205,7 +208,7 @@ internal fun ImportStyleDialog(
                                 StyleAnalytics.presetImported(context, "ok")
                             }
                             .onFailure {
-                                error = "This doesn't look like a Blur Notch style. Check that you copied all of it."
+                                error = context.getString(R.string.style_import_error)
                                 StyleAnalytics.presetImported(context, "invalid")
                             }
                     },
@@ -214,12 +217,12 @@ internal fun ImportStyleDialog(
                 )
             } else {
                 AppDialogActions(
-                    primary = "Apply to island",
+                    primary = stringResource(R.string.style_apply_to_island),
                     onPrimary = {
                         onDismiss()
                         onApply(preset)
                     },
-                    secondary = "Save to My presets",
+                    secondary = stringResource(R.string.style_save_to_presets),
                     onSecondary = {
                         onDismiss()
                         onSave(preset)
@@ -238,12 +241,12 @@ internal fun ImportStyleDialog(
                     error = null
                 },
                 placeholder = "${StyleCodec.PREFIX}...",
-                label = "Style text",
+                label = stringResource(R.string.style_style_text),
                 singleLine = false,
             )
             if (clipText != null && text == clipText) {
                 Spacer(Modifier.height(AppTheme.spacing.xs))
-                AppText("Pasted from your clipboard", style = AppTheme.typography.caption, color = AppTheme.colors.textTertiary)
+                AppText(stringResource(R.string.style_pasted), style = AppTheme.typography.caption, color = AppTheme.colors.textTertiary)
             }
             error?.let {
                 Spacer(Modifier.height(AppTheme.spacing.sm))
@@ -251,8 +254,8 @@ internal fun ImportStyleDialog(
             }
         } else {
             val sheet = remember(preset) { IslandStyleSheet.resolve(preset.global, preset.overrides) }
-            AppStage(caption = "Imported style", targetHeight = AppTheme.size.hero) {
-                StyleIslandPreview(state = IslandDemoState.MusicCompact, sheet = sheet, description = "Preview of ${preset.name}")
+            AppStage(caption = stringResource(R.string.style_imported), targetHeight = AppTheme.size.hero) {
+                StyleIslandPreview(state = IslandDemoState.MusicCompact, sheet = sheet, description = stringResource(R.string.style_preview_of, preset.name))
             }
         }
     }

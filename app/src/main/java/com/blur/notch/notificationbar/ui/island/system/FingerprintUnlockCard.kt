@@ -40,14 +40,14 @@ private val Ridges = listOf(
 )
 
 /**
- * Fingerprint variant of the unlock card (Face unlock card geometry, no vendor frame). 1000 ms, one shot:
+ * Fingerprint variant of the unlock card (Face unlock card geometry, no vendor frame). 960 ms (W3-UNLOCK), one shot:
  * ridges trace outward (0-500), tint green and settle (450-700), then collapse into a drawn check (650-1000).
  */
 @Composable
 fun FingerprintUnlockCard(modifier: Modifier = Modifier) {
     val reduced = LocalReducedMotion.current
     val p = remember { Animatable(if (reduced) 1f else 0f) }
-    LaunchedEffect(reduced) { if (!reduced) p.animateTo(1f, tween(1000, easing = LinearEasing)) }
+    LaunchedEffect(reduced) { if (!reduced) p.animateTo(1f, tween(com.blur.notch.notificationbar.data.liveactivity.UnlockAnimationTiming.SUCCESS_MS, easing = LinearEasing)) }
     val description = stringResource(R.string.island_unlocked_fingerprint)
     Box(modifier.fillMaxSize().semantics { contentDescription = description }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(72.dp)) {

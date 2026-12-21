@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.screens.style
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -131,8 +133,8 @@ fun StyleStudioScreen(
     fun startTrial(preset: StylePreset, feature: Feature) {
         scope.launch {
             when (repository.startTrial(preset.global, preset.overrides, preset.id.takeIf { it.startsWith("bi_") }, feature)) {
-                is TrialResult.Started -> context.styleToast("Trying ${preset.name} on your island for 60 seconds")
-                TrialResult.LimitReached -> context.styleToast("You've used today's tries. Come back tomorrow or unlock Pro.")
+                is TrialResult.Started -> context.styleToast(context.getString(R.string.style_toast_trying_named, preset.name))
+                TrialResult.LimitReached -> context.styleToast(context.getString(R.string.style_toast_trial_limit))
             }
         }
     }
@@ -155,7 +157,7 @@ fun StyleStudioScreen(
         scope.launch {
             when (val result = repository.applyPreset(item.preset.id)) {
                 is ApplyResult.Locked -> gate(item.preset, result.features.minByOrNull { it.ordinal }, "preset_gallery")
-                ApplyResult.Applied -> context.styleToast("${item.preset.name} applied")
+                ApplyResult.Applied -> context.styleToast(context.getString(R.string.style_toast_preset_applied, item.preset.name))
             }
         }
     }
@@ -191,7 +193,7 @@ fun StyleStudioScreen(
             when (result) {
                 is SaveResult.Saved -> {
                     com.blur.notch.notificationbar.data.premium.recordTaskCompleted(context)
-                    context.styleToast("Saved \"${result.preset.name}\"")
+                    context.styleToast(context.getString(R.string.style_toast_saved, result.preset.name))
                 }
                 is SaveResult.LimitReached -> paywall = StudioPaywall(Feature.USER_PRESETS_UNLIMITED, "preset_limit", null, null)
             }
@@ -199,7 +201,7 @@ fun StyleStudioScreen(
     }
 
     AppScreen(
-        topBar = { AppTopBar(title = "Island Style Studio", subtitle = "Make the island yours", onBack = onBack) },
+        topBar = { AppTopBar(title = stringResource(R.string.style_studio_title), subtitle = stringResource(R.string.style_studio_subtitle), onBack = onBack) },
     ) {
         trial?.let { active ->
             TrialBanner(
@@ -216,7 +218,7 @@ fun StyleStudioScreen(
         CyclingStage(sheet = effectiveSheet, reducedMotion = reducedMotion, modifier = Modifier.appReveal(0))
 
         AppSectionSpacer()
-        AppSectionTitle("Presets")
+        AppSectionTitle(stringResource(R.string.style_section_presets))
         PresetGallery(
             presets = builtIns,
             activeId = document?.activePresetId,
@@ -237,32 +239,32 @@ fun StyleStudioScreen(
         )
 
         AppSectionSpacer()
-        AppSectionTitle("Customize")
+        AppSectionTitle(stringResource(R.string.style_section_customize))
         CustomizeList(
             document = document,
             perFamilyAllowed = perFamilyAllowed,
             onOpenEditor = onOpenEditor,
             modifier = Modifier.appReveal(3),
         )
-        AppFootnote("Families without their own style follow the global style.")
+        AppFootnote(stringResource(R.string.style_families_footnote))
 
         AppSectionSpacer()
-        AppSectionTitle("Share")
+        AppSectionTitle(stringResource(R.string.style_section_share))
         AppListCard(modifier = Modifier.appReveal(4)) {
             AppNavRow(
-                title = "Import a style",
-                subtitle = "Paste a style someone shared with you",
+                title = stringResource(R.string.style_import_title),
+                subtitle = stringResource(R.string.style_import_subtitle),
                 glyph = PillGlyph.Link,
                 onClick = { showImport = true },
             )
             AppRowDivider()
             AppNavRow(
-                title = "Share current style",
-                subtitle = "Send your look as text",
+                title = stringResource(R.string.style_share_title),
+                subtitle = stringResource(R.string.style_share_subtitle),
                 glyph = PillGlyph.Shortcut,
                 onClick = {
                     val doc = document ?: return@AppNavRow
-                    context.shareStylePreset(StylePreset(id = "shared", name = "My island", global = doc.global, overrides = doc.overrides), SHARE_METHOD)
+                    context.shareStylePreset(StylePreset(id = "shared", name = context.getString(R.string.style_shared_name), global = doc.global, overrides = doc.overrides), SHARE_METHOD)
                 },
             )
         }
@@ -315,13 +317,13 @@ private fun TrialBanner(trial: StyleTrial, onKeep: () -> Unit, onStop: () -> Uni
             AppGlyphBadge(glyph = PillGlyph.Timer, tone = Tone.Pro)
             Column(Modifier.weight(1f)) {
                 AppText(
-                    text = "Trying a Pro look",
+                    text = stringResource(R.string.style_trial_title),
                     style = AppTheme.typography.body,
                     fontWeight = FontWeight.SemiBold,
                     color = AppTheme.colors.textPrimary,
                 )
                 AppText(
-                    text = "Your own style returns in 0:${secondsLeft.toString().padStart(2, '0')}",
+                    text = stringResource(R.string.style_trial_countdown, secondsLeft.toString().padStart(2, '0')),
                     style = AppTheme.typography.caption,
                     color = AppTheme.colors.textSecondary,
                     modifier = Modifier.semantics { contentDescription = "Your own style returns in $secondsLeft seconds" },
@@ -331,7 +333,7 @@ private fun TrialBanner(trial: StyleTrial, onKeep: () -> Unit, onStop: () -> Uni
         Spacer(Modifier.height(AppTheme.spacing.md))
         Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)) {
             AppButton(
-                text = "Keep it",
+                text = stringResource(R.string.style_trial_keep),
                 onClick = onKeep,
                 style = AppButtonStyle.Pro,
                 fillMaxWidth = false,
@@ -339,7 +341,7 @@ private fun TrialBanner(trial: StyleTrial, onKeep: () -> Unit, onStop: () -> Uni
                 modifier = Modifier.weight(1f),
             )
             AppButton(
-                text = "Stop",
+                text = stringResource(R.string.style_trial_stop),
                 onClick = onStop,
                 style = AppButtonStyle.Secondary,
                 fillMaxWidth = false,
@@ -453,7 +455,7 @@ private fun PresetCard(item: BuiltInPreset, active: Boolean, locked: Boolean, on
             }
         }
         if (item.seasonal) {
-            AppText(text = "Seasonal", style = AppTheme.typography.caption, color = colors.textTertiary)
+            AppText(text = stringResource(R.string.style_seasonal), style = AppTheme.typography.caption, color = colors.textTertiary)
         }
     }
 }
@@ -473,8 +475,8 @@ private fun MyPresetsSection(
 ) {
     val presets = document?.userPresets.orEmpty()
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        AppSectionTitle("My presets", modifier = Modifier.weight(1f))
-        AppTextButton(text = "Save current", onClick = onSave, enabled = document != null)
+        AppSectionTitle(stringResource(R.string.style_section_my_presets), modifier = Modifier.weight(1f))
+        AppTextButton(text = stringResource(R.string.style_save_current), onClick = onSave, enabled = document != null)
     }
     AppListCard(modifier = modifier) {
         if (presets.isEmpty()) {
@@ -488,7 +490,7 @@ private fun MyPresetsSection(
                 AppGlyphBadge(glyph = PillGlyph.Palette, tone = Tone.Accent)
                 Spacer(Modifier.width(AppTheme.spacing.md))
                 AppText(
-                    text = "No saved presets yet. Save your current look to switch back to it anytime.",
+                    text = stringResource(R.string.style_no_presets),
                     style = AppTheme.typography.bodySmall,
                     color = AppTheme.colors.textSecondary,
                 )
@@ -507,7 +509,7 @@ private fun MyPresetsSection(
         }
     }
     if (!isPro) {
-        AppFootnote("${presets.size.coerceAtMost(StyleGate.FREE_USER_PRESETS)} of ${StyleGate.FREE_USER_PRESETS} free presets saved. Pro keeps up to ${StyleGate.PRO_USER_PRESETS}.")
+        AppFootnote(stringResource(R.string.style_presets_quota, presets.size.coerceAtMost(StyleGate.FREE_USER_PRESETS), StyleGate.FREE_USER_PRESETS, StyleGate.PRO_USER_PRESETS))
     }
 }
 
@@ -532,13 +534,13 @@ private fun UserPresetRow(preset: StylePreset, active: Boolean, onApply: () -> U
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (active) AppText(text = "Active", style = AppTheme.typography.caption, color = AppTheme.colors.accent)
+            if (active) AppText(text = stringResource(R.string.style_active), style = AppTheme.typography.caption, color = AppTheme.colors.accent)
         }
-        AppIconButton(glyph = PillGlyph.Shortcut, onClick = onShare, contentDescription = "Share ${preset.name}", filled = false)
+        AppIconButton(glyph = PillGlyph.Shortcut, onClick = onShare, contentDescription = stringResource(R.string.style_share_preset_desc, preset.name), filled = false)
         AppIconButton(
             glyph = PillGlyph.Trash,
             onClick = onDelete,
-            contentDescription = "Delete ${preset.name}",
+            contentDescription = stringResource(R.string.style_delete_preset_desc, preset.name),
             tint = AppTheme.colors.error,
             filled = false,
         )
@@ -555,8 +557,8 @@ private fun CustomizeList(
     val sheet = remember(document) { document?.sheet() ?: IslandStyleSheet.Default }
     AppListCard(modifier = modifier) {
         FamilyRow(
-            title = "Global style",
-            subtitle = "The base look for every island",
+            title = stringResource(R.string.style_global_title),
+            subtitle = stringResource(R.string.style_global_base),
             glyph = PillGlyph.Palette,
             swatch = { StyleSwatch(sheet[StyleFamily.IDLE]) },
             locked = false,
@@ -567,7 +569,7 @@ private fun CustomizeList(
             val custom = document?.overrides?.get(family)?.isEmpty == false
             FamilyRow(
                 title = family.label,
-                subtitle = if (custom) "Custom" else "Inherits global",
+                subtitle = if (custom) stringResource(R.string.style_custom) else stringResource(R.string.style_inherits_global),
                 glyph = family.glyph,
                 swatch = { StyleSwatch(sheet[family]) },
                 locked = !family.isFree && !perFamilyAllowed,

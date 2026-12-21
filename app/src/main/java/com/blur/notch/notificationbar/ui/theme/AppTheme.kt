@@ -406,7 +406,7 @@ val LightColorTokens = AppColorTokens(
     accent = InkLight,
     accentSoft = InkLight.copy(alpha = 0.07f),
     onAccent = Color.White,
-    pro = Color(0xFFA8771F),
+    pro = Color(0xFF7E5814), // W3-ProBadge: 5.19:1 on its 14% pill tint over white (was A8771F, 3.36:1)
     textPrimary = Color.Black,
     textSecondary = Color(0x993C3C43),
     textTertiary = Color(0x4D3C3C43),

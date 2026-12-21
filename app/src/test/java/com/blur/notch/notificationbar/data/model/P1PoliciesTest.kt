@@ -34,7 +34,7 @@ class P1PoliciesTest {
     fun featureCountsReflectSwitches() {
         val defaults = LiveActivityAlertSettings()
         assertEquals(7 to 7, defaults.liveFamiliesOn())
-        assertEquals(11 to 13, defaults.deviceAlertsOn()) // + no-signal alert (P1-9, default on)
+        assertEquals(11 to 14, defaults.deviceAlertsOn()) // + no-signal alert (P1-9, default on), USB device (P2-6, off)
         assertEquals(6 to 7, defaults.copy(timer = false).liveFamiliesOn())
         assertEquals(1 to 2, listOf(true, false).countOn())
     }

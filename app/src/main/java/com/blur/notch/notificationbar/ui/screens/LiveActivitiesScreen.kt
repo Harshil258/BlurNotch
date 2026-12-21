@@ -119,56 +119,32 @@ import com.blur.notch.notificationbar.ui.motion.AppMotion
 import com.blur.notch.notificationbar.ui.motion.appReveal
 import com.blur.notch.notificationbar.ui.theme.AppTheme
 
+import com.blur.notch.notificationbar.ui.screens.live.*
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.blur.notch.notificationbar.data.model.IslandActivationPolicy
+import com.blur.notch.notificationbar.data.model.IslandActivationStatus
+import com.blur.notch.notificationbar.data.preferences.AuroraPreferences
+import com.blur.notch.notificationbar.service.health.IslandHealth
+import kotlinx.coroutines.launch
+
+import androidx.compose.ui.res.stringResource
+
 @Composable
 fun LiveCapabilityBadge(
     status: LiveCapabilityStatus,
     modifier: Modifier = Modifier
 ) {
     val (label, tint) = when (status) {
-        LiveCapabilityStatus.FULLY_LIVE -> "Works automatically" to AppTheme.colors.success
-        LiveCapabilityStatus.CONDITIONALLY_LIVE -> "Works when app posts it" to AppTheme.colors.accent
-        LiveCapabilityStatus.PREVIEW_ONLY -> "Preview only" to AppTheme.colors.warning
-        LiveCapabilityStatus.UNSUPPORTED -> "Not available on Android" to AppTheme.colors.textTertiary
+        LiveCapabilityStatus.FULLY_LIVE -> R.string.live_cap_fully_live to AppTheme.colors.success
+        LiveCapabilityStatus.CONDITIONALLY_LIVE -> R.string.live_cap_conditionally_live to AppTheme.colors.accent
+        LiveCapabilityStatus.PREVIEW_ONLY -> R.string.live_cap_preview_only to AppTheme.colors.warning
+        LiveCapabilityStatus.UNSUPPORTED -> R.string.live_cap_unsupported to AppTheme.colors.textTertiary
     }
-    AppStatusPill(text = label, color = tint, modifier = modifier)
+    AppStatusPill(text = stringResource(label), color = tint, modifier = modifier)
 }
-
-private fun capabilityStatusFor(label: String, category: String): LiveCapabilityStatus = when {
-    label in setOf(
-        "Music", "Music (Paused)", "Countdown Timer", "Active Stopwatch", "Alarm",
-        "Incoming Call (System)", "Incoming Call (WhatsApp)", "Active Call (System)", "Call Summary",
-        "Battery Charging", "Low Battery Alert", "Ringer Mode Alert", "Bluetooth Connected",
-        "Single Notification", "Stacked Notifications", "Multi-Notification Carousel",
-        "Alerts + Music Coexistence", "Download Progress", "Quick Controls"
-    ) -> LiveCapabilityStatus.FULLY_LIVE
-
-    category in setOf("Live", "Capture", "Calls", "Controls", "System") ||
-        label in setOf(
-            "Live Delivery (Blinkit)", "Flight", "Football Match", "Basketball Game",
-            "Cricket Match", "Turn-by-Turn Navigation", "Voice Recording", "Screen Recording",
-            "NearbyShare Activity", "Live Weather", "Flashlight HUD"
-        ) -> LiveCapabilityStatus.CONDITIONALLY_LIVE
-
-    else -> LiveCapabilityStatus.PREVIEW_ONLY
-}
-
-private data class StageMoodPalette(
-    val base: Color,
-    val primaryGlow: Color,
-    val secondaryGlow: Color,
-    val horizonTint: Color
-)
-
-// One stage for every activity: graphite with soft white and gold light, same as AppStage and the paywall hero.
-private val LiveStagePalette = StageMoodPalette(
-    base = com.blur.notch.notificationbar.ui.theme.DarkColorTokens.stageBottom,
-    primaryGlow = com.blur.notch.notificationbar.ui.theme.DarkColorTokens.textSecondary,
-    secondaryGlow = com.blur.notch.notificationbar.ui.theme.DarkColorTokens.pro,
-    horizonTint = com.blur.notch.notificationbar.ui.theme.DarkColorTokens.textSecondary
-)
-
-@Suppress("UNUSED_PARAMETER")
-private fun moodPaletteFor(category: String, label: String): StageMoodPalette = LiveStagePalette
 
 /**
  * Live tab — Focused Experience Laboratory.
@@ -182,7 +158,7 @@ fun LiveActivitiesScreen(
     val context = LocalContext.current
     val catalog = remember { defaultPlaygroundCatalog }
     val categories = remember(catalog) {
-        listOf("All") + catalog.map { it.experienceCategory() }.distinct()
+        listOf(ALL_CATEGORY) + catalog.map { it.experienceCategory() }.distinct()
     }
 
     var selectedActivityName by remember {
@@ -190,7 +166,7 @@ fun LiveActivitiesScreen(
     }
     var isExpandedPreviewMode by remember { mutableStateOf(true) }
     var showExperiencePicker by remember { mutableStateOf(false) }
-    var pickerCategory by remember { mutableStateOf("All") }
+    var pickerCategory by remember { mutableStateOf(ALL_CATEGORY) }
     var pickerSearchQuery by remember { mutableStateOf("") }
 
     val selectedIndex = catalog.indexOfFirst { it.label == selectedActivityName }.coerceAtLeast(0)
@@ -219,6 +195,30 @@ fun LiveActivitiesScreen(
     var isFlightRunning by remember { mutableStateOf(false) }
     var isCatalogRunning by remember { mutableStateOf(false) }
     val timerRunningByCoordinator by IslandStateManager.timerRunning.collectAsState(initial = false)
+
+    // Overlay state, same sources and policy as Home's activation card.
+    val scope = rememberCoroutineScope()
+    val preferences = remember { AuroraPreferences(context) }
+    val isIslandEnabled by preferences.islandEnabled.collectAsState(initial = true)
+    val health by IslandHealth.state.collectAsState()
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, context) {
+        IslandHealth.refresh(context)
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) IslandHealth.refresh(context)
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    val activation = IslandActivationPolicy.evaluate(
+        overlayGranted = health.accessibilityEnabled,
+        overlayConnected = health.accessibilityConnected,
+        notificationsGranted = health.listenerEnabled,
+        notificationsConnected = health.listenerConnected,
+        islandEnabled = isIslandEnabled
+    )
+    val islandOff = activation.status != IslandActivationStatus.RUNNING &&
+        activation.status != IslandActivationStatus.STARTING
 
     val anyOverlaySimulationActive = isTimerRunning || isStopwatchRunning || isDownloadRunning ||
         isDeliveryRunning || isNavigationRunning || isSportsRunning || isFlightRunning || isCatalogRunning
@@ -286,14 +286,14 @@ fun LiveActivitiesScreen(
             isFlightRunning = false
             IslandStateManager.clearLiveActivity("preview-flight")
         }
-        if (catalogActivityFor(selectedActivityName, isExpandedPreviewMode) == null) {
+        if (catalogActivityFor(context, selectedActivityName, isExpandedPreviewMode) == null) {
             isCatalogRunning = false
             IslandStateManager.clearLiveActivity("preview-catalog")
         }
     }
 
     LaunchedEffect(isCatalogRunning, selectedActivityName, isExpandedPreviewMode) {
-        val posted = catalogActivityFor(selectedActivityName, isExpandedPreviewMode)
+        val posted = catalogActivityFor(context, selectedActivityName, isExpandedPreviewMode)
         if (posted != null && isCatalogRunning) {
             IslandStateManager.postLiveActivity(posted)
         } else {
@@ -308,7 +308,7 @@ fun LiveActivitiesScreen(
                     LiveActivityInfo(
                         id = "preview-timer",
                         kind = LiveActivityKind.TIMER,
-                        title = "Timer",
+                        title = context.getString(R.string.live_payload_timer),
                         subtitle = formatTimer(timerRemainingSeconds),
                         progress = timerRemainingSeconds / (5f * 60f),
                         isExpanded = true,
@@ -330,7 +330,7 @@ fun LiveActivitiesScreen(
                     LiveActivityInfo(
                         id = "preview-stopwatch",
                         kind = LiveActivityKind.STOPWATCH,
-                        title = "Stopwatch",
+                        title = context.getString(R.string.live_stopwatch_title),
                         subtitle = formatTimer(stopwatchSeconds),
                         isExpanded = true,
                         isRunning = true
@@ -350,8 +350,8 @@ fun LiveActivitiesScreen(
                     LiveActivityInfo(
                         id = "preview-download",
                         kind = LiveActivityKind.DOWNLOAD,
-                        title = "Firmware Update",
-                        subtitle = "$pct% · 2.4 MB/s",
+                        title = context.getString(R.string.live_download_title),
+                        subtitle = context.getString(R.string.live_payload_download_progress, pct),
                         progress = downloadProgress,
                         isExpanded = true
                     )
@@ -363,8 +363,8 @@ fun LiveActivitiesScreen(
                 LiveActivityInfo(
                     id = "preview-download",
                     kind = LiveActivityKind.DOWNLOAD,
-                    title = "Firmware Update",
-                    subtitle = "100% · Complete",
+                    title = context.getString(R.string.live_download_title),
+                    subtitle = context.getString(R.string.live_payload_download_complete),
                     progress = 1f,
                     isExpanded = true
                 )
@@ -380,8 +380,8 @@ fun LiveActivitiesScreen(
                     LiveActivityInfo(
                         id = "preview-delivery",
                         kind = LiveActivityKind.DELIVERY,
-                        title = "Delivery",
-                        subtitle = deliverySubtitle(deliveryProgress),
+                        title = context.getString(R.string.live_payload_delivery),
+                        subtitle = deliverySubtitle(context, deliveryProgress),
                         progress = deliveryProgress,
                         isExpanded = true
                     )
@@ -393,8 +393,8 @@ fun LiveActivitiesScreen(
                 LiveActivityInfo(
                     id = "preview-delivery",
                     kind = LiveActivityKind.DELIVERY,
-                    title = "Delivery",
-                    subtitle = "Delivered",
+                    title = context.getString(R.string.live_payload_delivery),
+                    subtitle = context.getString(R.string.live_delivery_delivered),
                     progress = 1f,
                     isExpanded = true
                 )
@@ -410,8 +410,8 @@ fun LiveActivitiesScreen(
                     LiveActivityInfo(
                         id = "preview-navigation",
                         kind = LiveActivityKind.NAVIGATION,
-                        title = "Directions",
-                        subtitle = navigationSubtitle(navigationProgress),
+                        title = context.getString(R.string.live_payload_directions),
+                        subtitle = navigationSubtitle(context, navigationProgress),
                         progress = navigationProgress,
                         isExpanded = true
                     )
@@ -423,8 +423,8 @@ fun LiveActivitiesScreen(
                 LiveActivityInfo(
                     id = "preview-navigation",
                     kind = LiveActivityKind.NAVIGATION,
-                    title = "Directions",
-                    subtitle = "Arrived",
+                    title = context.getString(R.string.live_payload_directions),
+                    subtitle = context.getString(R.string.live_nav_arrived),
                     progress = 1f,
                     isExpanded = true
                 )
@@ -441,7 +441,7 @@ fun LiveActivitiesScreen(
                         id = "preview-sports",
                         kind = LiveActivityKind.SPORTS,
                         title = "Champions League",
-                        subtitle = sportsSubtitle(sportsMinute),
+                        subtitle = sportsSubtitle(context, sportsMinute),
                         progress = sportsMinute / 90f,
                         isExpanded = true
                     )
@@ -454,7 +454,7 @@ fun LiveActivitiesScreen(
                     id = "preview-sports",
                     kind = LiveActivityKind.SPORTS,
                     title = "Champions League",
-                    subtitle = "Full time · 2–1",
+                    subtitle = context.getString(R.string.live_sports_full_time_score),
                     progress = 1f,
                     isExpanded = true
                 )
@@ -471,7 +471,7 @@ fun LiveActivitiesScreen(
                         id = "preview-flight",
                         kind = LiveActivityKind.FLIGHT,
                         title = "DL 492",
-                        subtitle = flightSubtitle(flightProgress),
+                        subtitle = flightSubtitle(context, flightProgress),
                         progress = flightProgress,
                         isExpanded = true
                     )
@@ -484,7 +484,7 @@ fun LiveActivitiesScreen(
                     id = "preview-flight",
                     kind = LiveActivityKind.FLIGHT,
                     title = "DL 492",
-                    subtitle = "Landed at JFK",
+                    subtitle = context.getString(R.string.live_flight_landed_at_jfk),
                     progress = 1f,
                     isExpanded = true
                 )
@@ -523,173 +523,21 @@ fun LiveActivitiesScreen(
         isStopwatchRunning,
         clockChronometerBase
     ) {
-        when (selectedActivityName) {
-            "Countdown Timer" -> LiveActivityInfo(
-                id = "preview-timer",
-                kind = LiveActivityKind.TIMER,
-                title = "Timer",
-                showChronometer = true,
-                chronometerBaseElapsedRealtime = clockChronometerBase,
-                chronometerCountDown = true,
-                isExpanded = isExpandedPreviewMode,
-                isRunning = if (isTimerRunning) timerRunningByCoordinator else true
-            )
-            "Active Stopwatch" -> LiveActivityInfo(
-                id = "preview-stopwatch",
-                kind = LiveActivityKind.STOPWATCH,
-                title = "Stopwatch",
-                subtitle = formatTimer(stopwatchSeconds),
-                isExpanded = isExpandedPreviewMode,
-                isRunning = isStopwatchRunning
-            )
-            "Alarm" -> LiveActivityInfo(
-                id = "preview-alarm",
-                kind = LiveActivityKind.ALARM,
-                title = "7:00 AM",
-                isExpanded = isExpandedPreviewMode
-            )
-            "Download Progress" -> LiveActivityInfo(
-                id = "preview-download",
-                kind = LiveActivityKind.DOWNLOAD,
-                title = "Firmware Update",
-                subtitle = if (downloadProgress >= 1f) {
-                    "100% · Complete"
-                } else {
-                    "${(downloadProgress * 100).toInt()}% · 2.4 MB/s"
-                },
-                progress = downloadProgress,
-                isExpanded = isExpandedPreviewMode
-            )
-            "Live Delivery (Blinkit)" -> LiveActivityInfo(
-                id = "preview-delivery",
-                kind = LiveActivityKind.DELIVERY,
-                title = "Blinkit",
-                subtitle = deliverySubtitle(deliveryProgress),
-                progress = deliveryProgress,
-                isExpanded = isExpandedPreviewMode,
-                entityName = "Blinkit",
-                secondaryText = "10 mins away",
-                statusBadgeText = if (deliveryProgress >= 1f) "DELIVERED" else if (deliveryProgress >= 0.86f) "ARRIVING" else "ON THE WAY",
-                primaryMetric = if (deliveryProgress >= 1f) "Delivered just now" else "Arrives in 10 mins",
-                secondaryMetric = "Driver on the way",
-                actionPhoneNumber = "18005550199",
-                isLiveSource = false
-            )
-            "Football Match" -> LiveActivityInfo(
-                id = "preview-sports",
-                kind = LiveActivityKind.SPORTS,
-                title = "UEFA Champions League",
-                subtitle = sportsSubtitle(sportsMinute),
-                progress = sportsMinute / 90f,
-                isExpanded = isExpandedPreviewMode,
-                entityName = "UEFA Champions League",
-                secondaryText = "RMA 2 - 1 MCI",
-                statusBadgeText = if (sportsMinute >= 90) "FULL TIME" else "$sportsMinute' LIVE",
-                primaryMetric = "RMA 2",
-                secondaryMetric = "1 MCI",
-                isLiveSource = false
-            )
-            "Basketball Game" -> LiveActivityInfo(
-                id = "preview-sports",
-                kind = LiveActivityKind.SPORTS,
-                title = "NBA Live",
-                subtitle = "Q4 · 02:14",
-                progress = 0.85f,
-                isExpanded = isExpandedPreviewMode,
-                sourceStyle = "basketball",
-                entityName = "NBA",
-                secondaryText = "LAL 104 - 98 GSW",
-                statusBadgeText = "Q4 LIVE",
-                primaryMetric = "LAL 104",
-                secondaryMetric = "98 GSW",
-                isLiveSource = false
-            )
-            "Cricket Match" -> LiveActivityInfo(
-                id = "preview-sports",
-                kind = LiveActivityKind.SPORTS,
-                title = "India vs Australia",
-                subtitle = "42.3 ov · Live",
-                progress = 0.84f,
-                isExpanded = isExpandedPreviewMode,
-                sourceStyle = "cricket",
-                entityName = "IND vs AUS",
-                secondaryText = "IND 248/4",
-                statusBadgeText = "42.3 OV",
-                primaryMetric = "248/4",
-                secondaryMetric = "AUS",
-                isLiveSource = false
-            )
-            "Flight" -> LiveActivityInfo(
-                id = "preview-flight",
-                kind = LiveActivityKind.FLIGHT,
-                title = "Delta Air Lines · DL 492",
-                subtitle = flightSubtitle(flightProgress),
-                progress = flightProgress,
-                isExpanded = isExpandedPreviewMode,
-                entityName = "Delta Air Lines · DL 492",
-                secondaryText = "San Francisco to New York",
-                statusBadgeText = if (flightProgress >= 1f) "LANDED" else "IN FLIGHT",
-                primaryMetric = "Gate B14 · Terminal 2",
-                secondaryMetric = flightSubtitle(flightProgress),
-                isLiveSource = false
-            )
-            "Turn-by-Turn Navigation" -> LiveActivityInfo(
-                id = "preview-navigation",
-                kind = LiveActivityKind.NAVIGATION,
-                title = "Google Maps",
-                subtitle = navigationSubtitle(navigationProgress),
-                progress = navigationProgress,
-                isExpanded = isExpandedPreviewMode,
-                entityName = "Market St & 4th",
-                secondaryText = "Downtown · San Francisco",
-                statusBadgeText = "IN 200 FT",
-                primaryMetric = if (navigationProgress >= 1f) "Arrived" else "200 ft",
-                secondaryMetric = "I-280 North",
-                maneuverType = "right",
-                isLiveSource = false
-            )
-            "Voice Recording" -> LiveActivityInfo(
-                id = "preview-catalog",
-                kind = LiveActivityKind.VOICE_MEMO,
-                title = "Voice Memos",
-                subtitle = "Recording · 00:45",
-                isExpanded = isExpandedPreviewMode
-            )
-            "Screen Recording" -> LiveActivityInfo(
-                id = "preview-catalog",
-                kind = LiveActivityKind.SCREEN_RECORDING,
-                title = "Screen Recording",
-                subtitle = "00:32",
-                isExpanded = isExpandedPreviewMode
-            )
-            "Live Weather" -> LiveActivityInfo(
-                id = "preview-weather",
-                kind = LiveActivityKind.WEATHER,
-                title = "32°",
-                subtitle = "Sunny",
-                entityName = "Surat",
-                secondaryText = "H:36°  L:24°",
-                isExpanded = isExpandedPreviewMode
-            )
-            "Ask AI" -> LiveActivityInfo(
-                id = "preview-ask-ai",
-                kind = LiveActivityKind.ASK_AI,
-                title = "Ask anything...",
-                subtitle = "Assistant",
-                isExpanded = isExpandedPreviewMode,
-                isRunning = true
-            )
-            else -> null
-        }
+        previewInfoFor(
+            context, selectedActivityName, isExpandedPreviewMode, deliveryProgress, flightProgress,
+            sportsMinute, navigationProgress, downloadProgress, isTimerRunning, timerRunningByCoordinator,
+            stopwatchSeconds, isStopwatchRunning, clockChronometerBase
+        )
     }
 
     val singlePreviewNotification = remember {
         NotificationInfo(
             id = "single-msg",
             packageName = "com.whatsapp",
-            appName = "Messages",
+            appName = context.getString(R.string.live_fixture_messages_app),
             title = "Sarah Jenkins",
-            text = "Hey! Are we still meeting for lunch?",
+            text = context.getString(R.string.live_fixture_message_text),
+
             isPriority = true
         )
     }
@@ -707,44 +555,13 @@ fun LiveActivitiesScreen(
 
     val isCompactPresentation = !isExpandedPreviewMode || activeIslandState.isCompactPresentation()
 
-    val stageTargetHeight: Dp = if (isCompactPresentation) 124.dp else when (activeIslandState) {
-        IslandDemoState.MusicExpanded -> 196.dp
-        IslandDemoState.ShortcutExpanded -> 180.dp
-        IslandDemoState.ActionControlExpanded -> actionControlExpandedHeight(
-            systemTilesCount = defaultActionSystemTiles.size,
-            hasCustomActions = true,
-            hasApps = true,
-            hasContacts = false
-        ) + 46.dp
-        IslandDemoState.DeliveryExpanded -> 252.dp
-        IslandDemoState.NotificationImage -> 260.dp
-        IslandDemoState.SportsExpanded,
-        IslandDemoState.CricketExpanded -> 224.dp
-        IslandDemoState.FlightExpanded,
-        IslandDemoState.AirplaneAlert,
-        IslandDemoState.TransportActivity,
-        IslandDemoState.ScreenMirroringAlert,
-        IslandDemoState.FlightTrackerExpanded,
-        IslandDemoState.MobileDataAlert,
-        IslandDemoState.SubscriptionPricing,
-        IslandDemoState.TransitRouteAlert,
-        IslandDemoState.CallExpanded -> 232.dp
-        IslandDemoState.VideoCallCallExpanded,
-        IslandDemoState.SharedMediaCallExpanded -> 236.dp
-        IslandDemoState.CallSummaryExpanded -> 182.dp
-        IslandDemoState.WeatherExpanded -> 190.dp
-        IslandDemoState.StandByClockExpanded -> 196.dp
-        IslandDemoState.BasketballExpanded -> 234.dp
-        IslandDemoState.NavigationExpanded -> 186.dp
-        IslandDemoState.DownloadExpanded -> 124.dp
-        else -> 168.dp
-    }
+    val stageTargetHeight: Dp = stageHeightFor(activeIslandState, isCompactPresentation)
 
     val stageHint = when {
         selectedActivityName == "Music" || selectedActivityName == "Music (Paused)" ->
-            "Tap the island to play or pause"
+            stringResource(R.string.live_hint_music)
         selectedSpec.supportsExpand ->
-            if (isExpandedPreviewMode) "Tap island to collapse" else "Tap island to expand"
+            stringResource(if (isExpandedPreviewMode) R.string.live_hint_collapse else R.string.live_hint_expand)
         else -> null
     }
 
@@ -752,77 +569,43 @@ fun LiveActivitiesScreen(
         // 1. Clean Editorial Header
         AppLargeTitle(
             modifier = Modifier.appReveal(0),
-            title = "Live activities",
-            subtitle = "Preview and interact with every island experience"
+            title = stringResource(R.string.live_title),
+            subtitle = stringResource(R.string.live_subtitle)
         )
 
-        // 2. Single Scenario Switcher Bar
-        AppCard(
-            modifier = Modifier.appReveal(0),
-            padding = AppTheme.spacing.md
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.xs)
-            ) {
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(AppTheme.radius.md))
-                        .clickable(role = Role.Button) { showExperiencePicker = true }
-                        .padding(horizontal = AppTheme.spacing.xs, vertical = 4.dp)
-                ) {
-                    AppText(
-                        text = "${selectedSpec.experienceCategory().uppercase()} · ${selectedIndex + 1} OF ${catalog.size}",
-                        style = AppTheme.typography.caption,
-                        color = AppTheme.colors.accent,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    AppText(
-                        text = selectedSpec.label,
-                        style = AppTheme.typography.h3,
-                        color = AppTheme.colors.textPrimary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-
-                AppIconButton(
-                    glyph = PillGlyph.ChevronLeft,
-                    contentDescription = "Previous scenario",
-                    onClick = {
-                        val prev = if (selectedIndex > 0) selectedIndex - 1 else catalog.lastIndex
-                        selectedActivityName = catalog[prev].label
+        // Island off: demos still play here, but nothing reaches the real overlay.
+        if (islandOff) {
+            IslandOffBanner(
+                needsPermission = activation.status != IslandActivationStatus.READY_OFF,
+                onTurnOn = {
+                    if (activation.status == IslandActivationStatus.READY_OFF) {
+                        scope.launch { preferences.setIslandEnabled(true) }
+                    } else {
+                        onNavigatePermissions()
                     }
-                )
-                AppIconButton(
-                    glyph = PillGlyph.ChevronRight,
-                    contentDescription = "Next scenario",
-                    onClick = {
-                        val next = (selectedIndex + 1) % catalog.size
-                        selectedActivityName = catalog[next].label
-                    }
-                )
-                Box(
-                    modifier = Modifier
-                        .heightIn(min = 48.dp)
-                        .clip(RoundedCornerShape(AppTheme.radius.md))
-                        .background(AppTheme.colors.surfaceVariant)
-                        .clickable(role = Role.Button) { showExperiencePicker = true }
-                        .padding(horizontal = AppTheme.spacing.md),
-                    contentAlignment = Alignment.Center
-                ) {
-                    AppText(
-                        text = "Browse",
-                        style = AppTheme.typography.button,
-                        color = AppTheme.colors.textPrimary
-                    )
-                }
-            }
+                },
+                modifier = Modifier.appReveal(0)
+            )
+            AppSectionSpacer()
         }
+
+        // 2. Single Scenario Switcher Bar
+        ScenarioSwitcherCard(
+            category = selectedSpec.experienceCategory(),
+            label = selectedSpec.label,
+            position = selectedIndex + 1,
+            total = catalog.size,
+            onBrowse = { showExperiencePicker = true },
+            onPrevious = {
+                val prev = if (selectedIndex > 0) selectedIndex - 1 else catalog.lastIndex
+                selectedActivityName = catalog[prev].label
+            },
+            onNext = {
+                val next = (selectedIndex + 1) % catalog.size
+                selectedActivityName = catalog[next].label
+            },
+            modifier = Modifier.appReveal(0)
+        )
 
         AppSectionSpacer()
 
@@ -850,7 +633,7 @@ fun LiveActivitiesScreen(
                 musicIsPlaying = isMusicPlaying,
                 notifications = activeNotificationsForPreview,
                 unseenNotificationCount = activeNotificationsForPreview.size,
-                bluetoothDeviceName = "Earbuds",
+                bluetoothDeviceName = stringResource(R.string.live_fixture_earbuds),
                 bluetoothBatteryPercent = 85,
                 batteryPercent = if (selectedActivityName == "Low Battery Alert") 10 else 85,
                 callContact = if (selectedActivityName == "Incoming Call (WhatsApp)") {
@@ -872,8 +655,8 @@ fun LiveActivitiesScreen(
                 } else null,
                 actionCustomActions = if (selectedActivityName == "Quick Controls") {
                     listOf(
-                        ActionCustomShortcut(actionId = "torch", label = "Flashlight", iconKey = "torch", order = 0),
-                        ActionCustomShortcut(actionId = "lock", label = "Lock Screen", iconKey = "lock", order = 1)
+                        ActionCustomShortcut(actionId = "torch", label = stringResource(R.string.live_fixture_flashlight), iconKey = "torch", order = 0),
+                        ActionCustomShortcut(actionId = "lock", label = stringResource(R.string.live_fixture_lock_screen), iconKey = "lock", order = 1)
                     )
                 } else emptyList(),
                 actionApps = if (selectedActivityName == "Quick Controls") {
@@ -988,14 +771,16 @@ fun LiveActivitiesScreen(
 
             if (selectedSpec.supportsExpand) {
                 AppSegmented(
-                    options = listOf("Compact", "Expanded"),
+                    options = listOf(stringResource(R.string.live_compact), stringResource(R.string.live_expanded)),
                     selectedIndex = if (isExpandedPreviewMode) 1 else 0,
                     onOptionSelected = { isExpandedPreviewMode = it == 1 },
                     modifier = Modifier.width(172.dp)
                 )
             } else {
                 AppText(
-                    text = if (selectedSpec.compactState == IslandDemoState.Idle) "Hardware cutout" else "Alert card",
+                    text = stringResource(
+                        if (selectedSpec.compactState == IslandDemoState.Idle) R.string.live_hardware_cutout else R.string.live_alert_card
+                    ),
                     style = AppTheme.typography.caption,
                     color = AppTheme.colors.textSecondary
                 )
@@ -1004,31 +789,7 @@ fun LiveActivitiesScreen(
 
         if (anyOverlaySimulationActive) {
             Spacer(modifier = Modifier.height(AppTheme.spacing.sm))
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(AppTheme.radius.md))
-                    .background(AppTheme.colors.success.copy(alpha = 0.12f))
-                    .padding(horizontal = AppTheme.spacing.md, vertical = AppTheme.spacing.xs),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                AppText(
-                    text = "Simulation pinned to your live overlay",
-                    style = AppTheme.typography.caption,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.colors.success
-                )
-                AppText(
-                    text = "Clear",
-                    style = AppTheme.typography.caption,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.colors.error,
-                    modifier = Modifier
-                        .clickable { clearAllSimulations() }
-                        .padding(horizontal = AppTheme.spacing.xs, vertical = 4.dp)
-                )
-            }
+            PinnedSimulationBanner(onClear = { clearAllSimulations() })
         }
 
         AppSectionSpacer()
@@ -1043,7 +804,7 @@ fun LiveActivitiesScreen(
         }
 
         // 4. Context-Specific Controls
-        AppSectionTitle("Interactive controls")
+        AppSectionTitle(stringResource(R.string.live_interactive_controls))
         AnimatedContent(
             targetState = selectedActivityName,
             transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) },
@@ -1193,7 +954,7 @@ fun LiveActivitiesScreen(
                     title = name,
                     supportsExpand = selectedSpec.supportsExpand,
                     isExpandedMode = isExpandedPreviewMode,
-                    supportsLivePin = catalogActivityFor(name, isExpandedPreviewMode) != null,
+                    supportsLivePin = catalogActivityFor(context, name, isExpandedPreviewMode) != null,
                     isRunning = isCatalogRunning,
                     onToggleExpand = { isExpandedPreviewMode = !isExpandedPreviewMode },
                     onToggleLivePin = { isCatalogRunning = !isCatalogRunning },
@@ -1207,1366 +968,23 @@ fun LiveActivitiesScreen(
             }
         }
 
-        AppFootnote("Previews use sample payloads. Live system and app events appear automatically when active.")
+        AppFootnote(stringResource(R.string.live_footnote))
     }
 
     if (showExperiencePicker) {
-        val matchingSpecs = remember(pickerCategory, pickerSearchQuery, catalog) {
-            val q = pickerSearchQuery.trim()
-            catalog.filter { item ->
-                val matchesCategory = pickerCategory == "All" || item.experienceCategory() == pickerCategory
-                val matchesQuery = q.isEmpty() ||
-                    item.label.contains(q, ignoreCase = true) ||
-                    item.detail.contains(q, ignoreCase = true) ||
-                    item.experienceCategory().contains(q, ignoreCase = true)
-                matchesCategory && matchesQuery
-            }
-        }
-
-        AppSheet(
-            onDismiss = { showExperiencePicker = false },
-            title = "All experiences",
-            subtitle = "${catalog.size} Blur notch notification bar scenarios",
-            showClose = true
-        ) {
-            AppSearchField(
-                query = pickerSearchQuery,
-                onQueryChange = { pickerSearchQuery = it },
-                placeholder = "Search scenarios"
-            )
-
-            Spacer(modifier = Modifier.height(AppTheme.spacing.md))
-
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.xs),
-                verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.xs)
-            ) {
-                categories.forEach { category ->
-                    AppChip(
-                        label = category,
-                        selected = pickerCategory == category,
-                        onClick = { pickerCategory = category }
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(AppTheme.spacing.lg))
-
-            if (matchingSpecs.isEmpty()) {
-                AppText(
-                    text = "No matching scenarios",
-                    style = AppTheme.typography.bodySmall,
-                    color = AppTheme.colors.textSecondary,
-                    modifier = Modifier.padding(vertical = AppTheme.spacing.lg)
-                )
-            } else {
-                AppListCard {
-                    matchingSpecs.forEachIndexed { idx, spec ->
-                        if (idx > 0) AppRowDivider()
-                        val isCurrent = spec.label == selectedActivityName
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    selectedActivityName = spec.label
-                                    showExperiencePicker = false
-                                }
-                                .heightIn(min = 56.dp)
-                                .padding(
-                                    horizontal = AppTheme.layout.cardPadding,
-                                    vertical = AppTheme.spacing.sm
-                                ),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                AppText(
-                                    text = spec.label,
-                                    style = AppTheme.typography.body,
-                                    fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Medium,
-                                    color = if (isCurrent) AppTheme.colors.accent else AppTheme.colors.textPrimary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                AppText(
-                                    text = "${spec.experienceCategory()} · ${spec.detail}",
-                                    style = AppTheme.typography.caption,
-                                    color = AppTheme.colors.textSecondary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                            if (isCurrent) {
-                                Spacer(modifier = Modifier.width(AppTheme.spacing.sm))
-                                PillIcon(
-                                    glyph = PillGlyph.Check,
-                                    tint = AppTheme.colors.accent,
-                                    size = 16.dp
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-/**
- * Spatial Glass-and-Titanium Viewport:
- * Concentric outer bezel (46dp) + inner display glass (44dp), mood-reactive atmospheric mesh canvas,
- * delicate horizon contour wave, and inline status glyphs that fade smoothly when the island expands.
- */
-@Composable
-private fun LiveStageViewport(
-    palette: StageMoodPalette,
-    targetHeight: Dp,
-    showFlankingStatus: Boolean,
-    hintText: String?,
-    modifier: Modifier = Modifier,
-    content: @Composable BoxScope.() -> Unit
-) {
-    val outerShape = RoundedCornerShape(46.dp)
-    val innerShape = RoundedCornerShape(44.dp)
-
-    val animatedHeight by animateDpAsState(
-        targetValue = targetHeight,
-        animationSpec = AppMotion.layoutSpring(),
-        label = "viewport_height"
-    )
-    val baseColor by animateColorAsState(palette.base, tween(500), label = "mood_base")
-    val primaryGlow by animateColorAsState(palette.primaryGlow, tween(500), label = "mood_primary")
-    val secondaryGlow by animateColorAsState(palette.secondaryGlow, tween(500), label = "mood_secondary")
-    val horizonTint by animateColorAsState(palette.horizonTint, tween(500), label = "mood_horizon")
-
-    val statusAlpha by animateFloatAsState(
-        targetValue = if (showFlankingStatus) 0.90f else 0f,
-        animationSpec = tween(220),
-        label = "flank_status_alpha"
-    )
-
-    val rimBrush = Brush.verticalGradient(
-        listOf(
-            Color(0xFF8E8E93).copy(alpha = if (AppTheme.isDark) 0.45f else 0.55f),
-            Color(0xFF3A3A3C).copy(alpha = 0.70f),
-            Color(0xFF1C1C1E).copy(alpha = 0.85f)
-        )
-    )
-
-    // Titanium outer hardware shell
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = animatedHeight)
-            .shadow(
-                elevation = 14.dp,
-                shape = outerShape,
-                ambientColor = primaryGlow.copy(alpha = 0.25f),
-                spotColor = Color.Black.copy(alpha = 0.45f)
-            )
-            .clip(outerShape)
-            .background(com.blur.notch.notificationbar.ui.theme.DarkColorTokens.background)
-            .border(1.5.dp, rimBrush, outerShape)
-            .padding(3.dp)
-    ) {
-        // Inner glass display surface
-        BoxWithConstraints(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = (animatedHeight - 6.dp).coerceAtLeast(80.dp))
-                .clip(innerShape)
-                .background(baseColor)
-                .border(0.6.dp, Color.White.copy(alpha = 0.14f), innerShape),
-            contentAlignment = Alignment.TopCenter
-        ) {
-            val canFitStatus = maxWidth >= 336.dp
-
-            // Layered atmospheric mesh + subtle horizon light wave
-            Canvas(modifier = Modifier.matchParentSize()) {
-                val w = size.width
-                val h = size.height
-
-                // Primary ambient wash (upper-left)
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(primaryGlow.copy(alpha = 0.48f), Color.Transparent),
-                        center = Offset(w * 0.18f, h * 0.22f),
-                        radius = w * 0.72f
-                    )
-                )
-                // Secondary counter-wash (lower-right)
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(secondaryGlow.copy(alpha = 0.36f), Color.Transparent),
-                        center = Offset(w * 0.84f, h * 0.88f),
-                        radius = w * 0.65f
-                    )
-                )
-                // Soft top glass specular sheen
-                drawRect(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(Color.White.copy(alpha = 0.08f), Color.Transparent),
-                        startY = 0f,
-                        endY = h * 0.30f
-                    )
-                )
-
-                // Fluid horizon wave near lower edge of viewport
-                val wavePath = Path().apply {
-                    moveTo(0f, h * 0.76f)
-                    cubicTo(
-                        w * 0.28f, h * 0.60f,
-                        w * 0.68f, h * 0.94f,
-                        w, h * 0.70f
-                    )
-                }
-                val waveFill = Path().apply {
-                    addPath(wavePath)
-                    lineTo(w, h)
-                    lineTo(0f, h)
-                    close()
-                }
-                drawPath(
-                    path = waveFill,
-                    brush = Brush.verticalGradient(
-                        colors = listOf(
-                            horizonTint.copy(alpha = 0.14f),
-                            Color.Transparent
-                        ),
-                        startY = h * 0.58f,
-                        endY = h
-                    )
-                )
-                drawPath(
-                    path = wavePath,
-                    color = horizonTint.copy(alpha = 0.26f),
-                    style = Stroke(width = 1.dp.toPx())
-                )
-            }
-
-            // Inline smartphone status bar flanking the compact Blur notch notification bar pill
-            if (canFitStatus && statusAlpha > 0.01f) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 20.dp, start = 22.dp, end = 22.dp)
-                        .graphicsLayer { alpha = statusAlpha },
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    AppText(
-                        text = "9:41",
-                        style = AppTheme.typography.caption,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color.White
-                    )
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp)
-                    ) {
-                        PillIcon(glyph = PillGlyph.Cellular, tint = Color.White, size = 12.dp)
-                        PillIcon(glyph = PillGlyph.Wifi, tint = Color.White, size = 12.dp)
-                        PillIcon(glyph = PillGlyph.Battery, tint = Color.White, size = 15.dp)
-                    }
-                }
-            }
-
-            // Blur notch notification bar Pill + Optional subtle bottom hint inside the glass display
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 11.dp, bottom = 14.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Box(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentAlignment = Alignment.TopCenter,
-                    content = content
-                )
-                if (hintText != null) {
-                    Spacer(modifier = Modifier.height(if (showFlankingStatus) 34.dp else 10.dp))
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(AppTheme.radius.pill))
-                            .background(Color.White.copy(alpha = 0.08f))
-                            .padding(horizontal = AppTheme.spacing.md, vertical = 4.dp)
-                    ) {
-                        AppText(
-                            text = hintText,
-                            style = AppTheme.typography.caption,
-                            color = Color.White.copy(alpha = 0.72f),
-                            maxLines = 1
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-private fun catalogActivityFor(label: String, isExpanded: Boolean): LiveActivityInfo? = when (label) {
-    "Voice Recording" -> LiveActivityInfo("preview-catalog", LiveActivityKind.VOICE_MEMO, "Voice Memos", "Recording", isExpanded = isExpanded)
-    "Screen Recording" -> LiveActivityInfo("preview-catalog", LiveActivityKind.SCREEN_RECORDING, "Screen Recording", "Recording", isExpanded = isExpanded)
-    "NearbyShare Activity" -> LiveActivityInfo("preview-catalog", LiveActivityKind.AIR_DROP, "NearbyShare", "Receiving", progress = 0.68f, isExpanded = isExpanded)
-    else -> null
-}
-
-// =============================================================================
-// CALLS
-// =============================================================================
-
-@Composable
-private fun CallScenarioCard(
-    title: String,
-    contact: ContactInfo,
-    isIncoming: Boolean,
-    isOngoing: Boolean,
-    isSummary: Boolean,
-    onSimulateAccept: () -> Unit,
-    onSimulateEnd: () -> Unit,
-    onSimulateIncoming: () -> Unit
-) {
-    AppCard {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(46.dp)
-                    .clip(CircleShape)
-                    .background(AppTheme.colors.success.copy(alpha = 0.14f)),
-                contentAlignment = Alignment.Center
-            ) {
-                PillIcon(
-                    glyph = if (isSummary) PillGlyph.EndCall else PillGlyph.Phone,
-                    tint = if (isSummary) AppTheme.colors.textSecondary else AppTheme.colors.success,
-                    size = 20.dp
-                )
-            }
-            Spacer(modifier = Modifier.width(AppTheme.spacing.md))
-            Column(modifier = Modifier.weight(1f)) {
-                AppText(
-                    text = contact.name,
-                    style = AppTheme.typography.h3,
-                    color = AppTheme.colors.textPrimary
-                )
-                AppText(
-                    text = when {
-                        isIncoming -> "$title · Ringing preview"
-                        isOngoing -> "04:12 · Active call controls"
-                        else -> "Call ended · Redial & message actions"
-                    },
-                    style = AppTheme.typography.bodySmall,
-                    color = AppTheme.colors.textSecondary
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(AppTheme.spacing.lg))
-
-        when {
-            isIncoming -> {
-                Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)) {
-                    AppButton(
-                        text = "Simulate answer",
-                        glyph = PillGlyph.Phone,
-                        onClick = onSimulateAccept,
-                        modifier = Modifier.weight(1f),
-                        fillMaxWidth = false
-                    )
-                    AppButton(
-                        text = "Simulate decline",
-                        glyph = PillGlyph.EndCall,
-                        style = AppButtonStyle.Secondary,
-                        onClick = onSimulateEnd,
-                        modifier = Modifier.weight(1f),
-                        fillMaxWidth = false
-                    )
-                }
-            }
-            isOngoing -> {
-                AppButton(
-                    text = "Simulate end call",
-                    glyph = PillGlyph.EndCall,
-                    style = AppButtonStyle.Destructive,
-                    onClick = onSimulateEnd
-                )
-            }
-            else -> {
-                AppButton(
-                    text = "Simulate incoming call",
-                    glyph = PillGlyph.Phone,
-                    style = AppButtonStyle.Secondary,
-                    onClick = onSimulateIncoming
-                )
-            }
-        }
-    }
-}
-
-// =============================================================================
-// GENERIC CONTEXT CARD
-// =============================================================================
-
-@Composable
-private fun ExperienceDetailCard(
-    headline: String,
-    detail: String,
-    title: String,
-    supportsExpand: Boolean,
-    isExpandedMode: Boolean,
-    supportsLivePin: Boolean,
-    isRunning: Boolean,
-    onToggleExpand: () -> Unit,
-    onToggleLivePin: () -> Unit,
-    onReset: () -> Unit,
-    onOpenQuickControls: () -> Unit,
-    onOpenPermissions: () -> Unit
-) {
-    AppCard {
-        AppText(
-            text = headline,
-            style = AppTheme.typography.h3,
-            color = AppTheme.colors.textPrimary
-        )
-        Spacer(modifier = Modifier.height(AppTheme.spacing.xxs))
-        AppText(
-            text = detail,
-            style = AppTheme.typography.bodySmall,
-            color = AppTheme.colors.textSecondary
-        )
-
-        Spacer(modifier = Modifier.height(AppTheme.spacing.lg))
-
-        when {
-            supportsLivePin -> {
-                Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)) {
-                    AppButton(
-                        text = if (isRunning) "Stop live preview" else "Pin to live island",
-                        glyph = if (isRunning) PillGlyph.Stop else PillGlyph.Play,
-                        onClick = onToggleLivePin,
-                        modifier = Modifier.weight(1f),
-                        fillMaxWidth = false
-                    )
-                    AppButton(
-                        text = "Reset",
-                        glyph = PillGlyph.Reset,
-                        style = AppButtonStyle.Secondary,
-                        onClick = onReset,
-                        modifier = Modifier.weight(0.75f),
-                        fillMaxWidth = false
-                    )
-                }
-            }
-            title == "Quick Controls" -> {
-                AppButton(
-                    text = "Customize quick control tiles",
-                    glyph = PillGlyph.Controls,
-                    style = AppButtonStyle.Secondary,
-                    onClick = onOpenQuickControls
-                )
-            }
-            supportsExpand -> {
-                AppButton(
-                    text = if (isExpandedMode) "Show compact presentation" else "Show expanded presentation",
-                    glyph = PillGlyph.Play,
-                    style = AppButtonStyle.Secondary,
-                    onClick = onToggleExpand
-                )
-            }
-            else -> {
-                AppButton(
-                    text = "Review permissions",
-                    glyph = PillGlyph.Shield,
-                    style = AppButtonStyle.Secondary,
-                    onClick = onOpenPermissions
-                )
-            }
-        }
-    }
-}
-
-// =============================================================================
-// MUSIC
-// =============================================================================
-
-@Composable
-private fun MusicActivityCard(
-    isPlaying: Boolean,
-    progress: Float,
-    onTogglePlay: () -> Unit,
-    onSeek: (Float) -> Unit
-) {
-    val transition = rememberInfiniteTransition(label = "eq")
-    val eqBar1 = transition.animateFloat(
-        initialValue = 0.35f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(420, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "eq1"
-    )
-    val eqBar2 = transition.animateFloat(
-        initialValue = 0.9f,
-        targetValue = 0.3f,
-        animationSpec = infiniteRepeatable(tween(520, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "eq2"
-    )
-    val eqBar3 = transition.animateFloat(
-        initialValue = 0.45f,
-        targetValue = 0.95f,
-        animationSpec = infiniteRepeatable(tween(380, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "eq3"
-    )
-
-    AppCard {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Image(
-                painter = painterResource(id = R.drawable.music_album_art),
-                contentDescription = "Heat Waves album artwork",
-                modifier = Modifier
-                    .size(52.dp)
-                    .clip(RoundedCornerShape(AppTheme.radius.md)),
-                contentScale = ContentScale.Crop
-            )
-
-            Spacer(modifier = Modifier.width(AppTheme.spacing.md))
-
-            Column(modifier = Modifier.weight(1f)) {
-                AppText(
-                    text = "Heat Waves",
-                    style = AppTheme.typography.h3,
-                    color = AppTheme.colors.textPrimary,
-                    maxLines = 1
-                )
-                AppText(
-                    text = "Glass Animals · Dreamland",
-                    style = AppTheme.typography.bodySmall,
-                    color = AppTheme.colors.textSecondary,
-                    maxLines = 1
-                )
-            }
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(3.dp),
-                verticalAlignment = Alignment.Bottom,
-                modifier = Modifier
-                    .height(20.dp)
-                    .padding(start = AppTheme.spacing.sm)
-            ) {
-                listOf(
-                    if (isPlaying) eqBar1.value else 0.35f,
-                    if (isPlaying) eqBar2.value else 0.55f,
-                    if (isPlaying) eqBar3.value else 0.30f
-                ).forEach { fraction ->
-                    Box(
-                        modifier = Modifier
-                            .width(3.dp)
-                            .height((20f * fraction).dp)
-                            .clip(RoundedCornerShape(AppTheme.radius.pill))
-                            .background(if (isPlaying) AppTheme.colors.accent else AppTheme.colors.textTertiary)
-                    )
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(AppTheme.spacing.lg))
-
-        AppSlider(
-            title = "Playback",
-            value = progress,
-            valueRange = 0f..100f,
-            onValueChange = onSeek,
-            valueFormatter = { value ->
-                val current = (value * 2.41f).toInt()
-                val remaining = (241 - current).coerceAtLeast(0)
-                "${current / 60}:${(current % 60).toString().padStart(2, '0')} · -${remaining / 60}:${(remaining % 60).toString().padStart(2, '0')}"
-            }
-        )
-
-        Spacer(modifier = Modifier.height(AppTheme.spacing.md))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            TransportButton(
-                glyph = PillGlyph.Backward,
-                onClick = { onSeek((progress - 12f).coerceAtLeast(0f)) }
-            )
-            Box(
-                modifier = Modifier
-                    .size(56.dp)
-                    .clip(CircleShape)
-                    .background(AppTheme.colors.accent)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = onTogglePlay
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                PillIcon(
-                    glyph = if (isPlaying) PillGlyph.Pause else PillGlyph.Play,
-                    tint = AppTheme.colors.onAccent,
-                    size = 22.dp
-                )
-            }
-            TransportButton(
-                glyph = PillGlyph.Forward,
-                onClick = { onSeek((progress + 12f).coerceAtMost(100f)) }
-            )
-        }
-    }
-}
-
-@Composable
-private fun TransportButton(glyph: PillGlyph, onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .size(48.dp)
-            .clip(CircleShape)
-            .background(AppTheme.colors.surfaceVariant)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onClick
-            ),
-        contentAlignment = Alignment.Center
-    ) {
-        PillIcon(glyph = glyph, tint = AppTheme.colors.textPrimary, size = 18.dp)
-    }
-}
-
-// =============================================================================
-// TIMER / STOPWATCH / ALARM / DOWNLOAD
-// =============================================================================
-
-@Composable
-private fun TimerActivityCard(
-    remainingSeconds: Int,
-    isRunning: Boolean,
-    onToggle: () -> Unit,
-    onReset: () -> Unit
-) {
-    AppCard {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                AppText("Countdown Timer", style = AppTheme.typography.h3, color = AppTheme.colors.textPrimary)
-                AppText(
-                    text = if (isRunning) "Counting down live" else "Ready to test",
-                    style = AppTheme.typography.bodySmall,
-                    color = AppTheme.colors.textSecondary
-                )
-            }
-            AppText(
-                text = formatTimer(remainingSeconds),
-                style = AppTheme.typography.h1,
-                fontFamily = FontFamily.Monospace,
-                color = if (isRunning) AppTheme.colors.accent else AppTheme.colors.textPrimary
-            )
-        }
-
-        Spacer(modifier = Modifier.height(AppTheme.spacing.lg))
-        AppProgressBar(progress = (remainingSeconds / (5f * 60f)).coerceIn(0f, 1f))
-        Spacer(modifier = Modifier.height(AppTheme.spacing.lg))
-
-        Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)) {
-            AppButton(
-                text = if (isRunning) "Pause" else "Start",
-                glyph = if (isRunning) PillGlyph.Pause else PillGlyph.Play,
-                onClick = onToggle,
-                modifier = Modifier.weight(1f),
-                fillMaxWidth = false
-            )
-            AppButton(
-                text = "Reset",
-                glyph = PillGlyph.Reset,
-                style = AppButtonStyle.Secondary,
-                onClick = onReset,
-                modifier = Modifier.weight(1f),
-                fillMaxWidth = false
-            )
-        }
-    }
-}
-
-@Composable
-private fun StopwatchActivityCard(
-    elapsedSeconds: Int,
-    isRunning: Boolean,
-    onToggle: () -> Unit,
-    onReset: () -> Unit
-) {
-    AppCard {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                AppText("Stopwatch", style = AppTheme.typography.h3, color = AppTheme.colors.textPrimary)
-                AppText(
-                    text = if (isRunning) "Elapsed time active" else "Tap start to run",
-                    style = AppTheme.typography.bodySmall,
-                    color = AppTheme.colors.textSecondary
-                )
-            }
-            AppText(
-                text = formatTimer(elapsedSeconds),
-                style = AppTheme.typography.h1,
-                fontFamily = FontFamily.Monospace,
-                color = if (isRunning) AppTheme.colors.success else AppTheme.colors.textPrimary
-            )
-        }
-
-        Spacer(modifier = Modifier.height(AppTheme.spacing.lg))
-
-        Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)) {
-            AppButton(
-                text = if (isRunning) "Pause" else "Start",
-                glyph = if (isRunning) PillGlyph.Pause else PillGlyph.Play,
-                onClick = onToggle,
-                modifier = Modifier.weight(1f),
-                fillMaxWidth = false
-            )
-            AppButton(
-                text = "Reset",
-                glyph = PillGlyph.Reset,
-                style = AppButtonStyle.Secondary,
-                onClick = onReset,
-                modifier = Modifier.weight(1f),
-                fillMaxWidth = false
-            )
-        }
-    }
-}
-
-@Composable
-private fun AlarmActivityCard(
-    isExpandedMode: Boolean,
-    onToggleExpand: () -> Unit
-) {
-    AppCard {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                AppText("Wake Up Alarm", style = AppTheme.typography.h3, color = AppTheme.colors.textPrimary)
-                AppText(
-                    text = "Appears automatically when an alarm fires",
-                    style = AppTheme.typography.bodySmall,
-                    color = AppTheme.colors.textSecondary
-                )
-            }
-            AppText(
-                text = "7:00",
-                style = AppTheme.typography.h1,
-                fontFamily = FontFamily.Monospace,
-                color = AppTheme.colors.warning
-            )
-        }
-
-        Spacer(modifier = Modifier.height(AppTheme.spacing.lg))
-
-        AppButton(
-            text = if (isExpandedMode) "Show compact presentation" else "Show expanded presentation",
-            glyph = PillGlyph.Play,
-            style = AppButtonStyle.Secondary,
-            onClick = onToggleExpand
-        )
-    }
-}
-
-@Composable
-private fun DownloadActivityCard(
-    progress: Float,
-    isRunning: Boolean,
-    onToggle: () -> Unit,
-    onReset: () -> Unit
-) {
-    val pct = (progress * 100).toInt().coerceIn(0, 100)
-    val tint = if (progress >= 1f) AppTheme.colors.success else AppTheme.colors.accent
-
-    AppCard {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                AppText("Firmware Update", style = AppTheme.typography.h3, color = AppTheme.colors.textPrimary)
-                AppText(
-                    text = if (progress >= 1f) "Download complete" else "Downloading · 2.4 MB/s",
-                    style = AppTheme.typography.bodySmall,
-                    color = AppTheme.colors.textSecondary
-                )
-            }
-            AppText(
-                text = "$pct%",
-                style = AppTheme.typography.h2,
-                fontFamily = FontFamily.Monospace,
-                color = tint
-            )
-        }
-
-        Spacer(modifier = Modifier.height(AppTheme.spacing.lg))
-        AppProgressBar(progress = progress, color = tint)
-        Spacer(modifier = Modifier.height(AppTheme.spacing.lg))
-
-        Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)) {
-            AppButton(
-                text = if (isRunning) "Pause" else if (progress >= 1f) "Replay" else "Start",
-                glyph = if (isRunning) PillGlyph.Pause else PillGlyph.Play,
-                onClick = onToggle,
-                modifier = Modifier.weight(1f),
-                fillMaxWidth = false
-            )
-            AppButton(
-                text = "Reset",
-                glyph = PillGlyph.Reset,
-                style = AppButtonStyle.Secondary,
-                onClick = onReset,
-                modifier = Modifier.weight(1f),
-                fillMaxWidth = false
-            )
-        }
-    }
-}
-
-private fun formatTimer(seconds: Int): String =
-    "%02d:%02d".format(seconds / 60, seconds % 60)
-
-private fun deliverySubtitle(progress: Float): String = when {
-    progress >= 1f -> "Delivered"
-    progress >= 0.86f -> "Arriving now"
-    progress >= 0.72f -> "On the way"
-    else -> "Picked up"
-}
-
-private fun navigationSubtitle(progress: Float): String = when {
-    progress >= 1f -> "Arrived"
-    progress >= 0.72f -> "Almost there · 3 min"
-    progress >= 0.36f -> "Continue straight · 8 min"
-    else -> "Leave now · 12 min"
-}
-
-private fun sportsSubtitle(minute: Int): String =
-    if (minute >= 90) "Full time · 2–1" else "$minute' · 2–1"
-
-private fun flightSubtitle(progress: Float): String = when {
-    progress >= 1f -> "Landed at JFK"
-    progress >= 0.72f -> "35 min remaining"
-    progress >= 0.5f -> "1h 20m remaining"
-    else -> "2h 15m remaining"
-}
-
-// =============================================================================
-// DELIVERY
-// =============================================================================
-
-@Composable
-private fun DeliveryActivityCard(
-    progress: Float,
-    isRunning: Boolean,
-    onToggle: () -> Unit,
-    onReset: () -> Unit
-) {
-    val context = LocalContext.current
-    val stageColor = if (progress >= 1f) AppTheme.colors.success else AppTheme.colors.warning
-
-    AppCard {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                AppText(
-                    text = "Blinkit · Grocery Order",
-                    style = AppTheme.typography.h3,
-                    color = AppTheme.colors.textPrimary,
-                    maxLines = 1
-                )
-                AppText(
-                    text = "Order #8492 · ${deliverySubtitle(progress)}",
-                    style = AppTheme.typography.bodySmall,
-                    color = AppTheme.colors.textSecondary
-                )
-            }
-            AppText(
-                text = if (progress >= 1f) "Just now" else "10 min",
-                style = AppTheme.typography.bodySmall,
-                fontWeight = FontWeight.SemiBold,
-                color = stageColor
-            )
-        }
-
-        Spacer(modifier = Modifier.height(AppTheme.spacing.lg))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            DeliveryMilestone("Picked up", active = progress >= 0.2f, color = stageColor)
-            DeliveryMilestone("On the way", active = progress >= 0.6f, color = stageColor)
-            DeliveryMilestone("Delivered", active = progress >= 1f, color = AppTheme.colors.success)
-        }
-
-        Spacer(modifier = Modifier.height(AppTheme.spacing.sm))
-        AppProgressBar(progress = progress, color = stageColor)
-
-        Spacer(modifier = Modifier.height(AppTheme.spacing.lg))
-
-        Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)) {
-            AppButton(
-                text = if (isRunning) "Pause" else if (progress >= 1f) "Replay" else "Start",
-                glyph = if (isRunning) PillGlyph.Pause else PillGlyph.Play,
-                onClick = onToggle,
-                modifier = Modifier.weight(1f),
-                fillMaxWidth = false
-            )
-            AppButton(
-                text = "Reset",
-                glyph = PillGlyph.Reset,
-                style = AppButtonStyle.Secondary,
-                onClick = onReset,
-                modifier = Modifier.weight(1f),
-                fillMaxWidth = false
-            )
-        }
-
-        Spacer(modifier = Modifier.height(AppTheme.spacing.lg))
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(AppTheme.radius.lg))
-                .background(AppTheme.colors.surfaceVariant)
-                .padding(AppTheme.spacing.md),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(38.dp)
-                    .clip(CircleShape)
-                    .background(AppTheme.colors.accent.copy(alpha = 0.14f)),
-                contentAlignment = Alignment.Center
-            ) {
-                PillIcon(glyph = PillGlyph.Maps, tint = AppTheme.colors.accent, size = 17.dp)
-            }
-            Spacer(modifier = Modifier.width(AppTheme.spacing.md))
-            Column(modifier = Modifier.weight(1f)) {
-                AppText(
-                    text = "Marco · Delivery Partner",
-                    style = AppTheme.typography.bodySmall,
-                    fontWeight = FontWeight.Medium,
-                    color = AppTheme.colors.textPrimary
-                )
-                AppText(
-                    text = "4.9 rating · 1,240 deliveries",
-                    style = AppTheme.typography.caption,
-                    color = AppTheme.colors.textSecondary
-                )
-            }
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(AppTheme.colors.success.copy(alpha = 0.14f))
-                    .clickable {
-                        val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:18005550199"))
-                        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                        try { context.startActivity(intent) } catch (_: Exception) {}
-                    },
-                contentAlignment = Alignment.Center
-            ) {
-                PillIcon(glyph = PillGlyph.Phone, tint = AppTheme.colors.success, size = 16.dp)
-            }
-        }
-    }
-}
-
-@Composable
-private fun DeliveryMilestone(label: String, active: Boolean, color: Color) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.xs)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(7.dp)
-                .clip(CircleShape)
-                .background(if (active) color else AppTheme.colors.border)
-        )
-        AppText(
-            text = label,
-            style = AppTheme.typography.caption,
-            fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
-            color = if (active) AppTheme.colors.textPrimary else AppTheme.colors.textTertiary
-        )
-    }
-}
-
-// =============================================================================
-// NAVIGATION
-// =============================================================================
-
-@Composable
-private fun NavigationActivityCard(
-    progress: Float,
-    isRunning: Boolean,
-    onToggle: () -> Unit,
-    onReset: () -> Unit
-) {
-    val context = LocalContext.current
-    val navColor = if (progress >= 1f) AppTheme.colors.success else AppTheme.colors.accent
-
-    AppCard {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .background(navColor.copy(alpha = 0.14f)),
-                contentAlignment = Alignment.Center
-            ) {
-                PillIcon(
-                    glyph = PillGlyph.NavigationStraight,
-                    tint = navColor,
-                    size = 20.dp
-                )
-            }
-            Spacer(modifier = Modifier.width(AppTheme.spacing.md))
-            Column(modifier = Modifier.weight(1f)) {
-                AppText(
-                    text = "Home to Studio",
-                    style = AppTheme.typography.h3,
-                    color = AppTheme.colors.textPrimary
-                )
-                AppText(
-                    text = navigationSubtitle(progress),
-                    style = AppTheme.typography.bodySmall,
-                    color = AppTheme.colors.textSecondary
-                )
-            }
-            AppText(
-                text = if (progress >= 1f) "Arrived" else "12 min",
-                style = AppTheme.typography.bodySmall,
-                fontWeight = FontWeight.SemiBold,
-                color = navColor
-            )
-        }
-
-        Spacer(modifier = Modifier.height(AppTheme.spacing.lg))
-        AppProgressBar(progress = progress, color = navColor)
-        Spacer(modifier = Modifier.height(AppTheme.spacing.lg))
-
-        Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)) {
-            AppButton(
-                text = if (isRunning) "Pause" else if (progress >= 1f) "Replay" else "Start",
-                glyph = if (isRunning) PillGlyph.Pause else PillGlyph.NavigationStraight,
-                onClick = onToggle,
-                modifier = Modifier.weight(1f),
-                fillMaxWidth = false
-            )
-            AppButton(
-                text = "Maps",
-                glyph = PillGlyph.Maps,
-                style = AppButtonStyle.Secondary,
-                onClick = {
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=37.7749,-122.4194(Destination)"))
-                    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                    try { context.startActivity(intent) } catch (_: Exception) {}
-                },
-                modifier = Modifier.weight(0.9f),
-                fillMaxWidth = false
-            )
-            AppButton(
-                text = "Reset",
-                glyph = PillGlyph.Reset,
-                style = AppButtonStyle.Secondary,
-                onClick = onReset,
-                modifier = Modifier.weight(0.85f),
-                fillMaxWidth = false
-            )
-        }
-    }
-}
-
-// =============================================================================
-// SPORTS
-// =============================================================================
-
-private operator fun <T> List<T>.component6(): T = get(5)
-
-@Composable
-private fun SportsActivityCard(
-    matchTitle: String,
-    minute: Int,
-    isRunning: Boolean,
-    onToggle: () -> Unit,
-    onReset: () -> Unit
-) {
-    val (league, homeCode, homeName, scoreText, awayCode, awayName) = when (matchTitle) {
-        "Basketball Game" -> listOf("NBA · Q4", "LAL", "LA Lakers", "104 – 98", "GSW", "Warriors")
-        "Cricket Match" -> listOf("ODI · 42.3 ov", "IND", "India", "248/4", "AUS", "Australia")
-        else -> listOf("UEFA Champions League", "RMA", "Real Madrid", "2 – 1", "MCI", "Man City")
-    }
-    val statusBadge = when (matchTitle) {
-        "Basketball Game" -> "Q4 · LIVE"
-        "Cricket Match" -> "42.3 OV · LIVE"
-        else -> if (minute >= 90) "FULL TIME" else "$minute' ${if (isRunning) "LIVE" else "PAUSED"}"
-    }
-
-    AppCard {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            AppText(
-                text = league,
-                style = AppTheme.typography.bodySmall,
-                fontWeight = FontWeight.Medium,
-                color = AppTheme.colors.textSecondary
-            )
-            AppText(
-                text = statusBadge,
-                style = AppTheme.typography.caption,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.colors.error,
-                fontFamily = FontFamily.Monospace
-            )
-        }
-
-        Spacer(modifier = Modifier.height(AppTheme.spacing.md))
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(AppTheme.radius.lg))
-                .background(AppTheme.colors.surfaceVariant)
-                .padding(vertical = AppTheme.spacing.md, horizontal = AppTheme.spacing.md),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            TeamBadge(code = homeCode, name = homeName, modifier = Modifier.weight(1f))
-            AppText(
-                text = scoreText,
-                style = AppTheme.typography.h1,
-                fontFamily = FontFamily.Monospace,
-                color = AppTheme.colors.textPrimary
-            )
-            TeamBadge(code = awayCode, name = awayName, modifier = Modifier.weight(1f))
-        }
-
-        if (matchTitle == "Football Match") {
-            Spacer(modifier = Modifier.height(AppTheme.spacing.lg))
-            Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)) {
-                AppButton(
-                    text = if (isRunning) "Pause" else if (minute >= 90) "Replay" else "Start",
-                    glyph = if (isRunning) PillGlyph.Pause else PillGlyph.Play,
-                    onClick = onToggle,
-                    modifier = Modifier.weight(1f),
-                    fillMaxWidth = false
-                )
-                AppButton(
-                    text = "Reset",
-                    glyph = PillGlyph.Reset,
-                    style = AppButtonStyle.Secondary,
-                    onClick = onReset,
-                    modifier = Modifier.weight(1f),
-                    fillMaxWidth = false
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun TeamBadge(code: String, name: String, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.xs)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(44.dp)
-                .clip(CircleShape)
-                .background(AppTheme.colors.surface),
-            contentAlignment = Alignment.Center
-        ) {
-            AppText(
-                text = code,
-                style = AppTheme.typography.caption,
-                fontWeight = FontWeight.Bold,
-                color = AppTheme.colors.textPrimary
-            )
-        }
-        AppText(
-            text = name,
-            style = AppTheme.typography.caption,
-            color = AppTheme.colors.textSecondary,
-            maxLines = 1
-        )
-    }
-}
-
-// =============================================================================
-// FLIGHT
-// =============================================================================
-
-@Composable
-private fun FlightActivityCard(
-    progress: Float,
-    isRunning: Boolean,
-    onToggle: () -> Unit,
-    onReset: () -> Unit
-) {
-    val animatedProgress by animateFloatAsState(
-        targetValue = progress.coerceIn(0f, 1f),
-        animationSpec = tween(500),
-        label = "flight_progress"
-    )
-    val flightTint = if (progress >= 1f) AppTheme.colors.success else AppTheme.colors.accent
-
-    AppCard {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            AppText(
-                text = "Delta Air Lines · DL 492",
-                style = AppTheme.typography.bodySmall,
-                fontWeight = FontWeight.Medium,
-                color = AppTheme.colors.textSecondary
-            )
-            AppText(
-                text = when {
-                    progress >= 1f -> "Landed"
-                    isRunning -> "In flight"
-                    else -> "On time"
-                },
-                style = AppTheme.typography.caption,
-                fontWeight = FontWeight.SemiBold,
-                color = flightTint
-            )
-        }
-
-        Spacer(modifier = Modifier.height(AppTheme.spacing.md))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column {
-                AppText(text = "SFO", style = AppTheme.typography.h1, color = AppTheme.colors.textPrimary)
-                AppText(text = "San Francisco", style = AppTheme.typography.caption, color = AppTheme.colors.textSecondary)
-            }
-
-            Row(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = AppTheme.spacing.md),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (animatedProgress > 0.02f) {
-                    Box(
-                        modifier = Modifier
-                            .weight(animatedProgress)
-                            .height(2.dp)
-                            .background(flightTint)
-                    )
-                }
-                PillIcon(
-                    glyph = PillGlyph.Airplane,
-                    tint = flightTint,
-                    size = 18.dp,
-                    modifier = Modifier.padding(horizontal = AppTheme.spacing.xs)
-                )
-                val remainingWeight = (1f - animatedProgress).coerceAtLeast(0f)
-                if (remainingWeight > 0.02f) {
-                    Box(
-                        modifier = Modifier
-                            .weight(remainingWeight)
-                            .height(1.dp)
-                            .background(AppTheme.colors.border)
-                    )
-                }
-            }
-
-            Column(horizontalAlignment = Alignment.End) {
-                AppText(text = "JFK", style = AppTheme.typography.h1, color = AppTheme.colors.textPrimary)
-                AppText(text = "New York", style = AppTheme.typography.caption, color = AppTheme.colors.textSecondary)
-            }
-        }
-
-        Spacer(modifier = Modifier.height(AppTheme.spacing.lg))
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(AppTheme.radius.lg))
-                .background(AppTheme.colors.surfaceVariant)
-                .padding(AppTheme.spacing.md),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            FlightStat(label = "Gate", value = "B14")
-            FlightStat(label = "Terminal", value = "T2")
-            FlightStat(label = "Altitude", value = if (progress >= 1f) "Ground" else "36,000 ft")
-            FlightStat(label = "Remaining", value = flightSubtitle(progress).removeSuffix(" remaining"))
-        }
-
-        Spacer(modifier = Modifier.height(AppTheme.spacing.lg))
-        AppProgressBar(progress = progress, color = flightTint)
-        Spacer(modifier = Modifier.height(AppTheme.spacing.lg))
-
-        Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)) {
-            AppButton(
-                text = if (isRunning) "Pause" else if (progress >= 1f) "Replay" else "Start",
-                glyph = if (isRunning) PillGlyph.Pause else PillGlyph.Airplane,
-                onClick = onToggle,
-                modifier = Modifier.weight(1f),
-                fillMaxWidth = false
-            )
-            AppButton(
-                text = "Reset",
-                glyph = PillGlyph.Reset,
-                style = AppButtonStyle.Secondary,
-                onClick = onReset,
-                modifier = Modifier.weight(1f),
-                fillMaxWidth = false
-            )
-        }
-    }
-}
-
-@Composable
-private fun FlightStat(label: String, value: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.xxs)) {
-        AppText(
-            text = label.uppercase(),
-            style = AppTheme.typography.caption,
-            color = AppTheme.colors.textTertiary
-        )
-        AppText(
-            text = value,
-            style = AppTheme.typography.bodySmall,
-            fontWeight = FontWeight.SemiBold,
-            color = AppTheme.colors.textPrimary
+        ExperiencePickerSheet(
+            catalog = catalog,
+            categories = categories,
+            selectedLabel = selectedActivityName,
+            category = pickerCategory,
+            onCategoryChange = { pickerCategory = it },
+            query = pickerSearchQuery,
+            onQueryChange = { pickerSearchQuery = it },
+            onSelect = {
+                selectedActivityName = it
+                showExperiencePicker = false
+            },
+            onDismiss = { showExperiencePicker = false }
         )
     }
 }

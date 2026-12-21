@@ -6,43 +6,30 @@ import androidx.compose.ui.res.stringResource
 
 import androidx.compose.ui.res.pluralStringResource
 
-import com.blur.notch.notificationbar.ui.components.NativeAdSize
-import com.blur.notch.notificationbar.ui.components.QuietNativePlacement
-import com.blur.notch.notificationbar.data.premium.AdPlacements
 import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.service.notification.NotificationListenerService
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -52,24 +39,19 @@ import com.blur.notch.notificationbar.data.analytics.FirebaseAnalyticsTracker
 import com.blur.notch.notificationbar.data.model.IslandActivationPolicy
 import com.blur.notch.notificationbar.data.model.IslandActivationStatus
 import com.blur.notch.notificationbar.data.preferences.AuroraPreferences
-import com.blur.notch.notificationbar.data.premium.EntitlementManager
 import com.blur.notch.notificationbar.service.IslandNotificationListener
 import com.blur.notch.notificationbar.service.IslandStateManager
 import com.blur.notch.notificationbar.service.PermissionUtils
 import com.blur.notch.notificationbar.service.health.IslandHealth
 import com.blur.notch.notificationbar.service.health.IslandHealthIssue
+import com.blur.notch.notificationbar.service.health.IslandHealthLog
 import com.blur.notch.notificationbar.service.health.IslandPause
 import com.blur.notch.notificationbar.ui.components.AppText
 import com.blur.notch.notificationbar.ui.components.PillGlyph
 import com.blur.notch.notificationbar.ui.components.BlurNotchPill
-import com.blur.notch.notificationbar.ui.components.HomePremiumStatusCard
-import com.blur.notch.notificationbar.ui.components.IslandActivationCard
 import com.blur.notch.notificationbar.ui.components.HomeMonetization
-import com.blur.notch.notificationbar.ui.kit.AppTextButton
 import com.blur.notch.notificationbar.ui.components.IslandDemoState
 import com.blur.notch.notificationbar.ui.dialogs.AccessibilityDisclosureSheet
-import com.blur.notch.notificationbar.ui.dialogs.AdRewardDialog
-import com.blur.notch.notificationbar.ui.dialogs.TrialUnlockedDialog
 import com.blur.notch.notificationbar.ui.kit.AppButton
 import com.blur.notch.notificationbar.ui.kit.AppButtonStyle
 import com.blur.notch.notificationbar.ui.kit.AppCard
@@ -83,7 +65,10 @@ import com.blur.notch.notificationbar.ui.kit.AppRowDivider
 import com.blur.notch.notificationbar.ui.kit.AppScreen
 import com.blur.notch.notificationbar.ui.kit.AppSectionSpacer
 import com.blur.notch.notificationbar.ui.kit.AppSectionTitle
-import com.blur.notch.notificationbar.ui.kit.AppStatusPill
+import com.blur.notch.notificationbar.ui.kit.AppDialogActions
+import com.blur.notch.notificationbar.ui.kit.AppInfoRow
+import com.blur.notch.notificationbar.ui.kit.AppSheet
+import com.blur.notch.notificationbar.ui.kit.AppStage
 import com.blur.notch.notificationbar.ui.kit.AppToggleRow
 import com.blur.notch.notificationbar.ui.motion.appReveal
 import com.blur.notch.notificationbar.ui.theme.AppTheme
@@ -91,9 +76,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * Island tab — Home Dashboard.
- * Focused strictly on service health, active island status, permissions,
- * and fast shortcuts into Live, Features, and Display calibration.
+ * Island tab — Home (W2-Home). One job: "Is my island working?" Status hero (state once + one primary),
+ * live preview stage, controls, stop history (W3), and at most one sales surface. Notch alignment lives in Features.
  */
 @Composable
 fun PlaygroundScreen(
@@ -117,14 +101,13 @@ fun PlaygroundScreen(
     val scope = rememberCoroutineScope()
     val preferences = remember { AuroraPreferences(context) }
     val analyticsTracker = remember { FirebaseAnalyticsTracker(context) }
-    val entitlementManager = remember { EntitlementManager.getInstance(context) }
-    val entitlementSnapshot by entitlementManager.entitlement.collectAsState()
 
-    var showRewardDialog by remember { mutableStateOf(false) }
-    var showTrialUnlockedDialog by remember { mutableStateOf(false) }
     var showAccessibilityDisclosure by remember { mutableStateOf(false) }
+    var showHealthDetail by remember { mutableStateOf(false) }
+    var healthRevision by remember { mutableIntStateOf(0) }
 
-    val isIslandEnabled by preferences.islandEnabled.collectAsState(initial = true)
+    // null until DataStore answers: the hero says "Checking…" instead of flashing the wrong state.
+    val isIslandEnabled by preferences.islandEnabled.collectAsState(initial = null)
     val showOnLockScreen by preferences.showOnLockScreen.collectAsState(initial = true)
     val hideSensitiveContent by preferences.hideSensitiveContent.collectAsState(initial = true)
     val isTimerActive by IslandStateManager.timerRunning.collectAsState(initial = false)
@@ -146,7 +129,7 @@ fun PlaygroundScreen(
     // Hold the banner briefly: on a cold start the accessibility service reconnects a moment after resume.
     var stoppedIssue by remember { mutableStateOf<IslandHealthIssue?>(null) }
     LaunchedEffect(health.stoppedIssue, isIslandEnabled) {
-        val issue = health.stoppedIssue.takeIf { isIslandEnabled }
+        val issue = health.stoppedIssue.takeIf { isIslandEnabled == true }
         if (issue == null) stoppedIssue = null else {
             delay(STOPPED_BANNER_DELAY_MS)
             stoppedIssue = issue
@@ -190,78 +173,86 @@ fun PlaygroundScreen(
             overlayConnected = hasAccessibilityConnected,
             notificationsGranted = hasNotificationGranted,
             notificationsConnected = hasNotificationConnected,
-            islandEnabled = isIslandEnabled
+            islandEnabled = isIslandEnabled == true
         )
     }
 
-    AppScreen(bottomInset = rememberDockBottomInset()) {
-        // ---------------------------------------------------------------
-        // 1. Brand & Dashboard Header
-        // ---------------------------------------------------------------
-        AppLargeTitle(
-            title = "Blur notch notification bar",
-            subtitle = "Service status, readiness, and quick actions"
-        )
+    fun setIslandEnabled(enabled: Boolean) {
+        analyticsTracker.logEvent(AnalyticsEventNames.ISLAND_STATE_TOGGLED, mapOf("enabled" to enabled))
+        scope.launch { preferences.setIslandEnabled(enabled) }
+    }
 
-        stoppedIssue?.let { issue ->
-            AppCard {
-                AppText(
-                    text = "Island stopped — Android turned off ${issue.label}",
-                    style = AppTheme.typography.h3,
-                    color = AppTheme.colors.textPrimary
-                )
-                Spacer(modifier = Modifier.height(AppTheme.spacing.md))
-                AppButton(
-                    text = "Fix",
-                    onClick = {
-                        when {
-                            issue == IslandHealthIssue.ACCESSIBILITY -> showAccessibilityDisclosure = true
-                            hasNotificationGranted -> {
-                                runCatching {
-                                    NotificationListenerService.requestRebind(
-                                        ComponentName(context, IslandNotificationListener::class.java)
-                                    )
-                                }
-                                refreshHealth()
-                            }
-                            else -> onNavigatePermissions()
-                        }
+    // W2-Home: one status hero answers "Is my island working?"; its title is the state, shown once.
+    val hero = when {
+        isIslandEnabled == null -> HomeHero(stringResource(R.string.home_hero_checking), null, null) {}
+        stoppedIssue != null -> HomeHero(
+            stringResource(R.string.home_hero_stopped),
+            stringResource(R.string.home_hero_stopped_sub, stoppedIssue!!.label),
+            stringResource(R.string.home_action_fix)
+        ) {
+            when {
+                stoppedIssue == IslandHealthIssue.ACCESSIBILITY -> showAccessibilityDisclosure = true
+                hasNotificationGranted -> {
+                    runCatching {
+                        NotificationListenerService.requestRebind(ComponentName(context, IslandNotificationListener::class.java))
                     }
-                )
+                    refreshHealth()
+                }
+                else -> onNavigatePermissions()
             }
-            AppSectionSpacer()
+        }
+        activationSnapshot.status == IslandActivationStatus.SERVICE_PAUSED -> HomeHero(
+            stringResource(R.string.home_hero_stopped),
+            stringResource(R.string.home_hero_service_paused_sub),
+            stringResource(R.string.home_action_fix)
+        ) { showAccessibilityDisclosure = true }
+        activationSnapshot.status == IslandActivationStatus.READY_OFF -> HomeHero(
+            stringResource(R.string.home_hero_off),
+            stringResource(R.string.home_hero_off_sub),
+            stringResource(R.string.home_action_turn_on)
+        ) { setIslandEnabled(true) }
+        activationSnapshot.isRunning && islandPaused -> HomeHero(
+            stringResource(R.string.home_hero_paused),
+            stringResource(R.string.home_hero_paused_sub),
+            stringResource(R.string.home_action_resume)
+        ) { IslandPause.set(context, false) }
+        activationSnapshot.isRunning -> HomeHero(
+            stringResource(R.string.home_hero_live),
+            stringResource(R.string.home_hero_live_sub),
+            null
+        ) {}
+        else -> HomeHero(
+            stringResource(R.string.home_hero_setup),
+            activationSnapshot.subtitle,
+            stringResource(R.string.home_action_set_up)
+        ) { onNavigatePermissions() }
+    }
+    val live = activationSnapshot.isRunning && !islandPaused && stoppedIssue == null
+
+    AppScreen(bottomInset = rememberDockBottomInset()) {
+        AppLargeTitle(title = hero.title, subtitle = hero.subtitle)
+
+        // Live preview stage: the pill as it is on the phone right now.
+        AppStage(modifier = Modifier.appReveal(0)) {
+            BlurNotchPill(
+                state = when {
+                    live && isTimerActive -> IslandDemoState.TimerCompact
+                    live -> IslandDemoState.Minimal
+                    else -> IslandDemoState.Idle
+                },
+                timerRunning = isTimerActive,
+                mainContentDescription = hero.title,
+                onTap = {}
+            )
         }
 
-        // ---------------------------------------------------------------
-        // 2. Primary Service Control
-        // ---------------------------------------------------------------
-        IslandActivationCard(
-            snapshot = activationSnapshot,
-            onPrimaryAction = {
-                when (activationSnapshot.status) {
-                    IslandActivationStatus.SETUP_REQUIRED,
-                    IslandActivationStatus.PERMISSION_NEEDED -> onNavigatePermissions()
-                    IslandActivationStatus.SERVICE_PAUSED -> showAccessibilityDisclosure = true
-                    IslandActivationStatus.READY_OFF -> {
-                        analyticsTracker.logEvent(AnalyticsEventNames.ISLAND_STATE_TOGGLED, mapOf("enabled" to true))
-                        scope.launch { preferences.setIslandEnabled(true) }
-                    }
-                    IslandActivationStatus.RUNNING -> {
-                        analyticsTracker.logEvent(AnalyticsEventNames.ISLAND_STATE_TOGGLED, mapOf("enabled" to false))
-                        scope.launch { preferences.setIslandEnabled(false) }
-                    }
-                    else -> onNavigatePermissions()
-                }
-            },
-            onToggle = { enabled ->
-                analyticsTracker.logEvent(AnalyticsEventNames.ISLAND_STATE_TOGGLED, mapOf("enabled" to enabled))
-                scope.launch { preferences.setIslandEnabled(enabled) }
-            },
-            modifier = Modifier.appReveal(0)
-        )
+        hero.action?.let { action ->
+            Spacer(Modifier.height(AppTheme.spacing.md))
+            AppButton(text = action, onClick = hero.onAction, glyph = PillGlyph.Power, style = AppButtonStyle.Primary)
+        }
 
         // D-90: until the user confirms the camera fit, a dismissible nudge for 3 days after the island first showed.
-        if (activationSnapshot.isRunning && CameraAlignmentPolicy.showTip(alignmentTipSince, System.currentTimeMillis())) {
+        if (live && CameraAlignmentPolicy.showTip(alignmentTipSince, System.currentTimeMillis())) {
             AppSectionSpacer()
             AppCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -285,215 +276,113 @@ fun PlaygroundScreen(
             }
         }
 
-        AppSectionSpacer()
-        AppListCard {
-            AppToggleRow(
-                title = "Pause island",
-                subtitle = if (islandPaused) "Hidden everywhere until you turn this off" else "Hide it for a while, e.g. in banking apps. Also in Quick Settings.",
-                checked = islandPaused,
-                onCheckedChange = { IslandPause.set(context, it) },
-                glyph = PillGlyph.Pause
-            )
-        }
-
-        // R-26: optional keep-alive health; never the one-tap exemption request.
-        val heartbeatStale = heartbeatAt > 0L && System.currentTimeMillis() - heartbeatAt > HEARTBEAT_STALE_MS
-        val stopsThisWeek = health.stopsThisWeek
-        if (activationSnapshot.isRunning && (!batteryExempt || heartbeatStale || stopsThisWeek > 0)) {
+        // Controls once the island is set up: master switch, pause, and a way to see it work.
+        if (activationSnapshot.isRunning) {
             AppSectionSpacer()
-            AppListCard {
-                AppNavRow(
-                    title = when {
-                        stopsThisWeek > 0 -> pluralStringResource(R.plurals.health_stopped_week, stopsThisWeek, stopsThisWeek)
-                        heartbeatStale -> "Island was stopped by the system"
-                        else -> "Keep running"
+            AppListCard(modifier = Modifier.appReveal(1)) {
+                AppToggleRow(
+                    title = stringResource(R.string.home_master_title),
+                    subtitle = buildString {
+                        append(if (showOnLockScreen) "Lock screen: On" else "Lock screen: Off")
+                        append(" · ")
+                        append(if (hideSensitiveContent) "Privacy shield: On" else "Privacy shield: Off")
                     },
-                    subtitle = if (stopsThisWeek > 0) stringResource(R.string.health_stopped_week_subtitle)
-                        else "Allow unrestricted battery so Android doesn't close the island",
-                    glyph = PillGlyph.Battery,
-                    accent = AppTheme.colors.warning,
-                    onClick = onNavigateBatteryOptimization
+                    checked = true,
+                    onCheckedChange = { setIslandEnabled(it) },
+                    glyph = PillGlyph.Power
                 )
+                AppRowDivider()
+                AppToggleRow(
+                    title = "Pause island",
+                    subtitle = "Hide it for a while, e.g. in banking apps. Also in Quick Settings.",
+                    checked = islandPaused,
+                    onCheckedChange = { IslandPause.set(context, it) },
+                    glyph = PillGlyph.Pause
+                )
+                AppRowDivider()
+                AppNavRow(
+                    title = stringResource(R.string.home_try_live),
+                    glyph = PillGlyph.Play,
+                    onClick = onNavigateLive
+                )
+            }
+
+            // R-26 / W3-StopHistory: is Android closing it? Never the one-tap exemption request.
+            val heartbeatStale = heartbeatAt > 0L && System.currentTimeMillis() - heartbeatAt > HEARTBEAT_STALE_MS
+            val stopsWeek = health.stopsThisWeek
+            val stopsDay = remember(health, healthRevision) { IslandHealthLog.stopsLastDay(context) }
+            AppSectionSpacer()
+            AppSectionTitle(stringResource(R.string.home_health_section))
+            AppListCard(modifier = Modifier.appReveal(2)) {
+                when {
+                    stopsDay > 0 || stopsWeek > 0 || heartbeatStale -> AppNavRow(
+                        title = when {
+                            stopsDay > 0 -> pluralStringResource(R.plurals.home_stopped_day, stopsDay, stopsDay)
+                            stopsWeek > 0 -> pluralStringResource(R.plurals.health_stopped_week, stopsWeek, stopsWeek)
+                            else -> "Island was stopped by the system"
+                        },
+                        subtitle = stringResource(R.string.health_stopped_week_subtitle),
+                        value = stringResource(R.string.home_action_fix),
+                        glyph = PillGlyph.Battery,
+                        accent = AppTheme.colors.warning,
+                        onClick = { showHealthDetail = true }
+                    )
+                    !batteryExempt -> AppNavRow(
+                        title = "Keep running",
+                        subtitle = "Allow unrestricted battery so Android doesn't close the island",
+                        glyph = PillGlyph.Battery,
+                        accent = AppTheme.colors.warning,
+                        onClick = onNavigateBatteryOptimization
+                    )
+                    // Empty state: the honest answer, not filler.
+                    else -> AppInfoRow(
+                        title = stringResource(R.string.home_health_ok_title),
+                        value = stringResource(R.string.home_health_ok_value),
+                        valueColor = AppTheme.colors.success
+                    )
+                }
             }
         }
 
+        // W2-Home: the visit's single sales surface (trial/expiry > upsell card > ad).
         HomeMonetization(
-            islandReady = activationSnapshot.isRunning,
+            islandReady = live,
             onNavigateToPremium = onNavigateToPremium,
             modifier = Modifier.padding(top = AppTheme.spacing.lg)
         )
 
         AppSectionSpacer()
-
-        // ---------------------------------------------------------------
-        // 3. Read-Only Current Island Status Snapshot
-        // ---------------------------------------------------------------
-        AppSectionTitle("Current activity")
-        AppCard(modifier = Modifier.appReveal(1)) {
-            val statusLabel = when {
-                activationSnapshot.isRunning && isTimerActive -> "Timer active"
-                activationSnapshot.isRunning -> "Idle & listening"
-                activationSnapshot.status == IslandActivationStatus.READY_OFF -> "Turned off"
-                activationSnapshot.status == IslandActivationStatus.SERVICE_PAUSED -> "Service paused"
-                else -> "Setup needed"
-            }
-            val statusColor = when {
-                activationSnapshot.isRunning -> AppTheme.colors.success
-                activationSnapshot.status == IslandActivationStatus.READY_OFF -> AppTheme.colors.textTertiary
-                else -> AppTheme.colors.warning
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    AppText(
-                        text = if (activationSnapshot.isRunning) {
-                            if (isTimerActive) "Live timer running on island" else "Island capsule ready at top"
-                        } else {
-                            "Overlay is not active"
-                        },
-                        style = AppTheme.typography.h3,
-                        color = AppTheme.colors.textPrimary,
-                        maxLines = 1
-                    )
-                    Spacer(modifier = Modifier.height(AppTheme.spacing.xxs))
-                    AppText(
-                        text = buildString {
-                            append(if (showOnLockScreen) "Lock screen: On" else "Lock screen: Off")
-                            append(" · ")
-                            append(if (hideSensitiveContent) "Privacy shield: On" else "Privacy shield: Off")
-                        },
-                        style = AppTheme.typography.caption,
-                        color = AppTheme.colors.textSecondary
-                    )
-                }
-                Spacer(modifier = Modifier.width(AppTheme.spacing.sm))
-                AppStatusPill(text = statusLabel, color = statusColor)
-            }
-
-            Spacer(modifier = Modifier.height(AppTheme.spacing.md))
-
-            // Read-only hardware capsule representation
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(64.dp)
-                    .clip(RoundedCornerShape(AppTheme.radius.lg))
-                    .background(AppTheme.colors.surfaceVariant),
-                contentAlignment = Alignment.Center
-            ) {
-                BlurNotchPill(
-                    state = when {
-                        activationSnapshot.isRunning && isTimerActive -> IslandDemoState.TimerCompact
-                        activationSnapshot.isRunning -> IslandDemoState.Minimal
-                        else -> IslandDemoState.Idle
-                    },
-                    timerRunning = isTimerActive,
-                    onTap = {}
-                )
-            }
-
-            Spacer(modifier = Modifier.height(AppTheme.spacing.md))
-
-            AppButton(
-                text = "Test experiences in Live",
-                glyph = PillGlyph.Play,
-                style = AppButtonStyle.Secondary,
-                onClick = onNavigateLive
-            )
-        }
-
-        AppSectionSpacer()
-
-        // ---------------------------------------------------------------
-        // 4. Real System & Permission Health
-        // ---------------------------------------------------------------
-        AppSectionTitle("System status")
-        AppListCard(modifier = Modifier.appReveal(2)) {
-            val overlayValue = when {
-                hasAccessibilityGranted && hasAccessibilityConnected -> "Connected"
-                hasAccessibilityGranted -> "Paused"
-                else -> "Required"
-            }
-            AppNavRow(
-                title = "Overlay & accessibility",
-                subtitle = if (hasAccessibilityConnected) {
-                    "Drawing over apps around the camera cutout"
-                } else {
-                    "Enable Accessibility service to display the island"
-                },
-                value = overlayValue,
-                glyph = PillGlyph.Notch,
-                accent = if (hasAccessibilityConnected) AppTheme.colors.success else AppTheme.colors.warning,
-                onClick = {
-                    if (hasAccessibilityGranted && !hasAccessibilityConnected) {
-                        showAccessibilityDisclosure = true
-                    } else {
-                        onNavigatePermissions()
-                    }
-                }
-            )
-            AppRowDivider()
-            val notifValue = when {
-                hasNotificationGranted && hasNotificationConnected -> "Connected"
-                hasNotificationGranted -> "Reconnecting"
-                else -> "Action needed"
-            }
-            AppNavRow(
-                title = "Notification access",
-                subtitle = if (hasNotificationConnected) {
-                    "Reading media, calls, and alerts on-device"
-                } else {
-                    "Allow access so music and alerts appear on the island"
-                },
-                value = notifValue,
-                glyph = PillGlyph.Bell,
-                accent = if (hasNotificationConnected) AppTheme.colors.success else AppTheme.colors.accent,
-                onClick = onNavigatePermissions
-            )
-        }
-
-        AppSectionSpacer()
-
-        // ---------------------------------------------------------------
-        // 5. Purposeful Shortcuts to Other Tabs & Calibration
-        // ---------------------------------------------------------------
-        // D-101: Home's one ad, Medium, with a section between it and the Pro card.
-        QuietNativePlacement(
-            placement = AdPlacements.PLAYGROUND_NATIVE,
-            size = NativeAdSize.Medium,
-            modifier = Modifier.padding(bottom = AppTheme.spacing.lg),
-            footer = {
-                AppTextButton(
-                    text = stringResource(R.string.remove_ads_link),
-                    onClick = onNavigateToPremium,
-                    color = AppTheme.colors.textSecondary,
-                    modifier = Modifier.align(Alignment.End)
-                )
-            }
-        )
-        AppSectionTitle("Calibration")
-        AppListCard(modifier = Modifier.appReveal(3)) {
-            AppNavRow(
-                title = "Notch alignment",
-                subtitle = "Fit the island to the front camera",
-                glyph = PillGlyph.Notch,
-                onClick = onNavigateDisplaySettings
-            )
-        }
-        AppSectionSpacer()
-        HomePremiumStatusCard(
-            snapshot = entitlementSnapshot,
-            onNavigateToPremium = onNavigateToPremium,
-            onOpenRewardDialog = { showRewardDialog = true },
-            onOpenTrialDialog = { showTrialUnlockedDialog = true },
-            modifier = Modifier.appReveal(4)
-        )
-        AppSectionSpacer()
         AppFootnote("Blur notch notification bar processes notifications and calls locally on your device.")
+    }
+
+    if (showHealthDetail) {
+        val stopsDay = remember(healthRevision) { IslandHealthLog.stopsLastDay(context) }
+        AppSheet(
+            onDismiss = { showHealthDetail = false },
+            title = stringResource(R.string.home_health_sheet_title),
+            subtitle = stringResource(R.string.home_health_sheet_body),
+            glyph = PillGlyph.Battery,
+            accent = AppTheme.colors.warning,
+            actions = {
+                AppDialogActions(
+                    primary = stringResource(R.string.home_action_fix),
+                    onPrimary = {
+                        showHealthDetail = false
+                        onNavigateBatteryOptimization()
+                    },
+                    secondary = stringResource(R.string.home_health_clear),
+                    onSecondary = {
+                        IslandHealthLog.clear(context)
+                        refreshHealth()
+                        healthRevision += 1
+                        showHealthDetail = false
+                    }
+                )
+            }
+        ) {
+            AppInfoRow(title = stringResource(R.string.home_health_last_day), value = stopsDay.toString())
+            AppInfoRow(title = stringResource(R.string.home_health_last_week), value = health.stopsThisWeek.toString())
+        }
     }
 
     if (showAccessibilityDisclosure) {
@@ -506,25 +395,9 @@ fun PlaygroundScreen(
             }
         )
     }
-
-    if (showRewardDialog) {
-        AdRewardDialog(
-            onDismiss = { showRewardDialog = false },
-            onNavigateToPremium = onNavigateToPremium
-        )
-    }
-
-    if (showTrialUnlockedDialog) {
-        TrialUnlockedDialog(
-            remainingDays = entitlementSnapshot.remainingDays,
-            onDismiss = { showTrialUnlockedDialog = false },
-            onExplore = {
-                showTrialUnlockedDialog = false
-                onNavigateToPremium()
-            }
-        )
-    }
 }
+
+private class HomeHero(val title: String, val subtitle: String?, val action: String?, val onAction: () -> Unit)
 
 private const val HEARTBEAT_STALE_MS = 30 * 60_000L
 private const val STOPPED_BANNER_DELAY_MS = 1_500L

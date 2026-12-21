@@ -10,7 +10,7 @@ import com.blur.notch.notificationbar.data.style.StyleDocument
 import com.blur.notch.notificationbar.data.style.StyleFamily
 
 object StyleGate {
-    const val FREE_USER_PRESETS = 3
+    const val FREE_USER_PRESETS = 5 // M-18 (D-142): funnel plan, was 3
     const val PRO_USER_PRESETS = 50
     val FREE_FAMILY = StyleFamily.MUSIC
 

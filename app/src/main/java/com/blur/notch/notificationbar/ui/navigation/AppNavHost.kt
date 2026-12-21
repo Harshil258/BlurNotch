@@ -20,6 +20,7 @@ import com.blur.notch.notificationbar.ui.screens.LanguageScreen
 import com.blur.notch.notificationbar.ui.screens.MainContainerScreen
 import com.blur.notch.notificationbar.ui.screens.MusicSettingsScreen
 import com.blur.notch.notificationbar.ui.screens.NotificationSettingsScreen
+import com.blur.notch.notificationbar.ui.screens.notifications.NotificationGroupScreen
 import com.blur.notch.notificationbar.ui.screens.OnboardingScreen
 import com.blur.notch.notificationbar.ui.screens.OrderTrackingSettingsScreen
 import com.blur.notch.notificationbar.ui.screens.OtherNotchSettingsScreen
@@ -144,6 +145,13 @@ fun AppNavHost(
                     )
                     AppKey.Language -> LanguageScreen(onBack = back)
                     AppKey.NotificationSettings -> NotificationSettingsScreen(
+                        onBack = back,
+                        onNavigateToPremium = toPremium,
+                        onStyleIsland = { open(AppKey.StyleEditor(StyleFamily.NOTIFICATIONS)) },
+                        onOpenGroup = { open(AppKey.NotificationGroupSettings(it)) }
+                    )
+                    is AppKey.NotificationGroupSettings -> NotificationGroupScreen(
+                        group = appKey.group,
                         onBack = back,
                         onNavigateToPremium = toPremium,
                         onStyleIsland = { open(AppKey.StyleEditor(StyleFamily.NOTIFICATIONS)) }

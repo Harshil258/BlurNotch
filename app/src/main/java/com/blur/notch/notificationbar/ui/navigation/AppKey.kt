@@ -3,6 +3,7 @@ package com.blur.notch.notificationbar.ui.navigation
 import com.blur.notch.notificationbar.data.model.StartupRoute
 import com.blur.notch.notificationbar.data.style.StyleFamily
 import com.blur.notch.notificationbar.ui.screens.BlacklistMode
+import com.blur.notch.notificationbar.ui.screens.notifications.NotificationGroup
 import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 
@@ -18,6 +19,8 @@ sealed interface AppKey : NavKey {
     @Serializable data object DisplaySettings : AppKey
     @Serializable data object Language : AppKey
     @Serializable data object NotificationSettings : AppKey
+    /** W2: one focused sub-screen of Notifications. */
+    @Serializable data class NotificationGroupSettings(val group: NotificationGroup) : AppKey
     @Serializable data object MusicSettings : AppKey
     @Serializable data object CallSettings : AppKey
     @Serializable data object BatterySettings : AppKey
@@ -64,6 +67,7 @@ fun AppKey.screenName(): String? = when (this) {
     AppKey.StyleStudio -> "style_studio"
     is AppKey.StyleEditor -> "style_editor"
     is AppKey.CameraAlignment -> "camera_alignment"
+    is AppKey.NotificationGroupSettings -> "subscreen_notifications_${group.name.lowercase()}"
     is AppKey.AppBlacklist -> if (mode == BlacklistMode.NOTIFICATIONS) {
         "subscreen_blockednotificationapps"
     } else {

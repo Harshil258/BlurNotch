@@ -11,8 +11,8 @@ patterns=(
   'Brush\.(linear|horizontal|vertical)Gradient'
   'accent = (AppTheme\.)?colors\.accent\b'
 )
-# Allowlist: device mocks (Premium, Live, charging, border) draw a phone; OrderTracking shows real third-party brand colours.
-allow='OrderTrackingSettingsScreen.kt|PremiumScreen.kt|LiveActivitiesScreen.kt|SmallChargingNotchAnimScreen.kt|BorderAnimationScreen.kt'
+# Allowlist: device mocks (Premium, Live + its LiveStage split, charging, border) draw a phone; OrderTracking shows real third-party brand colours.
+allow='OrderTrackingSettingsScreen.kt|PremiumScreen.kt|LiveActivitiesScreen.kt|LiveStage.kt|SmallChargingNotchAnimScreen.kt|BorderAnimationScreen.kt'
 fail=0
 for p in "${patterns[@]}"; do
   hits=$(grep -rnE "$p" "${dirs[@]}" --include=*.kt | grep -vE "$allow")

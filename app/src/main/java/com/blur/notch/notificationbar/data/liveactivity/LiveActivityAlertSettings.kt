@@ -26,7 +26,9 @@ data class LiveActivityAlertSettings(
     val appInstalled: Boolean = false,
     val appRemoved: Boolean = false,
     /** P1-9: no signal / signal back. */
-    val signal: Boolean = true
+    val signal: Boolean = true,
+    /** P2-6: USB device plugged in / removed (OTG keyboards, drives...); opt-in. */
+    val usbDevice: Boolean = false
 )
 
 object LiveActivityAlertPolicy {
@@ -53,7 +55,7 @@ fun LiveActivityAlertSettings.liveFamiliesOn(): Pair<Int, Int> =
 
 fun LiveActivityAlertSettings.deviceAlertsOn(): Pair<Int, Int> = listOf(
     wifi, vpn, usb, headphones, batterySaver, earbudBattery, batteryFull, bluetoothLow, rotationLock, location,
-    appInstalled, appRemoved, signal
+    appInstalled, appRemoved, signal, usbDevice
 ).countOn()
 
 fun List<Boolean>.countOn(): Pair<Int, Int> = count { it } to size

@@ -59,6 +59,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 
 /**
@@ -71,6 +72,9 @@ class IslandNotificationListener : NotificationListenerService() {
         private const val TAG = "IslandNotificationListener"
         private const val POST_COALESCE_MS = 40L
         private const val MAX_TEXT_CHARS = 4000
+        /** W3-CUSTOM-BUTTONS: clickable views probed per layout (labels may dedupe below 3). */
+        /** Registry slot base for custom-layout buttons, clear of Notification.actions indexes. */
+        private const val CUSTOM_ACTION_INDEX_BASE = 100
         private const val PAUSED_CHANNEL_ID = "island_paused"
         private const val PAUSED_NOTIFICATION_ID = 4101
         private const val PAUSED_CHECK_DELAY_MS = 10_000L
@@ -164,6 +168,10 @@ class IslandNotificationListener : NotificationListenerService() {
     private val genericLiveTicks = GenericLivePolicy.TickTracker()
     private val lyricTickerKeys = java.util.Collections.synchronizedSet(mutableSetOf<String>())
     private val systemAppCache = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
+    // P1-2: scraped custom views per `key@postTime` (LRU 50, Motu parity); android.util.LruCache is thread-safe.
+    private val customViewCache = android.util.LruCache<String, CustomViewCopy>(
+        com.blur.notch.notificationbar.data.notification.CustomViewScrapePolicy.CACHE_SIZE
+    )
 
     private fun isSystemApp(packageName: String): Boolean = systemAppCache.getOrPut(packageName) {
         runCatching {
@@ -639,8 +647,22 @@ class IslandNotificationListener : NotificationListenerService() {
         // Custom views (incl. DecoratedCustomViewStyle) are read only when the extras carry no copy.
         @Suppress("DEPRECATION")
         val customView = notification.contentView ?: notification.bigContentView
-        val customCopy = if (customView != null && (clockKind != null || (rawTitle.isEmpty() && rawText.isEmpty()))) {
-            kotlinx.coroutines.withContext(Dispatchers.Default) { extractCustomViewCopy(customView, clockKind?.fallbackTitle) }
+        // P1-2: any app, but only ongoing non-system posts without standard copy; strict time budget, cached per post.
+        val scrapeKey = com.blur.notch.notificationbar.data.notification.CustomViewScrapePolicy.cacheKey(sbn.key, sbn.postTime)
+        val customCopy = if (customView != null && com.blur.notch.notificationbar.data.notification.CustomViewScrapePolicy.shouldScrape(
+                hasCustomView = true,
+                clock = clockKind != null,
+                ongoing = isOngoing,
+                hasStandardText = rawTitle.isNotEmpty() || rawText.isNotEmpty(),
+                systemApp = clockKind == null && isSystemApp(sbn.packageName),
+            )) {
+            customViewCache.get(scrapeKey) ?: run {
+                // Not a child of this coroutine: blocking inflation can't be cancelled, so the timeout only stops the wait.
+                val scrape = scope.async(Dispatchers.Default) {
+                    extractCustomViewCopy(customView, clockKind?.fallbackTitle)?.also { customViewCache.put(scrapeKey, it) }
+                }
+                kotlinx.coroutines.withTimeoutOrNull(com.blur.notch.notificationbar.data.notification.CustomViewScrapePolicy.TIME_BUDGET_MS) { scrape.await() }
+            }
         } else null
         val clockCopy = customCopy?.takeIf { clockKind != null }
         val blinkitCopy = if (
@@ -767,6 +789,17 @@ class IslandNotificationListener : NotificationListenerService() {
                 opensActivity = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) actionIntent.isActivity else kind !in backgroundKinds
             )
         }
+        // W3-CUSTOM-BUTTONS: a custom layout's own buttons stand in only when the post carries no standard actions.
+        val customActions = if (actions.isNotEmpty()) emptyList() else customCopy?.buttons.orEmpty().mapIndexed { index, (label, intent) ->
+            val actionId = NotificationActionRegistry.idFor(sbn.key, CUSTOM_ACTION_INDEX_BASE + index, intent)
+            actionIntents[actionId] = NotificationActionRegistry.Target(intent)
+            NotificationActionInfo(
+                id = actionId,
+                label = label,
+                kind = NotificationActionKind.GENERIC,
+                opensActivity = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) intent.isActivity else true
+            )
+        }
         val callStyle = callStyleActions(extras, callType, sbn.key, actionIntents)
         val openActionId = notification.contentIntent?.let { intent ->
             val id = NotificationActionRegistry.idFor(sbn.key, -1, intent)
@@ -777,9 +810,9 @@ class IslandNotificationListener : NotificationListenerService() {
         }
         // C02 / PD-034: a real contentIntent always gets an explicit Open; the card never auto-launches the app.
         val resolvedActions = if (openActionId != null && actions.none { it.kind == NotificationActionKind.OPEN }) {
-            actions + NotificationActionInfo(id = openActionId, label = "Open", kind = NotificationActionKind.OPEN)
+            actions + customActions + NotificationActionInfo(id = openActionId, label = "Open", kind = NotificationActionKind.OPEN)
         } else {
-            actions
+            actions + customActions
         }
         NotificationActionRegistry.replace(sbn.key, actionIntents)
 
@@ -835,9 +868,10 @@ class IslandNotificationListener : NotificationListenerService() {
             isOngoing = isOngoing,
             isClearable = sbn.isClearable,
             progress = blinkitCopy?.progress?.coerceAtLeast(0)
+                ?: customCopy?.progress?.takeIf { progressMax <= 0 }
                 ?: (samsungProgress?.first?.takeIf { extras.getInt(Notification.EXTRA_PROGRESS_MAX, 0) <= 0 }
                     ?: extras.getInt(Notification.EXTRA_PROGRESS, 0)).coerceIn(0, progressMax.coerceAtLeast(0)),
-            progressMax = blinkitCopy?.progressMax?.coerceAtLeast(0) ?: progressMax.coerceAtLeast(0),
+            progressMax = blinkitCopy?.progressMax?.coerceAtLeast(0) ?: progressMax.takeIf { it > 0 } ?: customCopy?.progressMax ?: 0,
             isProgressIndeterminate = extras.getBoolean(Notification.EXTRA_PROGRESS_INDETERMINATE, false),
             showChronometer = showChronometer || clockCopy?.hasChronometer == true || metricTime != null,
             chronometerBaseElapsedRealtime = clockCopy?.chronometerBaseElapsedRealtime
@@ -1141,7 +1175,11 @@ class IslandNotificationListener : NotificationListenerService() {
         val body: String?,
         val hasChronometer: Boolean,
         val chronometerBaseElapsedRealtime: Long,
-        val chronometerCountDown: Boolean
+        val chronometerCountDown: Boolean,
+        val progress: Int? = null,
+        val progressMax: Int? = null,
+        /** W3-CUSTOM-BUTTONS: labelled click targets lifted from the layout (API 31+), at most 3. */
+        val buttons: List<Pair<String, android.app.PendingIntent>> = emptyList()
     )
 
     private class MediaRead(val token: MediaSession.Token?, val isPlaying: Boolean, val track: MusicTrack?)
@@ -1230,19 +1268,29 @@ class IslandNotificationListener : NotificationListenerService() {
 
     // Walks any custom RemoteViews (clock, DecoratedCustomViewStyle, fully custom) for copy and a chronometer.
     private fun extractCustomViewCopy(views: android.widget.RemoteViews, clockTitle: String?): CustomViewCopy? = runCatching {
+        // W3-CUSTOM-BUTTONS: RemoteViews.InteractionHandler is @hide in the public SDK (compileSdk 36), so we
+        // can't intercept clicks; performClick() without it would SEND the PendingIntent. Button capture stays off.
+        // ponytail: re-enable when a public click-intercept API exists (or render buttons from Notification.actions).
         val root = views.apply(this, FrameLayout(this))
         val texts = mutableListOf<String>()
         var hasChronometer = false
         var chronometerBaseElapsedRealtime = 0L
         var chronometerCountDown = false
+        var progress: Pair<Int, Int>? = null
+        var visited = 0
 
+        // P1-2 size budget: at most MAX_VIEWS nodes and MAX_TEXTS strings per layout.
         fun collect(view: View) {
+            if (++visited > com.blur.notch.notificationbar.data.notification.CustomViewScrapePolicy.MAX_VIEWS) return
+            if (progress == null && view is android.widget.ProgressBar && view !is android.widget.SeekBar) {
+                progress = com.blur.notch.notificationbar.data.notification.CustomViewScrapePolicy.progress(view.progress, view.max, view.isIndeterminate)
+            }
             if (view is Chronometer) {
                 hasChronometer = true
                 chronometerBaseElapsedRealtime = view.base
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) chronometerCountDown = view.isCountDown
             }
-            if (view is TextView) {
+            if (view is TextView && texts.size < com.blur.notch.notificationbar.data.notification.CustomViewScrapePolicy.MAX_TEXTS) {
                 view.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }?.let { texts += it.take(MAX_TEXT_CHARS) }
             }
             if (view is ViewGroup) {
@@ -1251,13 +1299,17 @@ class IslandNotificationListener : NotificationListenerService() {
         }
 
         collect(root)
-        if (!hasChronometer && texts.isEmpty()) return@runCatching null
+        val buttons = emptyList<Nothing>()
+        if (!hasChronometer && texts.isEmpty() && progress == null && buttons.isEmpty()) return@runCatching null
         CustomViewCopy(
             title = clockTitle ?: texts.firstOrNull(),
             body = (if (clockTitle != null) texts else texts.drop(1)).joinToString(" · ").ifBlank { null },
             hasChronometer = hasChronometer,
             chronometerBaseElapsedRealtime = chronometerBaseElapsedRealtime,
-            chronometerCountDown = chronometerCountDown
+            chronometerCountDown = chronometerCountDown,
+            progress = progress?.first,
+            progressMax = progress?.second,
+            buttons = buttons
         )
     }.getOrNull()
 

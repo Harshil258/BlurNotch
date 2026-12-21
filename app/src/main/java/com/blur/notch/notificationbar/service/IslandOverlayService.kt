@@ -293,7 +293,12 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
         scope.launch {
             kotlinx.coroutines.delay(500L)
             val keyguard = getSystemService(android.app.KeyguardManager::class.java) ?: return@launch
-            if (!keyguard.isDeviceSecure || !preferences.liveAlertFaceUnlockEnabled.first()) return@launch
+            if (!keyguard.isDeviceSecure || !preferences.liveAlertFaceUnlockEnabled.first()) {
+                // P2-10: no face-unlock island to show, so the lock morph's unlock glyph stands in.
+                postLockMorph(locked = false)
+                return@launch
+            }
+            IslandStateManager.clearLiveActivity(LOCK_MORPH_LOCKED_ID)
             IslandStateManager.postLiveActivity(
                 com.blur.notch.notificationbar.data.model.LiveActivityInfo(
                     id = FACE_UNLOCK_ACTIVITY_ID,
@@ -304,6 +309,18 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
                     sourceStyle = com.blur.notch.notificationbar.ui.island.system.FINGERPRINT_UNLOCK_STYLE.takeIf { fingerprintOnlyDevice() }
                 )
             )
+        }
+    }
+
+    // P2-10 lock morph (default off): reuses the one-row system-event island; the other glyph is cleared so they swap.
+    private fun postLockMorph(locked: Boolean) {
+        if (!::preferences.isInitialized) return
+        scope.launch {
+            if (!preferences.lockMorph.first()) return@launch
+            val type = if (locked) com.blur.notch.notificationbar.ui.island.system.SystemEventType.LOCKED
+            else com.blur.notch.notificationbar.ui.island.system.SystemEventType.UNLOCKED
+            IslandStateManager.clearLiveActivity(if (locked) LOCK_MORPH_UNLOCKED_ID else LOCK_MORPH_LOCKED_ID)
+            postSystemEvent(com.blur.notch.notificationbar.service.monitors.SystemEvent(type, getString(type.label), ""))
         }
     }
 
@@ -469,6 +486,8 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
                     syncDeviceLockState()
                     onScreenInteractive(true)
                     monitorCallSources()
+                    // P2-10: waking onto the keyguard briefly morphs the pill to a lock glyph.
+                    if (getSystemService(android.app.KeyguardManager::class.java)?.isKeyguardLocked == true) postLockMorph(locked = true)
                 }
                 Intent.ACTION_USER_PRESENT -> {
                     updateDeviceLockState(false)
@@ -849,6 +868,9 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
         private const val WIFI_AP_STATE_ENABLED = 13
         private const val HOTSPOT_ACTIVITY_ID = "system_hotspot"
         private const val FACE_UNLOCK_ACTIVITY_ID = "system_face_unlock"
+        // Must match postSystemEvent's "system-event-<type>" ids.
+        private const val LOCK_MORPH_LOCKED_ID = "system-event-locked"
+        private const val LOCK_MORPH_UNLOCKED_ID = "system-event-unlocked"
         private const val EARBUD_BATTERY_WINDOW_MS = 10_000L
         private const val PRIVACY_ACTIVITY_ID = "system-privacy-indicator"
         private const val TOUCH_SETTLE_MS = 80L

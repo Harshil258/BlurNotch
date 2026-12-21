@@ -182,9 +182,6 @@ fun PremiumScreen(onBack: () -> Unit) {
     }
     val consentSnapshot by consentGateway.state.collectAsState()
     val canRequestAds = AdConsentPolicy.canRequestAds(consentSnapshot)
-    val rewardedConfiguration = remember(releaseConfig, canRequestAds) {
-        RewardedAdConfiguration.fromReleaseConfig(releaseConfig, canRequestAds)
-    }
 
     val entitlementManager = remember { EntitlementManager.getInstance(context) }
     val entitlement by entitlementManager.entitlement.collectAsState()
@@ -207,7 +204,6 @@ fun PremiumScreen(onBack: () -> Unit) {
 
     var selectedPlanId by remember { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
-    var showRewardDialog by remember { mutableStateOf(false) }
     var showExitOfferDialog by remember { mutableStateOf(false) }
     var showLifetimeNotice by remember { mutableStateOf(false) }
     var showMorePlans by remember { mutableStateOf(false) }
@@ -434,17 +430,8 @@ fun PremiumScreen(onBack: () -> Unit) {
                             }
                         }
                     },
-                    extra = {
-                        RewardedLink(
-                            releaseConfig = releaseConfig,
-                            canRequestAds = canRequestAds,
-                            rewardedEnabled = rewardedConfiguration.enabled,
-                            passHours = rewardedConfiguration.passHours,
-                            onOpenRewarded = { showRewardDialog = true },
-                            onMessage = { message = it }
-                        )
-                        LegalLinks(releaseConfig)
-                    }
+                    // D-142 (M-15/M-16): no rewarded shortcuts compete with the purchase; one primary CTA.
+                    extra = { LegalLinks(releaseConfig) }
                 )
             }
         }
@@ -495,24 +482,12 @@ fun PremiumScreen(onBack: () -> Unit) {
 
     if (showExitOfferDialog) {
         ExitOfferDialog(
-            passHours = rewardedConfiguration.passHours.takeIf { rewardedConfiguration.enabled },
             yearlySavePercent = PaywallPlans.yearlySavePercent(pricing),
             onDismiss = {
                 showExitOfferDialog = false
                 onBack()
             },
-            onWatchAdFreePass = {
-                showExitOfferDialog = false
-                showRewardDialog = true
-            },
             onSeePlans = { showExitOfferDialog = false }
-        )
-    }
-
-    if (showRewardDialog) {
-        AdRewardDialog(
-            onDismiss = { showRewardDialog = false },
-            onNavigateToPremium = { showRewardDialog = false }
         )
     }
 }
@@ -1152,72 +1127,36 @@ private fun TextLink(text: String, onClick: () -> Unit, color: Color = AppTheme.
     }
 }
 
-@Composable
-private fun RewardedLink(
-    releaseConfig: ReleaseRuntimeConfig,
-    canRequestAds: Boolean,
-    rewardedEnabled: Boolean,
-    passHours: Int,
-    onOpenRewarded: () -> Unit,
-    onMessage: (String) -> Unit
-) {
-    if (rewardedEnabled) {
-        TextLink("Watch an ad for ${RewardedPassPolicy.durationLabel(passHours)} of Pro", onOpenRewarded)
-        return
-    }
-    val context = LocalContext.current
-    val activity = context as? Activity
-    val bonusAccess by AdRuntime.access.collectAsState()
-    val bonusConfiguration = remember(releaseConfig, canRequestAds) {
-        RewardedInterstitialConfiguration.fromReleaseConfig(releaseConfig, canRequestAds)
-    }
-    val bonusGateway = remember(bonusConfiguration) { MobileAdsRewardedInterstitialGateway(context, bonusConfiguration) }
-    DisposableEffect(bonusGateway) { onDispose { bonusGateway.close() } }
-    var showBonusIntro by remember { mutableStateOf(false) }
-    if (!bonusConfiguration.enabled || !AdAccessPolicy.allows(AdFormat.REWARDED_INTERSTITIAL, bonusAccess)) return
-    TextLink("Watch an ad for 1 free day", { showBonusIntro = true })
-    if (showBonusIntro) {
-        LaunchedEffect(Unit) {
-            AdAnalytics.rewardOfferViewed(AdFormat.REWARDED_INTERSTITIAL, AdPlacements.REWARDED_INTERSTITIAL_BONUS)
-        }
-        AppDialog(
-            onDismiss = { showBonusIntro = false },
-            title = "One extra Pro day",
-            subtitle = "Watch one short ad to add a day of Pro. Closing it early doesn't add the day.",
-            glyph = PillGlyph.Play,
-            accent = AppTheme.colors.pro,
-            actions = {
-                AppDialogActions(
-                    primary = "Watch ad",
-                    onPrimary = {
-                        showBonusIntro = false
-                        val host = activity ?: return@AppDialogActions
-                        bonusGateway.show(host, onReward = { onMessage("One extra Pro day added.") }, onFinished = {})
-                    },
-                    secondary = "Not now",
-                    onSecondary = { showBonusIntro = false }
-                )
-            }
-        )
-    }
-}
-
+/**
+ * D-142 (M-20): legal links always show. A blank terms URL falls back to Play's own manage/cancel page,
+ * a blank privacy URL to the in-app privacy summary.
+ */
 @Composable
 internal fun LegalLinks(config: ReleaseRuntimeConfig) {
-    if (config.termsUrl.isBlank() && config.privacyUrl.isBlank()) {
-        Spacer(Modifier.height(AppTheme.spacing.sm))
-        return
-    }
     val context = LocalContext.current
+    var showPrivacy by remember { mutableStateOf(false) }
     fun open(url: String) {
         com.blur.notch.notificationbar.ui.platform.openExternalUrl(context, url)
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        if (config.termsUrl.isNotBlank()) TextLink("Terms", { open(config.termsUrl) }, AppTheme.colors.textTertiary)
-        if (config.termsUrl.isNotBlank() && config.privacyUrl.isNotBlank()) {
-            AppText("·", style = AppTheme.typography.caption, color = AppTheme.colors.textTertiary)
+        if (config.termsUrl.isNotBlank()) {
+            TextLink(stringResource(R.string.m142_legal_terms), { open(config.termsUrl) }, AppTheme.colors.textTertiary)
+        } else {
+            TextLink(
+                stringResource(R.string.m142_legal_manage),
+                { open(com.blur.notch.notificationbar.data.release.PLAY_SUBSCRIPTIONS_URL) },
+                AppTheme.colors.textTertiary
+            )
         }
-        if (config.privacyUrl.isNotBlank()) TextLink("Privacy", { open(config.privacyUrl) }, AppTheme.colors.textTertiary)
+        AppText("·", style = AppTheme.typography.caption, color = AppTheme.colors.textTertiary)
+        TextLink(
+            stringResource(R.string.m142_legal_privacy),
+            { if (config.privacyUrl.isNotBlank()) open(config.privacyUrl) else showPrivacy = true },
+            AppTheme.colors.textTertiary
+        )
+    }
+    if (showPrivacy) {
+        com.blur.notch.notificationbar.ui.dialogs.PrivacySummarySheet(onDismiss = { showPrivacy = false })
     }
 }
 

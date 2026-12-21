@@ -17,6 +17,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -915,6 +916,61 @@ fun AppStepList(items: List<String>, modifier: Modifier = Modifier) {
                 }
                 AppText(text = item, style = AppTheme.typography.bodySmall, color = AppTheme.colors.textPrimary)
             }
+        }
+    }
+}
+
+/**
+ * W3-OptionCard — illustrated option card: illustration slot, title, optional one-line caption.
+ * Single-select ([multiSelect] = false): radio semantics, 2dp accent border when selected.
+ * Multi-select: checkbox semantics, check badge in the top-end corner when selected.
+ * Min 48dp touch target; TalkBack reads role + selected/checked state from selectable/toggleable.
+ */
+@Composable
+fun AppOptionCard(
+    title: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    caption: String? = null,
+    multiSelect: Boolean = false,
+    illustration: (@Composable () -> Unit)? = null
+) {
+    val colors = AppTheme.colors
+    val shape = RoundedCornerShape(AppTheme.radius.md)
+    Box(
+        modifier
+            .heightIn(min = 48.dp)
+            .clip(shape)
+            .background(if (selected) colors.accentSoft else colors.surfaceVariant)
+            .border(2.dp, if (selected && !multiSelect) colors.accent else Color.Transparent, shape)
+            .then(
+                if (multiSelect) Modifier.toggleable(value = selected, role = Role.Checkbox, onValueChange = { onClick() })
+                else Modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            )
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(vertical = AppTheme.spacing.md, horizontal = AppTheme.spacing.sm),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)
+        ) {
+            illustration?.invoke()
+            AppText(
+                text = title,
+                style = AppTheme.typography.caption,
+                fontWeight = FontWeight.SemiBold,
+                color = if (selected) colors.accent else colors.textPrimary,
+                maxLines = 1
+            )
+            caption?.let {
+                AppText(text = it, style = AppTheme.typography.caption, color = colors.textSecondary, maxLines = 1)
+            }
+        }
+        if (multiSelect && selected) {
+            Box(
+                Modifier.align(Alignment.TopEnd).padding(AppTheme.spacing.xs).size(20.dp).clip(CircleShape).background(colors.accent),
+                contentAlignment = Alignment.Center
+            ) { PillIcon(glyph = PillGlyph.Check, tint = colors.onAccent, size = 14.dp) }
         }
     }
 }

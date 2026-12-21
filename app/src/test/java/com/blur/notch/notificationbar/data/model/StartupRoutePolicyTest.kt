@@ -20,7 +20,8 @@ class StartupRoutePolicyTest {
     @Test
     fun untranslatedLanguagesAreHiddenAndFallBackToEnglish() {
         assertEquals(AppLanguages.TRANSLATED, AppLanguages.all.map { it.code }.toSet())
-        assertEquals("en", AppLanguages.effectiveCode("hi"))
+        assertEquals("en", AppLanguages.effectiveCode("fr"))
+        assertEquals("hi", AppLanguages.effectiveCode("hi"))
         assertEquals(true, AppLanguages.catalogue.size > AppLanguages.all.size)
     }
 

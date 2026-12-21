@@ -318,9 +318,9 @@ val ProBenefits = listOf(
     ProBenefit(PillGlyph.Palette, "Style every island type", "Give each of the 10 island types its own look in Style Studio."),
     ProBenefit(PillGlyph.Sparkles, "Gradients, frosted glass and glow", "Gradient fills, frosted glass and animated glow borders."),
     ProBenefit(PillGlyph.Expand, "Bouncy and Liquid motion", "Two more ways for the island to open and close."),
-    ProBenefit(PillGlyph.Star, "9 Pro presets and 50 saved looks", "Including seasonal presets. Free has the basic presets, Material You and 3 saved looks."),
+    ProBenefit(PillGlyph.Star, "9 Pro presets and 50 saved looks", "Including seasonal presets. Free has the basic presets, Material You and ${com.blur.notch.notificationbar.data.premium.StyleGate.FREE_USER_PRESETS} saved looks."),
     ProBenefit(PillGlyph.Controls, "Bigger Quick Controls", "8 apps, 6 contacts and 4 actions, plus compact music controls."),
-    ProBenefit(PillGlyph.Shield, "No ads on paid plans", "Free trials and ad-unlocked passes still show ads."),
+    ProBenefit(PillGlyph.Shield, "No ads on paid plans", "Free trials still show ads."),
 )
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
@@ -456,8 +456,8 @@ fun AppFreeVsProComparisonCard(
         ComparisonFeatureRow("Gradient, frosted, glow", null, false, null, true),
         ComparisonFeatureRow("Motion styles", "3", true, "5", true),
         ComparisonFeatureRow("Built-in presets", "4", true, "12", true),
-        ComparisonFeatureRow("Saved looks", "3", true, "50", true),
-        ComparisonFeatureRow("Quick Controls apps", "3", true, "8", true),
+        ComparisonFeatureRow("Saved looks", com.blur.notch.notificationbar.data.premium.StyleGate.FREE_USER_PRESETS.toString(), true, "50", true),
+        ComparisonFeatureRow("Quick Controls apps", com.blur.notch.notificationbar.data.premium.QuickControlSlots.FREE_SLOTS.toString(), true, "8", true),
         ComparisonFeatureRow("Compact music controls", null, false, null, true),
         ComparisonFeatureRow("No ads", null, false, "Paid plans", true)
     )

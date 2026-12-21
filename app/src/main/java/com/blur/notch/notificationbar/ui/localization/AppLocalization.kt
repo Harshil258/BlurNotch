@@ -225,6 +225,20 @@ object AppLocalization {
         "Light" to "浅色", "Dark" to "深色"
     )
 
+    private val indonesian = mapOf(
+        "Island" to "Island", "Features" to "Fitur", "Live" to "Langsung", "Settings" to "Setelan",
+        "Membership" to "Keanggotaan", "Appearance" to "Tampilan", "Language" to "Bahasa", "Support" to "Bantuan",
+        "About" to "Tentang", "Permissions" to "Izin", "Theme" to "Tema", "App language" to "Bahasa aplikasi",
+        "Rate the app" to "Beri nilai aplikasi", "Send feedback" to "Kirim masukan", "Share the app" to "Bagikan aplikasi",
+        "Check for updates" to "Periksa pembaruan", "Component gallery" to "Galeri komponen",
+        "Reference playground" to "Area uji referensi", "Buttons" to "Tombol", "Rows" to "Baris",
+        "Selection" to "Pilihan", "Values" to "Nilai", "Status" to "Status", "Palette" to "Palet",
+        "Type scale" to "Skala huruf", "Enjoying the app?" to "Suka dengan aplikasinya?",
+        "Rate on Play Store" to "Beri nilai di Play Store", "Not now" to "Nanti saja", "Cancel" to "Batal",
+        "Exit" to "Keluar", "Confirm" to "Konfirmasi", "Done" to "Selesai", "System" to "Sistem",
+        "Light" to "Terang", "Dark" to "Gelap"
+    )
+
     private val catalogs = mapOf(
         "hi" to hindi,
         "gu" to gujarati,
@@ -235,6 +249,7 @@ object AppLocalization {
         "ja" to japanese,
         "ko" to korean,
         "pt" to portuguese,
+        "id" to indonesian,
         "zh" to chinese
     )
 

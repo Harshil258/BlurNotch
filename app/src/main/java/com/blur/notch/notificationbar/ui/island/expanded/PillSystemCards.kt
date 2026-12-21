@@ -72,7 +72,11 @@ fun PillFaceUnlockCompact(modifier: Modifier = Modifier) {
     val reduced = com.blur.notch.notificationbar.ui.motion.LocalReducedMotion.current
     val composition by com.airbnb.lottie.compose.rememberLottieComposition(
         com.airbnb.lottie.compose.LottieCompositionSpec.RawRes(com.blur.notch.notificationbar.R.raw.face_unlock_lottie))
-    val progress by com.airbnb.lottie.compose.animateLottieCompositionAsState(composition, isPlaying = !reduced, iterations = 1)
+    val progress by com.airbnb.lottie.compose.animateLottieCompositionAsState(
+        composition, isPlaying = !reduced, iterations = 1,
+        // W3-UNLOCK: the clip plays in 960 ms whatever its authored length; reduced motion shows the end frame.
+        speed = com.blur.notch.notificationbar.data.liveactivity.UnlockAnimationTiming.lottieSpeed(composition?.duration)
+    )
     // Ref 459052: glyph 70.6 wide, its centre 3.3 below the card's.
     androidx.compose.foundation.layout.Box(modifier.fillMaxSize().padding(top = 6.6.dp), contentAlignment = Alignment.Center) {
         com.airbnb.lottie.compose.LottieAnimation(composition, { if (reduced) 1f else progress },

@@ -51,6 +51,10 @@ fun MusicSettingsScreen(
         .collectAsState(initial = entitlements.canUse(Feature.COMPACT_MUSIC))
     val compactMusicControlsEnabled = compactMusicControls && canUseCompactMusic
     val musicLongPressVolume by preferences.musicLongPressVolume.collectAsState(initial = false)
+    val onlineLyrics by preferences.onlineLyrics.collectAsState(initial = false)
+    val canUseOnlineLyrics by remember { entitlements.canUseFlow(Feature.ONLINE_LYRICS) }
+        .collectAsState(initial = entitlements.canUse(Feature.ONLINE_LYRICS))
+    var showLyricsLock by remember { mutableStateOf(false) }
 
     var isExpandedPreview by remember { mutableStateOf(true) }
 
@@ -128,6 +132,22 @@ fun MusicSettingsScreen(
                 enabled = musicIslandEnabled,
                 onCheckedChange = { scope.launch { preferences.setMusicLongPressVolume(it) } }
             )
+            AppRowDivider()
+            // D-141: the only setting that sends song data off the phone, so the disclosure sits on the row itself.
+            AppToggleRow(
+                title = androidx.compose.ui.res.stringResource(com.blur.notch.notificationbar.R.string.online_lyrics_title),
+                subtitle = androidx.compose.ui.res.stringResource(
+                    if (canUseOnlineLyrics) com.blur.notch.notificationbar.R.string.online_lyrics_subtitle
+                    else com.blur.notch.notificationbar.R.string.online_lyrics_subtitle_pro
+                ),
+                glyph = PillGlyph.Music,
+                checked = onlineLyrics && canUseOnlineLyrics,
+                enabled = musicIslandEnabled,
+                trailingLabel = if (canUseOnlineLyrics) null else "PRO",
+                onCheckedChange = { on ->
+                    if (on && !canUseOnlineLyrics) showLyricsLock = true else scope.launch { preferences.setOnlineLyrics(on) }
+                }
+            )
         }
 
         AppSectionSpacer()
@@ -141,6 +161,14 @@ fun MusicSettingsScreen(
         QuietBannerPlacement(
             placement = AdPlacements.MUSIC_SETTINGS_BANNER,
             modifier = Modifier.padding(top = AppTheme.spacing.lg)
+        )
+    }
+    if (showLyricsLock) {
+        com.blur.notch.notificationbar.ui.dialogs.LockedFeaturePaywall(
+            feature = Feature.ONLINE_LYRICS,
+            surface = "online_lyrics",
+            onUnlockPro = onNavigateToPremium,
+            onDismiss = { showLyricsLock = false }
         )
     }
     if (showLock) {

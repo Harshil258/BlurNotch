@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
 import com.blur.notch.notificationbar.data.analytics.AnalyticsEventNames
 import com.blur.notch.notificationbar.data.analytics.AnalyticsParamNames
 import com.blur.notch.notificationbar.data.analytics.AnalyticsTracker
@@ -125,7 +127,7 @@ private fun OnboardingHeroStage(
                 size = AppTheme.size.chevron
             )
             AppText(
-                text = if (isExpanded) "Tap the island to collapse" else "Tap the island to expand",
+                text = if (isExpanded) stringResource(R.string.onb_tap_collapse) else stringResource(R.string.onb_tap_expand),
                 style = AppTheme.typography.caption,
                 color = AppTheme.colors.textTertiary
             )
@@ -171,51 +173,51 @@ fun OnboardingScreen(
     analyticsTracker: AnalyticsTracker = FirebaseAnalyticsTracker(LocalContext.current)
 ) {
     val colors = AppTheme.colors
-    val slides = remember(colors) {
+    val slides = run { // ponytail: was remember(colors); stringResource needs composable scope, list is cheap
         listOf(
             OnboardingSlide(
-                eyebrow = "Alerts",
+                eyebrow = stringResource(R.string.onb_eyebrow_alerts),
                 stepName = "✦ SMART ALERTS",
                 badgeColor = colors.accent,
-                title = "A living notch",
-                subtitle = "Messages, alerts and timers appear around your camera.",
+                title = stringResource(R.string.onb_s1_title),
+                subtitle = stringResource(R.string.onb_s1_subtitle),
                 compactState = IslandDemoState.NotificationCompact,
                 expandedState = IslandDemoState.NotificationExpanded,
                 expandedHeight = 156.dp,
                 features = listOf(
-                    SlideFeature(PillGlyph.Bell, "Heads-Up Peek", "Animates around the notch as alerts arrive"),
-                    SlideFeature(PillGlyph.Lock, "Privacy Shield", "OTPs and personal alerts stay safe on lock screen"),
-                    SlideFeature(PillGlyph.Chat, "Quick Actions", "Reply or open without leaving your current app")
+                    SlideFeature(PillGlyph.Bell, stringResource(R.string.onb_feat_heads_up_title), stringResource(R.string.onb_feat_heads_up_desc)),
+                    SlideFeature(PillGlyph.Lock, stringResource(R.string.onb_feat_privacy_title), stringResource(R.string.onb_feat_privacy_desc)),
+                    SlideFeature(PillGlyph.Chat, stringResource(R.string.onb_feat_quick_actions_title), stringResource(R.string.onb_feat_quick_actions_desc))
                 )
             ),
             OnboardingSlide(
-                eyebrow = "Media",
+                eyebrow = stringResource(R.string.onb_eyebrow_media),
                 stepName = "✦ LIVE MEDIA",
                 badgeColor = colors.accent,
-                title = "Music at a glance",
-                subtitle = "See what's playing and control it from the top of the screen.",
+                title = stringResource(R.string.onb_s2_title),
+                subtitle = stringResource(R.string.onb_s2_subtitle),
                 compactState = IslandDemoState.MusicCompact,
                 expandedState = IslandDemoState.MusicExpanded,
                 expandedHeight = 238.dp,
                 features = listOf(
-                    SlideFeature(PillGlyph.Music, "All Audio Apps", "Spotify, YouTube Music, Music & podcasts"),
-                    SlideFeature(PillGlyph.Waveform, "Live Waveform", "Equalizer bars animate to real-time playback"),
-                    SlideFeature(PillGlyph.Satellite, "Companion Split", "Detaches into a companion bubble during tasks")
+                    SlideFeature(PillGlyph.Music, stringResource(R.string.onb_feat_all_audio_title), stringResource(R.string.onb_feat_all_audio_desc)),
+                    SlideFeature(PillGlyph.Waveform, stringResource(R.string.onb_feat_waveform_title), stringResource(R.string.onb_feat_waveform_desc)),
+                    SlideFeature(PillGlyph.Satellite, stringResource(R.string.onb_feat_companion_title), stringResource(R.string.onb_feat_companion_desc))
                 )
             ),
             OnboardingSlide(
-                eyebrow = "Controls",
+                eyebrow = stringResource(R.string.onb_eyebrow_controls),
                 stepName = "✦ QUICK CONTROLS",
                 badgeColor = colors.accent,
-                title = "Shortcuts on tap",
-                subtitle = "Change volume, turn on the flashlight or open apps without leaving what you're doing.",
+                title = stringResource(R.string.onb_s3_title),
+                subtitle = stringResource(R.string.onb_s3_subtitle),
                 compactState = IslandDemoState.Minimal,
                 expandedState = IslandDemoState.ActionControlExpanded,
                 expandedHeight = 244.dp,
                 features = listOf(
-                    SlideFeature(PillGlyph.Torch, "Instant Utilities", "Toggle torch, ringer mode, and camera in 1 tap"),
-                    SlideFeature(PillGlyph.Controls, "Fluid Sliders", "Hold & slide to change volume or brightness"),
-                    SlideFeature(PillGlyph.Shortcut, "App Launcher", "Pin your favorite everyday apps for instant access")
+                    SlideFeature(PillGlyph.Torch, stringResource(R.string.onb_feat_utilities_title), stringResource(R.string.onb_feat_utilities_desc)),
+                    SlideFeature(PillGlyph.Controls, stringResource(R.string.onb_feat_sliders_title), stringResource(R.string.onb_feat_sliders_desc)),
+                    SlideFeature(PillGlyph.Shortcut, stringResource(R.string.onb_feat_launcher_title), stringResource(R.string.onb_feat_launcher_desc))
                 )
             )
         )
@@ -318,7 +320,7 @@ fun OnboardingScreen(
                     )
                 }
                 AppTextButton(
-                    text = "Skip",
+                    text = stringResource(R.string.onb_skip),
                     color = AppTheme.colors.textSecondary,
                     enabled = !isLast,
                     modifier = Modifier.alpha(if (isLast) 0f else 1f),
@@ -348,12 +350,12 @@ fun OnboardingScreen(
                     AppIconButton(
                         glyph = PillGlyph.ChevronLeft,
                         onClick = { coroutineScope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) } },
-                        contentDescription = "Previous step"
+                        contentDescription = stringResource(R.string.onb_previous_step)
                     )
                 }
                 AppButton(
                     modifier = Modifier.weight(1f),
-                    text = if (isLast) "Get started" else "Continue",
+                    text = if (isLast) stringResource(R.string.onb_get_started) else stringResource(R.string.onb_continue),
                     style = AppButtonStyle.Primary,
                     onClick = {
                         analyticsTracker.logEvent(

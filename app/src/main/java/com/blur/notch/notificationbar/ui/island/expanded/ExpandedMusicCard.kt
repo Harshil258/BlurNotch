@@ -114,7 +114,25 @@ fun ExpandedMusicCard(
     val session by com.blur.notch.notificationbar.service.MediaPlaybackRegistry.snapshot.collectAsState()
     val ownSession = session?.takeIf { track != null && it.packageName == track.packageName }
     val lyric by com.blur.notch.notificationbar.service.MediaPlaybackRegistry.lyricLine.collectAsState()
-    val lyricLine = lyric?.takeIf { ownSession != null && it.isNotBlank() }
+    val tickerLyric = lyric?.takeIf { ownSession != null && it.isNotBlank() }
+    // D-141: opt-in lrclib synced lyrics (Pro); the on-device ticker wins when the player publishes one.
+    val lyricContext = androidx.compose.ui.platform.LocalContext.current
+    val onlineLyricsOn by remember { com.blur.notch.notificationbar.data.preferences.AuroraPreferences(lyricContext).onlineLyrics }
+        .collectAsState(initial = false)
+    val onlineLyricsPro by remember {
+        com.blur.notch.notificationbar.data.premium.Entitlements.getInstance(lyricContext)
+            .canUseFlow(com.blur.notch.notificationbar.data.premium.Feature.ONLINE_LYRICS)
+    }.collectAsState(initial = false)
+    val fetchLyrics = onlineLyricsOn && onlineLyricsPro && ownSession != null
+    val syncedLyrics by androidx.compose.runtime.produceState(
+        emptyList<com.blur.notch.notificationbar.data.media.LrcLine>(), fetchLyrics, ownSession?.artist, ownSession?.title
+    ) {
+        value = emptyList()
+        val s = ownSession
+        if (fetchLyrics && s != null) value = com.blur.notch.notificationbar.data.media.OnlineLyrics.lyrics(s.artist, s.title, s.durationMs)
+    }
+    val lyricLine = tickerLyric ?: if (syncedLyrics.isEmpty()) null
+        else com.blur.notch.notificationbar.data.media.LrcParser.lineAt(syncedLyrics, ownSession?.positionMs ?: 0L)
     val like = ownSession?.likeAction
     // P1-10: music players with shuffle / repeat swap them in for the 15 s skips (podcasts keep the skips).
     val shuffleMode = ownSession?.shuffleMode

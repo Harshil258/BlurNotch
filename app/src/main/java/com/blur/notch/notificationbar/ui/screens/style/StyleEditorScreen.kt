@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.screens.style
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -107,7 +109,7 @@ private val DraftSaver = Saver<EditorDraft?, String>(
 
 private data class PaywallRequest(val feature: Feature?, val trigger: String, val canTry: Boolean)
 
-private enum class EditorTab(val label: String) { Appearance("Appearance"), Layout("Layout"), Motion("Motion"), Behaviour("Behaviour") }
+private enum class EditorTab(val label: Int) { Appearance(R.string.style_tab_appearance), Layout(R.string.style_tab_layout), Motion(R.string.style_tab_motion), Behaviour(R.string.style_tab_behaviour) }
 
 private const val REPLAY_HOLD_MS = 1_200L
 
@@ -190,7 +192,7 @@ fun StyleEditorScreen(
                 ApplyResult.Applied -> {
                     baseline = target
                     com.blur.notch.notificationbar.data.premium.recordTaskCompleted(context)
-                    context.styleToast("Style applied to your island")
+                    context.styleToast(context.getString(R.string.style_toast_applied))
                 }
             }
         }
@@ -199,12 +201,12 @@ fun StyleEditorScreen(
     fun resetDraft() {
         draft = if (family == null) current.copy(global = IslandStyle()) else current.copy(overrides = current.overrides - family)
         commit("reset", if (family == null) "global" else "family")
-        context.styleToast(if (family == null) "Back to the default look. Apply to keep it." else "Now follows your global style. Apply to keep it.")
+        context.styleToast(if (family == null) context.getString(R.string.style_toast_reset_global) else context.getString(R.string.style_toast_reset_family))
     }
 
     BackHandler(enabled = dirty) { showDiscard = true }
 
-    val title = family?.label ?: "Global style"
+    val title = family?.label ?: stringResource(R.string.style_global_title)
     val lockedFamily = family != null && !family.isFree && !canUse(Feature.STYLE_PER_FAMILY)
 
     AppScreen(
@@ -212,17 +214,17 @@ fun StyleEditorScreen(
         topBar = {
             AppTopBar(
                 title = title,
-                subtitle = if (family == null) "Every island starts from this" else "Changes apply to this island only",
+                subtitle = if (family == null) stringResource(R.string.style_global_subtitle) else stringResource(R.string.style_family_subtitle),
                 onBack = ::requestBack,
             )
         },
         bottomAction = {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                AppTextButton(text = "Reset", onClick = ::resetDraft, enabled = draft != null, color = AppTheme.colors.textSecondary)
-                AppTextButton(text = "Save as preset", onClick = { showSave = true }, enabled = draft != null)
+                AppTextButton(text = stringResource(R.string.style_reset), onClick = ::resetDraft, enabled = draft != null, color = AppTheme.colors.textSecondary)
+                AppTextButton(text = stringResource(R.string.style_save_as_preset), onClick = { showSave = true }, enabled = draft != null)
                 Spacer(Modifier.weight(1f))
                 AppButton(
-                    text = if (dirty) "Apply" else "Applied",
+                    text = if (dirty) stringResource(R.string.style_apply) else stringResource(R.string.style_applied),
                     onClick = ::applyDraft,
                     enabled = draft != null && dirty,
                     fillMaxWidth = false,
@@ -266,7 +268,7 @@ fun StyleEditorScreen(
                 )
                 Spacer(Modifier.height(AppTheme.spacing.md))
                 AppSegmented(
-                    options = EditorTab.entries.map { it.label },
+                    options = EditorTab.entries.map { stringResource(it.label) },
                     selectedIndex = tab,
                     onOptionSelected = { tab = it },
                 )
@@ -297,7 +299,7 @@ fun StyleEditorScreen(
                     when (val result = repository.savePreset(name, target.global, target.overrides)) {
                         is SaveResult.Saved -> {
                             com.blur.notch.notificationbar.data.premium.recordTaskCompleted(context)
-                            context.styleToast("Saved \"${result.preset.name}\" to My presets")
+                            context.styleToast(context.getString(R.string.style_toast_saved_to_presets, result.preset.name))
                         }
                         is SaveResult.LimitReached -> paywall = PaywallRequest(Feature.USER_PRESETS_UNLIMITED, "preset_limit", false)
                     }
@@ -317,8 +319,8 @@ fun StyleEditorScreen(
                     val target = draft
                     if (target != null) scope.launch {
                         when (repository.startTrial(target.global, target.overrides, null, request.feature)) {
-                            is TrialResult.Started -> context.styleToast("Trying it on your island for 60 seconds")
-                            TrialResult.LimitReached -> context.styleToast("You've used today's tries. Come back tomorrow or unlock Pro.")
+                            is TrialResult.Started -> context.styleToast(context.getString(R.string.style_toast_trying))
+                            TrialResult.LimitReached -> context.styleToast(context.getString(R.string.style_toast_trial_limit))
                         }
                     }
                 }
@@ -345,12 +347,12 @@ private fun PreviewPanel(
 ) {
     AppStage(
         targetHeight = AppTheme.size.hero,
-        caption = if (reducedMotion) "Preview · reduced motion is on" else "Live preview · tap the island to expand",
+        caption = if (reducedMotion) stringResource(R.string.style_preview_reduced) else stringResource(R.string.style_preview_live),
     ) {
         StyleIslandPreview(
             state = state,
             sheet = sheet,
-            description = "Style preview, ${demos[demoIndex.coerceIn(0, demos.lastIndex)].label}",
+            description = stringResource(R.string.style_preview_desc, demos[demoIndex.coerceIn(0, demos.lastIndex)].label),
             onTap = { if (canExpand) onExpanded(!expanded) },
         )
     }
@@ -363,7 +365,7 @@ private fun PreviewPanel(
         Box(Modifier.weight(1f)) {
             if (canExpand) {
                 AppSegmented(
-                    options = listOf("Compact", "Expanded"),
+                    options = listOf(stringResource(R.string.style_compact), stringResource(R.string.style_expanded)),
                     selectedIndex = if (expanded) 1 else 0,
                     onOptionSelected = { onExpanded(it == 1) },
                 )
@@ -373,7 +375,7 @@ private fun PreviewPanel(
             AppIconButton(
                 glyph = PillGlyph.Rotate,
                 onClick = { if (replayEnabled) onReplay() },
-                contentDescription = "Replay the morph animation",
+                contentDescription = stringResource(R.string.style_replay_desc),
             )
         }
     }
@@ -395,7 +397,7 @@ private fun LockedFamilyNote(family: StyleFamily) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)) {
             ProBadge()
             AppText(
-                text = "Styling ${family.label} on its own is Pro",
+                text = stringResource(R.string.style_family_locked, family.label),
                 style = AppTheme.typography.body,
                 fontWeight = FontWeight.SemiBold,
                 color = AppTheme.colors.textPrimary,
@@ -403,7 +405,7 @@ private fun LockedFamilyNote(family: StyleFamily) {
         }
         Spacer(Modifier.height(AppTheme.spacing.xs))
         AppText(
-            text = "Explore every control here. You can try the result for 60 seconds before deciding.",
+            text = stringResource(R.string.style_family_locked_note),
             style = AppTheme.typography.caption,
             color = AppTheme.colors.textSecondary,
         )
@@ -448,7 +450,7 @@ private fun StyleColorField(
             AppIconButton(
                 glyph = PillGlyph.Reset,
                 onClick = onReset,
-                contentDescription = "Reset $title",
+                contentDescription = stringResource(R.string.style_reset_field, title),
                 iconSize = AppTheme.size.iconSmall,
                 filled = false,
             )
@@ -477,10 +479,10 @@ private fun AppearanceTab(
     val rawFill = draft.merged(family).fill
     val gradientLocked = !canUse(Feature.STYLE_GRADIENT)
 
-    SectionLabel("Fill")
+    SectionLabel(stringResource(R.string.style_section_fill))
     StyleChoiceField(
-        title = "Fill type",
-        options = listOf(ChoiceOption(false, "Solid"), ChoiceOption(true, "Gradient", pro = gradientLocked)),
+        title = stringResource(R.string.style_field_fill_type),
+        options = listOf(ChoiceOption(false, stringResource(R.string.style_fill_solid)), ChoiceOption(true, stringResource(R.string.style_fill_gradient), pro = gradientLocked)),
         selected = fill is IslandFill.Gradient,
         source = sourceOf(layer.fill == null, family),
         onSelect = { gradient ->
@@ -500,7 +502,7 @@ private fun AppearanceTab(
     )
     when (fill) {
         is IslandFill.Solid -> StyleColorField(
-            title = "Island colour",
+            title = stringResource(R.string.style_field_island_colour),
             argb = fill.argb,
             source = sourceOf(layer.fill == null, family),
             onSave = {
@@ -512,7 +514,7 @@ private fun AppearanceTab(
         is IslandFill.Gradient -> {
             fill.argbs.forEachIndexed { index, argb ->
                 IslandColorPicker(
-                    title = "Colour ${index + 1}",
+                    title = stringResource(R.string.style_colour_n, index + 1),
                     argb = argb,
                     onSave = { picked ->
                         update { s -> s.copy(fill = fill.copy(argbs = fill.argbs.toMutableList().also { it[index] = picked })) }
@@ -522,20 +524,20 @@ private fun AppearanceTab(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)) {
                 if (fill.argbs.size < 3) {
-                    AppTextButton(text = "Add colour", onClick = {
+                    AppTextButton(text = stringResource(R.string.style_add_colour), onClick = {
                         update { s -> s.copy(fill = fill.copy(argbs = fill.argbs + IslandColors.Pink.toArgb())) }
                         commit("gradient_stops", "3")
                     })
                 }
                 if (fill.argbs.size > 2) {
-                    AppTextButton(text = "Remove colour", onClick = {
+                    AppTextButton(text = stringResource(R.string.style_remove_colour), onClick = {
                         update { s -> s.copy(fill = fill.copy(argbs = fill.argbs.dropLast(1))) }
                         commit("gradient_stops", "2")
                     })
                 }
             }
             StyleSliderField(
-                title = "Angle",
+                title = stringResource(R.string.style_field_angle),
                 value = fill.angle,
                 range = 0f..360f,
                 source = sourceOf(layer.fill == null, family),
@@ -550,16 +552,16 @@ private fun AppearanceTab(
 
     if (rawFill.isDarkened()) {
         AppText(
-            text = "Darkened for readable text",
+            text = stringResource(R.string.style_darkened),
             style = AppTheme.typography.caption,
             color = AppTheme.colors.textSecondary,
             modifier = Modifier.padding(top = AppTheme.spacing.xs),
         )
     }
 
-    SectionLabel("Material")
+    SectionLabel(stringResource(R.string.style_section_material))
     StyleChoiceField(
-        title = "Surface",
+        title = stringResource(R.string.style_field_surface),
         options = IslandMaterial.entries.map { m -> ChoiceOption(m, m.label, pro = featureFor(m)?.let { !canUse(it) } == true) },
         selected = effective.material,
         source = sourceOf(layer.material == null, family),
@@ -570,7 +572,7 @@ private fun AppearanceTab(
         onReset = { update { it.copy(material = null) } },
     )
     StyleSliderField(
-        title = "Opacity",
+        title = stringResource(R.string.style_field_opacity),
         value = effective.opacity,
         range = 0.8f..1f,
         source = sourceOf(layer.opacity == null, family),
@@ -580,11 +582,11 @@ private fun AppearanceTab(
         format = ::percent,
     )
 
-    SectionLabel("Border")
+    SectionLabel(stringResource(R.string.style_section_border))
     val baseBorder: IslandBorder = merged.border ?: IslandBorder(argb = IslandStyle.BLACK)
     val borderOn = merged.borderEnabled == true
     StyleToggleField(
-        title = "Show border",
+        title = stringResource(R.string.style_field_show_border),
         checked = borderOn,
         source = sourceOf(layer.borderEnabled == null, family),
         onCheckedChange = { on ->
@@ -597,7 +599,7 @@ private fun AppearanceTab(
         val borderSource = sourceOf(layer.border == null, family)
         val resetBorder = { update { it.copy(border = null) } }
         StyleColorField(
-            title = "Border colour",
+            title = stringResource(R.string.style_field_border_colour),
             argb = baseBorder.argb,
             source = borderSource,
             onSave = { picked ->
@@ -607,7 +609,7 @@ private fun AppearanceTab(
             onReset = resetBorder,
         )
         StyleSliderField(
-            title = "Border width",
+            title = stringResource(R.string.style_field_border_width),
             value = baseBorder.widthDp,
             range = 0.5f..3f,
             source = borderSource,
@@ -617,8 +619,8 @@ private fun AppearanceTab(
             format = { "%.1f dp".format(it) },
         )
         StyleToggleField(
-            title = "Animated glow",
-            subtitle = "A light that travels around the edge. Pauses when idle or in battery saver.",
+            title = stringResource(R.string.style_field_glow),
+            subtitle = stringResource(R.string.style_field_glow_sub),
             checked = baseBorder.animated,
             source = borderSource,
             pro = !canUse(Feature.STYLE_GLOW_BORDER),
@@ -630,7 +632,7 @@ private fun AppearanceTab(
         )
         if (baseBorder.animated) {
             StyleSliderField(
-                title = "Glow speed",
+                title = stringResource(R.string.style_field_glow_speed),
                 value = baseBorder.speed,
                 range = 0.5f..2f,
                 source = borderSource,
@@ -643,9 +645,9 @@ private fun AppearanceTab(
         }
     }
 
-    SectionLabel("Accent")
+    SectionLabel(stringResource(R.string.style_section_accent))
     StyleColorField(
-        title = "Accent colour",
+        title = stringResource(R.string.style_field_accent_colour),
         argb = effective.accentArgb ?: IslandColors.Blue.toArgb(),
         source = sourceOf(layer.accentArgb == null, family),
         onSave = {
@@ -656,7 +658,7 @@ private fun AppearanceTab(
     )
     if (effective.accentArgb == null) {
         AppText(
-            text = "No accent set: icons use each app's own colour.",
+            text = stringResource(R.string.style_no_accent),
             style = AppTheme.typography.caption,
             color = AppTheme.colors.textTertiary,
         )
@@ -672,9 +674,9 @@ private fun LayoutTab(
 ) {
     val layer = draft.layer(family)
     val effective = ResolvedIslandStyle.of(draft.merged(family))
-    SectionLabel("Size")
+    SectionLabel(stringResource(R.string.style_section_size))
     StyleSliderField(
-        title = "Width",
+        title = stringResource(R.string.style_field_width),
         value = effective.widthScale,
         range = 0.8f..1.2f,
         source = sourceOf(layer.widthScale == null, family),
@@ -684,7 +686,7 @@ private fun LayoutTab(
         format = ::percent,
     )
     StyleSliderField(
-        title = "Pill height",
+        title = stringResource(R.string.style_field_pill_height),
         value = effective.pillHeightScale,
         range = 0.9f..1.15f,
         source = sourceOf(layer.pillHeightScale == null, family),
@@ -693,9 +695,9 @@ private fun LayoutTab(
         onReset = { update { it.copy(pillHeightScale = null) } },
         format = ::percent,
     )
-    SectionLabel("Shape")
+    SectionLabel(stringResource(R.string.style_section_shape))
     StyleSliderField(
-        title = "Corner roundness",
+        title = stringResource(R.string.style_field_corner),
         value = effective.cornerScale,
         range = 0.6f..1f,
         source = sourceOf(layer.cornerScale == null, family),
@@ -705,8 +707,8 @@ private fun LayoutTab(
         format = ::percent,
     )
     StyleToggleField(
-        title = "Flat top",
-        subtitle = "Square top edge that blends into the status bar.",
+        title = stringResource(R.string.style_field_flat_top),
+        subtitle = stringResource(R.string.style_field_flat_top_sub),
         checked = effective.flatTop,
         source = sourceOf(layer.flatTop == null, family),
         onCheckedChange = { on ->
@@ -728,9 +730,9 @@ private fun MotionTab(
 ) {
     val layer = draft.layer(family)
     val effective = ResolvedIslandStyle.of(draft.merged(family))
-    SectionLabel("Feel")
+    SectionLabel(stringResource(R.string.style_section_feel))
     FieldHeader(
-        title = "Motion style",
+        title = stringResource(R.string.style_field_motion_style),
         source = sourceOf(layer.motion == null, family),
         onReset = { update { it.copy(motion = null) } },
     )
@@ -750,7 +752,7 @@ private fun MotionTab(
     }
     Spacer(Modifier.height(AppTheme.spacing.sm))
     StyleSliderField(
-        title = "Speed",
+        title = stringResource(R.string.style_field_speed),
         value = effective.motionSpeed,
         range = 0.8f..1.2f,
         source = sourceOf(layer.motionSpeed == null, family),
@@ -763,7 +765,7 @@ private fun MotionTab(
         format = ::percent,
     )
     AppText(
-        text = "Every style finishes expanding in under half a second.",
+        text = stringResource(R.string.style_motion_note),
         style = AppTheme.typography.caption,
         color = AppTheme.colors.textTertiary,
     )
@@ -814,9 +816,9 @@ private fun BehaviourTab(
     val layer = draft.layer(family)
     val effective = ResolvedIslandStyle.of(draft.merged(family))
     if (family == null || family == StyleFamily.NOTIFICATIONS) {
-        SectionLabel("Previews")
+        SectionLabel(stringResource(R.string.style_section_previews))
         StyleSliderField(
-            title = "Preview duration",
+            title = stringResource(R.string.style_field_preview_duration),
             value = effective.previewMillis / 1_000f,
             range = 2f..8f,
             source = sourceOf(layer.previewMillis == null, family),
@@ -829,9 +831,9 @@ private fun BehaviourTab(
     if (family == StyleFamily.SYSTEM) {
         // P1-11: untouched = each alert's calibrated time (about 2 s), shown as that.
         val untouched = effective.previewMillis == ResolvedIslandStyle.Default.previewMillis
-        SectionLabel("Alerts")
+        SectionLabel(stringResource(R.string.style_section_alerts))
         StyleSliderField(
-            title = "Stays for",
+            title = stringResource(R.string.style_field_stays_for),
             value = if (untouched) com.blur.notch.notificationbar.data.style.AlertStaysFor.DEFAULT_ALERT_MS / 1_000f else effective.previewMillis / 1_000f,
             range = 2f..8f,
             source = sourceOf(layer.previewMillis == null, family),
@@ -841,10 +843,10 @@ private fun BehaviourTab(
             format = { "%.1f s".format(it) },
         )
     }
-    SectionLabel("Feedback")
+    SectionLabel(stringResource(R.string.style_section_feedback))
     StyleToggleField(
-        title = "Haptic feedback",
-        subtitle = "A light tap when the island expands.",
+        title = stringResource(R.string.style_field_haptic),
+        subtitle = stringResource(R.string.style_field_haptic_sub),
         checked = effective.haptic,
         source = sourceOf(layer.haptic == null, family),
         onCheckedChange = { on ->
@@ -853,9 +855,9 @@ private fun BehaviourTab(
         },
         onReset = { update { it.copy(haptic = null) } },
     )
-    SectionLabel("Text")
+    SectionLabel(stringResource(R.string.style_section_text))
     StyleSliderField(
-        title = "Text size",
+        title = stringResource(R.string.style_field_text_size),
         value = effective.textScale,
         range = 0.9f..1.15f,
         source = sourceOf(layer.textScale == null, family),
@@ -865,7 +867,7 @@ private fun BehaviourTab(
         format = ::percent,
     )
     StyleChoiceField(
-        title = "Weight",
+        title = stringResource(R.string.style_field_weight),
         options = IslandTextWeight.entries.map { w ->
             ChoiceOption(w, w.label, pro = w != IslandTextWeight.MEDIUM && !canUse(Feature.STYLE_TEXT_WEIGHT))
         },
@@ -878,7 +880,7 @@ private fun BehaviourTab(
         onReset = { update { it.copy(textWeight = null) } },
     )
     StyleChoiceField(
-        title = "Typeface",
+        title = stringResource(R.string.style_field_typeface),
         options = IslandFont.entries.map { f ->
             ChoiceOption(f, f.label, pro = f != IslandFont.INTER && !canUse(Feature.STYLE_FONT))
         },

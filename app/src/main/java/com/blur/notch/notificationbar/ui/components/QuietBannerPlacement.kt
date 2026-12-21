@@ -50,6 +50,11 @@ fun QuietNativePlacement(
     // ponytail: shown whenever the slot may load an ad, even if this fill fails; fine for a "Remove ads" link.
     footer: (@Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit)? = null
 ) {
+    // M-21 (D-142): the Features tab gets the compact adaptive banner, never a Medium native card.
+    if (placement in compactBannerPlacements) {
+        QuietBannerPlacement(placement = placement, modifier = modifier)
+        return
+    }
     val context = LocalContext.current
     val access by AdRuntime.access.collectAsState()
     if (!AdAccessPolicy.allows(AdFormat.NATIVE, access)) return
@@ -67,3 +72,5 @@ fun QuietNativePlacement(
         footer?.invoke(this)
     }
 }
+
+private val compactBannerPlacements = setOf(AdPlacements.LIVE_NATIVE)

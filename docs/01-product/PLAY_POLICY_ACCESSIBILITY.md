@@ -101,7 +101,7 @@ Data safety answers: Contacts, Phone/calls, Notifications content, Calendar, Ins
 | `WRITE_SETTINGS` | Special | Brightness and rotation controls | Setup row sheet → Settings | |
 | `BLUETOOTH` (≤ API 30), `ACCESS_WIFI_STATE`, `ACCESS_NETWORK_STATE`, `NFC`, `READ_SYNC_SETTINGS`, `WRITE_SYNC_SETTINGS`, `MODIFY_AUDIO_SETTINGS` | Normal | Quick controls tile states and toggles | Install time | |
 | `RECEIVE_BOOT_COMPLETED` | Normal | Rebind the services after reboot or update | Install time | |
-| `INTERNET` | Normal | Firebase, AdMob, Remote Config, Billing | Install time | |
+| `INTERNET` | Normal | Firebase, AdMob, Remote Config, Billing; opt-in Online lyrics (lrclib.net: song title, artist, length only; D-141) | Install time | |
 | `<queries>` launcher intent + WhatsApp packages | Package visibility | Hide in apps and Quick controls app shortcuts (user picks apps); WhatsApp actions on the after-call screen | none | Not `QUERY_ALL_PACKAGES`; installed-app list stays on the device |
 
 Removed in D-94: `FOREGROUND_SERVICE`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, `BLUETOOTH_SCAN`, `VIBRATE`, `FLASHLIGHT` (no code used them). Debug-only `FOREGROUND_SERVICE_SPECIAL_USE` and `USE_FULL_SCREEN_INTENT` stay in `src/debug` and never reach release.

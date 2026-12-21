@@ -43,6 +43,19 @@ object DeviceAlertPolicy {
         else -> UsbMode.CHARGING
     }
 
+    data class UsbDeviceChange(val attached: Boolean, val name: String?)
+
+    /**
+     * P2-6: USB_DEVICE_ATTACHED reaches activities only, so attach/detach is a diff of UsbManager.deviceList
+     * (deviceName → productName). Null baseline = first read, never an alert; one change per diff.
+     */
+    fun usbDeviceChange(previous: Map<String, String?>?, current: Map<String, String?>): UsbDeviceChange? {
+        if (previous == null) return null
+        (current.keys - previous.keys).firstOrNull()?.let { return UsbDeviceChange(true, current[it]?.trim()?.takeIf(String::isNotEmpty)) }
+        (previous.keys - current.keys).firstOrNull()?.let { return UsbDeviceChange(false, previous[it]?.trim()?.takeIf(String::isNotEmpty)) }
+        return null
+    }
+
     /** An uninstalled app has no label left to read: use the one cached while it was installed, or skip the alert. */
     fun removedLabel(packageName: String, cachedLabel: String?): String? =
         cachedLabel?.trim()?.takeIf { it.isNotEmpty() && it != packageName }
@@ -55,4 +68,8 @@ object DeviceAlertPolicy {
     /** Device alerts wait out Do Not Disturb when [quietInDnd] is on (default). [alertName] = SystemEventType.name. */
     fun passesDnd(alertName: String, dndOn: Boolean, quietInDnd: Boolean): Boolean =
         !dndOn || !quietInDnd || alertName in DND_PASS
+
+    /** W3: per-alert "Only when unlocked" (default off). [onlyUnlocked] holds SystemEventType names held back while locked. */
+    fun passesLock(alertName: String, locked: Boolean, onlyUnlocked: Set<String>): Boolean =
+        !locked || alertName !in onlyUnlocked
 }

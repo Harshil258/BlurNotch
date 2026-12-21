@@ -41,7 +41,7 @@ private val freeIncludes = listOf(
     "Colour, size, corners and flat top for every island",
     "Smooth, Snappy and Calm motion",
     "Style the Music island on its own",
-    "Built-in presets, including Material You, and 3 saved looks",
+    "Built-in presets, including Material You, and ${com.blur.notch.notificationbar.data.premium.StyleGate.FREE_USER_PRESETS} saved looks",
 )
 
 private val proAdds = listOf(

@@ -208,15 +208,20 @@ class AuroraPreferences(private val context: Context) {
         private val KEY_LIVE_ALERT_APP_INSTALLED = booleanPreferencesKey("live_alert_app_installed")
         private val KEY_LIVE_ALERT_APP_REMOVED = booleanPreferencesKey("live_alert_app_removed")
         private val KEY_LIVE_ALERT_SIGNAL = booleanPreferencesKey("live_alert_signal")
+        private val KEY_LIVE_ALERT_USB_DEVICE = booleanPreferencesKey("live_alert_usb_device")
+        private val KEY_LOCK_MORPH = booleanPreferencesKey("lock_morph")
         private val KEY_GESTURE_RULES = stringPreferencesKey("gesture_rules")
         private val KEY_HIDE_SOURCE_APP = booleanPreferencesKey("hide_source_app")
         // P1 (D-120..D-124)
         private val KEY_MORE_LIVE_UPDATES = booleanPreferencesKey("more_live_updates")
         private val KEY_TICKER_LYRICS = booleanPreferencesKey("ticker_lyrics")
         private val KEY_QUIET_ALERTS_IN_DND = booleanPreferencesKey("quiet_device_alerts_in_dnd")
+        private val KEY_ALERTS_ONLY_UNLOCKED = stringSetPreferencesKey("device_alerts_only_unlocked")
         // P2 (D-130..)
         private val KEY_CALENDAR_COUNTDOWN = booleanPreferencesKey("calendar_countdown")
         private val KEY_UNLOCK_SCAN = booleanPreferencesKey("unlock_scan")
+        private val KEY_UNLOCK_SCAN_STYLE = stringPreferencesKey("unlock_scan_style")
+        private val KEY_ONLINE_LYRICS = booleanPreferencesKey("online_lyrics")
         private val KEY_IDLE_WIDGETS = stringSetPreferencesKey("idle_widgets")
         private val KEY_IDLE_WIDGETS_CLOCK_DATE_OFF = booleanPreferencesKey("idle_widgets_clock_date_default_off")
 
@@ -464,7 +469,8 @@ class AuroraPreferences(private val context: Context) {
             location = prefs[KEY_LIVE_ALERT_LOCATION] ?: true,
             appInstalled = prefs[KEY_LIVE_ALERT_APP_INSTALLED] ?: false,
             appRemoved = prefs[KEY_LIVE_ALERT_APP_REMOVED] ?: false,
-            signal = prefs[KEY_LIVE_ALERT_SIGNAL] ?: true
+            signal = prefs[KEY_LIVE_ALERT_SIGNAL] ?: true,
+            usbDevice = prefs[KEY_LIVE_ALERT_USB_DEVICE] ?: false
         )
     }
     /** D-97: hide a live activity, call or song while its own app is in front (default on, free). */
@@ -529,6 +535,10 @@ class AuroraPreferences(private val context: Context) {
     suspend fun setLiveAlertAppInstalled(enabled: Boolean) { context.auroraDataStore.edit { it[KEY_LIVE_ALERT_APP_INSTALLED] = enabled } }
     suspend fun setLiveAlertAppRemoved(enabled: Boolean) { context.auroraDataStore.edit { it[KEY_LIVE_ALERT_APP_REMOVED] = enabled } }
     suspend fun setLiveAlertSignal(enabled: Boolean) { context.auroraDataStore.edit { it[KEY_LIVE_ALERT_SIGNAL] = enabled } }
+    suspend fun setLiveAlertUsbDevice(enabled: Boolean) { context.auroraDataStore.edit { it[KEY_LIVE_ALERT_USB_DEVICE] = enabled } }
+    /** P2-10: brief lock / unlock glyph on the pill (default off). */
+    val lockMorph: Flow<Boolean> = context.auroraDataStore.data.map { it[KEY_LOCK_MORPH] ?: false }
+    suspend fun setLockMorph(enabled: Boolean) { context.auroraDataStore.edit { it[KEY_LOCK_MORPH] = enabled } }
 
     /** D-138 gesture rules (JSON list of GestureRule); empty = every gesture runs its normal action. */
     val gestureRules: Flow<List<com.blur.notch.notificationbar.data.model.GestureRule>> =
@@ -545,6 +555,12 @@ class AuroraPreferences(private val context: Context) {
     /** D-133: face-unlock scan ring while the system face unlock looks (Pro; camera availability only). */
     val unlockScan: Flow<Boolean> = context.auroraDataStore.data.map { it[KEY_UNLOCK_SCAN] ?: false }
     suspend fun setUnlockScan(enabled: Boolean) { context.auroraDataStore.edit { it[KEY_UNLOCK_SCAN] = enabled } }
+    /** P2-2: face-scan look, one of `FaceScanStyles.ALL` (default "sweep"). */
+    val unlockScanStyle: Flow<String> = context.auroraDataStore.data.map { it[KEY_UNLOCK_SCAN_STYLE] ?: "sweep" }
+    suspend fun setUnlockScanStyle(style: String) { context.auroraDataStore.edit { it[KEY_UNLOCK_SCAN_STYLE] = style } }
+    /** D-141: synced lyrics from lrclib.net (Pro, network egress, default OFF). */
+    val onlineLyrics: Flow<Boolean> = context.auroraDataStore.data.map { it[KEY_ONLINE_LYRICS] ?: false }
+    suspend fun setOnlineLyrics(enabled: Boolean) { context.auroraDataStore.edit { it[KEY_ONLINE_LYRICS] = enabled } }
 
     // ---- P1 block (D-120..D-124) ----
     /** D-120: unclaimed ongoing notifications whose text keeps changing show as Live Updates. */
@@ -556,6 +572,14 @@ class AuroraPreferences(private val context: Context) {
     /** D-123: device alerts stay quiet while Do Not Disturb is on (the DND alert itself still shows). */
     val quietDeviceAlertsInDnd: Flow<Boolean> = context.auroraDataStore.data.map { it[KEY_QUIET_ALERTS_IN_DND] ?: true }
     suspend fun setQuietDeviceAlertsInDnd(enabled: Boolean) { context.auroraDataStore.edit { it[KEY_QUIET_ALERTS_IN_DND] = enabled } }
+    /** W3: SystemEventType names that only show while unlocked; empty by default. */
+    val deviceAlertsOnlyUnlocked: Flow<Set<String>> = context.auroraDataStore.data.map { it[KEY_ALERTS_ONLY_UNLOCKED] ?: emptySet() }
+    suspend fun setDeviceAlertOnlyUnlocked(alertName: String, onlyUnlocked: Boolean) {
+        context.auroraDataStore.edit {
+            val current = it[KEY_ALERTS_ONLY_UNLOCKED] ?: emptySet()
+            it[KEY_ALERTS_ONLY_UNLOCKED] = if (onlyUnlocked) current + alertName else current - alertName
+        }
+    }
 
     /** D-122: every stored setting by name; [SetupBackupCodec] drops the non-portable ones. */
     suspend fun exportSetup(): Map<String, Any?> =

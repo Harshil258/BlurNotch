@@ -90,22 +90,13 @@ object ReleaseRuntimeConfigDecoder {
                 "updateCheckIntervalHours",
                 "update_check_interval_hours"
             ).coerceIn(1, 168),
-            rewardedPassEnabled = booleanValue(
-                fallback.rewardedPassEnabled,
-                "rewardedPassEnabled",
-                "rewarded_pass_enabled"
-            ),
+            // D-142: rewarded pass / +1-day bonus keys are retired and ignored (M-15, M-16).
             analyticsEnabled = booleanValue(fallback.analyticsEnabled, "analyticsEnabled", "analytics_enabled"),
             analyticsEndpoint = stringValue(
                 fallback.analyticsEndpoint,
                 "analyticsEndpoint",
                 "analytics_endpoint"
             ),
-            rewardedPassHours = intValue(
-                fallback.rewardedPassHours,
-                "rewardedPassHours",
-                "rewarded_pass_hours"
-            ).coerceIn(1, 168),
             mobileAdsAppId = stringValue(fallback.mobileAdsAppId, "mobileAdsAppId", "mobile_ads_app_id"),
             bannerAdUnitId = stringValue(fallback.bannerAdUnitId, "bannerAdUnitId", "banner_ad_unit_id", "admobBannerId"),
             nativeAdUnitId = stringValue(fallback.nativeAdUnitId, "nativeAdUnitId", "native_ad_unit_id", "admobNativeId"),
@@ -177,6 +168,7 @@ object ReleaseRuntimeConfigDecoder {
             appOpenMinIntervalMinutes = intValue(fallback.appOpenMinIntervalMinutes, "appOpenMinIntervalMinutes", "app_open_min_interval_minutes").coerceIn(0, 24 * 60),
             appOpenGraceSessions = intValue(fallback.appOpenGraceSessions, "appOpenGraceSessions", "app_open_grace_sessions").coerceIn(0, 100),
             adsGraceSessions = intValue(fallback.adsGraceSessions, "adsGraceSessions", "ads_grace_sessions").coerceIn(0, 100),
+            adsGraceHours = intValue(fallback.adsGraceHours, "adsGraceHours", "ads_grace_hours").coerceIn(0, 24 * 14),
             adsAfterPaywallCooldownSeconds = intValue(fallback.adsAfterPaywallCooldownSeconds, "adsAfterPaywallCooldownSeconds", "ads_after_paywall_cooldown_seconds").coerceIn(0, 3600),
             rewardedDailyCap = intValue(fallback.rewardedDailyCap, "rewardedDailyCap", "rewarded_daily_cap").coerceIn(0, 100),
             // Debug builds default to test mode and Remote Config must never switch them to live units.
@@ -206,7 +198,6 @@ object ReleaseRuntimeConfigDecoder {
                 "reward_ad_free_days"
             ).coerceIn(0, 365),
             premiumExpiryIslandEnabled = booleanValue(fallback.premiumExpiryIslandEnabled, "premiumExpiryIslandEnabled", "premium_expiry_island_enabled"),
-            premiumRewardedAccessEnabled = booleanValue(fallback.premiumRewardedAccessEnabled, "premiumRewardedAccessEnabled", "premium_rewarded_access_enabled"),
             premiumRewardDaysPerAd = intValue(
                 fallback.premiumRewardDaysPerAd,
                 "premiumRewardDaysPerAd",

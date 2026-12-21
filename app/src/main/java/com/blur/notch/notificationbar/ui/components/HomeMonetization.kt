@@ -12,11 +12,13 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.blur.notch.notificationbar.R
 import com.blur.notch.notificationbar.data.analytics.StyleAnalytics
+import com.blur.notch.notificationbar.data.premium.AdPlacements
 import com.blur.notch.notificationbar.data.premium.EntitlementManager
 import com.blur.notch.notificationbar.data.premium.Feature
 import com.blur.notch.notificationbar.data.premium.FeatureTrials
@@ -37,15 +39,28 @@ import com.blur.notch.notificationbar.ui.kit.AppCard
 import com.blur.notch.notificationbar.ui.kit.AppCheckList
 import com.blur.notch.notificationbar.ui.kit.AppDialogActions
 import com.blur.notch.notificationbar.ui.kit.AppSheet
+import com.blur.notch.notificationbar.ui.kit.AppTextButton
 import com.blur.notch.notificationbar.ui.dialogs.ProPaywallSheet
 import com.blur.notch.notificationbar.ui.screens.style.headline
 import com.blur.notch.notificationbar.ui.theme.AppTheme
 import java.text.DateFormat
 import java.util.Date
 
+/** W2-Home: what Home's single sales slot shows on this visit. */
+enum class HomeSalesSurface { TRIAL, UPSELL, AD }
+
+/** W2-Home: at most one sales surface per visit, trial/expiry > upsell card > ad. */
+object HomeSalesPolicy {
+    fun pick(trialDue: Boolean, upsellDue: Boolean): HomeSalesSurface = when {
+        trialDue -> HomeSalesSurface.TRIAL
+        upsellDue -> HomeSalesSurface.UPSELL
+        else -> HomeSalesSurface.AD // the ad slot itself still checks Pro/consent/Remote Config
+    }
+}
+
 /**
- * Home's calm monetisation slot (D-103/D-104): at most one card, never modal, except the one-time
- * trial-expiry sheet, which also takes the session's single interruption.
+ * Home's calm monetisation slot (D-103/D-104, W2-Home): exactly one of trial notice, upsell card or the
+ * native ad, never modal except the one-time trial-expiry sheet, which also takes the session's single interruption.
  */
 @Composable
 fun HomeMonetization(
@@ -63,7 +78,9 @@ fun HomeMonetization(
     val store = remember { UpsellStore(context) }
     var revision by remember { mutableIntStateOf(0) }
     var introPaywallToken by remember { mutableStateOf<String?>(null) }
-    if (!entitlement.isResolved || !config.premiumEnabled) return
+    // Unresolved entitlement: show nothing rather than flash an ad or card at a Pro user.
+    if (!entitlement.isResolved) return
+    val premium = config.premiumEnabled
 
     val now = System.currentTimeMillis()
     val notice = remember(entitlement, trial, revision) {
@@ -98,71 +115,95 @@ fun HomeMonetization(
         )
     }
     val date = { millis: Long -> DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(millis)) }
+    val surface = HomeSalesPolicy.pick(
+        trialDue = premium && (tryEnded != null || notice == TrialNotice.ENDING_SOON || notice == TrialNotice.EXPIRED ||
+            (notice == TrialNotice.WELCOME && islandReady)),
+        upsellDue = premium && (card == UpsellCard.POST_DELIGHT || (card == UpsellCard.INTRO_OFFER && yearly?.introPrice != null)),
+    )
 
-    when (notice) {
-        TrialNotice.WELCOME -> if (islandReady) {
-            LaunchedEffect(Unit) { StyleAnalytics.trialCardView(context, "welcome") }
-            NoticeCard(
-                title = stringResource(R.string.trial_welcome_title, trial.durationDays),
-                body = stringResource(R.string.trial_welcome_body, date(trial.expiresAtMillis)),
-                primary = stringResource(R.string.trial_welcome_ok),
-                onPrimary = { store.markTrialWelcomeSeen(); revision += 1 },
-                secondary = null,
-                onSecondary = null,
-                modifier = modifier,
-            )
-        }
-        TrialNotice.ENDING_SOON -> {
-            LaunchedEffect(Unit) { StyleAnalytics.trialCardView(context, "ending") }
-            NoticeCard(
-                title = stringResource(R.string.trial_ending_title),
-                body = stringResource(R.string.trial_ending_body, date(trial.expiresAtMillis)),
-                primary = stringResource(R.string.trial_keep_pro),
-                onPrimary = onNavigateToPremium,
-                secondary = stringResource(R.string.upsell_not_now),
-                onSecondary = { store.markTrialEndingDismissed(); revision += 1 },
-                modifier = modifier,
-            )
-        }
-        TrialNotice.EXPIRED -> {
-            var claimed by remember { mutableStateOf(false) }
-            LaunchedEffect(Unit) {
-                if (FullscreenAdCoordinator.canInterrupt()) {
-                    FullscreenAdCoordinator.markInterrupted()
-                    claimed = true
-                    StyleAnalytics.trialCardView(context, "expired")
-                }
-            }
-            if (claimed) {
-                val close: () -> Unit = { store.markTrialExpirySeen(); revision += 1 }
-                TrialExpirySheet(
-                    used = store.usedProFeatures().mapNotNull { id -> Feature.entries.firstOrNull { it.id == id } },
-                    onSeePlans = { close(); onNavigateToPremium() },
-                    onContinueFree = close,
+    if (surface == HomeSalesSurface.AD) {
+        // D-101: Home's one ad, Medium, with its Remove-ads link.
+        QuietNativePlacement(
+            placement = AdPlacements.PLAYGROUND_NATIVE,
+            size = NativeAdSize.Medium,
+            modifier = modifier,
+            footer = {
+                AppTextButton(
+                    text = stringResource(R.string.remove_ads_link),
+                    onClick = onNavigateToPremium,
+                    color = AppTheme.colors.textSecondary,
+                    modifier = Modifier.align(Alignment.End)
                 )
             }
-        }
-        TrialNotice.NONE -> if (tryEnded != null) {
-            var claimed by remember(tryEnded) { mutableStateOf(false) }
-            LaunchedEffect(tryEnded) {
-                if (FullscreenAdCoordinator.canInterrupt()) {
-                    FullscreenAdCoordinator.markInterrupted()
-                    claimed = true
-                    StyleAnalytics.upsellCard(context, "try_ended_${tryEnded.id}", "shown")
-                }
-            }
-            if (claimed) {
-                val close: () -> Unit = { FeatureTrials.acknowledgeEnd(tryEnded.id); revision += 1 }
-                TryEndedSheet(
-                    feature = tryEnded,
-                    onKeep = {
-                        StyleAnalytics.upsellCard(context, "try_ended_${tryEnded.id}", "tapped")
-                        close(); onNavigateToPremium()
-                    },
-                    onContinueFree = close,
+        )
+    } else if (surface == HomeSalesSurface.TRIAL) {
+        when (notice) {
+            TrialNotice.WELCOME -> if (islandReady) {
+                LaunchedEffect(Unit) { StyleAnalytics.trialCardView(context, "welcome") }
+                NoticeCard(
+                    title = stringResource(R.string.trial_welcome_title, trial.durationDays),
+                    body = stringResource(R.string.trial_welcome_body, date(trial.expiresAtMillis)),
+                    primary = stringResource(R.string.trial_welcome_ok),
+                    onPrimary = { store.markTrialWelcomeSeen(); revision += 1 },
+                    secondary = null,
+                    onSecondary = null,
+                    modifier = modifier,
                 )
             }
-        } else when (card) {
+            TrialNotice.ENDING_SOON -> {
+                LaunchedEffect(Unit) { StyleAnalytics.trialCardView(context, "ending") }
+                NoticeCard(
+                    title = stringResource(R.string.trial_ending_title),
+                    body = stringResource(R.string.trial_ending_body, date(trial.expiresAtMillis)),
+                    primary = stringResource(R.string.trial_keep_pro),
+                    onPrimary = onNavigateToPremium,
+                    secondary = stringResource(R.string.upsell_not_now),
+                    onSecondary = { store.markTrialEndingDismissed(); revision += 1 },
+                    modifier = modifier,
+                )
+            }
+            TrialNotice.EXPIRED -> {
+                var claimed by remember { mutableStateOf(false) }
+                LaunchedEffect(Unit) {
+                    if (FullscreenAdCoordinator.canInterrupt()) {
+                        FullscreenAdCoordinator.markInterrupted()
+                        claimed = true
+                        StyleAnalytics.trialCardView(context, "expired")
+                    }
+                }
+                if (claimed) {
+                    val close: () -> Unit = { store.markTrialExpirySeen(); revision += 1 }
+                    TrialExpirySheet(
+                        used = store.usedProFeatures().mapNotNull { id -> Feature.entries.firstOrNull { it.id == id } },
+                        onSeePlans = { close(); onNavigateToPremium() },
+                        onContinueFree = close,
+                    )
+                }
+            }
+            TrialNotice.NONE -> if (tryEnded != null) {
+                var claimed by remember(tryEnded) { mutableStateOf(false) }
+                LaunchedEffect(tryEnded) {
+                    if (FullscreenAdCoordinator.canInterrupt()) {
+                        FullscreenAdCoordinator.markInterrupted()
+                        claimed = true
+                        StyleAnalytics.upsellCard(context, "try_ended_${tryEnded.id}", "shown")
+                    }
+                }
+                if (claimed) {
+                    val close: () -> Unit = { FeatureTrials.acknowledgeEnd(tryEnded.id); revision += 1 }
+                    TryEndedSheet(
+                        feature = tryEnded,
+                        onKeep = {
+                            StyleAnalytics.upsellCard(context, "try_ended_${tryEnded.id}", "tapped")
+                            close(); onNavigateToPremium()
+                        },
+                        onContinueFree = close,
+                    )
+                }
+            }
+        }
+    } else {
+        when (card) {
             UpsellCard.INTRO_OFFER -> if (yearly?.introPrice != null) {
                 LaunchedEffect(Unit) { store.markCardShown(card); StyleAnalytics.upsellCard(context, "intro_offer", "shown") }
                 NoticeCard(

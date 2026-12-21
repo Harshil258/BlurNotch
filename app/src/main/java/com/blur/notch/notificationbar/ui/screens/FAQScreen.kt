@@ -105,7 +105,7 @@ private val FAQ_ITEMS get() = listOf(
         id = "what_we_read",
         category = "Privacy",
         question = "What does the app read, and what leaves my phone?",
-        answer = "It reads notifications (to show them on the island), which app is open (to hide the island in it and in full screen), media playback and, if you allow it, caller names from your contacts. All of that stays on this phone. What leaves: ads from Google AdMob in the free version, and anonymous usage stats and crash reports through Firebase. Pro removes the ads. A backup file you save stays wherever you put it."
+        answer = "It reads notifications (to show them on the island), which app is open (to hide the island in it and in full screen), media playback and, if you allow it, caller names from your contacts. All of that stays on this phone. What leaves: ads from Google AdMob in the free version, and anonymous usage stats and crash reports through Firebase. Pro removes the ads. A backup file you save stays wherever you put it. If you turn on Online lyrics (off by default), the title, artist and length of the song playing are sent to lrclib.net to fetch its lyrics; nothing else is sent."
     ),
     FaqItem(
         id = "bank_app_warning",

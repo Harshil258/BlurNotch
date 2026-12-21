@@ -91,6 +91,7 @@ internal fun Feature.headline(): String = when (this) {
     Feature.STYLE_FONT -> "Typefaces are Pro"
     Feature.AUTO_BACKUP -> "Automatic backup is Pro"
     Feature.GESTURE_RULES -> "More rules are Pro"
+    Feature.ONLINE_LYRICS -> "Online lyrics are Pro"
     else -> "Unlock the full Style Studio"
 }
 

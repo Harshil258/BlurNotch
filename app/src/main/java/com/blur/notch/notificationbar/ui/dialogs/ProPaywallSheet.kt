@@ -1,6 +1,26 @@
 package com.blur.notch.notificationbar.ui.dialogs
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.blur.notch.notificationbar.ui.motion.LocalReducedMotion
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -67,7 +87,8 @@ fun ProPaywallSheet(
                 primary = if (canPurchase) PaywallPlans.ctaLabel(selectedPlan, pricing[selectedPlan.id]) else "Retry prices",
                 onPrimary = { if (canPurchase) onSelectPlan(selectedPlan.id) else billingGateway.refreshPrices() },
                 primaryStyle = AppButtonStyle.Pro,
-                primaryEnabled = selectedPlan != null,
+                // M-19: no purchase until Play has returned a real price for the selected plan.
+                primaryEnabled = selectedPlan != null && pricing[selectedPlan.id] != null,
                 secondary = "Restore purchases",
                 onSecondary = { billingGateway.restorePurchases() },
                 tertiary = "Maybe later",
@@ -95,6 +116,11 @@ fun ProPaywallSheet(
             verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)
         ) {
             plans.forEach { plan ->
+                // M-19: skeleton price row while Play prices load, never a "—" placeholder.
+                if (pricing[plan.id] == null) {
+                    PlanPriceSkeletonRow()
+                    return@forEach
+                }
                 AppPlanSelectorRow(
                     plan = plan,
                     isSelected = selectedPlan?.id == plan.id,
@@ -118,5 +144,42 @@ fun ProPaywallSheet(
         )
         AppSubscriptionDisclosures(modifier = Modifier.appReveal(3))
         com.blur.notch.notificationbar.ui.screens.LegalLinks(releaseConfig)
+    }
+}
+
+/** M-19: placeholder plan row (radio + name + price bars) shown until the plan's Play price arrives. */
+@Composable
+private fun PlanPriceSkeletonRow() {
+    val reduceMotion = LocalReducedMotion.current
+    val pulse = if (reduceMotion) 0.6f else {
+        val transition = rememberInfiniteTransition(label = "price_skeleton")
+        transition.animateFloat(
+            initialValue = 0.45f,
+            targetValue = 0.9f,
+            animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
+            label = "price_skeleton_alpha"
+        ).value
+    }
+    val loading = androidx.compose.ui.res.stringResource(com.blur.notch.notificationbar.R.string.m142_price_loading)
+    val shape = RoundedCornerShape(AppTheme.radius.card)
+    val bar = AppTheme.colors.surfaceVariant
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .clip(shape)
+            .background(AppTheme.colors.surface)
+            .border(AppTheme.stroke.hairline, AppTheme.colors.border, shape)
+            .padding(horizontal = AppTheme.spacing.lg, vertical = AppTheme.spacing.md)
+            .semantics { contentDescription = loading },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.md)
+    ) {
+        Box(Modifier.width(20.dp).height(20.dp).alpha(pulse).clip(RoundedCornerShape(AppTheme.radius.sm)).background(bar))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.xs)) {
+            Box(Modifier.width(96.dp).height(14.dp).alpha(pulse).clip(RoundedCornerShape(AppTheme.radius.xs)).background(bar))
+            Box(Modifier.width(140.dp).height(10.dp).alpha(pulse).clip(RoundedCornerShape(AppTheme.radius.xs)).background(bar))
+        }
+        Box(Modifier.width(64.dp).height(16.dp).alpha(pulse).clip(RoundedCornerShape(AppTheme.radius.xs)).background(bar))
     }
 }

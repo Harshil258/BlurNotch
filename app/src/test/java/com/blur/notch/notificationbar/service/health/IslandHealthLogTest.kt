@@ -48,4 +48,17 @@ class IslandHealthLogTest {
         assertEquals(0, IslandHealthLog.stopsWithin(log, now))
         assertEquals(1, IslandHealthLog.stopsWithin(log + Entry(Kind.STOPPED, now - 3_600_000L, "accessibility_unbound"), now))
     }
+
+    @Test
+    fun countsOnlyTheLast24HoursForTheDayWindow() {
+        val now = 30 * day
+        val log = listOf(
+            Entry(Kind.STOPPED, now - 2 * day, "listener"),
+            Entry(Kind.STOPPED, now - day, "listener"), // exactly 24 h ago: outside
+            Entry(Kind.STOPPED, now - 3_600_000L, "accessibility_unbound"),
+            Entry(Kind.STOPPED, now - 60_000L, "listener")
+        )
+        assertEquals(2, IslandHealthLog.stopsWithin(log, now, IslandHealthLog.DAY_MS))
+        assertEquals(4, IslandHealthLog.stopsWithin(log, now))
+    }
 }

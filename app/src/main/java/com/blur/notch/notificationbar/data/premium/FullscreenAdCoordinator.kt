@@ -20,7 +20,9 @@ data class FullscreenAdLimits(
     val rewardedDailyCap: Int = 3,
     val adsStartFromScreen: Int = 0,
     val adsGraceSessions: Int = 3,
-    val paywallCooldownMillis: Long = 300_000L
+    val paywallCooldownMillis: Long = 300_000L,
+    // M-21 (D-142): calendar grace on top of the session grace; no ad within this long of first install.
+    val adsGraceMillis: Long = 48L * 60L * 60L * 1000L
 ) {
     companion object {
         fun from(config: ReleaseRuntimeConfig) = FullscreenAdLimits(
@@ -35,7 +37,8 @@ data class FullscreenAdLimits(
             rewardedDailyCap = config.rewardedDailyCap,
             adsStartFromScreen = config.adsStartFromScreen,
             adsGraceSessions = config.adsGraceSessions,
-            paywallCooldownMillis = config.adsAfterPaywallCooldownSeconds * 1000L
+            paywallCooldownMillis = config.adsAfterPaywallCooldownSeconds * 1000L,
+            adsGraceMillis = config.adsGraceHours.coerceAtLeast(0) * 3_600_000L
         )
     }
 }
@@ -50,7 +53,9 @@ data class FullscreenAdHistory(
     val interstitialsToday: Int = 0,
     val rewardedToday: Int = 0,
     val tasksSinceInterstitial: Int = 0,
-    val lastPaywallAt: Long = 0L
+    val lastPaywallAt: Long = 0L,
+    // Not persisted: PackageManager's firstInstallTime, 0 when unknown (then only the session grace applies).
+    val installedAt: Long = 0L
 ) {
     fun interstitialsOn(today: Long) = if (day == today) interstitialsToday else 0
     fun rewardedOn(today: Long) = if (day == today) rewardedToday else 0
@@ -67,6 +72,13 @@ object FullscreenAdPolicy {
     /** D-101: no ad of any format in the first [FullscreenAdLimits.adsGraceSessions] sessions. */
     fun adsAllowedInSession(sessions: Int, limits: FullscreenAdLimits): Boolean = sessions > limits.adsGraceSessions
 
+    /** M-21 (D-142): both graces must have passed: N sessions AND [FullscreenAdLimits.adsGraceMillis] since install. */
+    fun adsAllowed(sessions: Int, installedAt: Long, nowMillis: Long, limits: FullscreenAdLimits): Boolean =
+        adsAllowedInSession(sessions, limits) && !inInstallGrace(installedAt, nowMillis, limits)
+
+    fun inInstallGrace(installedAt: Long, nowMillis: Long, limits: FullscreenAdLimits): Boolean =
+        installedAt > 0L && nowMillis >= installedAt && nowMillis - installedAt < limits.adsGraceMillis
+
     /** D-101: the task-complete interstitial needs N completed tasks since the last one (AdMob: ≤1 per 2 actions). */
     fun isTaskInterstitialDue(history: FullscreenAdHistory, limits: FullscreenAdLimits): Boolean =
         limits.interstitialEvery > 0 && history.tasksSinceInterstitial >= limits.interstitialEvery
@@ -77,7 +89,8 @@ object FullscreenAdPolicy {
         nowMillis: Long,
         today: Long
     ): AdSkipReason? = when {
-        history.sessions <= maxOf(limits.interstitialGraceSessions, limits.adsGraceSessions) -> AdSkipReason.FIRST_SESSION
+        history.sessions <= maxOf(limits.interstitialGraceSessions, limits.adsGraceSessions) ||
+            inInstallGrace(history.installedAt, nowMillis, limits) -> AdSkipReason.FIRST_SESSION
         history.lastPaywallAt > 0L && nowMillis - history.lastPaywallAt < limits.paywallCooldownMillis -> AdSkipReason.PAYWALL_COOLDOWN
         history.interstitialsOn(today) >= limits.interstitialDailyCap -> AdSkipReason.CAP_DAILY
         nowMillis - history.lastFullscreenAt < limits.cooldownMillis ||
@@ -86,7 +99,8 @@ object FullscreenAdPolicy {
     }
 
     fun appOpenSkipReason(history: FullscreenAdHistory, limits: FullscreenAdLimits, nowMillis: Long): AdSkipReason? = when {
-        history.sessions <= maxOf(limits.appOpenGraceSessions, limits.adsGraceSessions) -> AdSkipReason.FIRST_SESSION
+        history.sessions <= maxOf(limits.appOpenGraceSessions, limits.adsGraceSessions) ||
+            inInstallGrace(history.installedAt, nowMillis, limits) -> AdSkipReason.FIRST_SESSION
         history.lastPaywallAt > 0L && nowMillis - history.lastPaywallAt < limits.paywallCooldownMillis -> AdSkipReason.PAYWALL_COOLDOWN
         nowMillis - history.lastAppOpenAt < limits.appOpenMinIntervalMillis ||
             nowMillis - history.lastFullscreenAt < limits.cooldownMillis -> AdSkipReason.COOLDOWN
@@ -138,6 +152,8 @@ object FullscreenAdCoordinator {
     private var suppressNextAppOpen = false
     @Volatile
     private var interruptedThisSession = false
+    @Volatile
+    private var installedAt = 0L
 
     fun tryAcquire(owner: Any): Boolean = showing.compareAndSet(null, owner)
 
@@ -149,6 +165,9 @@ object FullscreenAdCoordinator {
 
     fun init(context: Context) {
         if (store == null) store = context.applicationContext.getSharedPreferences("ad_frequency", Context.MODE_PRIVATE)
+        if (installedAt == 0L) installedAt = runCatching {
+            context.packageManager.getPackageInfo(context.packageName, 0).firstInstallTime
+        }.getOrDefault(0L)
     }
 
     fun updateLimits(config: ReleaseRuntimeConfig) {
@@ -200,7 +219,8 @@ object FullscreenAdCoordinator {
     fun onPaywallShown(nowMillis: Long = System.currentTimeMillis()) = edit { it.copy(lastPaywallAt = nowMillis) }
 
     @Synchronized
-    fun adsAllowedInSession(): Boolean = FullscreenAdPolicy.adsAllowedInSession(history().sessions, limits)
+    fun adsAllowedInSession(nowMillis: Long = System.currentTimeMillis()): Boolean =
+        FullscreenAdPolicy.adsAllowed(history().sessions, installedAt, nowMillis, limits)
 
     @Synchronized
     fun resetTabSwitches() = edit { it.copy(tabSwitches = 0) }
@@ -253,7 +273,8 @@ object FullscreenAdCoordinator {
             interstitialsToday = prefs.getInt("interstitials_today", 0),
             rewardedToday = prefs.getInt("rewarded_today", 0),
             tasksSinceInterstitial = prefs.getInt("tasks_since_interstitial", 0),
-            lastPaywallAt = prefs.getLong("last_paywall_at", 0L)
+            lastPaywallAt = prefs.getLong("last_paywall_at", 0L),
+            installedAt = installedAt
         )
     }
 

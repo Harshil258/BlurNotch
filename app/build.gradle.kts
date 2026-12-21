@@ -2,11 +2,23 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.hotswan.compiler)
     id("com.google.gms.google-services")
     id("com.google.firebase.crashlytics")
     alias(libs.plugins.roborazzi)
 }
+
+// HotSwan's debug interpreter rewrites method bodies that JVM unit tests then run (it broke
+// ActivityGlanceCollapseTest). Skip it only when the requested tasks are unit tests; every other build is unchanged.
+// ponytail: task-name sniff; switch to a HotSwan opt-out flag if the plugin ever ships one.
+val unitTestsOnly = gradle.startParameter.taskNames.let { names ->
+    // Also catches Gradle's abbreviated names, e.g. ":app:tDUT" for testDebugUnitTest.
+    names.any { name ->
+        val task = name.substringAfterLast(':')
+        task.contains("UnitTest", ignoreCase = true) || Regex("^t[A-Z]?.*UT$").matches(task)
+    } &&
+        names.none { Regex("(?i)(assemble|install|bundle|hotReload)").containsMatchIn(it) }
+}
+if (!unitTestsOnly) apply(plugin = "com.github.skydoves.compose.hotswan.compiler")
 
 // Google's sample AdMob app id; release reads the real one from -PadmobAppId / gradle.properties (D-63).
 val testAdmobAppId = "ca-app-pub-3940256099942544~3347511713"

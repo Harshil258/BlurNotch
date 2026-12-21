@@ -39,7 +39,7 @@ import com.blur.notch.notificationbar.ui.kit.AppToggleRow
 import com.blur.notch.notificationbar.ui.theme.AppTheme
 import kotlinx.coroutines.launch
 
-// Conditions the editor offers; TIME_BETWEEN stays engine-only (kept untouched when a rule is edited).
+// Toggle conditions the editor offers; TIME_BETWEEN has its own row with start / end pickers below them.
 private val EDITABLE_CONDITIONS = listOf(
     RuleConditionKind.MUSIC_PLAYING to R.string.rule_cond_music,
     RuleConditionKind.CHARGING to R.string.rule_cond_charging,
@@ -52,14 +52,15 @@ private val EDITABLE_CONDITIONS = listOf(
 @Composable
 private fun conditionLabel(c: RuleCondition): String {
     val base = EDITABLE_CONDITIONS.firstOrNull { it.first == c.kind }?.second?.let { stringResource(it) }
-        ?: stringResource(R.string.rule_cond_time, "%02d:%02d".format(c.fromMinute / 60, c.fromMinute % 60), "%02d:%02d".format(c.toMinute / 60, c.toMinute % 60))
+        ?: stringResource(R.string.rule_cond_window, GestureRuleEngine.windowText(c.fromMinute, c.toMinute))
     return if (c.negate) stringResource(R.string.rule_cond_not, base) else base
 }
 
 /**
  * D-138 / D-139 rules editor: list + "New rule" (when ALL picked conditions hold, a gesture runs another action).
  * Empty state = one example + one primary button. First rule free; adding a second needs Pro (extra rules stay
- * saved but paused without Pro). Each picked condition can be negated; on/off per rule. ponytail: no time-window picker (engine supports it).
+ * saved but paused without Pro). Each picked condition can be negated; on/off per rule; time window = start/end
+ * pickers (wraps past midnight). ponytail: no weekday filter, the engine has none; add both together if asked.
  */
 @Composable
 internal fun GestureRulesSection(onNavigateToPremium: () -> Unit) {
@@ -167,7 +168,57 @@ internal fun GestureRulesSection(onNavigateToPremium: () -> Unit) {
                         )
                     }
                 }
+                AppRowDivider()
+                val window = draft.conditions.firstOrNull { it.kind == RuleConditionKind.TIME_BETWEEN }
+                AppToggleRow(
+                    title = stringResource(R.string.rule_cond_time_title),
+                    subtitle = window?.let { GestureRuleEngine.windowText(it.fromMinute, it.toMinute) },
+                    checked = window != null,
+                    onCheckedChange = { on ->
+                        draft = draft.copy(
+                            conditions = if (on) draft.conditions + GestureRuleEngine.DEFAULT_WINDOW
+                            else draft.conditions.filterNot { it.kind == RuleConditionKind.TIME_BETWEEN }
+                        )
+                    }
+                )
+                if (window != null) {
+                    fun updateWindow(change: (RuleCondition) -> RuleCondition) {
+                        draft = draft.copy(conditions = draft.conditions.map { if (it.kind == RuleConditionKind.TIME_BETWEEN) change(it) else it })
+                    }
+                    AppRowDivider()
+                    AppNavRow(
+                        title = stringResource(R.string.rule_time_from),
+                        value = GestureRuleEngine.clock(window.fromMinute),
+                        glyph = PillGlyph.Moon,
+                        onClick = { pickTime(context, window.fromMinute) { m -> updateWindow { it.copy(fromMinute = m) } } }
+                    )
+                    AppRowDivider()
+                    AppNavRow(
+                        title = stringResource(R.string.rule_time_to),
+                        value = GestureRuleEngine.clock(window.toMinute),
+                        glyph = PillGlyph.Timer,
+                        onClick = { pickTime(context, window.toMinute) { m -> updateWindow { it.copy(toMinute = m) } } }
+                    )
+                    AppRowDivider()
+                    AppToggleRow(
+                        title = stringResource(R.string.rule_cond_not, stringResource(R.string.rule_cond_time_title)),
+                        checked = window.negate,
+                        onCheckedChange = { neg -> updateWindow { it.copy(negate = neg) } }
+                    )
+                }
             }
+            // Plain-language read-back of the whole rule: "When Swipe left · if Music playing, Between 22:00–07:00 → Next track".
+            AppText(
+                text = stringResource(
+                    R.string.rules_summary,
+                    stringResource(gestureShortLabel(draft.gesture)),
+                    draft.conditions.map { conditionLabel(it) }.joinToString(", ").ifEmpty { "\u2014" },
+                    if (draft.action.isEmpty()) "\u2026" else actionLabel(draft.action)
+                ),
+                style = AppTheme.typography.bodySmall,
+                color = AppTheme.colors.textSecondary,
+                modifier = Modifier.padding(top = AppTheme.spacing.sm, start = AppTheme.spacing.sm, end = AppTheme.spacing.sm)
+            )
             AppSectionTitle(text = stringResource(R.string.rules_then), modifier = Modifier.padding(top = AppTheme.spacing.md))
             AppListCard {
                 AppNavRow(
@@ -248,4 +299,14 @@ private fun gestureShortLabel(key: String): Int = when (key) {
     "LONG_PRESS" -> R.string.rules_gesture_hold
     "SWIPE_LEFT" -> R.string.rules_gesture_left
     else -> R.string.rules_gesture_right
+}
+
+/** Platform time picker (follows the phone's 12/24 h setting); returns minutes after midnight. */
+private fun pickTime(context: android.content.Context, minute: Int, onPicked: (Int) -> Unit) {
+    android.app.TimePickerDialog(
+        context,
+        { _, h, m -> onPicked(h * 60 + m) },
+        minute / 60, minute % 60,
+        android.text.format.DateFormat.is24HourFormat(context)
+    ).show()
 }

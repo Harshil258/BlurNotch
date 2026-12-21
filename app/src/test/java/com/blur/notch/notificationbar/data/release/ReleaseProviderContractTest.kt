@@ -58,8 +58,9 @@ class ReleaseProviderContractTest {
         assertEquals(3, config.minimumVersionCode)
         assertEquals("Faster overlay\nBetter controls", config.updateNotes)
         assertEquals("https://updates.example.test/aurora", config.updateUrl)
-        assertTrue(config.rewardedPassEnabled)
-        assertEquals(36, config.rewardedPassHours)
+        // D-142: the retired rewarded-pass keys are ignored.
+        assertEquals(false, config.rewardedPassEnabled)
+        assertEquals(24, config.rewardedPassHours)
         assertEquals("app-id", config.mobileAdsAppId)
         assertEquals("unit-id", config.rewardedAdUnitId)
         assertEquals(false, config.adsTestMode)
@@ -135,7 +136,7 @@ class ReleaseProviderContractTest {
             endpoint = "https://config.example.test/app.json",
             fetcher = ReleaseConfigFetcher {
                 if (shouldFail) error("offline")
-                "{\"adsEnabled\":true,\"rewardedPassEnabled\":true}"
+                "{\"adsEnabled\":true,\"ratingEnabled\":false}"
             }
         )
 
@@ -144,7 +145,7 @@ class ReleaseProviderContractTest {
         shouldFail = true
         provider.refresh()
 
-        assertTrue(provider.config.first().rewardedPassEnabled)
+        assertEquals(false, provider.config.first().ratingEnabled)
         assertEquals("offline", provider.lastRefreshError.first())
     }
 

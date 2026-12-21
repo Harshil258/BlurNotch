@@ -50,7 +50,11 @@ enum class SystemEventType(val glyph: PillGlyph, val accent: Color, @StringRes v
     APP_REMOVED(PillGlyph.Trash, Color.White, R.string.island_event_app_removed),
     SIGNAL(PillGlyph.Cellular, IslandAccent.orange, R.string.island_event_signal),
     CAMERA(PillGlyph.Camera, IslandAccent.green, R.string.island_event_camera),
-    MICROPHONE(PillGlyph.Microphone, IslandAccent.orange, R.string.island_event_microphone);
+    MICROPHONE(PillGlyph.Microphone, IslandAccent.orange, R.string.island_event_microphone),
+    USB_DEVICE(PillGlyph.Link, Color.White, R.string.island_event_usb_device),
+    // P2-10 lock morph; the pill's own size/content transition does the morph (reduced motion handled there).
+    LOCKED(PillGlyph.Lock, Color.White, R.string.island_event_locked),
+    UNLOCKED(PillGlyph.Unlock, IslandAccent.green, R.string.island_event_unlocked);
 
     companion object {
         fun of(style: String?): SystemEventType? = entries.firstOrNull { it.name == style }

@@ -22,7 +22,9 @@ import com.blur.notch.notificationbar.data.model.defaultActionSystemTiles
 import com.blur.notch.notificationbar.data.model.reconcilePinnedApps
 import com.blur.notch.notificationbar.data.premium.Entitlements
 import com.blur.notch.notificationbar.data.premium.Feature
+import com.blur.notch.notificationbar.data.premium.QuickControlSlots
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 
 private val Context.actionIslandDataStore: DataStore<Preferences> by preferencesDataStore(
@@ -48,7 +50,8 @@ class ActionIslandRepository(private val context: Context) {
         const val FIELD_SEPARATOR = "\u001E"
     }
 
-    val config: Flow<ActionIslandConfig> = context.actionIslandDataStore.data.map { preferences ->
+    /** Raw stored choices for the settings screen. Edits start here so stored extras are never dropped. */
+    val storedConfig: Flow<ActionIslandConfig> = context.actionIslandDataStore.data.map { preferences ->
         ActionIslandConfig(
             isEnabled = preferences[ENABLED_KEY] ?: true,
             systemTiles = decodeSystemTiles(preferences[SYSTEM_TILES_KEY]),
@@ -57,6 +60,13 @@ class ActionIslandRepository(private val context: Context) {
             customActions = decodeCustomActions(preferences[CUSTOM_ACTIONS_KEY])
         )
     }
+
+    // M-17: what the island runs — free users get the first QuickControlSlots.FREE_SLOTS system controls
+    // and apps; stored extras wait for Pro. Read-only: never write this back.
+    val config: Flow<ActionIslandConfig> = combine(
+        storedConfig,
+        entitlements.canUseFlow(Feature.QUICK_CONTROL)
+    ) { stored, pro -> QuickControlSlots.limit(stored, pro) }
 
     suspend fun setEnabled(enabled: Boolean) {
         context.actionIslandDataStore.edit { it[ENABLED_KEY] = enabled }
@@ -73,7 +83,7 @@ class ActionIslandRepository(private val context: Context) {
             val current = decodeApps(preferences[APPS_KEY])
             val maxApps = if (entitlements.canUseResolved(Feature.QUICK_CONTROL)) {
                 ActionIslandConfig().maxApps
-            } else 3
+            } else QuickControlSlots.FREE_SLOTS
             if (current.any { it.packageName == app.packageName } || current.size >= maxApps) return@edit
             preferences[APPS_KEY] = encodeApps(current + ActionAppShortcut(app.packageName, app.appName, current.size))
         }

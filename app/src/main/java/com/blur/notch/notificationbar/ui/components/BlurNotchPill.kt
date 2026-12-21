@@ -1356,7 +1356,7 @@ fun BlurNotchPill(
                         IslandDemoState.VibrateModeLarge -> com.blur.notch.notificationbar.ui.island.compact.PillRingerLarge(RingerModeType.VIBRATE, ringerConfirmed)
                         IslandDemoState.FaceUnlockCompact ->
                             if (liveActivityInfo?.sourceStyle == com.blur.notch.notificationbar.ui.island.system.FACE_SCAN_STYLE)
-                                com.blur.notch.notificationbar.ui.island.system.FaceScanCard()
+                                com.blur.notch.notificationbar.ui.island.system.FaceScanCard(style = liveActivityInfo?.subtitle)
                             else com.blur.notch.notificationbar.ui.island.expanded.PillFaceUnlockCompact()
                         IslandDemoState.FingerprintUnlockCompact -> com.blur.notch.notificationbar.ui.island.system.FingerprintUnlockCard()
                         IslandDemoState.SystemEventAlert -> com.blur.notch.notificationbar.ui.island.system.SystemEventAlert(liveActivityInfo)

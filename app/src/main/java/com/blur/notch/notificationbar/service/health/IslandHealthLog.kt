@@ -20,7 +20,8 @@ object IslandHealthLog {
     private const val SAME_BOOT_MS = 60_000L
     private const val BURST_MS = 120_000L
     const val REASON_USER_DISABLED = "user_disabled"
-    const val WEEK_MS = 7 * 86_400_000L
+    const val DAY_MS = 86_400_000L
+    const val WEEK_MS = 7 * DAY_MS
     private const val MAX_ENTRIES = 60
 
     fun classifyConnect(previousBootAt: Long?, previousInstallAt: Long?, bootAt: Long, installAt: Long): Kind =
@@ -75,6 +76,15 @@ object IslandHealthLog {
     fun recordStop(context: Context, reason: String) = append(context, Entry(Kind.STOPPED, System.currentTimeMillis(), reason))
 
     fun stopsThisWeek(context: Context): Int = stopsWithin(read(context), System.currentTimeMillis())
+
+    /** W3: Home's "Stopped 2× in 24 h" row. */
+    fun stopsLastDay(context: Context): Int = stopsWithin(read(context), System.currentTimeMillis(), DAY_MS)
+
+    /** W3: "Clear history" on Home's stop detail. Boot/install markers stay so the next connect is still classified. */
+    @Synchronized
+    fun clear(context: Context) {
+        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY_LOG).apply()
+    }
 
     private fun read(context: Context): List<Entry> =
         decode(context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_LOG, null))

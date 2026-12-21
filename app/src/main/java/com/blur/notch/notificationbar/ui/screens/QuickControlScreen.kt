@@ -39,6 +39,8 @@ import com.blur.notch.notificationbar.data.model.ActionCustomPreset
 import com.blur.notch.notificationbar.data.model.ActionCustomShortcut
 import com.blur.notch.notificationbar.data.model.InstalledAppInfo
 import com.blur.notch.notificationbar.data.premium.PlayBillingPremiumAccessGateway
+import com.blur.notch.notificationbar.data.premium.QuickControlSlots
+import com.blur.notch.notificationbar.ui.screens.style.ProBadge
 import com.blur.notch.notificationbar.data.repository.ActionIslandRepository
 import com.blur.notch.notificationbar.ui.components.AppText
 import com.blur.notch.notificationbar.ui.components.PillGlyph
@@ -74,14 +76,16 @@ fun QuickControlScreen(
     val scope = rememberCoroutineScope()
     var showLock by remember { mutableStateOf(false) }
     val billingStatus by premiumGateway.status.collectAsState(initial = null)
-    val config by repository.config.collectAsState(initial = com.blur.notch.notificationbar.data.model.ActionIslandConfig())
+    // Raw stored list: edits below must start from it, so a free user's edit keeps stored extras (M-17).
+    val config by repository.storedConfig.collectAsState(initial = com.blur.notch.notificationbar.data.model.ActionIslandConfig())
     val entitlements = remember { com.blur.notch.notificationbar.data.premium.Entitlements.getInstance(context) }
     val quickControlPro by remember { entitlements.canUseFlow(com.blur.notch.notificationbar.data.premium.Feature.QUICK_CONTROL) }
         .collectAsState(initial = entitlements.canUse(com.blur.notch.notificationbar.data.premium.Feature.QUICK_CONTROL))
+    val islandConfig = QuickControlSlots.limit(config, quickControlPro)
     var installedApps by remember { mutableStateOf<List<InstalledAppInfo>>(emptyList()) }
     var searchQuery by remember { mutableStateOf("") }
 
-    val effectiveMaxApps = if (quickControlPro) config.maxApps else minOf(config.maxApps, 3)
+    val effectiveMaxApps = if (quickControlPro) config.maxApps else minOf(config.maxApps, QuickControlSlots.FREE_SLOTS)
     val effectiveMaxContacts = if (quickControlPro) config.maxContacts else minOf(config.maxContacts, 2)
     val effectiveMaxCustomActions = if (quickControlPro) config.maxCustomActions else minOf(config.maxCustomActions, 2)
 
@@ -143,8 +147,8 @@ fun QuickControlScreen(
             ) {
                 BlurNotchPill(
                     state = IslandDemoState.ActionControlExpanded,
-                    actionApps = config.apps.filter { it.isEnabled },
-                    actionSystemTiles = config.systemTiles,
+                    actionApps = islandConfig.apps.filter { it.isEnabled },
+                    actionSystemTiles = islandConfig.systemTiles,
                     actionContacts = config.contacts.filter { it.isEnabled },
                     actionCustomActions = config.customActions
                 )
@@ -160,20 +164,33 @@ fun QuickControlScreen(
                     horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)
                 ) {
                     row.forEach { tile ->
-                        AppTile(
-                            label = tile.title,
-                            glyph = tile.toGlyph(),
-                            selected = tile in config.systemTiles,
-                            modifier = Modifier.weight(1f),
-                            onClick = {
-                                val next = if (tile in config.systemTiles) {
-                                    config.systemTiles.filterNot { it == tile }
-                                } else {
-                                    config.systemTiles + tile
+                        val selected = tile in config.systemTiles
+                        // M-17: past the free slots an unselected control is Pro and opens the unlock sheet.
+                        val locked = !selected && !QuickControlSlots.canAdd(config.systemTiles.size, quickControlPro)
+                        // A stored extra past the free slots stays saved and selected, shown with a Pro badge.
+                        val lockedExtra = selected && QuickControlSlots.isLocked(config.systemTiles.indexOf(tile), quickControlPro)
+                        Box(modifier = Modifier.weight(1f)) {
+                            AppTile(
+                                label = tile.title,
+                                glyph = tile.toGlyph(),
+                                selected = selected,
+                                modifier = Modifier.fillMaxWidth(),
+                                onClick = {
+                                    if (locked) {
+                                        showLock = true
+                                    } else {
+                                        scope.launch { repository.setSystemTiles(QuickControlSlots.toggle(config.systemTiles, tile)) }
+                                    }
                                 }
-                                scope.launch { repository.setSystemTiles(next) }
+                            )
+                            if (locked || lockedExtra) {
+                                ProBadge(
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .padding(AppTheme.spacing.xs)
+                                )
                             }
-                        )
+                        }
                     }
                     repeat(3 - row.size) { Spacer(modifier = Modifier.weight(1f)) }
                 }
@@ -182,7 +199,10 @@ fun QuickControlScreen(
                 }
             }
         }
-        AppFootnote("Tap a control to add or remove it.")
+        AppFootnote(
+            if (quickControlPro) "Tap a control to add or remove it."
+            else "Tap a control to add or remove it. The first ${QuickControlSlots.FREE_SLOTS} are free; more controls are Pro."
+        )
 
         AppSectionSpacer()
         AppSectionTitle("Custom actions")
@@ -257,6 +277,7 @@ fun QuickControlScreen(
                         packageName = app.packageName,
                         name = app.appName,
                         order = index + 1,
+                        locked = QuickControlSlots.isLocked(index, quickControlPro),
                         enabled = app.isEnabled,
                         onEnabledChange = { enabled ->
                             scope.launch { repository.setAppEnabled(app.packageName, enabled) }
@@ -289,7 +310,7 @@ fun QuickControlScreen(
             AppFootnote(
                 when {
                     installedApps.isEmpty() -> "Loading apps…"
-                    !quickControlPro && config.apps.size >= effectiveMaxApps -> "Free plan includes 3 pinned apps."
+                    !quickControlPro && config.apps.size >= effectiveMaxApps -> "Free plan includes ${QuickControlSlots.FREE_SLOTS} pinned apps."
                     else -> "No matching apps."
                 }
             )
@@ -361,7 +382,7 @@ fun QuickControlScreen(
 
         if (!quickControlPro) {
             AppButton(
-                text = "Unlock ${config.maxApps} apps, ${config.maxContacts} contacts, ${config.maxCustomActions} actions",
+                text = "Unlock all controls, ${config.maxApps} apps, ${config.maxContacts} contacts, ${config.maxCustomActions} actions",
                 glyph = PillGlyph.Crown,
                 style = com.blur.notch.notificationbar.ui.kit.AppButtonStyle.Secondary,
                 onClick = { showLock = true }
@@ -484,6 +505,7 @@ private fun PinnedAppRow(
     packageName: String,
     name: String,
     order: Int,
+    locked: Boolean,
     enabled: Boolean,
     onEnabledChange: (Boolean) -> Unit,
     canMoveUp: Boolean,
@@ -518,6 +540,7 @@ private fun PinnedAppRow(
             AppText(name, style = AppTheme.typography.body, fontWeight = FontWeight.SemiBold, color = AppTheme.colors.textPrimary)
             AppText("Shortcut $order", style = AppTheme.typography.caption, color = AppTheme.colors.textSecondary)
         }
+        if (locked) ProBadge(modifier = Modifier.padding(end = AppTheme.spacing.xs))
         ReorderButtons(
             canMoveUp = canMoveUp,
             canMoveDown = canMoveDown,

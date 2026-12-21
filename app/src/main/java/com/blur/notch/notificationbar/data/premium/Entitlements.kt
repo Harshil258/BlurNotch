@@ -38,6 +38,7 @@ enum class Feature(val id: String) {
     AUTO_BACKUP("auto_backup"),
     UNLOCK_SCAN("unlock_scan"),
     GESTURE_RULES("gesture_rules"),
+    ONLINE_LYRICS("online_lyrics"),
     AD_FREE("ad_free"),
 }
 
@@ -45,7 +46,7 @@ private val proByDefaultIds = setOf(
     Feature.STYLE_PER_FAMILY, Feature.STYLE_GRADIENT, Feature.STYLE_FROSTED, Feature.STYLE_GLOW_BORDER,
     Feature.STYLE_MOTION_PRO, Feature.STYLE_TEXT_WEIGHT, Feature.PRESET_PRO, Feature.USER_PRESETS_UNLIMITED,
     Feature.AD_FREE, Feature.CALENDAR_COUNTDOWN, Feature.UNLOCK_SCAN, Feature.STYLE_FONT, Feature.AUTO_BACKUP,
-    Feature.GESTURE_RULES,
+    Feature.GESTURE_RULES, Feature.ONLINE_LYRICS,
 ).mapTo(HashSet()) { it.id }
 
 /** The one rule for "is this a Pro feature right now"; [PremiumFeaturePolicy] delegates here. */

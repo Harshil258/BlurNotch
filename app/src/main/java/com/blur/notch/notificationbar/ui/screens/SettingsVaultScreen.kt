@@ -30,12 +30,9 @@ import com.blur.notch.notificationbar.data.premium.AppAdConsentRuntime
 import com.blur.notch.notificationbar.data.premium.AdPlacements
 import com.blur.notch.notificationbar.data.premium.EntitlementManager
 import com.blur.notch.notificationbar.data.premium.EntitlementSource
-import com.blur.notch.notificationbar.data.premium.AdFreePolicy
 import com.blur.notch.notificationbar.data.premium.NativeAdConfiguration
 import com.blur.notch.notificationbar.data.premium.PlayBillingPremiumAccessGateway
 import com.blur.notch.notificationbar.data.premium.PremiumAccessResult
-import com.blur.notch.notificationbar.data.premium.RewardedAdConfiguration
-import com.blur.notch.notificationbar.data.premium.RewardedPassPolicy
 import com.blur.notch.notificationbar.data.release.AppAnalytics
 import com.blur.notch.notificationbar.data.release.AppReleaseRuntimeConfig
 import com.blur.notch.notificationbar.data.release.ReleaseConfigRefreshPolicy
@@ -44,7 +41,6 @@ import com.blur.notch.notificationbar.ui.components.PillGlyph
 import com.blur.notch.notificationbar.ui.components.NativeAdCard
 import com.blur.notch.notificationbar.ui.components.NativeAdSize
 import com.blur.notch.notificationbar.ui.components.RemoveAdsInlineCta
-import com.blur.notch.notificationbar.ui.dialogs.AdRewardDialog
 import com.blur.notch.notificationbar.ui.dialogs.FeedbackDialog
 import com.blur.notch.notificationbar.ui.dialogs.LegalDocumentDialog
 import com.blur.notch.notificationbar.ui.dialogs.NoInternetDialog
@@ -53,7 +49,6 @@ import com.blur.notch.notificationbar.ui.dialogs.RatingDialog
 import com.blur.notch.notificationbar.ui.kit.AppButton
 import com.blur.notch.notificationbar.ui.kit.AppButtonStyle
 import com.blur.notch.notificationbar.ui.kit.AppCard
-import com.blur.notch.notificationbar.ui.kit.AppFootnote
 import com.blur.notch.notificationbar.ui.kit.AppInfoRow
 import com.blur.notch.notificationbar.ui.kit.AppLargeTitle
 import com.blur.notch.notificationbar.ui.kit.AppListCard
@@ -101,7 +96,7 @@ fun SettingsVaultScreen(
     val context = LocalContext.current
     val preferences = remember { AuroraPreferences(context) }
     val premiumGateway = remember { PlayBillingPremiumAccessGateway.getInstance(context) }
-    val isDebugBuild = (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+    val isDebugBuild = com.blur.notch.notificationbar.BuildConfig.DEBUG
     val releaseEndpoint = remember {
         context.getString(com.blur.notch.notificationbar.R.string.release_config_endpoint)
     }
@@ -123,12 +118,6 @@ fun SettingsVaultScreen(
     }
     val consentSnapshot by consentGateway.state.collectAsState()
     val canRequestAds = AdConsentPolicy.canRequestAds(consentSnapshot)
-    val rewardedConfiguration = remember(releaseConfig, canRequestAds) {
-        RewardedAdConfiguration.fromReleaseConfig(
-            releaseConfig,
-            canRequestAds = canRequestAds
-        )
-    }
     val scope = rememberCoroutineScope()
     var releaseRefreshAttempt by remember { mutableIntStateOf(0) }
     var isRefreshingRelease by remember { mutableStateOf(false) }
@@ -184,23 +173,33 @@ fun SettingsVaultScreen(
     var showRating by remember { mutableStateOf(false) }
     var showPrivacy by remember { mutableStateOf(false) }
     var showTerms by remember { mutableStateOf(false) }
-    var showRewardDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(openPremiumOnLaunch) {
         if (openPremiumOnLaunch) showPaywall = true
     }
 
+    // M-16: the all-Pro rewarded pass is gone; just acknowledge a stale deep link.
     LaunchedEffect(openRewardedPassOnLaunch) {
-        if (openRewardedPassOnLaunch) {
-            showRewardDialog = AdFreePolicy.showsRewardedEntryPoints(entitlementSnapshot)
-            onRewardedPassConsumed()
-        }
+        if (openRewardedPassOnLaunch) onRewardedPassConsumed()
     }
 
     AppScreen(bottomInset = rememberDockBottomInset()) {
         AppLargeTitle(
             title = "Settings",
-            subtitle = "Global preferences, membership, and privacy",
+            subtitle = androidx.compose.ui.res.stringResource(
+                com.blur.notch.notificationbar.R.string.settings_subtitle_format,
+                appVersion,
+                androidx.compose.ui.res.stringResource(
+                    when {
+                        entitlementSnapshot.source == EntitlementSource.LIFETIME -> com.blur.notch.notificationbar.R.string.settings_plan_lifetime
+                        isPaidPro -> com.blur.notch.notificationbar.R.string.settings_plan_pro
+                        entitlementSnapshot.isTrial -> com.blur.notch.notificationbar.R.string.settings_plan_trial
+                        // Legacy rewarded passes (retired in M-16) still grant Pro until they run out.
+                        entitlementSnapshot.isRewarded && entitlementSnapshot.isActive -> com.blur.notch.notificationbar.R.string.settings_plan_pro
+                        else -> com.blur.notch.notificationbar.R.string.settings_plan_free
+                    }
+                )
+            ),
             modifier = Modifier.appReveal(0)
         )
 
@@ -219,7 +218,6 @@ fun SettingsVaultScreen(
                             entitlementSnapshot.source == EntitlementSource.LIFETIME -> "Blur notch notification bar Pro Lifetime"
                             entitlementSnapshot.source in listOf(EntitlementSource.WEEKLY, EntitlementSource.MONTHLY, EntitlementSource.YEARLY) -> "Blur notch notification bar Pro"
                             entitlementSnapshot.isTrial -> "Free trial"
-                            entitlementSnapshot.isRewarded -> "Pro pass"
                             else -> "Unlock Blur notch notification bar Pro"
                         },
                         style = AppTheme.typography.body,
@@ -233,7 +231,6 @@ fun SettingsVaultScreen(
                             isPaidPro && entitlementSnapshot.isAutoRenewing -> androidx.compose.ui.res.stringResource(com.blur.notch.notificationbar.R.string.membership_renews, entitlementSnapshot.planDisplayName)
                             isPaidPro -> androidx.compose.ui.res.stringResource(com.blur.notch.notificationbar.R.string.membership_ends, entitlementSnapshot.planDisplayName)
                             entitlementSnapshot.isTrial -> "${entitlementSnapshot.remainingDays} days left in your trial"
-                            entitlementSnapshot.isRewarded -> "${entitlementSnapshot.remainingDays} days left on your pass"
                             else -> "Remove ads and style every island type in the Style Studio"
                         },
                         style = AppTheme.typography.caption,
@@ -246,7 +243,6 @@ fun SettingsVaultScreen(
                         entitlementSnapshot.source == EntitlementSource.LIFETIME -> "Lifetime"
                         entitlementSnapshot.source in listOf(EntitlementSource.WEEKLY, EntitlementSource.MONTHLY, EntitlementSource.YEARLY) -> "Active"
                         entitlementSnapshot.isTrial -> "Trial · ${entitlementSnapshot.remainingDays}d"
-                        entitlementSnapshot.isRewarded -> "Pass · ${entitlementSnapshot.remainingDays}d"
                         else -> "Free"
                     },
                     color = if (entitlementSnapshot.isActive) AppTheme.colors.success else AppTheme.colors.textTertiary
@@ -273,13 +269,6 @@ fun SettingsVaultScreen(
                         text = message,
                         style = AppTheme.typography.caption,
                         color = AppTheme.colors.textSecondary
-                    )
-                }
-                if (entitlementSnapshot.isRewarded) {
-                    AppText(
-                        text = "A rewarded pass stays active for ${RewardedPassPolicy.durationLabel(rewardedConfiguration.passHours)} on this device.",
-                        style = AppTheme.typography.caption,
-                        color = AppTheme.colors.textTertiary
                     )
                 }
             } else {
@@ -317,15 +306,6 @@ fun SettingsVaultScreen(
         run {
             Spacer(modifier = Modifier.height(AppTheme.spacing.md))
             AppListCard {
-                if (!isPaidPro && rewardedConfiguration.enabled) {
-                    AppNavRow(
-                        title = "Try Pro with an ad",
-                        subtitle = "${RewardedPassPolicy.durationLabel(rewardedConfiguration.passHours)} of Pro features",
-                        glyph = PillGlyph.Play,
-                        onClick = { showRewardDialog = true }
-                    )
-                    AppRowDivider()
-                }
                 AppNavRow(
                     title = androidx.compose.ui.res.stringResource(com.blur.notch.notificationbar.R.string.membership_restore),
                     subtitle = androidx.compose.ui.res.stringResource(com.blur.notch.notificationbar.R.string.membership_restore_subtitle),
@@ -514,7 +494,16 @@ fun SettingsVaultScreen(
             AppInfoRow(title = "Version", value = appVersion)
         }
 
-        AppFootnote("Notification and call data is processed locally on your device.")
+        AppSectionSpacer()
+        // W2-Settings: privacy footer → the FAQ's Privacy answers (what we read, what leaves the phone).
+        AppListCard {
+            AppNavRow(
+                title = androidx.compose.ui.res.stringResource(com.blur.notch.notificationbar.R.string.settings_privacy_footer_title),
+                subtitle = androidx.compose.ui.res.stringResource(com.blur.notch.notificationbar.R.string.settings_privacy_footer_subtitle),
+                glyph = PillGlyph.Shield,
+                onClick = onNavigateFAQ
+            )
+        }
     }
 
     if (showPaywall) {
@@ -526,15 +515,6 @@ fun SettingsVaultScreen(
                     is PremiumAccessResult.Started -> result.message
                 }
                 showPaywall = false
-            }
-        )
-    }
-    if (showRewardDialog) {
-        AdRewardDialog(
-            onDismiss = { showRewardDialog = false },
-            onNavigateToPremium = {
-                showRewardDialog = false
-                onNavigatePremium()
             }
         )
     }
@@ -569,7 +549,7 @@ fun SettingsVaultScreen(
             paragraphs = listOf(
                 "Blur notch notification bar is an overlay and notification utility developed by the Developer.",
                 "System controls are executed through official Android permissions and APIs. The app does not bypass platform security restrictions.",
-                "Blur notch notification bar Pro subscriptions, lifetime purchases, and rewarded ad passes unlock premium customization features as described in the store listing.",
+                "Blur notch notification bar Pro subscriptions and lifetime purchases unlock premium customization features as described in the store listing.",
                 "Subscriptions can be managed or cancelled at any time through Google Play Subscriptions."
             ),
             onDismiss = { showTerms = false }

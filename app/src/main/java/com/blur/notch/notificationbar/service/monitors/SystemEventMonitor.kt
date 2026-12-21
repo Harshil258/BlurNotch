@@ -114,7 +114,9 @@ class SystemEventMonitor(
                         })) { it.usb }
                     }
                     usbConnected = connected
+                    syncUsbDevices()
                 }
+                android.hardware.usb.UsbManager.ACTION_USB_DEVICE_DETACHED -> syncUsbDevices()
                 LocationManager.MODE_CHANGED_ACTION -> syncLocation()
                 PowerManager.ACTION_POWER_SAVE_MODE_CHANGED -> if (armed) {
                     val on = appContext.getSystemService(PowerManager::class.java)?.isPowerSaveMode == true
@@ -124,6 +126,20 @@ class SystemEventMonitor(
         }
     }
     private var usbConnected = false
+    private var usbDevices: Map<String, String?>? = null
+
+    // P2-6: diff the host-mode device list (no permission needed to list); ATTACHED is activity-only.
+    private fun syncUsbDevices() {
+        val current = runCatching {
+            appContext.getSystemService(android.hardware.usb.UsbManager::class.java)?.deviceList.orEmpty()
+                .mapValues { (_, device) -> runCatching { device.productName }.getOrNull() }
+        }.getOrNull() ?: return
+        val change = DeviceAlertPolicy.usbDeviceChange(usbDevices, current)
+        usbDevices = current
+        if (change == null || !armed) return
+        emit(SystemEventType.USB_DEVICE, change.name
+            ?: string(if (change.attached) R.string.island_value_connected else R.string.island_value_disconnected), change.attached) { it.usbDevice }
+    }
     private var locationOn: Boolean? = null
     private var rotationLocked: Boolean? = null
     private val bluetoothLow = mutableMapOf<String, Boolean>()
@@ -213,6 +229,7 @@ class SystemEventMonitor(
         audio?.registerAudioDeviceCallback(audioCallback, main)
         ContextCompat.registerReceiver(appContext, receiver, IntentFilter().apply {
             addAction(ACTION_USB_STATE)
+            addAction(android.hardware.usb.UsbManager.ACTION_USB_DEVICE_DETACHED)
             addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
             addAction(LocationManager.MODE_CHANGED_ACTION)
         }, ContextCompat.RECEIVER_EXPORTED)
@@ -221,6 +238,7 @@ class SystemEventMonitor(
         }
         syncRotation()
         syncLocation()
+        syncUsbDevices()
         startSignal()
     }
 
@@ -233,7 +251,7 @@ class SystemEventMonitor(
         runCatching { appContext.unregisterReceiver(receiver) }
         runCatching { appContext.contentResolver.unregisterContentObserver(rotationObserver) }
         wifiNetworks.clear(); vpnNetworks.clear(); bluetoothLow.clear()
-        locationOn = null; rotationLocked = null
+        locationOn = null; rotationLocked = null; usbDevices = null
         stopSignal()
     }
 
@@ -248,6 +266,9 @@ class SystemEventMonitor(
     // D-123 / P1-8: device alerts wait out Do Not Disturb unless the user turned "Quiet in Do Not Disturb" off.
     private val quietInDnd = AuroraPreferences(appContext).quietDeviceAlertsInDnd.stateIn(scope, SharingStarted.Eagerly, true)
     private val notificationManager = appContext.getSystemService(android.app.NotificationManager::class.java)
+    // W3: per-alert "Only when unlocked".
+    private val onlyUnlocked = AuroraPreferences(appContext).deviceAlertsOnlyUnlocked.stateIn(scope, SharingStarted.Eagerly, emptySet())
+    private val keyguard = appContext.getSystemService(android.app.KeyguardManager::class.java)
 
     private fun dndOn(): Boolean = runCatching {
         val filter = notificationManager?.currentInterruptionFilter ?: android.app.NotificationManager.INTERRUPTION_FILTER_ALL
@@ -257,6 +278,7 @@ class SystemEventMonitor(
     private fun emit(type: SystemEventType, value: String, on: Boolean = true, enabled: (LiveActivityAlertSettings) -> Boolean) {
         if (!enabled(settings.value)) return
         if (!DeviceAlertPolicy.passesDnd(type.name, dndOn(), quietInDnd.value)) return
+        if (!DeviceAlertPolicy.passesLock(type.name, keyguard?.isKeyguardLocked == true, onlyUnlocked.value)) return
         onEvent(SystemEvent(type, string(type.label), value, on))
     }
 

@@ -211,6 +211,15 @@ class MainActivity : ComponentActivity() {
             val isProActive by preferences.isProActive.collectAsState(initial = false)
             val savedThemeMode by preferences.themeMode.collectAsState(initial = AppThemeMode.System.storageValue)
             val savedLanguage by preferences.languageCode.collectAsState(initial = "en")
+            // D-121: the chosen app language drives stringResource() through a localized Resources,
+            // so values-hi/gu/es/pt-rBR/in apply without changing the system locale.
+            val appLanguage = com.blur.notch.notificationbar.data.model.AppLanguages.effectiveCode(savedLanguage)
+            val systemConfiguration = androidx.compose.ui.platform.LocalConfiguration.current
+            val localizedResources = remember(appLanguage, systemConfiguration) {
+                val config = android.content.res.Configuration(systemConfiguration)
+                config.setLocale(java.util.Locale.forLanguageTag(com.blur.notch.notificationbar.data.model.AppLanguages.localeTag(appLanguage)))
+                context.createConfigurationContext(config).resources
+            }
             val reduceMotion by preferences.reduceMotion.collectAsState(initial = false)
             val requestedThemeMode = AppThemeMode.fromStorage(savedThemeMode)
             val themeMode = if (
@@ -342,7 +351,9 @@ class MainActivity : ComponentActivity() {
                 val appIsDark = AppTheme.isDark
                 SideEffect { applySystemBars(appIsDark, navigationBarArgb) }
                 CompositionLocalProvider(
-                    LocalAppLanguage provides com.blur.notch.notificationbar.data.model.AppLanguages.effectiveCode(savedLanguage),
+                    LocalAppLanguage provides appLanguage,
+                    androidx.compose.ui.platform.LocalConfiguration provides localizedResources.configuration,
+                    androidx.compose.ui.platform.LocalResources provides localizedResources,
                     com.blur.notch.notificationbar.ui.motion.LocalReducedMotion provides reduceMotion,
                     LocalAnalyticsTracker provides analyticsTracker,
                     LocalScreenDeduplicator provides screenDeduplicator

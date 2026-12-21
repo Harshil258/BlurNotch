@@ -97,8 +97,8 @@ val LiveActivityKind.isTransientAlert: Boolean
 val LiveActivityKind.defaultTransientDurationMillis: Long
     get() = when (this) {
         LiveActivityKind.SHORTCUT -> 2500L
-        // system: the unlock confirmation reads for ~1 s after ~0.5 s of choreography (v5).
-        LiveActivityKind.FACE_UNLOCK -> 1500L
+        // W3-UNLOCK: 960 ms unlock choreography + 540 ms read time.
+        LiveActivityKind.FACE_UNLOCK -> com.blur.notch.notificationbar.data.liveactivity.UnlockAnimationTiming.HOLD_MS
         LiveActivityKind.VOLUME_ALERT -> 2500L
         // Same family as the charging / ringer alerts (D-36: 1700-2100 ms).
         LiveActivityKind.SYSTEM_EVENT -> 2000L

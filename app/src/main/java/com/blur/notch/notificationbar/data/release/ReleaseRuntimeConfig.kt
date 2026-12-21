@@ -21,10 +21,12 @@ data class ReleaseRuntimeConfig(
     val updateNotes: String = "",
     val updateUrl: String = "",
     val updateCheckIntervalHours: Int = 24,
+    // D-142 (M-16): the all-Pro rewarded pass is retired; per-feature 24 h tries replace it. Kept only so
+    // the Settings row compiles until it is removed; no remote key can turn it back on.
     val rewardedPassEnabled: Boolean = false,
     val analyticsEnabled: Boolean = false,
     val analyticsEndpoint: String = "",
-    val rewardedPassHours: Int = 7 * 24,
+    val rewardedPassHours: Int = 24,
     val mobileAdsAppId: String = "",
     val bannerAdUnitId: String = "",
     val nativeAdUnitId: String = "",
@@ -58,6 +60,8 @@ data class ReleaseRuntimeConfig(
     val appOpenGraceSessions: Int = 3,
     // No ad of any format during the first N sessions (D-101).
     val adsGraceSessions: Int = 3,
+    // M-21 (D-142): and none within this many hours of first install.
+    val adsGraceHours: Int = 48,
     // No full-screen ad this soon after a paywall was shown or a purchase started.
     val adsAfterPaywallCooldownSeconds: Int = 300,
     val rewardedDailyCap: Int = 3,
@@ -87,7 +91,8 @@ data class ReleaseRuntimeConfig(
     val trustStat3Label: String = "Reviews",
     val premiumInstallTrialDays: Int = 7,
     val premiumExpiryIslandEnabled: Boolean = true,
-    val premiumRewardedAccessEnabled: Boolean = true,
+    // D-142 (M-15): "Watch an ad for 1 free day" competed with the purchase; retired, not remote-controllable.
+    val premiumRewardedAccessEnabled: Boolean = false,
     val premiumRewardDaysPerAd: Int = 1,
     val rewardedAdCooldownSeconds: Int = 15,
     val rewardedAccessMaxVisibleDays: Int = 7,
@@ -107,13 +112,17 @@ data class ReleaseRuntimeConfig(
     val callEndPremiumControlEnabled: Boolean = true,
     val premiumFeatureGatesEnabled: Boolean = true,
     val islandIdleAutoHideEnabled: Boolean = true,
-    // Paywall social proof and legal links; blank hides them (D-68).
+    // Paywall social proof; blank hides it (D-68). Legal links always show (D-142): blank URLs fall back to
+    // Play's subscription page and the in-app privacy summary.
     val paywallRating: String = "",
     val paywallReviewCount: String = "",
     val paywallUserCount: String = "",
     val termsUrl: String = "",
     val privacyUrl: String = ""
 )
+
+/** Play's own manage/cancel page; the fallback for a blank [ReleaseRuntimeConfig.termsUrl] (D-142). */
+const val PLAY_SUBSCRIPTIONS_URL = "https://play.google.com/store/account/subscriptions"
 
 interface ReleaseRuntimeConfigProvider {
     val config: StateFlow<ReleaseRuntimeConfig>
@@ -151,7 +160,6 @@ object AppReleaseRuntimeConfig {
         val initial = if (isDebugBuild) {
             ReleaseRuntimeConfig(
                 adsEnabled = true,
-                rewardedPassEnabled = true,
                 adsTestMode = true
             )
         } else {

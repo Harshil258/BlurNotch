@@ -63,6 +63,7 @@ object FaceScanMonitor {
         val runScope = CoroutineScope(scope.coroutineContext + child)
         unlockOn = preferences.liveAlertFaceUnlockEnabled.stateIn(runScope, SharingStarted.Eagerly, true)
         scanOn = preferences.unlockScan.stateIn(runScope, SharingStarted.Eagerly, false)
+        val scanStyle = preferences.unlockScanStyle.stateIn(runScope, SharingStarted.Eagerly, "sweep")
         val entitlements = Entitlements.getInstance(app)
         val keyguard = app.getSystemService(KeyguardManager::class.java)
         val power = app.getSystemService(PowerManager::class.java)
@@ -90,6 +91,7 @@ object FaceScanMonitor {
                         id = ACTIVITY_ID,
                         kind = LiveActivityKind.FACE_UNLOCK,
                         title = "Scanning",
+                        subtitle = scanStyle.value, // P2-2 look, read by FaceScanCard
                         isExpanded = true,
                         expandedByUser = false,
                         sourceStyle = FACE_SCAN_STYLE,

@@ -9,6 +9,16 @@ import org.junit.Test
 class DeviceAlertPolicyTest {
 
     @Test
+    fun usbDeviceDiffNamesAttachAndDetach() {
+        assertNull(DeviceAlertPolicy.usbDeviceChange(null, mapOf("/dev/bus/usb/001/002" to "Keyboard")))
+        assertEquals(DeviceAlertPolicy.UsbDeviceChange(true, "Keyboard"),
+            DeviceAlertPolicy.usbDeviceChange(emptyMap(), mapOf("/dev/bus/usb/001/002" to " Keyboard ")))
+        assertEquals(DeviceAlertPolicy.UsbDeviceChange(false, null),
+            DeviceAlertPolicy.usbDeviceChange(mapOf("a" to ""), emptyMap()))
+        assertNull(DeviceAlertPolicy.usbDeviceChange(mapOf("a" to "X"), mapOf("a" to "X")))
+    }
+
+    @Test
     fun batteryFullLatchesOnceWhilePlugged() {
         val first = DeviceAlertPolicy.fullLatched(false, status = 5, percent = 100, plugged = true)
         assertTrue(first)
