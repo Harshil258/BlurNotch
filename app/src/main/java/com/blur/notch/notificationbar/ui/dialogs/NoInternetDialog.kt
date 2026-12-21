@@ -5,6 +5,8 @@ import com.blur.notch.notificationbar.ui.components.PillGlyph
 import com.blur.notch.notificationbar.ui.kit.AppDialog
 import com.blur.notch.notificationbar.ui.kit.AppDialogActions
 import com.blur.notch.notificationbar.ui.theme.AppTheme
+import com.blur.notch.notificationbar.R
+import androidx.compose.ui.res.stringResource
 
 /** Network recovery; the island keeps the last working release settings meanwhile. */
 @Composable
@@ -16,19 +18,19 @@ fun NoInternetDialog(
 ) {
     AppDialog(
         onDismiss = onDismiss,
-        title = "You're offline",
-        subtitle = "Check your connection and try again. The island keeps working with your last settings.",
+        title = stringResource(R.string.w4m_offline_title),
+        subtitle = stringResource(R.string.w4m_offline_subtitle),
         glyph = PillGlyph.Wifi,
         accent = AppTheme.colors.warning,
         actions = {
             AppDialogActions(
-                primary = "Try again",
+                primary = stringResource(R.string.w4m_offline_retry),
                 onPrimary = onRetry,
                 primaryLoading = isRetrying,
-                secondary = "Network settings",
+                secondary = stringResource(R.string.w4m_offline_network),
                 onSecondary = onOpenNetworkSettings,
                 secondaryEnabled = !isRetrying,
-                tertiary = "Continue offline",
+                tertiary = stringResource(R.string.w4m_offline_continue),
                 onTertiary = onDismiss
             )
         }

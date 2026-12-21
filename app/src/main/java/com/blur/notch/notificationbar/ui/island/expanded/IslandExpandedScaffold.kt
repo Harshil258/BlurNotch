@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.island.expanded
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
 import com.blur.notch.notificationbar.ui.components.PillGlyph
 import com.blur.notch.notificationbar.ui.components.PillIcon
 import com.blur.notch.notificationbar.ui.components.islandInspectableRegion
@@ -110,7 +112,7 @@ fun IslandLine(text: String, style: androidx.compose.ui.text.TextStyle, modifier
 
 @Composable
 fun IslandCloseButton(onClick: () -> Unit, modifier: Modifier = Modifier) =
-    IslandRoundControl(PillGlyph.Close, onClick, "Close", modifier, size = IslandLayout.closeVisual, glyphSize = IslandLayout.closeVisual * 0.4f)
+    IslandRoundControl(PillGlyph.Close, onClick, stringResource(R.string.w4i_i_close), modifier, size = IslandLayout.closeVisual, glyphSize = IslandLayout.closeVisual * 0.4f)
 
 @Composable
 fun IslandRoundControl(

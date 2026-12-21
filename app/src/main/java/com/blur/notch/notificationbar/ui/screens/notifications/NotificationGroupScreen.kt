@@ -107,7 +107,7 @@ private fun MessagesContent(preferences: AuroraPreferences, onStyleIsland: () ->
     AppListCard(modifier = Modifier.appReveal(2)) {
         AppSlider(
             modifier = Modifier.padding(horizontal = AppTheme.layout.cardPadding, vertical = AppTheme.spacing.md),
-            title = "Preview time",
+            title = stringResource(R.string.w4s_preview_time),
             value = previewMs / 1000f,
             valueRange = 2f..10f,
             valueFormatter = { "%.1f s".format(it) },
@@ -116,37 +116,37 @@ private fun MessagesContent(preferences: AuroraPreferences, onStyleIsland: () ->
         AppRowDivider()
         AppSlider(
             modifier = Modifier.padding(horizontal = AppTheme.layout.cardPadding, vertical = AppTheme.spacing.md),
-            title = "Compact delay",
+            title = stringResource(R.string.w4s_compact_delay),
             value = compactSeconds.toFloat(),
             valueRange = 3f..30f,
             valueFormatter = { "${it.roundToInt()} s" },
             onValueChange = { value -> scope.launch { preferences.setNotifCompactDisappearSeconds(value.roundToInt()) } }
         )
     }
-    AppFootnote("Long messages stay up to 6 s longer.")
+    AppFootnote(stringResource(R.string.w4s_long_messages_stay_up_to_6))
     AppSectionSpacer()
 
     AppSectionTitle(stringResource(R.string.notif_section_behaviour))
     AppListCard(modifier = Modifier.appReveal(3)) {
         AppToggleRow(
-            title = "Silent alerts",
-            subtitle = "Include low-priority notifications",
+            title = stringResource(R.string.w4s_silent_alerts),
+            subtitle = stringResource(R.string.w4s_include_low_priority_notifications),
             glyph = PillGlyph.Bell,
             checked = expandSilent,
             onCheckedChange = { scope.launch { preferences.setNotifExpandSilent(it) } }
         )
         AppRowDivider()
         AppToggleRow(
-            title = "Show in games and fullscreen",
-            subtitle = "Keep the island over fullscreen video and games",
+            title = stringResource(R.string.w4s_show_in_games_and_fullscreen),
+            subtitle = stringResource(R.string.w4s_keep_the_island_over_fullscreen_video),
             glyph = PillGlyph.Play,
             checked = gameMode,
             onCheckedChange = { scope.launch { preferences.setNotifGameModeAllow(it) } }
         )
         AppRowDivider()
         AppToggleRow(
-            title = "Also clear from notification shade",
-            subtitle = "Closing a notification on the island also removes it from the shade",
+            title = stringResource(R.string.w4s_also_clear_from_notification_shade),
+            subtitle = stringResource(R.string.w4s_closing_a_notification_on_the_island),
             glyph = PillGlyph.Close,
             checked = swipeToDismiss,
             onCheckedChange = { scope.launch { preferences.setNotifSwipeToDismiss(it) } }
@@ -163,7 +163,7 @@ private fun AppsSection(preferences: AuroraPreferences) {
     var searchQuery by remember { mutableStateOf("") }
 
     AppSectionTitle(stringResource(R.string.notif_section_apps))
-    AppSearchField(query = searchQuery, onQueryChange = { searchQuery = it }, placeholder = "Search apps")
+    AppSearchField(query = searchQuery, onQueryChange = { searchQuery = it }, placeholder = stringResource(R.string.gesture_search_apps))
     Spacer(modifier = Modifier.height(AppTheme.spacing.sm))
     val filteredApps = popularApps.filter {
         it.name.contains(searchQuery, ignoreCase = true) || it.packageName.contains(searchQuery, ignoreCase = true)
@@ -171,7 +171,7 @@ private fun AppsSection(preferences: AuroraPreferences) {
     AppListCard(modifier = Modifier.appReveal(4)) {
         if (filteredApps.isEmpty()) {
             AppText(
-                text = "No apps match \"$searchQuery\"",
+                text = stringResource(R.string.w4s_no_apps_match, searchQuery),
                 style = AppTheme.typography.bodySmall,
                 color = AppTheme.colors.textTertiary,
                 modifier = Modifier.padding(horizontal = AppTheme.layout.cardPadding, vertical = AppTheme.spacing.md)
@@ -182,7 +182,7 @@ private fun AppsSection(preferences: AuroraPreferences) {
             val isAllowed = app.packageName !in blockedPackages
             AppToggleRow(
                 title = app.name,
-                subtitle = if (isAllowed) "Allowed" else "Muted",
+                subtitle = if (isAllowed) stringResource(R.string.w4s_allowed) else stringResource(R.string.w4s_muted),
                 glyph = app.glyph,
                 checked = isAllowed,
                 onCheckedChange = { allowed -> scope.launch { preferences.setNotificationPackageBlocked(app.packageName, !allowed) } }
@@ -192,7 +192,7 @@ private fun AppsSection(preferences: AuroraPreferences) {
     if (blockedPackages.isNotEmpty()) {
         Spacer(modifier = Modifier.height(AppTheme.spacing.md))
         AppButton(
-            text = "Allow all apps",
+            text = stringResource(R.string.w4s_allow_all_apps),
             glyph = PillGlyph.Reset,
             style = AppButtonStyle.Secondary,
             onClick = { scope.launch { preferences.clearAllBlockedNotificationPackages() } }
@@ -232,12 +232,12 @@ private fun LiveContent(preferences: AuroraPreferences, onNavigateToPremium: () 
     AppSectionTitle(stringResource(R.string.notif_section_live_families))
     AppListCard(modifier = Modifier.appReveal(2)) {
         val rows = listOf(
-            ToggleSpec("Maps navigation", "Turn-by-turn directions", PillGlyph.Maps, s.mapsNavigation, preferences::setLiveAlertMapsNav),
-            ToggleSpec("Alarms", "Ringing and upcoming alarms", PillGlyph.Bell, s.alarm, preferences::setLiveAlertAlarm),
-            ToggleSpec("Countdown timers", "Time left on running timers", PillGlyph.Timer, s.timer, preferences::setLiveAlertTimer),
-            ToggleSpec("Stopwatches", "Elapsed time while running", PillGlyph.Stopwatch, s.stopwatch, preferences::setLiveAlertStopwatch),
-            ToggleSpec("Screen recording", "Recording time and stop button", PillGlyph.Record, s.screenRecording, preferences::setLiveAlertScreenRec),
-            ToggleSpec("Voice recording", "Recording time and stop button", PillGlyph.Microphone, s.voiceRecording, preferences::setLiveAlertVoiceRec),
+            ToggleSpec(stringResource(R.string.w4s_maps_navigation), stringResource(R.string.w4s_turn_by_turn_directions), PillGlyph.Maps, s.mapsNavigation, preferences::setLiveAlertMapsNav),
+            ToggleSpec(stringResource(R.string.w4s_alarms), stringResource(R.string.w4s_ringing_and_upcoming_alarms), PillGlyph.Bell, s.alarm, preferences::setLiveAlertAlarm),
+            ToggleSpec(stringResource(R.string.w4s_countdown_timers), stringResource(R.string.w4s_time_left_on_running_timers), PillGlyph.Timer, s.timer, preferences::setLiveAlertTimer),
+            ToggleSpec(stringResource(R.string.w4s_stopwatches), stringResource(R.string.w4s_elapsed_time_while_running), PillGlyph.Stopwatch, s.stopwatch, preferences::setLiveAlertStopwatch),
+            ToggleSpec(stringResource(R.string.w4s_screen_recording), stringResource(R.string.w4s_recording_time_and_stop_button), PillGlyph.Record, s.screenRecording, preferences::setLiveAlertScreenRec),
+            ToggleSpec(stringResource(R.string.w4s_voice_recording), stringResource(R.string.w4s_recording_time_and_stop_button), PillGlyph.Microphone, s.voiceRecording, preferences::setLiveAlertVoiceRec),
             ToggleSpec(stringResource(R.string.settings_transfers), stringResource(R.string.settings_transfers_subtitle),
                 PillGlyph.NavigationStraight, s.transfers, preferences::setLiveAlertDownload),
         )
@@ -348,8 +348,8 @@ private fun PrivacyContent(preferences: AuroraPreferences, onNavigateToPremium: 
     AppSectionTitle(stringResource(R.string.notif_section_content))
     AppListCard(modifier = Modifier.appReveal(1)) {
         AppToggleRow(
-            title = "Hide sensitive content",
-            subtitle = "Hide messages and codes while locked",
+            title = stringResource(R.string.w4s_hide_sensitive_content),
+            subtitle = stringResource(R.string.w4s_hide_messages_and_codes_while_locked),
             glyph = PillGlyph.Shield,
             checked = hideSensitive,
             onCheckedChange = { scope.launch { preferences.setHideSensitiveContent(it) } },
@@ -357,8 +357,8 @@ private fun PrivacyContent(preferences: AuroraPreferences, onNavigateToPremium: 
         )
         AppRowDivider()
         AppToggleRow(
-            title = "Show during Do Not Disturb",
-            subtitle = "Allow urgent alerts",
+            title = stringResource(R.string.w4s_show_during_do_not_disturb),
+            subtitle = stringResource(R.string.w4s_allow_urgent_alerts),
             glyph = PillGlyph.Moon,
             checked = showWhileDnd,
             onCheckedChange = { scope.launch { preferences.setNotifShowWhileDnd(it) } }

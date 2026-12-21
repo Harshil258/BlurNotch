@@ -16,6 +16,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import com.blur.notch.notificationbar.ui.motion.AppMotion
 import com.blur.notch.notificationbar.ui.motion.LocalReducedMotion
 import com.blur.notch.notificationbar.ui.motion.pressScale
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
 import kotlinx.coroutines.delay
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -81,10 +85,10 @@ fun AuroraProHeroCard(
     val cardShape = RoundedCornerShape(AppTheme.radius.card)
 
     val statusPillText = when {
-        isPaidPro -> "PRO ACTIVE"
-        isTrial -> "TRIAL ACTIVE"
-        isProActive -> "PASS ACTIVE"
-        else -> "FULL EXPERIENCE"
+        isPaidPro -> stringResource(R.string.w4m_paykit_pill_pro_active)
+        isTrial -> stringResource(R.string.w4m_paykit_pill_trial_active)
+        isProActive -> stringResource(R.string.w4m_paykit_pill_pass_active)
+        else -> stringResource(R.string.w4m_paykit_pill_full_experience)
     }
     val statusPillColor = when {
         isPaidPro -> AppTheme.colors.success
@@ -94,22 +98,22 @@ fun AuroraProHeroCard(
     }
 
     val heroTitle = when {
-        isPaidPro -> "Blur notch notification bar Pro is Active"
-        isTrial -> "7-Day Free Trial Active"
-        isProActive -> "Blur notch notification bar Pro Pass Active"
-        else -> "Unlock Blur notch notification bar Pro"
+        isPaidPro -> stringResource(R.string.w4m_paykit_title_pro_active)
+        isTrial -> stringResource(R.string.w4m_paykit_title_trial)
+        isProActive -> stringResource(R.string.w4m_paykit_title_pass)
+        else -> stringResource(R.string.w4m_paykit_title_unlock)
     }
 
     val heroSubtitle = when {
-        isPaidPro -> "Your purchased plan is active. Enjoy your premium island features."
+        isPaidPro -> stringResource(R.string.w4m_paykit_sub_paid)
         isTrial -> if (trialDaysRemaining > 0) {
-            "$trialDaysRemaining days remaining in trial · Unlock permanent access anytime."
+            pluralStringResource(R.plurals.w4m_paykit_sub_trial_days, trialDaysRemaining, trialDaysRemaining)
         } else {
-            "7-day trial active · Unlock permanent access anytime."
+            stringResource(R.string.w4m_paykit_sub_trial)
         }
-        proExpiresAt != null -> "Pass active · ${remainingHours(proExpiresAt)}h remaining"
-        isProActive -> "Pro styles, presets and Quick Controls unlocked."
-        else -> "Your island, with more ways to make it yours."
+        proExpiresAt != null -> stringResource(R.string.w4m_paykit_sub_pass_hours, remainingHours(proExpiresAt))
+        isProActive -> stringResource(R.string.w4m_paykit_sub_pro_active)
+        else -> stringResource(R.string.w4m_paykit_sub_default)
     }
 
     Column(
@@ -128,7 +132,7 @@ fun AuroraProHeroCard(
                 verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)
             ) {
             // Blur notch notification bar Pro Glowing Pill
-            AppStatusPill(text = "PRO", tone = Tone.Pro, showDot = false)
+            AppStatusPill(text = stringResource(R.string.pro_mark), tone = Tone.Pro, showDot = false)
 
             AppStatusPill(
                 text = statusPillText,
@@ -241,7 +245,7 @@ fun AuroraProHeroCard(
                                             maxLines = 1
                                         )
                                         AppText(
-                                            text = "02:41 · Active Call",
+                                            text = stringResource(R.string.w4m_paykit_demo_active_call, "02:41"),
                                             style = AppTheme.typography.caption.copy(fontSize = 9.5.sp),
                                             color = Color(0xAAFFFFFF),
                                             maxLines = 1
@@ -269,7 +273,7 @@ fun AuroraProHeroCard(
                                         PillIcon(glyph = PillGlyph.Sparkles, tint = Color.Black, size = 11.dp)
                                     }
                                     AppText(
-                                        text = "Action Island Pro",
+                                        text = stringResource(R.string.w4m_paykit_demo_action_island),
                                         style = AppTheme.typography.caption.copy(fontSize = 11.sp),
                                         fontWeight = FontWeight.SemiBold,
                                         color = Color.White,
@@ -304,23 +308,27 @@ fun AuroraProHeroCard(
             }
         }
         AppSegmented(
-            options = listOf("Music", "Call", "Actions"),
+            options = listOf(stringResource(R.string.w4m_paykit_seg_music), stringResource(R.string.w4m_paykit_seg_call), stringResource(R.string.w4m_paykit_seg_actions)),
             selectedIndex = previewMode,
             onOptionSelected = { previewMode = it }
         )
     }
 }
 
-data class ProBenefit(val glyph: PillGlyph, val title: String, val body: String)
+data class ProBenefit(val glyph: PillGlyph, @StringRes val title: Int, @StringRes val body: Int)
+
+// ponytail: every body gets FREE_USER_PRESETS as %1$d; bodies without the placeholder ignore it.
+@Composable
+fun ProBenefit.bodyText(): String = stringResource(body, com.blur.notch.notificationbar.data.premium.StyleGate.FREE_USER_PRESETS)
 
 // Only features that are really gated (D-88 matrix); keep in step with Entitlements and StyleGate.
 val ProBenefits = listOf(
-    ProBenefit(PillGlyph.Palette, "Style every island type", "Give each of the 10 island types its own look in Style Studio."),
-    ProBenefit(PillGlyph.Sparkles, "Gradients, frosted glass and glow", "Gradient fills, frosted glass and animated glow borders."),
-    ProBenefit(PillGlyph.Expand, "Bouncy and Liquid motion", "Two more ways for the island to open and close."),
-    ProBenefit(PillGlyph.Star, "9 Pro presets and 50 saved looks", "Including seasonal presets. Free has the basic presets, Material You and ${com.blur.notch.notificationbar.data.premium.StyleGate.FREE_USER_PRESETS} saved looks."),
-    ProBenefit(PillGlyph.Controls, "Bigger Quick Controls", "8 apps, 6 contacts and 4 actions, plus compact music controls."),
-    ProBenefit(PillGlyph.Shield, "No ads on paid plans", "Free trials still show ads."),
+    ProBenefit(PillGlyph.Palette, R.string.w4m_paykit_benefit_style_title, R.string.w4m_paykit_benefit_style_body),
+    ProBenefit(PillGlyph.Sparkles, R.string.w4m_paykit_benefit_glow_title, R.string.w4m_paykit_benefit_glow_body),
+    ProBenefit(PillGlyph.Expand, R.string.w4m_ctxpay_pro_motion, R.string.w4m_paykit_benefit_motion_body),
+    ProBenefit(PillGlyph.Star, R.string.w4m_paykit_benefit_presets_title, R.string.w4m_paykit_benefit_presets_body),
+    ProBenefit(PillGlyph.Controls, R.string.w4m_paykit_benefit_qc_title, R.string.w4m_paykit_benefit_qc_body),
+    ProBenefit(PillGlyph.Shield, R.string.w4m_ctxpay_pro_no_ads, R.string.w4m_paykit_benefit_ads_body),
 )
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
@@ -450,16 +458,16 @@ fun AppFreeVsProComparisonCard(
     modifier: Modifier = Modifier
 ) {
     val rows = listOf(
-        ComparisonFeatureRow("Island on every state", null, true, null, true),
-        ComparisonFeatureRow("Colour, size, corners, flat top", null, true, null, true),
-        ComparisonFeatureRow("Style each island type", "Music", true, "All 10", true),
-        ComparisonFeatureRow("Gradient, frosted, glow", null, false, null, true),
-        ComparisonFeatureRow("Motion styles", "3", true, "5", true),
-        ComparisonFeatureRow("Built-in presets", "4", true, "12", true),
-        ComparisonFeatureRow("Saved looks", com.blur.notch.notificationbar.data.premium.StyleGate.FREE_USER_PRESETS.toString(), true, "50", true),
-        ComparisonFeatureRow("Quick Controls apps", com.blur.notch.notificationbar.data.premium.QuickControlSlots.FREE_SLOTS.toString(), true, "8", true),
-        ComparisonFeatureRow("Compact music controls", null, false, null, true),
-        ComparisonFeatureRow("No ads", null, false, "Paid plans", true)
+        ComparisonFeatureRow(stringResource(R.string.w4m_paykit_cmp_island), null, true, null, true),
+        ComparisonFeatureRow(stringResource(R.string.w4m_paykit_cmp_colour), null, true, null, true),
+        ComparisonFeatureRow(stringResource(R.string.w4m_paykit_cmp_style_each), stringResource(R.string.w4m_paykit_seg_music), true, stringResource(R.string.w4m_paykit_cmp_all_10), true),
+        ComparisonFeatureRow(stringResource(R.string.w4m_paykit_cmp_gradient), null, false, null, true),
+        ComparisonFeatureRow(stringResource(R.string.w4m_paykit_cmp_motion), "3", true, "5", true),
+        ComparisonFeatureRow(stringResource(R.string.w4m_paykit_cmp_presets), "4", true, "12", true),
+        ComparisonFeatureRow(stringResource(R.string.w4m_paykit_cmp_saved), com.blur.notch.notificationbar.data.premium.StyleGate.FREE_USER_PRESETS.toString(), true, "50", true),
+        ComparisonFeatureRow(stringResource(R.string.w4m_paykit_cmp_qc_apps), com.blur.notch.notificationbar.data.premium.QuickControlSlots.FREE_SLOTS.toString(), true, "8", true),
+        ComparisonFeatureRow(stringResource(R.string.w4m_paykit_cmp_music_controls), null, false, null, true),
+        ComparisonFeatureRow(stringResource(R.string.w4m_trial_no_ads), null, false, stringResource(R.string.w4m_paykit_cmp_paid_plans), true)
     )
 
     AppCard(modifier = modifier) {
@@ -475,14 +483,14 @@ fun AppFreeVsProComparisonCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 AppText(
-                    text = "Feature",
+                    text = stringResource(R.string.w4m_paykit_cmp_feature),
                     style = AppTheme.typography.caption,
                     fontWeight = FontWeight.Bold,
                     color = AppTheme.colors.textSecondary,
                     modifier = Modifier.weight(1.8f)
                 )
                 AppText(
-                    text = "Free",
+                    text = stringResource(R.string.w4m_paykit_cmp_free),
                     style = AppTheme.typography.caption,
                     fontWeight = FontWeight.Bold,
                     color = AppTheme.colors.textSecondary,
@@ -495,7 +503,7 @@ fun AppFreeVsProComparisonCard(
                 ) {
                     PillIcon(glyph = PillGlyph.Crown, tint = AppTheme.colors.accent, size = 12.dp)
                     AppText(
-                        text = "Pro",
+                        text = stringResource(R.string.w4m_paykit_cmp_pro),
                         style = AppTheme.typography.caption,
                         fontWeight = FontWeight.Bold,
                         color = AppTheme.colors.accent
@@ -613,12 +621,12 @@ fun AppSubscriptionDisclosures(
         verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.xs)
     ) {
         AppText(
-            text = "Subscriptions renew automatically unless canceled at least 24 hours before the end of the current billing cycle. You can manage or cancel your subscription at any time in Google Play Account Settings.",
+            text = stringResource(R.string.w4m_paykit_disclosure_renew),
             style = AppTheme.typography.caption,
             color = AppTheme.colors.textTertiary
         )
         AppText(
-            text = "Purchases and entitlements are securely verified by Google Play. One-time passes and subscriptions unlock Blur notch notification bar Pro immediately.",
+            text = stringResource(R.string.w4m_paykit_disclosure_verified),
             style = AppTheme.typography.caption,
             color = AppTheme.colors.textTertiary
         )

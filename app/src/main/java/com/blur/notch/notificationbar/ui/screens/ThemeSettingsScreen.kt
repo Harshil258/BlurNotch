@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
 import com.blur.notch.notificationbar.ui.components.QuietBannerPlacement
 import com.blur.notch.notificationbar.data.premium.AdPlacements
 import androidx.compose.foundation.clickable
@@ -56,19 +58,19 @@ fun ThemeSettingsScreen(
     AppScreen(
         topBar = {
             AppTopBar(
-                title = "Theme",
-                subtitle = "Choose how the app looks",
+                title = stringResource(R.string.w4s_theme),
+                subtitle = stringResource(R.string.w4s_choose_how_the_app_looks),
                 onBack = onBack
             )
         }
     ) {
-        AppSectionTitle("Preview")
+        AppSectionTitle(stringResource(R.string.settings_preview))
         AppStage(modifier = Modifier.appReveal(1)) {
             BlurNotchPill(state = IslandDemoState.MusicCompact)
         }
 
         AppSectionSpacer()
-        AppSectionTitle("Appearance")
+        AppSectionTitle(stringResource(R.string.style_tab_appearance))
         AppListCard(modifier = Modifier.appReveal(2)) {
             AppThemeMode.entries.forEachIndexed { index, option ->
                 ThemeOptionRow(
@@ -82,7 +84,7 @@ fun ThemeSettingsScreen(
                 if (index < AppThemeMode.entries.lastIndex) AppRowDivider()
             }
         }
-        AppFootnote("System follows your device. Light and Dark stay fixed until you change them.")
+        AppFootnote(stringResource(R.string.w4s_system_follows_your_device_light_and))
         QuietBannerPlacement(
             placement = AdPlacements.THEME_SETTINGS_BANNER,
             modifier = Modifier.padding(top = AppTheme.spacing.lg)
@@ -126,9 +128,9 @@ private fun ThemeOptionRow(
             }
             AppText(
                 text = when (mode) {
-                    AppThemeMode.System -> "Match your device"
-                    AppThemeMode.Light -> "Light backgrounds"
-                    AppThemeMode.Dark -> "Dark backgrounds"
+                    AppThemeMode.System -> stringResource(R.string.w4s_match_your_device)
+                    AppThemeMode.Light -> stringResource(R.string.w4s_light_backgrounds)
+                    AppThemeMode.Dark -> stringResource(R.string.w4s_dark_backgrounds)
                 },
                 style = AppTheme.typography.bodySmall,
                 color = AppTheme.colors.textSecondary

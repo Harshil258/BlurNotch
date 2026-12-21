@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.island.system
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -50,13 +52,14 @@ object FaceScanStyles {
 fun FaceScanCard(modifier: Modifier = Modifier, style: String? = null, glyphSize: Dp = 64.dp) {
     val reduced = LocalReducedMotion.current
     val look = FaceScanStyles.orDefault(style)
+    val faceScanLabel = stringResource(R.string.w4i_i_face_scanning)
     val sweep by rememberInfiniteTransition(label = "faceScan").animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(tween(1200, easing = LinearEasing), if (look == FaceScanStyles.SWEEP) RepeatMode.Reverse else RepeatMode.Restart),
         label = "sweep",
     )
-    Box(modifier.fillMaxSize().semantics { contentDescription = "Face unlock scanning" }, contentAlignment = Alignment.Center) {
+    Box(modifier.fillMaxSize().semantics { contentDescription = faceScanLabel }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(glyphSize)) {
             val stroke = 3.dp.toPx() * (glyphSize / 64.dp)
             val w = size.width; val h = size.height

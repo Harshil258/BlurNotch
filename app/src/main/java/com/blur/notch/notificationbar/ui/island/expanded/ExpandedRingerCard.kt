@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.island.expanded
 
+import androidx.compose.ui.res.stringResource
 import com.blur.notch.notificationbar.R
 import com.blur.notch.notificationbar.ui.components.PillGlyph
 import com.blur.notch.notificationbar.ui.components.PillIcon
@@ -45,10 +46,11 @@ import androidx.compose.ui.unit.sp
 // Labels: 13sdp pill_reg, alignParentEnd, centerVertical.
 
 
+@Composable
 private fun ringerLabel(mode: ReferenceRingerMode): String = when (mode) {
-    ReferenceRingerMode.Silent -> "Silent"
-    ReferenceRingerMode.Vibrate -> "Vibrate"
-    ReferenceRingerMode.Ring -> "Ring"
+    ReferenceRingerMode.Silent -> stringResource(R.string.w4i_i_silent)
+    ReferenceRingerMode.Vibrate -> stringResource(R.string.w4i_i_vibrate)
+    ReferenceRingerMode.Ring -> stringResource(R.string.w4i_i_ring)
 }
 
 private fun ringerColor(mode: ReferenceRingerMode): Color = when (mode) {

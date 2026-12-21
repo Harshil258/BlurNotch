@@ -32,6 +32,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import com.blur.notch.notificationbar.data.model.IslandInteractionPolicy
 import com.blur.notch.notificationbar.data.preferences.AuroraPreferences
 import com.blur.notch.notificationbar.ui.components.PillGlyph
@@ -142,7 +143,7 @@ fun GesturesConfigScreen(
     AppScreen(
         topBar = {
             AppTopBar(
-                title = "Gestures",
+                title = stringResource(R.string.w4m_gest_title),
                 onBack = onBack
             )
         }
@@ -157,11 +158,11 @@ fun GesturesConfigScreen(
         }
 
         AppSectionSpacer()
-        AppSectionTitle(text = "Tap a notification to")
+        AppSectionTitle(text = stringResource(R.string.w4m_gest_tap_notification_to))
         AppListCard {
             AppSegmented(
                 modifier = Modifier.padding(horizontal = AppTheme.layout.cardPadding, vertical = AppTheme.spacing.md),
-                options = listOf("Open app", "Expand"),
+                options = listOf(stringResource(R.string.w4m_gest_open_app), stringResource(R.string.w4m_gest_expand)),
                 selectedIndex = if (tapAction == IslandInteractionPolicy.TAP_EXPAND) 1 else 0,
                 onOptionSelected = { index ->
                     scope.launch {
@@ -174,14 +175,14 @@ fun GesturesConfigScreen(
         }
 
         AppSectionSpacer()
-        AppSectionTitle(text = "Actions")
+        AppSectionTitle(text = stringResource(R.string.w4m_gest_actions))
         Spacer(modifier = Modifier.height(AppTheme.spacing.xs))
 
         AppListCard {
             GESTURE_ROWS.forEachIndexed { index, row ->
                 if (index > 0) AppRowDivider()
                 AppNavRow(
-                    title = row.title,
+                    title = stringResource(row.title),
                     subtitle = actionLabel(
                         when (row.key) {
                             "SINGLE_TAP" -> IslandInteractionPolicy.idleGestureAction(singleTapAction)
@@ -204,7 +205,7 @@ fun GesturesConfigScreen(
                 else -> swipeRightAction
             }
             GestureActionPickerSheet(
-                title = GESTURE_ROWS.first { it.key == currentTarget }.title,
+                title = stringResource(GESTURE_ROWS.first { it.key == currentTarget }.title),
                 idle = isIdleGesture(currentTarget),
                 currentAction = currentAction,
                 onDismiss = { editingGesture = null },
@@ -227,21 +228,21 @@ fun GesturesConfigScreen(
         GestureRulesSection(onNavigateToPremium = onNavigateToPremium)
 
         AppSectionSpacer()
-        AppSectionTitle(text = "Touch")
+        AppSectionTitle(text = stringResource(R.string.w4m_gest_touch))
         Spacer(modifier = Modifier.height(AppTheme.spacing.xs))
 
         AppListCard {
             AppToggleRow(
-                title = "Split long press",
-                subtitle = "Left half opens controls, right half sets volume",
+                title = stringResource(R.string.w4m_gest_split_long_press),
+                subtitle = stringResource(R.string.w4m_gest_split_long_press_sub),
                 checked = partitioningEnabled,
                 onCheckedChange = { scope.launch { preferences.setGesturePartitioningEnabled(it) } },
                 glyph = PillGlyph.Controls
             )
             AppRowDivider()
             AppToggleRow(
-                title = "Haptics",
-                subtitle = "Light vibration on taps and gestures",
+                title = stringResource(R.string.w4m_gest_haptics),
+                subtitle = stringResource(R.string.w4m_gest_haptics_sub),
                 checked = hapticEnabled,
                 onCheckedChange = { scope.launch { preferences.setGestureHapticEnabled(it) } },
                 glyph = PillGlyph.Waveform
@@ -250,8 +251,7 @@ fun GesturesConfigScreen(
 
         Spacer(modifier = Modifier.height(AppTheme.spacing.lg))
         AppFootnote(
-            text = "Tap opens what the island shows. Long press or swipe down expands it; swipe up collapses it. With Expand picked, tap and long press swap. " +
-                "With two or more live activities, swiping left or right switches between them; swiping past the last hides them until something new happens.",
+            text = stringResource(R.string.w4m_gest_footnote),
             modifier = Modifier.padding(horizontal = AppTheme.spacing.sm)
         )
         Spacer(modifier = Modifier.height(AppTheme.spacing.xxxl))
@@ -269,6 +269,7 @@ internal fun GestureActionPickerSheet(
     onPickApp: () -> Unit
 ) {
     val context = LocalContext.current
+    val res = LocalResources.current
     val colors = AppTheme.colors
     val choices = if (idle) AVAILABLE_GESTURE_ACTIONS.filter { it.key !in NOT_FOR_IDLE } else AVAILABLE_GESTURE_ACTIONS
     AppSheet(onDismiss = onDismiss, title = title, showClose = true) {
@@ -277,7 +278,7 @@ internal fun GestureActionPickerSheet(
         AppSearchField(query = actionQuery, onQueryChange = { actionQuery = it }, placeholder = stringResource(R.string.gesture_search_actions))
         val q = actionQuery.trim()
         val filtered = if (q.isEmpty()) choices else choices.filter {
-            context.getString(it.label).contains(q, ignoreCase = true) || context.getString(it.group).contains(q, ignoreCase = true)
+            res.getString(it.label).contains(q, ignoreCase = true) || res.getString(it.group).contains(q, ignoreCase = true)
         }
         if (filtered.isEmpty()) AppFootnote(stringResource(R.string.gesture_no_actions))
         filtered.groupBy { it.group }.forEach { (group, options) ->
@@ -301,13 +302,13 @@ internal fun GestureActionPickerSheet(
     }
 }
 
-internal class GestureRow(val key: String, val title: String, val glyph: PillGlyph)
+internal class GestureRow(val key: String, @androidx.annotation.StringRes val title: Int, val glyph: PillGlyph)
 
 internal val GESTURE_ROWS = listOf(
-    GestureRow("SINGLE_TAP", "Tap when idle", PillGlyph.Shortcut),
-    GestureRow("LONG_PRESS", "Long press when idle", PillGlyph.Controls),
-    GestureRow("SWIPE_LEFT", "Swipe left (no live activity)", PillGlyph.ChevronLeft),
-    GestureRow("SWIPE_RIGHT", "Swipe right (no live activity)", PillGlyph.ChevronRight)
+    GestureRow("SINGLE_TAP", R.string.w4m_gest_row_tap_idle, PillGlyph.Shortcut),
+    GestureRow("LONG_PRESS", R.string.w4m_gest_row_long_press_idle, PillGlyph.Controls),
+    GestureRow("SWIPE_LEFT", R.string.w4m_gest_row_swipe_left, PillGlyph.ChevronLeft),
+    GestureRow("SWIPE_RIGHT", R.string.w4m_gest_row_swipe_right, PillGlyph.ChevronRight)
 )
 
 @Composable

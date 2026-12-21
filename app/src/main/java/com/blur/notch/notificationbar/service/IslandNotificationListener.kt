@@ -720,9 +720,9 @@ class IslandNotificationListener : NotificationListenerService() {
         }.getOrNull() else null
         val ownOutgoing = com.blur.notch.notificationbar.data.notification.OwnMessagePolicy.isOwnOutgoing(
             conversationMessages.map { it.sender },
-            extras.text(Notification.EXTRA_SELF_DISPLAY_NAME)?.trim() ?: selfPerson?.name?.toString(),
+            extras.text(Notification.EXTRA_SELF_DISPLAY_NAME)?.trim() ?: (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) selfPerson?.name?.toString() else null),
             lastSenderKey = lastSenderKey,
-            selfKey = selfPerson?.key,
+            selfKey = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) selfPerson?.key else null,
             isGroup = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && extras.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION, false)
         )
 

@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
 import com.blur.notch.notificationbar.ui.components.QuietBannerPlacement
 import com.blur.notch.notificationbar.data.premium.AdPlacements
 import androidx.compose.runtime.getValue
@@ -57,15 +59,15 @@ fun SoundSettingsScreen(
     AppScreen(
         topBar = {
             AppTopBar(
-                title = "Sound",
-                subtitle = "Ringer and volume indicators",
+                title = stringResource(R.string.w4s_sound),
+                subtitle = stringResource(R.string.w4s_ringer_and_volume_indicators),
                 onBack = onBack
             )
         }
     ) {
         AppStage(
             modifier = Modifier.appReveal(1),
-            caption = if (showVolume) "Volume indicator" else "Indicators off",
+            caption = if (showVolume) stringResource(R.string.w4s_volume_indicator) else stringResource(R.string.w4s_indicators_off),
             targetHeight = stageTargetHeight
         ) {
             UserIslandStyle {
@@ -85,14 +87,14 @@ fun SoundSettingsScreen(
         StyleThisIslandCard(onClick = onStyleIsland, modifier = Modifier.appReveal(2))
         AppSectionSpacer()
 
-        AppSectionTitle("Indicators")
+        AppSectionTitle(stringResource(R.string.w4s_indicators))
         AppListCard(modifier = Modifier.appReveal(2)) {
             AppToggleRow(
-                title = "Ringer mode indicator",
-                subtitle = "Show normal, silent, and vibrate changes",
+                title = stringResource(R.string.w4s_ringer_mode_indicator),
+                subtitle = stringResource(R.string.w4s_show_normal_silent_and_vibrate_changes),
                 glyph = PillGlyph.Bell,
                 checked = showRingerMode,
-                trailingLabel = if (soundLocked) "PRO" else null,
+                trailingLabel = if (soundLocked) stringResource(R.string.pro_mark) else null,
                 onCheckedChange = {
                     if (soundLocked) showLock = true
                     else scope.launch { preferences.setShowRingerModeIndicator(it) }
@@ -100,12 +102,12 @@ fun SoundSettingsScreen(
             )
             AppRowDivider()
             AppToggleRow(
-                title = "Mute indicator",
-                subtitle = "Show the island when the phone becomes silent",
+                title = stringResource(R.string.w4s_mute_indicator),
+                subtitle = stringResource(R.string.w4s_show_the_island_when_the_phone),
                 glyph = PillGlyph.BellSlash,
                 checked = showMute,
                 enabled = showRingerMode,
-                trailingLabel = if (soundLocked) "PRO" else null,
+                trailingLabel = if (soundLocked) stringResource(R.string.pro_mark) else null,
                 onCheckedChange = {
                     if (soundLocked) showLock = true
                     else scope.launch { preferences.setMuteIndicatorEnabled(it) }
@@ -113,12 +115,12 @@ fun SoundSettingsScreen(
             )
             AppRowDivider()
             AppToggleRow(
-                title = "Vibrate indicator",
-                subtitle = "Show the island when the phone vibrates",
+                title = stringResource(R.string.w4s_vibrate_indicator),
+                subtitle = stringResource(R.string.w4s_show_the_island_when_the_phone_2),
                 glyph = PillGlyph.Waveform,
                 checked = showVibrate,
                 enabled = showRingerMode,
-                trailingLabel = if (soundLocked) "PRO" else null,
+                trailingLabel = if (soundLocked) stringResource(R.string.pro_mark) else null,
                 onCheckedChange = {
                     if (soundLocked) showLock = true
                     else scope.launch { preferences.setVibrateIndicatorEnabled(it) }
@@ -126,11 +128,11 @@ fun SoundSettingsScreen(
             )
             AppRowDivider()
             AppToggleRow(
-                title = "Volume indicator",
-                subtitle = "Show live ringer and media volume levels",
+                title = stringResource(R.string.w4s_volume_indicator),
+                subtitle = stringResource(R.string.w4s_show_live_ringer_and_media_volume),
                 glyph = PillGlyph.Speaker,
                 checked = showVolume,
-                trailingLabel = if (soundLocked) "PRO" else null,
+                trailingLabel = if (soundLocked) stringResource(R.string.pro_mark) else null,
                 onCheckedChange = {
                     if (soundLocked) showLock = true
                     else scope.launch { preferences.setShowVolumeIndicator(it) }
@@ -140,7 +142,7 @@ fun SoundSettingsScreen(
 
         AppSectionSpacer()
 
-        AppFootnote("Sound events are observed locally. The island never changes your system volume by itself.")
+        AppFootnote(stringResource(R.string.w4s_sound_events_are_observed_locally_the))
         QuietBannerPlacement(
             placement = AdPlacements.SOUND_SETTINGS_BANNER,
             modifier = Modifier.padding(top = AppTheme.spacing.lg)

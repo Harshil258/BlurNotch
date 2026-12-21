@@ -22,19 +22,22 @@ import com.blur.notch.notificationbar.ui.kit.AppSectionSpacer
 import com.blur.notch.notificationbar.ui.kit.AppSectionTitle
 import com.blur.notch.notificationbar.ui.kit.AppTopBar
 import com.blur.notch.notificationbar.ui.theme.AppTheme
+import com.blur.notch.notificationbar.R
+import androidx.compose.ui.res.stringResource
+import androidx.annotation.StringRes
 
 private data class TreatTier(
     val id: String,
-    val title: String,
+    @StringRes val title: Int,
     val price: String,
     val glyph: PillGlyph,
-    val description: String
+    @StringRes val description: Int
 )
 
 private val TREAT_TIERS = listOf(
-    TreatTier("treat_coffee", "Coffee", "$1.99", PillGlyph.Heart, "A small thank-you"),
-    TreatTier("treat_pizza", "Pizza", "$4.99", PillGlyph.Star, "Helps fund new updates"),
-    TreatTier("treat_feast", "Feast", "$9.99", PillGlyph.Sparkles, "Our biggest thank-you")
+    TreatTier("treat_coffee", R.string.w4m_treat_coffee, "$1.99", PillGlyph.Heart, R.string.w4m_treat_coffee_desc),
+    TreatTier("treat_pizza", R.string.w4m_treat_pizza, "$4.99", PillGlyph.Star, R.string.w4m_treat_pizza_desc),
+    TreatTier("treat_feast", R.string.w4m_treat_feast, "$9.99", PillGlyph.Sparkles, R.string.w4m_treat_feast_desc)
 )
 
 @Composable
@@ -46,19 +49,19 @@ fun GiveUsTreatScreen(
     AppScreen(
         topBar = {
             AppTopBar(
-                title = "Give us a treat",
-                subtitle = "Blur notch notification bar is made by one independent developer",
+                title = stringResource(R.string.w4m_treat_title),
+                subtitle = stringResource(R.string.w4m_treat_subtitle),
                 onBack = onBack
             )
         }
     ) {
-        AppSectionTitle("Choose a treat")
+        AppSectionTitle(stringResource(R.string.w4m_treat_choose))
         AppListCard {
             TREAT_TIERS.forEachIndexed { index, tier ->
                 if (index > 0) AppRowDivider()
                 AppNavRow(
-                    title = tier.title,
-                    subtitle = tier.description,
+                    title = stringResource(tier.title),
+                    subtitle = stringResource(tier.description),
                     value = tier.price,
                     glyph = tier.glyph,
                     accent = AppTheme.colors.pro,
@@ -66,18 +69,18 @@ fun GiveUsTreatScreen(
                 )
             }
         }
-        AppFootnote("Tips help pay for new features and fixes.")
+        AppFootnote(stringResource(R.string.w4m_treat_footnote))
         AppSectionSpacer()
     }
 
     selectedTier?.let { tier ->
         AppDialog(
             onDismiss = { selectedTier = null },
-            title = "Thank you",
-            subtitle = "Thanks for the ${tier.title.lowercase()} (${tier.price}). It means a lot.",
+            title = stringResource(R.string.w4m_treat_thanks_title),
+            subtitle = stringResource(R.string.w4m_treat_thanks_body, stringResource(tier.title).lowercase(), tier.price),
             glyph = tier.glyph,
             accent = AppTheme.colors.pro,
-            actions = { AppDialogActions(primary = "Done", onPrimary = { selectedTier = null }) }
+            actions = { AppDialogActions(primary = stringResource(R.string.w4m_treat_done), onPrimary = { selectedTier = null }) }
         )
     }
 }

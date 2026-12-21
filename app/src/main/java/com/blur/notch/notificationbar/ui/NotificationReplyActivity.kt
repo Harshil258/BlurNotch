@@ -25,8 +25,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import com.blur.notch.notificationbar.R
 import com.blur.notch.notificationbar.service.NotificationActionRegistry
 import com.blur.notch.notificationbar.ui.components.AppText
 import com.blur.notch.notificationbar.ui.kit.AppButton
@@ -36,6 +38,11 @@ import com.blur.notch.notificationbar.ui.kit.AppTopBar
 import com.blur.notch.notificationbar.ui.theme.AppTheme
 
 class NotificationReplyActivity : ComponentActivity() {
+
+    // W4: follow the in-app language (kept current by IslandOverlayService), not the system locale.
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(com.blur.notch.notificationbar.ui.localization.AppLocaleContext.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,7 +58,7 @@ class NotificationReplyActivity : ComponentActivity() {
         setContent {
             AppTheme(darkTheme = androidx.compose.foundation.isSystemInDarkTheme()) {
                 NotificationReplyScreen(
-                    appName = intent.getStringExtra(EXTRA_APP_NAME).orEmpty().ifBlank { "Notification" },
+                    appName = intent.getStringExtra(EXTRA_APP_NAME).orEmpty().ifBlank { getString(R.string.w4i_r_notification) },
                     sender = intent.getStringExtra(EXTRA_SENDER).orEmpty(),
                     message = intent.getStringExtra(EXTRA_MESSAGE).orEmpty(),
                     onDismiss = ::finish,
@@ -116,7 +123,7 @@ private fun NotificationReplyScreen(
     val keyboard = LocalSoftwareKeyboardController.current
     val focusRequester = remember { FocusRequester() }
     var reply by remember { mutableStateOf("") }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
+    var errorMessage by remember { mutableStateOf<Int?>(null) }
 
     LaunchedEffect(Unit) {
         focusRequester.requestFocus()
@@ -125,7 +132,7 @@ private fun NotificationReplyScreen(
 
     AppScreen(modifier = Modifier.imePadding()) {
         AppTopBar(
-            title = "Reply",
+            title = stringResource(R.string.w4i_r_reply),
             subtitle = appName,
             onBack = onDismiss
         )
@@ -163,32 +170,32 @@ private fun NotificationReplyScreen(
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                 keyboardActions = KeyboardActions(onSend = {
                     errorMessage = when {
-                        reply.isBlank() -> "Write a reply before sending."
-                        !onSend(reply.trim()) -> "Couldn’t send. The notification action is no longer available."
+                        reply.isBlank() -> R.string.w4i_r_write_before_send
+                        !onSend(reply.trim()) -> R.string.w4i_r_send_failed
                         else -> null
                     }
                 }),
                 decorationBox = { innerTextField ->
                     if (reply.isBlank()) {
-                        AppText("Write a reply…", style = AppTheme.typography.body, color = AppTheme.colors.textTertiary)
+                        AppText(stringResource(R.string.w4i_r_hint), style = AppTheme.typography.body, color = AppTheme.colors.textTertiary)
                     }
                     innerTextField()
                 }
             )
             errorMessage?.let { error ->
                 AppText(
-                    text = error,
+                    text = stringResource(error),
                     style = AppTheme.typography.caption,
                     color = AppTheme.colors.error,
                     modifier = Modifier.padding(top = AppTheme.spacing.xs)
                 )
             }
             AppButton(
-                text = "Send reply",
+                text = stringResource(R.string.w4i_r_send_reply),
                 onClick = {
                     errorMessage = when {
-                        reply.isBlank() -> "Write a reply before sending."
-                        !onSend(reply.trim()) -> "Couldn’t send. The notification action is no longer available."
+                        reply.isBlank() -> R.string.w4i_r_write_before_send
+                        !onSend(reply.trim()) -> R.string.w4i_r_send_failed
                         else -> null
                     }
                 },

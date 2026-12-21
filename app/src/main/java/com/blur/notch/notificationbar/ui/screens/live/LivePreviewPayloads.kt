@@ -215,14 +215,14 @@ internal fun previewInfoFor(
     "Basketball Game" -> LiveActivityInfo(
         id = "preview-sports",
         kind = LiveActivityKind.SPORTS,
-        title = "NBA Live",
+        title = context.getString(R.string.w4h_payload_league_live, "NBA"),
         subtitle = "Q4 · 02:14",
         progress = 0.85f,
         isExpanded = isExpandedPreviewMode,
         sourceStyle = "basketball",
         entityName = "NBA",
         secondaryText = "LAL 104 - 98 GSW",
-        statusBadgeText = "Q4 LIVE",
+        statusBadgeText = context.getString(R.string.w4h_payload_quarter_live, 4),
         primaryMetric = "LAL 104",
         secondaryMetric = "98 GSW",
         isLiveSource = false
@@ -231,13 +231,13 @@ internal fun previewInfoFor(
         id = "preview-sports",
         kind = LiveActivityKind.SPORTS,
         title = "India vs Australia",
-        subtitle = "42.3 ov · Live",
+        subtitle = context.getString(R.string.w4h_payload_overs_live, "42.3"),
         progress = 0.84f,
         isExpanded = isExpandedPreviewMode,
         sourceStyle = "cricket",
         entityName = "IND vs AUS",
         secondaryText = "IND 248/4",
-        statusBadgeText = "42.3 OV",
+        statusBadgeText = context.getString(R.string.w4h_payload_overs_badge, "42.3"),
         primaryMetric = "248/4",
         secondaryMetric = "AUS",
         isLiveSource = false
@@ -250,11 +250,11 @@ internal fun previewInfoFor(
         progress = flightProgress,
         isExpanded = isExpandedPreviewMode,
         entityName = "Delta Air Lines · DL 492",
-        secondaryText = "San Francisco to New York",
+        secondaryText = context.getString(R.string.w4h_payload_route, "San Francisco", "New York"),
         statusBadgeText = context.getString(
             if (flightProgress >= 1f) R.string.live_payload_badge_landed else R.string.live_payload_badge_in_flight
         ),
-        primaryMetric = "Gate B14 · Terminal 2",
+        primaryMetric = context.getString(R.string.w4h_payload_gate_terminal, "B14", "2"),
         secondaryMetric = flightSubtitle(context, flightProgress),
         isLiveSource = false
     )
@@ -267,7 +267,7 @@ internal fun previewInfoFor(
         isExpanded = isExpandedPreviewMode,
         entityName = "Market St & 4th",
         secondaryText = "Downtown · San Francisco",
-        statusBadgeText = "IN 200 FT",
+        statusBadgeText = context.getString(R.string.w4h_payload_in_distance_badge, "200 FT"),
         primaryMetric = if (navigationProgress >= 1f) context.getString(R.string.live_nav_arrived) else "200 ft",
         secondaryMetric = "I-280 North",
         maneuverType = "right",

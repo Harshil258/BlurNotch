@@ -32,7 +32,7 @@
     <string name="settings_earbud_battery_subtitle">Nivel de batería al conectar por Bluetooth, si el dispositivo lo informa</string>
     <string name="settings_battery_full_subtitle">Una vez por carga, cuando la batería llega al 100%</string>
     <string name="settings_bluetooth_low">Batería baja de auriculares</string>
-    <string name="settings_bluetooth_low_subtitle">Cuando los auriculares Bluetooth informan 20% o menos</string>
+    <string name="settings_bluetooth_low_subtitle" formatted="false">Cuando los auriculares Bluetooth informan 20% o menos</string>
     <string name="settings_rotation_lock_subtitle">Cuando el giro automático se activa o desactiva</string>
     <string name="settings_location_subtitle">Cuando la ubicación se activa o desactiva</string>
     <string name="settings_app_installed">App instalada</string>

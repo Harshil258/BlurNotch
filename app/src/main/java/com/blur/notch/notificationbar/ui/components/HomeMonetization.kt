@@ -41,7 +41,7 @@ import com.blur.notch.notificationbar.ui.kit.AppDialogActions
 import com.blur.notch.notificationbar.ui.kit.AppSheet
 import com.blur.notch.notificationbar.ui.kit.AppTextButton
 import com.blur.notch.notificationbar.ui.dialogs.ProPaywallSheet
-import com.blur.notch.notificationbar.ui.screens.style.headline
+import com.blur.notch.notificationbar.ui.screens.style.shortName
 import com.blur.notch.notificationbar.ui.theme.AppTheme
 import java.text.DateFormat
 import java.util.Date
@@ -289,7 +289,7 @@ private fun TrialExpirySheet(used: List<Feature>, onSeePlans: () -> Unit, onCont
             )
         },
     ) {
-        if (used.isNotEmpty()) AppCheckList(items = used.map { it.headline().removeSuffix(" are Pro").removeSuffix(" is Pro") })
+        if (used.isNotEmpty()) AppCheckList(items = used.map { it.shortName() })
     }
 }
 
@@ -315,5 +315,3 @@ private fun TryEndedSheet(feature: Feature, onKeep: () -> Unit, onContinueFree: 
         AppCheckList(items = listOf(feature.shortName()))
     }
 }
-
-private fun Feature.shortName(): String = headline().removeSuffix(" are Pro").removeSuffix(" is Pro")

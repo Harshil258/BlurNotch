@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
 import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -87,10 +89,10 @@ private data class Placement(val x: Int, val y: Int)
 private data class IdleFit(val width: Float?, val height: Float?)
 
 private val PRESETS = listOf(
-    CameraCutoutKind.CENTRE_HOLE to "Centre hole",
-    CameraCutoutKind.LEFT_HOLE to "Left hole",
-    CameraCutoutKind.RIGHT_HOLE to "Right hole",
-    CameraCutoutKind.WIDE_NOTCH to "Wide notch",
+    CameraCutoutKind.CENTRE_HOLE to R.string.w4s_centre_hole_2,
+    CameraCutoutKind.LEFT_HOLE to R.string.w4s_left_hole,
+    CameraCutoutKind.RIGHT_HOLE to R.string.w4s_right_hole,
+    CameraCutoutKind.WIDE_NOTCH to R.string.w4s_wide_notch_2,
 )
 
 /** D-90: confirm or fine-tune the island over the camera. Free, no ads; every change is live on the real island. */
@@ -188,15 +190,15 @@ fun CameraAlignmentScreen(source: String, onDone: () -> Unit) {
             Column {
                 Spacer(Modifier.height(clearance))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    AppTextButton(text = "Skip", onClick = { finish(confirm = false) }, color = AppTheme.colors.textSecondary)
+                    AppTextButton(text = stringResource(R.string.onb_skip), onClick = { finish(confirm = false) }, color = AppTheme.colors.textSecondary)
                 }
             }
         }
     ) {
-        AppText(text = "Is the island on your camera?", style = AppTheme.typography.h1, color = AppTheme.colors.textPrimary)
+        AppText(text = stringResource(R.string.w4s_is_the_island_on_your_camera), style = AppTheme.typography.h1, color = AppTheme.colors.textPrimary)
         Spacer(Modifier.height(AppTheme.spacing.sm))
         AppText(
-            text = "The island is see-through with a gold outline right now. Your camera should sit inside it.",
+            text = stringResource(R.string.w4s_the_island_is_see_through_with),
             style = AppTheme.typography.body,
             color = AppTheme.colors.textSecondary
         )
@@ -204,16 +206,16 @@ fun CameraAlignmentScreen(source: String, onDone: () -> Unit) {
         AlignmentDiagram(Modifier.fillMaxWidth())
         Spacer(Modifier.height(AppTheme.spacing.xl))
         if (kind == CameraCutoutKind.NONE) {
-            AppStatusPill(text = "No camera cutout detected", color = AppTheme.colors.warning)
-            AppFootnote("The island stays centred. Use Adjust if your camera is somewhere else.")
+            AppStatusPill(text = stringResource(R.string.w4s_no_camera_cutout_detected), color = AppTheme.colors.warning)
+            AppFootnote(stringResource(R.string.w4s_the_island_stays_centred_use_adjust))
         } else {
-            AppStatusPill(text = "Camera found automatically · ${kindLabel(kind)}", color = AppTheme.colors.success)
+            AppStatusPill(text = stringResource(R.string.w4s_camera_found_automatically, kindLabel(kind)), color = AppTheme.colors.success)
         }
         Spacer(Modifier.height(AppTheme.spacing.xxl))
-        AppButton(text = "Looks right", glyph = PillGlyph.Check, onClick = { finish(confirm = true) })
+        AppButton(text = stringResource(R.string.w4s_looks_right), glyph = PillGlyph.Check, onClick = { finish(confirm = true) })
         Spacer(Modifier.height(AppTheme.spacing.sm))
         AppButton(
-            text = if (adjusting) "Hide adjustments" else "Adjust",
+            text = if (adjusting) stringResource(R.string.w4s_hide_adjustments) else stringResource(R.string.w4s_adjust),
             glyph = PillGlyph.Controls,
             style = AppButtonStyle.Secondary,
             onClick = { adjusting = !adjusting }
@@ -272,30 +274,30 @@ private fun AdjustPanel(
 
     AppCard {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            AppText(text = "Move", style = AppTheme.typography.h3, color = AppTheme.colors.textPrimary, modifier = Modifier.weight(1f))
+            AppText(text = stringResource(R.string.w4s_move), style = AppTheme.typography.h3, color = AppTheme.colors.textPrimary, modifier = Modifier.weight(1f))
             AppText(
-                text = "x ${signed(x)} dp · y ${signed(y - defaultY)} dp",
+                text = stringResource(R.string.w4s_x_dp_y_dp, signed(x), signed(y - defaultY)),
                 style = AppTheme.typography.bodySmall,
                 color = AppTheme.colors.textSecondary
             )
         }
         Spacer(Modifier.height(AppTheme.spacing.lg))
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            NudgeButton(rotation = -90f, label = "Move up 1 dp") { nudge(0, -1) }
+            NudgeButton(rotation = -90f, label = stringResource(R.string.w4s_move_up_1_dp)) { nudge(0, -1) }
             Row(horizontalArrangement = Arrangement.spacedBy(52.dp)) {
-                NudgeButton(rotation = 180f, label = "Move left 1 dp") { nudge(-1, 0) }
-                NudgeButton(rotation = 0f, label = "Move right 1 dp") { nudge(1, 0) }
+                NudgeButton(rotation = 180f, label = stringResource(R.string.w4s_move_left_1_dp)) { nudge(-1, 0) }
+                NudgeButton(rotation = 0f, label = stringResource(R.string.w4s_move_right_1_dp)) { nudge(1, 0) }
             }
-            NudgeButton(rotation = 90f, label = "Move down 1 dp") { nudge(0, 1) }
+            NudgeButton(rotation = 90f, label = stringResource(R.string.w4s_move_down_1_dp)) { nudge(0, 1) }
         }
         Spacer(Modifier.height(AppTheme.spacing.lg))
         DragPad(placement = placement, onMove = onMove)
     }
 
-    AppSectionTitle("Size")
+    AppSectionTitle(stringResource(R.string.style_section_size))
     AppCard {
         AppSlider(
-            title = "Width",
+            title = stringResource(R.string.style_field_width),
             value = widthScale,
             valueRange = CameraAlignmentPolicy.MIN_WIDTH_SCALE..CameraAlignmentPolicy.MAX_WIDTH_SCALE,
             valueFormatter = { "${(it * 100).roundToInt()}%" },
@@ -303,7 +305,7 @@ private fun AdjustPanel(
         )
         Spacer(Modifier.height(AppTheme.spacing.md))
         AppSlider(
-            title = "Height",
+            title = stringResource(R.string.w4s_height),
             value = heightScale,
             valueRange = CameraAlignmentPolicy.MIN_HEIGHT_SCALE..CameraAlignmentPolicy.MAX_HEIGHT_SCALE,
             valueFormatter = { "${(it * 100).roundToInt()}%" },
@@ -311,17 +313,17 @@ private fun AdjustPanel(
         )
     }
 
-    AppSectionTitle("Quick presets")
+    AppSectionTitle(stringResource(R.string.w4s_quick_presets))
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)
     ) {
         PRESETS.forEach { (preset, label) ->
-            AppChip(label = label, selected = selectedPreset == preset, onClick = { onPreset(preset) })
+            AppChip(label = stringResource(label), selected = selectedPreset == preset, onClick = { onPreset(preset) })
         }
     }
     Spacer(Modifier.height(AppTheme.spacing.lg))
-    AppButton(text = "Reset to automatic", glyph = PillGlyph.Reset, style = AppButtonStyle.Secondary, onClick = onReset)
+    AppButton(text = stringResource(R.string.w4s_reset_to_automatic), glyph = PillGlyph.Reset, style = AppButtonStyle.Secondary, onClick = onReset)
 }
 
 /** Relative 1:1 drag: the island moves as far as the finger, in whole dp, clamped by the caller. */
@@ -353,7 +355,7 @@ private fun DragPad(placement: Placement?, onMove: (Int, Int) -> Unit) {
         contentAlignment = Alignment.Center
     ) {
         AppText(
-            text = "Drag here to move the island",
+            text = stringResource(R.string.w4s_drag_here_to_move_the_island),
             style = AppTheme.typography.bodySmall,
             color = AppTheme.colors.textSecondary,
             textAlign = TextAlign.Center
@@ -397,11 +399,12 @@ private fun NudgeButton(rotation: Float, label: String, onStep: () -> Unit) {
     }
 }
 
+@Composable
 private fun kindLabel(kind: CameraCutoutKind) = when (kind) {
-    CameraCutoutKind.CENTRE_HOLE -> "centre hole"
-    CameraCutoutKind.LEFT_HOLE -> "left"
-    CameraCutoutKind.RIGHT_HOLE -> "right"
-    CameraCutoutKind.WIDE_NOTCH -> "wide notch"
+    CameraCutoutKind.CENTRE_HOLE -> stringResource(R.string.w4s_centre_hole)
+    CameraCutoutKind.LEFT_HOLE -> stringResource(R.string.w4s_left_2)
+    CameraCutoutKind.RIGHT_HOLE -> stringResource(R.string.w4s_right)
+    CameraCutoutKind.WIDE_NOTCH -> stringResource(R.string.w4s_wide_notch)
     CameraCutoutKind.NONE -> ""
 }
 

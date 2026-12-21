@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.island.kit
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
 import com.blur.notch.notificationbar.data.premium.RewardedPassPolicy
 import com.blur.notch.notificationbar.data.release.AppReleaseRuntimeConfig
 import com.blur.notch.notificationbar.ui.components.PillGlyph
@@ -24,9 +26,9 @@ fun IslandPaywallCard(
     onWatchAd: (() -> Unit)? = null,
 ) {
     val (badge, subtitle) = when {
-        hoursRemaining == null -> null to "Style every island, Pro presets, no ads"
-        hoursRemaining <= 0 -> ("TRIAL ENDED" to IslandAccent.red) to "Your Pro styles are paused"
-        else -> ("${hoursRemaining}H LEFT" to IslandAccent.orange) to "Your Pro styles pause in $hoursRemaining h"
+        hoursRemaining == null -> null to stringResource(R.string.w4i_i_pro_upsell)
+        hoursRemaining <= 0 -> (stringResource(R.string.w4i_i_trial_ended) to IslandAccent.red) to stringResource(R.string.w4i_i_pro_paused)
+        else -> (stringResource(R.string.w4i_i_hours_left, hoursRemaining) to IslandAccent.orange) to stringResource(R.string.w4i_i_pro_pause_in, hoursRemaining)
     }
     val passLabel = RewardedPassPolicy.durationLabel(AppReleaseRuntimeConfig.current().rewardedPassHours.coerceIn(1, 168))
     IslandExpandedScaffold(
@@ -41,15 +43,15 @@ fun IslandPaywallCard(
         onClose = onDismiss,
         body = {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                IslandPerk("Style Studio")
-                IslandPerk("Pro presets")
-                IslandPerk("No ads")
+                IslandPerk(stringResource(R.string.w4i_i_style_studio))
+                IslandPerk(stringResource(R.string.w4i_i_pro_presets))
+                IslandPerk(stringResource(R.string.w4i_i_no_ads))
             }
         },
         actions = {
-            IslandButton("Unlock Pro", onUnlock, Modifier.weight(1f), IslandButtonStyle.Premium, PillGlyph.Crown)
-            if (onWatchAd != null) IslandButton("Get $passLabel free", onWatchAd, Modifier.weight(1f), IslandButtonStyle.Neutral, PillGlyph.Play)
-            else IslandTextButton("Not now", onDismiss)
+            IslandButton(stringResource(R.string.w4i_i_unlock_pro), onUnlock, Modifier.weight(1f), IslandButtonStyle.Premium, PillGlyph.Crown)
+            if (onWatchAd != null) IslandButton(stringResource(R.string.w4i_i_get_pass_free, passLabel), onWatchAd, Modifier.weight(1f), IslandButtonStyle.Neutral, PillGlyph.Play)
+            else IslandTextButton(stringResource(R.string.upsell_not_now), onDismiss)
         }
     )
 }

@@ -1,5 +1,9 @@
 package com.blur.notch.notificationbar.ui.components
 
+import androidx.compose.ui.res.stringResource
+
+import com.blur.notch.notificationbar.R
+
 import com.blur.notch.notificationbar.ui.motion.LocalReducedMotion
 import com.blur.notch.notificationbar.ui.icons.drawIslandVector
 import com.blur.notch.notificationbar.ui.theme.IslandReferenceFonts
@@ -391,7 +395,7 @@ fun BlurNotchPill(
     onCompanionLongPress: () -> Unit = onLongPress,
     /** State summary; TalkBack reads "Dynamic island, <summary>". */
     mainContentDescription: String = "",
-    companionContentDescription: String = "Open companion activity",
+    companionContentDescription: String = stringResource(R.string.w4i_c_open_companion),
     onSwipeDismiss: () -> Unit = {},
     onControlAction: (IslandControlAction) -> Unit = {},
     onTorchStrengthDrag: (Float) -> Unit = {},
@@ -453,7 +457,7 @@ fun BlurNotchPill(
     brightnessLevel: Float = 0.5f,
     mediaVolumeLevel: Float = 0.5f,
     mediaVolumeHudLevel: Float = 0.5f,
-    bluetoothDeviceName: String = "Bluetooth device",
+    bluetoothDeviceName: String = stringResource(R.string.w4i_c_bluetooth_device),
     bluetoothBatteryPercent: Int? = null,
     bluetoothIsConnecting: Boolean = false,
     batteryPercent: Int = 85,
@@ -558,14 +562,14 @@ fun BlurNotchPill(
     val latestCollapse by androidx.compose.runtime.rememberUpdatedState(onCollapse)
     val latestCycle by androidx.compose.runtime.rememberUpdatedState(onCycle)
     val latestHide by androidx.compose.runtime.rememberUpdatedState(onHide)
-    val islandLabel = com.blur.notch.notificationbar.ui.localization.appString("Dynamic island")
+    val islandLabel = stringResource(R.string.w4i_c_dynamic_island)
     val a11yDescription = if (mainContentDescription.isBlank()) islandLabel else "$islandLabel, $mainContentDescription"
-    val openLabel = com.blur.notch.notificationbar.ui.localization.appString("Open")
-    val optionsLabel = com.blur.notch.notificationbar.ui.localization.appString("Island options")
-    val expandLabel = com.blur.notch.notificationbar.ui.localization.appString("Expand")
-    val collapseLabel = com.blur.notch.notificationbar.ui.localization.appString("Collapse")
-    val nextLabel = com.blur.notch.notificationbar.ui.localization.appString("Next")
-    val hideLabel = com.blur.notch.notificationbar.ui.localization.appString("Hide")
+    val openLabel = stringResource(R.string.w4i_c_open)
+    val optionsLabel = stringResource(R.string.w4i_c_island_options)
+    val expandLabel = stringResource(R.string.w4i_c_expand)
+    val collapseLabel = stringResource(R.string.w4i_c_collapse)
+    val nextLabel = stringResource(R.string.w4i_c_next)
+    val hideLabel = stringResource(R.string.w4i_c_hide)
     val isRtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     val reportMainBounds = LocalMainPillBounds.current
     val latestTorchDrag by androidx.compose.runtime.rememberUpdatedState(onTorchStrengthDrag)
@@ -1289,10 +1293,10 @@ fun BlurNotchPill(
                         ) {
                             com.blur.notch.notificationbar.ui.island.expanded.IslandRoundControl(
                                 glyph = PillGlyph.EndCall, onClick = { onControlAction(IslandControlAction.CallEnd) },
-                                contentDescription = "End call", size = 36.dp, fill = com.blur.notch.notificationbar.ui.island.kit.IslandAccent.red
+                                contentDescription = stringResource(R.string.w4i_c_end_call), size = 36.dp, fill = com.blur.notch.notificationbar.ui.island.kit.IslandAccent.red
                             )
                             com.blur.notch.notificationbar.ui.island.expanded.IslandLine(
-                                callContact?.name ?: callContact?.phoneNumber ?: "Call",
+                                callContact?.name ?: callContact?.phoneNumber ?: stringResource(R.string.w4i_c_call),
                                 com.blur.notch.notificationbar.ui.island.tokens.IslandType.compactValue, Modifier.weight(1f)
                             )
                             OngoingCallBannerDuration(callDurationSeconds)
@@ -1471,7 +1475,7 @@ fun BlurNotchPill(
                         IslandDemoState.ShortcutExpanded -> {
                             if (liveActivityInfo != null && liveActivityInfo.kind == com.blur.notch.notificationbar.data.model.LiveActivityKind.ASK_AI) {
                                 AskAIIslandExpanded(
-                                    promptText = laTitle.ifBlank { "Ask anything..." },
+                                    promptText = laTitle.ifBlank { stringResource(R.string.w4i_c_ask_anything) },
                                     onClose = { onControlAction(IslandControlAction.IslandClose) }
                                 )
                             } else {
@@ -1854,7 +1858,7 @@ private fun MusicExpandedContent(
     // The supplied export is the paused/player-ready state; the play target
     // becomes a pause target only after the user activates it.
     MusicPlayerIsland(
-        title = track?.title ?: "Now playing",
+        title = track?.title ?: stringResource(R.string.w4i_c_now_playing),
         artist = track?.artist ?: "",
         albumArtUri = track?.albumArtUri,
         isPlaying = isPlaying,
@@ -1912,7 +1916,7 @@ private fun CallCompactContent(
                 size = 13.dp
             )
             val durationText = when {
-                isDialing -> "Calling…"
+                isDialing -> stringResource(R.string.w4i_c_calling)
                 showDuration -> {
                     val m = (durationSeconds / 60L).coerceAtLeast(0L)
                     val s = (durationSeconds % 60L).coerceAtLeast(0L)
@@ -1954,8 +1958,8 @@ private fun CallExpandedContent(
     canDecline: Boolean = true
 ) {
     IncomingCallIsland(
-        name = contact?.name ?: contact?.phoneNumber ?: "Call",
-        label = "Mobile",
+        name = contact?.name ?: contact?.phoneNumber ?: stringResource(R.string.w4i_c_call),
+        label = stringResource(R.string.w4i_c_mobile),
         avatarUri = contact?.avatarUri,
         onAccept = { onControlAction(IslandControlAction.CallAccept) },
         onDecline = { onControlAction(IslandControlAction.CallDecline) },
@@ -1986,7 +1990,7 @@ private fun NotificationCompactContent(notification: NotificationInfo?, unseenCo
         PackageIcon(
             packageName = notification?.packageName,
             modifier = Modifier.size(tokens.compactIconSize).clip(CircleShape).islandInspectableRegion("Icon"),
-            contentDescription = "${notification?.appName ?: "Notification"} icon"
+            contentDescription = stringResource(R.string.w4i_c_app_icon, notification?.appName ?: stringResource(R.string.w4i_c_notification))
         )
         if (notification != null && NotificationLayoutPolicy.progressPercent(notification) != null)
             Text(compactNotificationLabel(notification, unseenCount), style = com.blur.notch.notificationbar.ui.theme.AppTheme.typography.caption,
@@ -2016,7 +2020,7 @@ private fun NotificationStackedSideContent(
             modifier = Modifier
                 .size(21.dp)
                 .clip(CircleShape),
-            contentDescription = "${secondary.appName} icon"
+            contentDescription = stringResource(R.string.w4i_c_app_icon, secondary.appName)
         )
     } else {
         com.blur.notch.notificationbar.ui.island.kit.IslandBadge(
@@ -2073,7 +2077,7 @@ private fun NotificationWithMusicCompactContent(
                         modifier = Modifier
                             .size(IslandLayout.compactGlyph)
                             .clip(CircleShape),
-                        contentDescription = "${notification.appName} icon"
+                        contentDescription = stringResource(R.string.w4i_c_app_icon, notification.appName)
                     )
                 }
             },
@@ -2103,7 +2107,7 @@ private fun NotificationWithMusicSideContent(
                 modifier = Modifier
                     .size(IslandLayout.compactGlyph)
                     .clip(CircleShape),
-                contentDescription = "${notification?.appName ?: "Notification"} icon"
+                contentDescription = stringResource(R.string.w4i_c_app_icon, notification?.appName ?: stringResource(R.string.w4i_c_notification))
             )
             if (unseenCount > 0) com.blur.notch.notificationbar.ui.island.kit.IslandBadge(
                 compactNotificationLabel(null, unseenCount), Color.White, Modifier.align(Alignment.BottomEnd),
@@ -2162,7 +2166,7 @@ private fun NotificationExpandedContent(
                 .padding(horizontal = IslandLayout.textInset),
             contentAlignment = Alignment.Center
         ) {
-            com.blur.notch.notificationbar.ui.island.expanded.IslandLine("No notifications", com.blur.notch.notificationbar.ui.island.tokens.IslandType.subtitle)
+            com.blur.notch.notificationbar.ui.island.expanded.IslandLine(stringResource(R.string.w4i_c_no_notifications), com.blur.notch.notificationbar.ui.island.tokens.IslandType.subtitle)
         }
         return
     }
@@ -2252,9 +2256,9 @@ private fun RingerModeCompactContent(mode: RingerModeType) {
         RingerModeType.NORMAL -> Color.White
     }
     val label = when (mode) {
-        RingerModeType.SILENT -> "Silent"
-        RingerModeType.VIBRATE -> "Vibrate"
-        RingerModeType.NORMAL -> "Ringer on"
+        RingerModeType.SILENT -> stringResource(R.string.w4i_c_silent)
+        RingerModeType.VIBRATE -> stringResource(R.string.w4i_c_vibrate)
+        RingerModeType.NORMAL -> stringResource(R.string.w4i_c_ringer_on)
     }
 
     CompactIslandLayout(
@@ -2291,7 +2295,7 @@ private fun RingerModeSideContent(mode: RingerModeType) {
 private fun RingerVolumeCompactContent(level: Float) {
     VolumeIndicatorContent(
         glyph = if (level <= 0f) PillGlyph.BellSlash else PillGlyph.Bell,
-        label = "Ringer",
+        label = stringResource(R.string.w4i_c_ringer),
         tint = Color.White,
         level = level
     )
@@ -2301,7 +2305,7 @@ private fun RingerVolumeCompactContent(level: Float) {
 private fun MediaVolumeCompactContent(level: Float) {
     VolumeIndicatorContent(
         glyph = if (level <= 0f) PillGlyph.Mute else PillGlyph.Speaker,
-        label = "Volume",
+        label = stringResource(R.string.w4i_c_volume),
         tint = Color.White,
         level = level
     )
@@ -2375,7 +2379,7 @@ private fun BluetoothConnectedContent(
         CompactIslandLayout(
             leading = { PillIcon(PillGlyph.Bluetooth, tint = IslandColors.CapsuleCyan,
                 size = com.blur.notch.notificationbar.ui.theme.AppTheme.island.compactIconSize) },
-            trailing = { Text(if (isConnecting) "Connecting…" else "Connected", maxLines = 1,
+            trailing = { Text(if (isConnecting) stringResource(R.string.w4i_c_connecting) else stringResource(R.string.w4i_c_connected), maxLines = 1,
                 color = Color.White, style = com.blur.notch.notificationbar.ui.theme.AppTheme.typography.caption) }
         )
         return
@@ -2395,7 +2399,7 @@ private fun BluetoothConnectedContent(
         trailing = {
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 Text(
-                    text = deviceName.ifBlank { "Bluetooth device" },
+                    text = deviceName.ifBlank { stringResource(R.string.w4i_c_bluetooth_device) },
                     color = Color.White,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -2404,9 +2408,9 @@ private fun BluetoothConnectedContent(
                 )
                 Text(
                     text = when {
-                        isConnecting -> "Connecting…"
-                        batteryPercent != null -> "Connected · ${batteryPercent.coerceIn(0, 100)}%"
-                        else -> "Connected"
+                        isConnecting -> stringResource(R.string.w4i_c_connecting)
+                        batteryPercent != null -> stringResource(R.string.w4i_c_connected_battery, batteryPercent.coerceIn(0, 100))
+                        else -> stringResource(R.string.w4i_c_connected)
                     },
                     color = IslandColors.CapsuleCyan,
                     fontSize = 9.5.sp
@@ -3378,7 +3382,7 @@ private fun NavigationRouteCompactContent() {
 private fun VideoCallAudioExpandedContent(
     variant: OngoingCallVariant,
     onControlAction: (IslandControlAction) -> Unit = {},
-    name: String = "Call",
+    name: String = stringResource(R.string.w4i_c_call),
     duration: String = "02:45",
     avatarUri: String? = null,
     isDialing: Boolean = false,
@@ -3390,11 +3394,11 @@ private fun VideoCallAudioExpandedContent(
         avatarUri = if (variant == OngoingCallVariant.SharedMedia) null else avatarUri,
         label = when {
             variant == OngoingCallVariant.SharedMedia -> "For me 〉"
-            isDialing -> "Calling…"
-            variant == OngoingCallVariant.VideoCall -> "VideoCall Audio"
-            else -> "Mobile Call"
+            isDialing -> stringResource(R.string.w4i_c_calling)
+            variant == OngoingCallVariant.VideoCall -> stringResource(R.string.w4i_c_video_call_audio)
+            else -> stringResource(R.string.w4i_c_mobile_call)
         },
-        duration = if (isDialing) "Calling…" else duration,
+        duration = if (isDialing) stringResource(R.string.w4i_c_calling) else duration,
         variant = variant,
         isMutedState = isMutedState,
         isSpeakerState = isSpeakerState,

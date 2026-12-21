@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import android.bluetooth.BluetoothAdapter
@@ -57,15 +59,15 @@ fun BluetoothSettingsScreen(
     AppScreen(
         topBar = {
             AppTopBar(
-                title = "Bluetooth & earbuds",
-                subtitle = "Earbud connection and battery",
+                title = stringResource(R.string.w4s_bluetooth_earbuds),
+                subtitle = stringResource(R.string.w4s_earbud_connection_and_battery),
                 onBack = onBack
             )
         }
     ) {
         AppStage(
             modifier = Modifier.appReveal(1),
-            caption = if (isExpandedPreview) "Expanded · tap to toggle" else "Compact · tap to toggle",
+            caption = if (isExpandedPreview) stringResource(R.string.w4s_expanded_tap_to_toggle) else stringResource(R.string.w4s_compact_tap_to_toggle),
             targetHeight = stageTargetHeight
         ) {
             UserIslandStyle {
@@ -81,7 +83,7 @@ fun BluetoothSettingsScreen(
         StyleThisIslandCard(onClick = onStyleIsland, modifier = Modifier.appReveal(2))
         AppSectionSpacer()
 
-        AppSectionTitle("Status")
+        AppSectionTitle(stringResource(R.string.w4s_status))
         AppListCard(modifier = Modifier.appReveal(2)) {
             Row(
                 modifier = Modifier
@@ -96,7 +98,7 @@ fun BluetoothSettingsScreen(
                     color = AppTheme.colors.textPrimary
                 )
                 AppStatusPill(
-                    text = if (isBtEnabled) "On" else "Off",
+                    text = if (isBtEnabled) stringResource(R.string.island_value_on) else stringResource(R.string.island_value_off),
                     color = if (isBtEnabled) AppTheme.colors.success else AppTheme.colors.textTertiary
                 )
             }
@@ -105,7 +107,7 @@ fun BluetoothSettingsScreen(
         AppSectionSpacer()
 
         AppButton(
-            text = if (isSimulating) "Connecting earbuds…" else "Test earbuds connection",
+            text = if (isSimulating) stringResource(R.string.w4s_connecting_earbuds) else stringResource(R.string.w4s_test_earbuds_connection),
             glyph = PillGlyph.Earbuds,
             enabled = !isSimulating,
             onClick = {
@@ -117,6 +119,6 @@ fun BluetoothSettingsScreen(
                 }
             }
         )
-        AppFootnote("Detects Bluetooth headphones and headsets automatically.")
+        AppFootnote(stringResource(R.string.w4s_detects_bluetooth_headphones_and_headset))
     }
 }

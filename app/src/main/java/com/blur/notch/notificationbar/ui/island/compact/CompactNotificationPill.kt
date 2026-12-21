@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.island.compact
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
 import com.blur.notch.notificationbar.ui.components.PackageIcon
 import com.blur.notch.notificationbar.ui.icons.FigmaExactGlyphCatalog
 import com.blur.notch.notificationbar.ui.icons.drawIslandVector
@@ -34,7 +36,7 @@ fun CompactNotificationPill(
                 modifier = Modifier
                     .size(CompactIconPair.leadingSize)
                     .clip(CircleShape),
-                contentDescription = "${model.appName.ifBlank { "Notification" }} icon"
+                contentDescription = stringResource(R.string.w4i_i_app_icon, model.appName.ifBlank { stringResource(R.string.w4i_i_notification) })
             )
         } else {
             Box(

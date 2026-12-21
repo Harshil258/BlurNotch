@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.components
 
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -112,7 +114,7 @@ fun StandByDigitalClockExpanded(
     val weekday = now.format(java.time.format.DateTimeFormatter.ofPattern("EEEE", locale))
     val date = now.format(java.time.format.DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(locale, "dMMMM"), locale))
     val weather = listOfNotNull(cityName, temperatureText, conditionText).filter { it.isNotBlank() }
-    val details = (weather + listOfNotNull(stepsText?.takeIf { it.isNotBlank() }?.let { "$it steps" })).joinToString(" · ").ifBlank { null }
+    val details = (weather + listOfNotNull(stepsText?.takeIf { it.isNotBlank() }?.let { stringResource(R.string.w4i_c_steps, it) })).joinToString(" · ").ifBlank { null }
     IslandExpandedScaffold(
         title = weekday,
         subtitle = listOfNotNull(date, details).joinToString(" · "),
@@ -253,13 +255,13 @@ fun StandByAnalogClockExpanded(
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "Calendar",
+                    text = stringResource(R.string.w4i_c_calendar),
                     color = Color.White,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "No events today",
+                    text = stringResource(R.string.w4i_c_no_events_today),
                     color = IslandColors.Gray,
                     fontSize = 12.sp
                 )
@@ -299,12 +301,12 @@ fun WeatherIslandExpanded(
 ) {
     val temperature = temperatureText?.takeIf { it.isNotBlank() }
     IslandExpandedScaffold(
-        title = cityName?.takeIf { it.isNotBlank() } ?: "Weather",
+        title = cityName?.takeIf { it.isNotBlank() } ?: stringResource(R.string.w4i_c_weather),
         // Temperature leads the subtitle: in the trailing slot it starved the city at 200 % font.
         subtitle = listOfNotNull(temperature, conditionText, highLowText, humidityText).filter { it.isNotBlank() }.joinToString(" · ").ifBlank { null },
         modifier = modifier.clickable(role = Role.Button, onClick = onWeatherClick),
         trailing = {
-            IslandRoundControl(PillGlyph.Reset, onRefresh, "Refresh weather", size = com.blur.notch.notificationbar.ui.island.tokens.IslandLayout.closeVisual)
+            IslandRoundControl(PillGlyph.Reset, onRefresh, stringResource(R.string.w4i_c_refresh_weather), size = com.blur.notch.notificationbar.ui.island.tokens.IslandLayout.closeVisual)
         },
         onClose = onClose
     )
@@ -374,7 +376,7 @@ fun FlashlightIslandExpanded(
         // Torch toggle button (matches reference iv_torch & ic_big_flash)
         Image(
             painter = painterResource(id = R.drawable.ic_big_flash),
-            contentDescription = if (isOn) "Turn off flashlight" else "Turn on flashlight",
+            contentDescription = if (isOn) stringResource(R.string.w4i_c_flashlight_off) else stringResource(R.string.w4i_c_flashlight_on),
             modifier = Modifier.size(46.dp),
             colorFilter = ColorFilter.tint(if (isOn) Color(0xFFFFD60A) else Color.White)
         )
@@ -400,7 +402,7 @@ fun FlashlightIslandCompact(
             colorFilter = ColorFilter.tint(if (isOn) Color(0xFFFFD60A) else Color.White)
         )
         Text(
-            text = if (isOn) "ON" else "OFF",
+            text = if (isOn) stringResource(R.string.w4i_c_on_caps) else stringResource(R.string.w4i_c_off_caps),
             color = if (isOn) Color(0xFFFFD60A) else IslandColors.Gray,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold
@@ -414,7 +416,7 @@ fun FlashlightIslandCompact(
 @Composable
 fun FaceUnlockIslandExpanded(
     verified: Boolean = true,
-    title: String = if (verified) "Face unlock Verified" else "Scanning Face...",
+    title: String = if (verified) stringResource(R.string.w4i_c_face_unlock_verified) else stringResource(R.string.w4i_c_scanning_face),
     modifier: Modifier = Modifier
 ) {
     val infiniteTransition = rememberInfiniteTransition(label = "face_id_scan")
@@ -503,9 +505,9 @@ fun VolumeAlertIslandExpanded(
     }
 
     val modeTitle = when (mode) {
-        ReferenceRingerMode.Silent -> "Silent"
-        ReferenceRingerMode.Vibrate -> "Vibrate"
-        ReferenceRingerMode.Ring -> "Ring"
+        ReferenceRingerMode.Silent -> stringResource(R.string.w4i_c_silent)
+        ReferenceRingerMode.Vibrate -> stringResource(R.string.w4i_c_vibrate)
+        ReferenceRingerMode.Ring -> stringResource(R.string.w4i_c_ring)
     }
 
     val glyph = when (mode) {
@@ -549,9 +551,9 @@ fun VolumeAlertIslandCompact(
     }
 
     val modeTitle = when (mode) {
-        ReferenceRingerMode.Silent -> "Silent"
-        ReferenceRingerMode.Vibrate -> "Vibrate"
-        ReferenceRingerMode.Ring -> "Ring"
+        ReferenceRingerMode.Silent -> stringResource(R.string.w4i_c_silent)
+        ReferenceRingerMode.Vibrate -> stringResource(R.string.w4i_c_vibrate)
+        ReferenceRingerMode.Ring -> stringResource(R.string.w4i_c_ring)
     }
 
     val glyph = when (mode) {
@@ -582,20 +584,20 @@ fun VolumeAlertIslandCompact(
 // -----------------------------------------------------------------------------
 @Composable
 fun AskAIIslandExpanded(
-    promptText: String = "Ask anything...",
+    promptText: String = stringResource(R.string.w4i_c_ask_anything),
     onSendQuery: (String) -> Unit = {},
     onMicClick: () -> Unit = {},
     onClose: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     IslandExpandedScaffold(
-        title = "Assistant",
+        title = stringResource(R.string.w4i_c_assistant),
         subtitle = promptText,
         modifier = modifier,
         leading = { IslandGlyphTile(PillGlyph.Sparkles, IslandAccent.purple, brand = true) },
         trailing = {
-            IslandRoundControl(PillGlyph.Microphone, onMicClick, "Dictate")
-            IslandRoundControl(PillGlyph.NavigationStraight, { onSendQuery(promptText) }, "Send", fill = IslandAccent.blue)
+            IslandRoundControl(PillGlyph.Microphone, onMicClick, stringResource(R.string.w4i_c_dictate))
+            IslandRoundControl(PillGlyph.NavigationStraight, { onSendQuery(promptText) }, stringResource(R.string.w4i_c_send), fill = IslandAccent.blue)
         },
         onClose = onClose
     )
@@ -618,7 +620,7 @@ fun AskAIIslandCompact(
             size = 14.dp
         )
         Text(
-            text = "Ask AI...",
+            text = stringResource(R.string.w4i_c_ask_ai),
             color = Color.White,
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium

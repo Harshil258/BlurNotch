@@ -1,9 +1,9 @@
 package com.blur.notch.notificationbar.ui.island.expanded
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import com.blur.notch.notificationbar.ui.localization.appString
 import androidx.compose.foundation.layout.Arrangement
 
 import android.os.Build
@@ -83,7 +83,7 @@ fun ExpandedMusicCard(
     onSeek: (Float) -> Unit = {},
     onOpenApp: (() -> Unit)? = null
 ) {
-    val title = track?.title ?: "Music"
+    val title = track?.title ?: stringResource(R.string.w4i_i_music)
     val artist = track?.artist ?: ""
     val artUri = track?.albumArtUri
     val totalMs = track?.durationMs ?: 0L
@@ -211,14 +211,14 @@ fun ExpandedMusicCard(
                     IslandRoundControl(
                         PillGlyph.Heart,
                         { com.blur.notch.notificationbar.service.MediaPlaybackRegistry.sendCustomAction(like.action) },
-                        appString(if (like.liked) "Remove like" else "Like"),
+                        if (like.liked) stringResource(R.string.w4i_i_remove_like) else stringResource(R.string.w4i_i_like),
                         size = L.closeVisual, glyphSize = L.closeVisual * 0.5f,
                         tint = if (like.liked) com.blur.notch.notificationbar.ui.island.kit.IslandAccent.red else Color.White
                     )
                 }
                 if (onOpenApp != null) {
                     Spacer(Modifier.width(L.rowGap))
-                    IslandRoundControl(PillGlyph.Expand, onOpenApp, "Open app", size = L.closeVisual, glyphSize = L.closeVisual * 0.5f)
+                    IslandRoundControl(PillGlyph.Expand, onOpenApp, stringResource(R.string.w4i_i_open_app), size = L.closeVisual, glyphSize = L.closeVisual * 0.5f)
                 }
             }
             Spacer(Modifier.height(L.blockGap))
@@ -240,32 +240,32 @@ fun ExpandedMusicCard(
             ) {
                 if (shuffleMode != null) {
                     val on = shuffleMode != MusicCardPolicy.MODE_NONE
-                    TransportCell(weight = 0.2f, label = appString(if (on) "Shuffle on" else "Shuffle off"),
+                    TransportCell(weight = 0.2f, label = if (on) stringResource(R.string.w4i_i_shuffle_on) else stringResource(R.string.w4i_i_shuffle_off),
                         onClick = com.blur.notch.notificationbar.service.MediaPlaybackRegistry::toggleShuffle
                     ) { ModeGlyph(PillGlyph.Shuffle, on) }
-                } else TransportCell(weight = 0.2f, label = appString("Back 15 seconds"), onClick = {
+                } else TransportCell(weight = 0.2f, label = stringResource(R.string.w4i_i_back_15), onClick = {
                     val next = (seekProgress - SKIP_MS / totalMs.coerceAtLeast(1L)).coerceAtLeast(0f)
                     seekProgress = next
                     onSeek(next)
                 }) { TransportGlyph(PillGlyph.SkipBack15) }
-                TransportCell(weight = 0.2f, label = appString("Previous"), onClick = onPrevious) { TransportGlyph(PillGlyph.Backward) }
-                TransportCell(weight = 0.2f, label = appString(if (isPlaying) "Pause" else "Play"), onClick = onPlayPause) {
+                TransportCell(weight = 0.2f, label = stringResource(R.string.w4i_i_previous), onClick = onPrevious) { TransportGlyph(PillGlyph.Backward) }
+                TransportCell(weight = 0.2f, label = if (isPlaying) stringResource(R.string.live_pause) else stringResource(R.string.w4i_i_play), onClick = onPlayPause) {
                     TransportGlyph(if (isPlaying) PillGlyph.Pause else PillGlyph.Play)
                 }
-                TransportCell(weight = 0.2f, label = appString("Next"), onClick = onNext) { TransportGlyph(PillGlyph.Forward) }
+                TransportCell(weight = 0.2f, label = stringResource(R.string.w4i_i_next), onClick = onNext) { TransportGlyph(PillGlyph.Forward) }
                 if (repeatMode != null) {
                     val label = when (repeatMode) {
-                        MusicCardPolicy.MODE_NONE -> "Repeat off"
-                        MusicCardPolicy.REPEAT_ONE -> "Repeat one"
-                        else -> "Repeat all"
+                        MusicCardPolicy.MODE_NONE -> stringResource(R.string.w4i_i_repeat_off)
+                        MusicCardPolicy.REPEAT_ONE -> stringResource(R.string.w4i_i_repeat_one)
+                        else -> stringResource(R.string.w4i_i_repeat_all)
                     }
-                    TransportCell(weight = 0.2f, label = appString(label),
+                    TransportCell(weight = 0.2f, label = label,
                         onClick = com.blur.notch.notificationbar.service.MediaPlaybackRegistry::cycleRepeat
                     ) {
                         ModeGlyph(if (repeatMode == MusicCardPolicy.REPEAT_ONE) PillGlyph.RepeatOne else PillGlyph.Repeat,
                             repeatMode != MusicCardPolicy.MODE_NONE)
                     }
-                } else TransportCell(weight = 0.2f, label = appString("Forward 15 seconds"), onClick = {
+                } else TransportCell(weight = 0.2f, label = stringResource(R.string.w4i_i_forward_15), onClick = {
                     val next = (seekProgress + SKIP_MS / totalMs.coerceAtLeast(1L)).coerceAtMost(1f)
                     seekProgress = next
                     onSeek(next)

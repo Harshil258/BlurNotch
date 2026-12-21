@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
 import com.blur.notch.notificationbar.ui.kit.AppRowPlaceholders
 
 import android.content.pm.ApplicationInfo
@@ -83,15 +85,15 @@ fun AppBlacklistScreen(
     }
 
     val screenTitle = if (mode == BlacklistMode.NOTIFICATIONS) {
-        "Muted notification apps"
+        stringResource(R.string.w4s_muted_notification_apps)
     } else {
-        "Ignored music apps"
+        stringResource(R.string.w4s_ignored_music_apps)
     }
 
     val subtitle = if (mode == BlacklistMode.NOTIFICATIONS) {
-        "Selected apps never show alerts in the island."
+        stringResource(R.string.w4s_selected_apps_never_show_alerts_in)
     } else {
-        "Selected apps never show the music player in the island."
+        stringResource(R.string.w4s_selected_apps_never_show_the_music)
     }
 
     LaunchedEffect(Unit) {
@@ -129,20 +131,20 @@ fun AppBlacklistScreen(
         AppSearchField(
             query = searchQuery,
             onQueryChange = { searchQuery = it },
-            placeholder = "Search apps"
+            placeholder = stringResource(R.string.gesture_search_apps)
         )
         Spacer(Modifier.height(AppTheme.spacing.sm))
         AppFootnote(subtitle)
         AppSectionSpacer()
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            AppSectionTitle(text = "Installed apps", modifier = Modifier.weight(1f))
+            AppSectionTitle(text = stringResource(R.string.w4s_installed_apps), modifier = Modifier.weight(1f))
             if (saved.isNotEmpty()) {
-                AppChip(label = "Clear all", selected = false, onClick = { clearAll() })
+                AppChip(label = stringResource(R.string.w4s_clear_all), selected = false, onClick = { clearAll() })
             }
         }
         when {
             isLoading -> AppListCard { AppRowPlaceholders() }
-            filteredApps.isEmpty() -> AppFootnote("No apps found")
+            filteredApps.isEmpty() -> AppFootnote(stringResource(R.string.gesture_no_apps))
             else -> AppListCard {
                 filteredApps.forEachIndexed { index, app ->
                     if (index > 0) AppRowDivider()

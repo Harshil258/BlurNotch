@@ -22,6 +22,8 @@ import com.blur.notch.notificationbar.ui.kit.AppBackground
 import com.blur.notch.notificationbar.ui.kit.AppHero
 import com.blur.notch.notificationbar.ui.motion.rememberBreathing
 import com.blur.notch.notificationbar.ui.theme.AppTheme
+import com.blur.notch.notificationbar.R
+import androidx.compose.ui.res.stringResource
 
 /** Branded startup surface shown while persisted routing is being resolved. */
 @Composable
@@ -57,13 +59,13 @@ fun StartupSplashScreen() {
 
             Spacer(modifier = Modifier.height(AppTheme.spacing.xl))
             AppText(
-                text = "Blur notch notification bar",
+                text = stringResource(R.string.app_name),
                 style = AppTheme.typography.h1,
                 color = AppTheme.colors.textPrimary
             )
             Spacer(modifier = Modifier.height(AppTheme.spacing.xs))
             AppText(
-                text = "Your essentials, quietly in the moment.",
+                text = stringResource(R.string.w4m_splash_tagline),
                 style = AppTheme.typography.bodySmall,
                 color = AppTheme.colors.textSecondary
             )

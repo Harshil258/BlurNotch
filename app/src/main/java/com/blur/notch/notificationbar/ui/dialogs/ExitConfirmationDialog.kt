@@ -11,6 +11,8 @@ import com.blur.notch.notificationbar.ui.components.PillGlyph
 import com.blur.notch.notificationbar.ui.kit.AppDialog
 import com.blur.notch.notificationbar.ui.kit.AppDialogActions
 import com.blur.notch.notificationbar.ui.theme.AppTheme
+import com.blur.notch.notificationbar.R
+import androidx.compose.ui.res.stringResource
 
 /** Leaving the root surface. The exit native sits under the actions so it never displaces them (D-91). */
 @Composable
@@ -23,14 +25,14 @@ fun ExitConfirmationDialog(
 ) {
     AppDialog(
         onDismiss = onDismiss,
-        title = "Leave the app?",
-        subtitle = "Your island keeps running in the background.",
+        title = stringResource(R.string.w4m_exit_title),
+        subtitle = stringResource(R.string.w4m_exit_subtitle),
         glyph = PillGlyph.Notch,
         actions = {
             AppDialogActions(
-                primary = "Stay",
+                primary = stringResource(R.string.w4m_exit_stay),
                 onPrimary = onDismiss,
-                secondary = "Close app",
+                secondary = stringResource(R.string.w4m_exit_close),
                 onSecondary = onExit
             )
         },

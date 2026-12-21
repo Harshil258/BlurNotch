@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
 import android.Manifest
 import android.app.Activity
 import android.content.BroadcastReceiver
@@ -30,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
@@ -93,6 +96,7 @@ fun PermissionScreen(
     analyticsTracker: AnalyticsTracker = FirebaseAnalyticsTracker(LocalContext.current)
 ) {
     val context = LocalContext.current
+    val res = LocalResources.current
     val activity = context as? Activity
     val preferences = remember { AuroraPreferences(context) }
     val scope = rememberCoroutineScope()
@@ -245,12 +249,12 @@ fun PermissionScreen(
             try {
                 preferences.setIslandEnabled(true)
                 preferences.setSetupDone(true)
-                if (!skipped) postSetupDemo()
+                if (!skipped) postSetupDemo(context)
                 onContinue()
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
-                setupError = "Couldn't save setup. Please try again."
+                setupError = res.getString(R.string.w4s_couldn_t_save_setup_please_try)
             } finally {
                 isFinishing = false
             }
@@ -265,18 +269,18 @@ fun PermissionScreen(
     AppScreen(
         topBar = {
             AppTopBar(
-                title = "Allow permissions",
-                subtitle = "Needed for the island to work",
+                title = stringResource(R.string.w4s_allow_permissions),
+                subtitle = stringResource(R.string.w4s_needed_for_the_island_to_work),
                 onBack = onBack,
                 trailing = if (allRequired) null else {
-                    { AppTextButton(text = "Skip", onClick = { finishSetup(skipped = true) }, color = AppTheme.colors.textSecondary) }
+                    { AppTextButton(text = stringResource(R.string.onb_skip), onClick = { finishSetup(skipped = true) }, color = AppTheme.colors.textSecondary) }
                 }
             )
         },
         bottomAction = {
             setupError?.let { AppFootnote(it) }
             if (keepRunningStep != null) {
-                AppFootnote("Optional: stops Android from closing the island to save battery.")
+                AppFootnote(stringResource(R.string.w4s_optional_stops_android_from_closing_the))
                 AppButton(
                     text = keepRunningStep.title,
                     glyph = keepRunningStep.glyph,
@@ -287,7 +291,7 @@ fun PermissionScreen(
                     }
                 )
                 AppTextButton(
-                    text = "Not now",
+                    text = stringResource(R.string.upsell_not_now),
                     onClick = { keepRunningSkipped = true },
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                     color = AppTheme.colors.textSecondary
@@ -295,9 +299,9 @@ fun PermissionScreen(
             } else {
                 AppButton(
                     text = when {
-                        isFinishing -> "Starting…"
-                        nextMissing != null -> "Allow ${nextMissing.title.lowercase()}"
-                        else -> "Continue"
+                        isFinishing -> stringResource(R.string.w4s_starting)
+                        nextMissing != null -> stringResource(R.string.w4s_allow_2, nextMissing.title.lowercase())
+                        else -> stringResource(R.string.calendar_prime_allow)
                     },
                     glyph = if (nextMissing == null) PillGlyph.Check else nextMissing.glyph,
                     enabled = !isFinishing,
@@ -310,21 +314,21 @@ fun PermissionScreen(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     AppText(
-                        text = if (allRequired) "You're all set" else "$grantedRequired of ${required.size} allowed",
+                        text = if (allRequired) stringResource(R.string.w4s_you_re_all_set) else stringResource(R.string.w4s_of_allowed, grantedRequired, required.size),
                         style = AppTheme.typography.h3,
                         color = AppTheme.colors.textPrimary
                     )
                     Spacer(Modifier.height(AppTheme.spacing.xs))
                     AppText(
-                        text = if (allRequired) "The island is ready. Extras below are optional."
-                        else "Allow both so the island can show notifications in every app.",
+                        text = if (allRequired) stringResource(R.string.w4s_the_island_is_ready_extras_below)
+                        else stringResource(R.string.w4s_allow_both_so_the_island_can),
                         style = AppTheme.typography.bodySmall,
                         color = AppTheme.colors.textSecondary
                     )
                 }
                 Spacer(Modifier.width(AppTheme.spacing.md))
                 AppStatusPill(
-                    text = if (allRequired) "Ready" else "Setup",
+                    text = if (allRequired) stringResource(R.string.w4s_ready) else stringResource(R.string.w4s_setup),
                     color = if (allRequired) AppTheme.colors.success else AppTheme.colors.warning
                 )
             }
@@ -336,7 +340,7 @@ fun PermissionScreen(
         }
 
         AppSectionSpacer()
-        AppSectionTitle("Required")
+        AppSectionTitle(stringResource(R.string.w4s_required))
         AppListCard {
             required.forEachIndexed { index, item ->
                 if (index > 0) AppRowDivider()
@@ -370,18 +374,18 @@ fun PermissionScreen(
 
         if (recommended.isNotEmpty()) {
             AppSectionSpacer()
-            AppSectionTitle("Recommended")
+            AppSectionTitle(stringResource(R.string.w4s_recommended))
             AppListCard {
                 recommended.forEachIndexed { index, item ->
                     if (index > 0) AppRowDivider()
                     PermissionRow(item = item, onClick = { explanationPermission = item })
                 }
             }
-            AppFootnote("These unlock extra features. You can turn them on later in Settings.")
+            AppFootnote(stringResource(R.string.w4s_these_unlock_extra_features_you_can))
         }
 
         AppSectionSpacer()
-        AppFootnote("Notifications, calls and contacts are processed on your phone and never uploaded. Blur Notch uses Firebase for anonymous usage stats and crash reports, and Google AdMob for ads.")
+        AppFootnote(stringResource(R.string.w4s_notifications_calls_and_contacts_are_pro))
     }
 
     explanationPermission?.let { permission ->
@@ -415,132 +419,132 @@ fun PermissionScreen(
 
 // Shared by setup and Notification settings so every route to Notification access shows the same disclosure.
 internal fun notificationAccessItem(context: Context) = PermissionItemData(
-    id = "notification", title = "Notification access", glyph = PillGlyph.Bell,
-    description = "Shows messages, music and calls in the island.",
-    why = "Lets Blur Notch show your notifications, music and app calls inside the island, and reply or tap their buttons from there.",
+    id = "notification", title = context.getString(R.string.w4s_notification_access), glyph = PillGlyph.Bell,
+    description = context.getString(R.string.w4s_shows_messages_music_and_calls_in),
+    why = context.getString(R.string.w4s_lets_blur_notch_show_your_notifications),
     accesses = listOf(
-        "Title, text, app icon and buttons of your notifications",
-        "Music details (song, artist, artwork) and playback controls",
-        "Call notifications from apps like WhatsApp"
+        context.getString(R.string.w4s_title_text_app_icon_and_buttons),
+        context.getString(R.string.w4s_music_details_song_artist_artwork_and),
+        context.getString(R.string.w4s_call_notifications_from_apps_like_whatsa)
     ),
     isGranted = PermissionUtils.isNotificationListenerEnabled(context),
-    privacyDetail = "Blur Notch reads new notifications in the background, also while the app is closed, only to show them in the island. Their content stays on your phone: it is not stored after you dismiss them and is never uploaded or shared, including with our analytics (Firebase) and advertising (Google AdMob) partners."
+    privacyDetail = context.getString(R.string.w4s_blur_notch_reads_new_notifications_in)
 )
 
 // Shared with Call settings, which asks for these in context.
 internal fun phoneCallsItem(context: Context) = PermissionItemData(
-    id = "telecom", title = "Phone calls", glyph = PillGlyph.Phone, isRequired = false,
-    description = "Shows calls in the island; answer or call back.",
-    why = "Lets the island show incoming and ongoing calls, answer or end them from the island, and call back from the after-call screen.",
+    id = "telecom", title = context.getString(R.string.w4s_phone_calls), glyph = PillGlyph.Phone, isRequired = false,
+    description = context.getString(R.string.w4s_shows_calls_in_the_island_answer),
+    why = context.getString(R.string.w4s_lets_the_island_show_incoming_and),
     accesses = listOf(
-        "Whether a call is ringing, active or ended, and the caller's number",
-        "Placing a call when you tap Call back or a contact shortcut",
-        "Answering or ending a call when you tap those buttons"
+        context.getString(R.string.w4s_whether_a_call_is_ringing_active),
+        context.getString(R.string.w4s_placing_a_call_when_you_tap),
+        context.getString(R.string.w4s_answering_or_ending_a_call_when)
     ),
     isGranted = PermissionUtils.isPhoneGranted(context),
-    privacyDetail = "Calls are never recorded. Recent calls are kept in a list on your phone only, which you can clear in Call settings."
+    privacyDetail = context.getString(R.string.w4s_calls_are_never_recorded_recent_calls)
 )
 
 internal fun contactsItem(context: Context) = PermissionItemData(
-    id = "contacts", title = "Contacts", glyph = PillGlyph.Phone, isRequired = false,
-    description = "Shows who is calling instead of a number.",
-    why = "Lets Blur Notch show the caller's name and photo instead of a number, and find their email address for Send email on the after-call screen.",
-    accesses = listOf("The name, photo and email address saved for the number that is calling you"),
+    id = "contacts", title = context.getString(R.string.w4s_contacts), glyph = PillGlyph.Phone, isRequired = false,
+    description = context.getString(R.string.w4s_shows_who_is_calling_instead_of),
+    why = context.getString(R.string.w4s_lets_blur_notch_show_the_caller),
+    accesses = listOf(context.getString(R.string.w4s_the_name_photo_and_email_address)),
     isGranted = PermissionUtils.isContactsGranted(context),
-    privacyDetail = "Blur Notch looks up only the number of a call, on your phone. Your address book is never copied, uploaded or shared. Favourite contacts in Quick controls use Android's contact picker and do not need this permission."
+    privacyDetail = context.getString(R.string.w4s_blur_notch_looks_up_only_the)
 )
 
 private fun buildPermissions(context: Context, autoStartAvailable: Boolean): List<PermissionItemData> = buildList {
     add(PermissionItemData(
-        id = "accessibility", title = "Accessibility service", glyph = PillGlyph.Sparkles,
-        description = "Shows the island over the camera in every app.",
+        id = "accessibility", title = context.getString(R.string.w4s_accessibility_service), glyph = PillGlyph.Sparkles,
+        description = context.getString(R.string.w4s_shows_the_island_over_the_camera),
         isGranted = PermissionUtils.isAccessibilityServiceEnabled(context),
         // Disclosed by AccessibilityDisclosureSheet, not the shared permission sheet.
         privacyDetail = ""
     ))
     add(notificationAccessItem(context))
     add(PermissionItemData(
-        id = "battery", title = "Keep running in background", glyph = PillGlyph.Battery, isRequired = false,
-        disclosureTitle = "Run in the background",
-        description = "Stops your phone from closing the island.",
-        why = "Android and many phone makers stop background apps to save battery, which makes the island disappear. This opens the battery list, where you turn off battery limits for Blur Notch.",
+        id = "battery", title = context.getString(R.string.w4s_keep_running_in_background), glyph = PillGlyph.Battery, isRequired = false,
+        disclosureTitle = context.getString(R.string.w4s_run_in_the_background),
+        description = context.getString(R.string.w4s_stops_your_phone_from_closing_the),
+        why = context.getString(R.string.w4s_android_and_many_phone_makers_stop),
         isGranted = PermissionUtils.isBatteryRequirementMet(context),
-        privacyDetail = "No personal data is involved. The island service already uses very little battery."
+        privacyDetail = context.getString(R.string.w4s_no_personal_data_is_involved_the)
     ))
     add(PermissionItemData(
-        id = "overlay", title = "Display over apps", glyph = PillGlyph.Expand, isRequired = false,
-        description = "Opens the after-call screen when a call ends.",
-        why = "Lets Blur Notch open its own screens on top of other apps, such as the after-call screen right after you hang up.",
+        id = "overlay", title = context.getString(R.string.w4s_display_over_apps), glyph = PillGlyph.Expand, isRequired = false,
+        description = context.getString(R.string.w4s_opens_the_after_call_screen_when),
+        why = context.getString(R.string.w4s_lets_blur_notch_open_its_own),
         isGranted = PermissionUtils.canDrawOverlays(context),
-        privacyDetail = "Only Blur Notch's own screens are shown. This permission cannot see the content of other apps."
+        privacyDetail = context.getString(R.string.w4s_only_blur_notch_s_own_screens)
     ))
     add(phoneCallsItem(context))
     add(contactsItem(context))
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         add(PermissionItemData(
-            id = "post_notifications", title = "Alerts", glyph = PillGlyph.Bell, isRequired = false,
-            disclosureTitle = "Send notifications",
-            description = "Call-back reminders and setup alerts.",
-            why = "Lets Blur Notch remind you to call someone back and tell you if the island stops and needs attention.",
+            id = "post_notifications", title = context.getString(R.string.notif_section_alerts), glyph = PillGlyph.Bell, isRequired = false,
+            disclosureTitle = context.getString(R.string.w4s_send_notifications),
+            description = context.getString(R.string.w4s_call_back_reminders_and_setup_alerts),
+            why = context.getString(R.string.w4s_lets_blur_notch_remind_you_to),
             isGranted = PermissionUtils.isPostNotificationsGranted(context),
-            privacyDetail = "Only reminders you set and status alerts. No promotional notifications."
+            privacyDetail = context.getString(R.string.w4s_only_reminders_you_set_and_status)
         ))
     }
 
     if (autoStartAvailable) {
         add(PermissionItemData(
-            id = "autostart", title = "Auto-start", glyph = PillGlyph.Power, isRequired = false,
-            description = "Brings the island back after a restart.",
-            why = "${AutoStartManager.getOemName().ifBlank { "Your phone" }} can block apps from starting by themselves. This opens your phone's settings so you can allow auto-start for Blur Notch.",
+            id = "autostart", title = context.getString(R.string.w4s_auto_start), glyph = PillGlyph.Power, isRequired = false,
+            description = context.getString(R.string.w4s_brings_the_island_back_after_a),
+            why = context.getString(R.string.w4s_can_block_apps_from_starting_by, AutoStartManager.getOemName().ifBlank { context.getString(R.string.w4s_your_phone) }),
             // OEMs expose no grant API, so this can never show as on.
             isGranted = false,
-            privacyDetail = "No personal data is involved. This only lets the island restart after your phone restarts or closes it."
+            privacyDetail = context.getString(R.string.w4s_no_personal_data_is_involved_this)
         ))
     }
     if (CallScreeningRole.isAvailable(context)) {
         add(PermissionItemData(
-            id = "screening", title = "Call blocking", glyph = PillGlyph.Shield, isRequired = false,
-            disclosureTitle = "Call screening app",
-            description = "Rejects numbers you block.",
-            why = "Lets Blur Notch reject calls from numbers you block on the after-call screen.",
-            accesses = listOf("The number of each incoming call"),
+            id = "screening", title = context.getString(R.string.w4s_call_blocking), glyph = PillGlyph.Shield, isRequired = false,
+            disclosureTitle = context.getString(R.string.w4s_call_screening_app),
+            description = context.getString(R.string.w4s_rejects_numbers_you_block),
+            why = context.getString(R.string.w4s_lets_blur_notch_reject_calls_from),
+            accesses = listOf(context.getString(R.string.w4s_the_number_of_each_incoming_call)),
             isGranted = CallScreeningRole.isHeld(context),
-            privacyDetail = "Only numbers you blocked yourself are rejected. Every other call rings normally, and nothing is shared."
+            privacyDetail = context.getString(R.string.w4s_only_numbers_you_blocked_yourself_are)
         ))
     }
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         add(PermissionItemData(
-            id = "bluetooth", title = "Nearby devices", glyph = PillGlyph.Bluetooth, isRequired = false,
-            description = "Shows earbuds and their battery.",
-            why = "Lets the island show when your earbuds or headphones connect, with their battery level.",
-            accesses = listOf("Name and battery level of connected Bluetooth devices"),
+            id = "bluetooth", title = context.getString(R.string.w4s_nearby_devices), glyph = PillGlyph.Bluetooth, isRequired = false,
+            description = context.getString(R.string.w4s_shows_earbuds_and_their_battery),
+            why = context.getString(R.string.w4s_lets_the_island_show_when_your),
+            accesses = listOf(context.getString(R.string.w4s_name_and_battery_level_of_connected)),
             isGranted = PermissionUtils.hasRuntime(context, Manifest.permission.BLUETOOTH_CONNECT),
-            privacyDetail = "Blur Notch does not scan for devices or use your location. Device details stay on your phone."
+            privacyDetail = context.getString(R.string.w4s_blur_notch_does_not_scan_for)
         ))
     }
     add(PermissionItemData(
-        id = "calendar", title = "Calendar", glyph = PillGlyph.Timer, isRequired = false,
-        description = "Shows your next event in the idle island.",
-        why = "Lets the idle island show your next event of the day.",
-        accesses = listOf("Titles and times of today's events"),
+        id = "calendar", title = context.getString(R.string.w4s_calendar), glyph = PillGlyph.Timer, isRequired = false,
+        description = context.getString(R.string.w4s_shows_your_next_event_in_the),
+        why = context.getString(R.string.w4s_lets_the_idle_island_show_your),
+        accesses = listOf(context.getString(R.string.w4s_titles_and_times_of_today_s)),
         isGranted = PermissionUtils.hasRuntime(context, Manifest.permission.READ_CALENDAR),
-        privacyDetail = "Calendar data is read on your phone only and never uploaded or shared."
+        privacyDetail = context.getString(R.string.w4s_calendar_data_is_read_on_your)
     ))
     add(PermissionItemData(
-        id = "dnd", title = "Do Not Disturb", glyph = PillGlyph.Moon, isRequired = false,
-        disclosureTitle = "Do Not Disturb access",
-        description = "Lets the silent toggle switch Do Not Disturb.",
-        why = "Lets the silent toggle in Quick Controls turn Do Not Disturb on and off.",
+        id = "dnd", title = context.getString(R.string.idle_widget_dnd), glyph = PillGlyph.Moon, isRequired = false,
+        disclosureTitle = context.getString(R.string.w4s_do_not_disturb_access),
+        description = context.getString(R.string.w4s_lets_the_silent_toggle_switch_do),
+        why = context.getString(R.string.w4s_lets_the_silent_toggle_in_quick),
         isGranted = context.getSystemService(android.app.NotificationManager::class.java)?.isNotificationPolicyAccessGranted == true,
-        privacyDetail = "Do Not Disturb only changes when you tap the toggle."
+        privacyDetail = context.getString(R.string.w4s_do_not_disturb_only_changes_when)
     ))
     add(PermissionItemData(
-        id = "write_settings", title = "System settings", glyph = PillGlyph.SunMax, isRequired = false,
-        disclosureTitle = "Modify system settings",
-        description = "Lets Quick Controls change brightness and rotation.",
-        why = "Lets the brightness and auto-rotate controls in Quick Controls change those settings.",
+        id = "write_settings", title = context.getString(R.string.w4s_system_settings), glyph = PillGlyph.SunMax, isRequired = false,
+        disclosureTitle = context.getString(R.string.w4s_modify_system_settings),
+        description = context.getString(R.string.w4s_lets_quick_controls_change_brightness_an),
+        why = context.getString(R.string.w4s_lets_the_brightness_and_auto_rotate),
         isGranted = Settings.System.canWrite(context),
-        privacyDetail = "A setting only changes when you use its control."
+        privacyDetail = context.getString(R.string.w4s_a_setting_only_changes_when_you)
     ))
 }
 
@@ -555,10 +559,10 @@ private fun PermissionRow(
         title = item.title,
         subtitle = item.description,
         value = when {
-            item.id == "autostart" -> "Open"
-            ready -> "On"
-            item.isGranted -> "Connecting…"
-            else -> "Allow"
+            item.id == "autostart" -> stringResource(R.string.w4s_open)
+            ready -> stringResource(R.string.island_value_on)
+            item.isGranted -> stringResource(R.string.w4s_connecting)
+            else -> stringResource(R.string.w4s_allow)
         },
         glyph = item.glyph,
         accent = if (ready) AppTheme.colors.success else null,
@@ -570,14 +574,14 @@ private fun PermissionRow(
  * P1-12 (D-134): the moment setup finishes, the island does one real thing: a 10-second countdown that ticks on its
  * own (system chronometer, no loop) and then leaves. People see it work before they read anything.
  */
-private fun postSetupDemo() {
+private fun postSetupDemo(context: Context) {
     val seconds = 10L
     com.blur.notch.notificationbar.service.IslandStateManager.postLiveActivity(
         com.blur.notch.notificationbar.data.model.LiveActivityInfo(
             id = "setup-demo",
             kind = com.blur.notch.notificationbar.data.model.LiveActivityKind.TIMER,
-            title = "You're all set",
-            subtitle = "This is a live activity",
+            title = context.getString(R.string.w4s_you_re_all_set),
+            subtitle = context.getString(R.string.w4s_this_is_a_live_activity),
             showChronometer = true,
             chronometerBaseElapsedRealtime = android.os.SystemClock.elapsedRealtime() + seconds * 1000L,
             chronometerCountDown = true,

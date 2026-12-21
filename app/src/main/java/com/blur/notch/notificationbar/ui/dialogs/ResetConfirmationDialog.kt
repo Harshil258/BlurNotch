@@ -6,11 +6,13 @@ import com.blur.notch.notificationbar.ui.kit.AppButtonStyle
 import com.blur.notch.notificationbar.ui.kit.AppDialog
 import com.blur.notch.notificationbar.ui.kit.AppDialogActions
 import com.blur.notch.notificationbar.ui.theme.AppTheme
+import com.blur.notch.notificationbar.R
+import androidx.compose.ui.res.stringResource
 
 @Composable
 fun ResetConfirmationDialog(
-    title: String = "Reset to defaults?",
-    message: String = "Every setting in this section goes back to its default.",
+    title: String = stringResource(R.string.w4m_reset_title),
+    message: String = stringResource(R.string.w4m_reset_message),
     onDismiss: () -> Unit,
     onConfirmReset: () -> Unit
 ) {
@@ -22,13 +24,13 @@ fun ResetConfirmationDialog(
         accent = AppTheme.colors.error,
         actions = {
             AppDialogActions(
-                primary = "Reset",
+                primary = stringResource(R.string.style_reset),
                 primaryStyle = AppButtonStyle.Destructive,
                 onPrimary = {
                     onConfirmReset()
                     onDismiss()
                 },
-                secondary = "Cancel",
+                secondary = stringResource(R.string.backup_cancel),
                 onSecondary = onDismiss
             )
         }

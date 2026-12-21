@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.blur.notch.notificationbar.R
@@ -52,6 +53,7 @@ fun OtherNotchSettingsScreen(
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
+    val res = LocalResources.current
     val scope = rememberCoroutineScope()
     val preferences = remember { AuroraPreferences(context) }
     LaunchedEffect(preferences) { preferences.ensureIdleClockAndDateOff() }
@@ -76,16 +78,16 @@ fun OtherNotchSettingsScreen(
     AppScreen(
         topBar = {
             AppTopBar(
-                title = "Other notch settings",
-                subtitle = "Auto-hide, idle widgets and fullscreen",
+                title = stringResource(R.string.w4s_other_notch_settings),
+                subtitle = stringResource(R.string.w4s_auto_hide_idle_widgets_and_fullscreen),
                 onBack = onBack
             )
         }
     ) {
-        AppSectionTitle("Preview")
+        AppSectionTitle(stringResource(R.string.settings_preview))
         AppStage(
             modifier = Modifier.appReveal(1),
-            caption = "Idle island",
+            caption = stringResource(R.string.w4s_idle_island),
             targetHeight = 116.dp
         ) {
             UserIslandStyle { BlurNotchPill(state = IslandDemoState.Idle) }
@@ -93,11 +95,11 @@ fun OtherNotchSettingsScreen(
 
         AppSectionSpacer()
 
-        AppSectionTitle("Activity layout")
+        AppSectionTitle(stringResource(R.string.w4s_activity_layout))
         AppListCard {
             AppToggleRow(
-                title = "Icon-only timer",
-                subtitle = "Show the timer icon while controls are closed",
+                title = stringResource(R.string.w4s_icon_only_timer),
+                subtitle = stringResource(R.string.w4s_show_the_timer_icon_while_controls),
                 glyph = PillGlyph.Timer,
                 checked = iconOnlyActivities,
                 onCheckedChange = { scope.launch { preferences.setIconOnlyActivities(it) } }
@@ -106,11 +108,11 @@ fun OtherNotchSettingsScreen(
 
         AppSectionSpacer()
 
-        AppSectionTitle("Idle auto-hide")
+        AppSectionTitle(stringResource(R.string.w4s_idle_auto_hide))
         AppListCard(modifier = Modifier.appReveal(3)) {
             AppToggleRow(
-                title = "Auto-hide when idle",
-                subtitle = "Shrink to a small circle after inactivity",
+                title = stringResource(R.string.w4s_auto_hide_when_idle),
+                subtitle = stringResource(R.string.w4s_shrink_to_a_small_circle_after),
                 glyph = PillGlyph.Timer,
                 checked = idleAutoHideEnabled,
                 onCheckedChange = { scope.launch { preferences.setIdleAutoHideEnabled(it) } }
@@ -120,7 +122,7 @@ fun OtherNotchSettingsScreen(
                 AppRowDivider()
                 AppSlider(
                     modifier = sliderPadding,
-                    title = "Auto-hide timing",
+                    title = stringResource(R.string.w4s_auto_hide_timing),
                     value = idleAutoHideTimeoutSeconds.toFloat(),
                     valueRange = 3f..30f,
                     valueFormatter = { "${it.roundToInt()}s" },
@@ -138,7 +140,7 @@ fun OtherNotchSettingsScreen(
                     title = stringResource(R.string.settings_close_after),
                     value = closeAfterSeconds.toFloat(),
                     valueRange = AuroraPreferences.CLOSE_AFTER_RANGE.first.toFloat()..AuroraPreferences.CLOSE_AFTER_RANGE.last.toFloat(),
-                    valueFormatter = { context.getString(R.string.settings_close_after_value, it.roundToInt()) },
+                    valueFormatter = { res.getString(R.string.settings_close_after_value, it.roundToInt()) },
                     onValueChange = { scope.launch { preferences.setCloseAfterSeconds(it.roundToInt()) } }
                 )
                 Row(
@@ -180,11 +182,11 @@ fun OtherNotchSettingsScreen(
 
         AppSectionSpacer()
 
-        AppSectionTitle("Visibility and interaction")
+        AppSectionTitle(stringResource(R.string.w4s_visibility_and_interaction))
         AppListCard(modifier = Modifier.appReveal(5)) {
             AppToggleRow(
-                title = "Hide in games and fullscreen",
-                subtitle = "Prevent accidental touches during gaming and video playback",
+                title = stringResource(R.string.w4s_hide_in_games_and_fullscreen),
+                subtitle = stringResource(R.string.w4s_prevent_accidental_touches_during_gaming),
                 glyph = PillGlyph.Play,
                 checked = notchGameModeHide,
                 onCheckedChange = { scope.launch { preferences.setNotchGameModeHide(it) } }
@@ -194,11 +196,11 @@ fun OtherNotchSettingsScreen(
         AppSectionSpacer()
 
         AppButton(
-            text = "Reset other settings to defaults",
+            text = stringResource(R.string.w4s_reset_other_settings_to_defaults),
             glyph = PillGlyph.Reset,
             onClick = { showResetDialog = true }
         )
-        AppFootnote("Restores idle auto-hide, close timing, idle widgets and fullscreen hiding to factory configuration.")
+        AppFootnote(stringResource(R.string.w4s_restores_idle_auto_hide_close_timing))
         QuietBannerPlacement(
             placement = AdPlacements.OTHER_NOTCH_SETTINGS_BANNER,
             modifier = Modifier.padding(top = AppTheme.spacing.lg)
@@ -206,8 +208,8 @@ fun OtherNotchSettingsScreen(
 
         if (showResetDialog) {
             ResetConfirmationDialog(
-                title = "Reset other settings?",
-                message = "Idle auto-hide, close timing, idle widgets and fullscreen hiding go back to their defaults.",
+                title = stringResource(R.string.w4s_reset_other_settings),
+                message = stringResource(R.string.w4s_idle_auto_hide_close_timing_idle),
                 onDismiss = { showResetDialog = false },
                 onConfirmReset = {
                     scope.launch {

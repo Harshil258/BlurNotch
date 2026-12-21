@@ -1,5 +1,8 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import com.blur.notch.notificationbar.R
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -120,7 +123,7 @@ fun QuickControlScreen(
     AppScreen(
         topBar = {
             AppTopBar(
-                title = "Quick controls",
+                title = stringResource(R.string.w4m_qc_title),
                 onBack = onBack
             )
         }
@@ -128,8 +131,8 @@ fun QuickControlScreen(
 
         AppListCard(modifier = Modifier.appReveal(1)) {
             AppToggleRow(
-                title = "Show quick controls",
-                subtitle = "Long-press the island to open your shortcuts",
+                title = stringResource(R.string.w4m_qc_show_title),
+                subtitle = stringResource(R.string.w4m_qc_show_subtitle),
                 glyph = PillGlyph.Controls,
                 checked = config.isEnabled,
                 onCheckedChange = { enabled -> scope.launch { repository.setEnabled(enabled) } }
@@ -137,7 +140,7 @@ fun QuickControlScreen(
         }
 
         AppSectionSpacer()
-        AppSectionTitle("Preview")
+        AppSectionTitle(stringResource(R.string.settings_preview))
         AppStage(modifier = Modifier.appReveal(2)) {
             Box(
                 modifier = Modifier
@@ -156,7 +159,7 @@ fun QuickControlScreen(
         }
 
         AppSectionSpacer()
-        AppSectionTitle("System controls")
+        AppSectionTitle(stringResource(R.string.w4m_qc_system_controls))
         AppCard(modifier = Modifier.appReveal(3)) {
             ActionSystemTile.entries.chunked(3).forEach { row ->
                 Row(
@@ -200,14 +203,14 @@ fun QuickControlScreen(
             }
         }
         AppFootnote(
-            if (quickControlPro) "Tap a control to add or remove it."
-            else "Tap a control to add or remove it. The first ${QuickControlSlots.FREE_SLOTS} are free; more controls are Pro."
+            if (quickControlPro) stringResource(R.string.w4m_qc_tap_control)
+            else pluralStringResource(R.plurals.w4m_qc_tap_control_free, QuickControlSlots.FREE_SLOTS, QuickControlSlots.FREE_SLOTS)
         )
 
         AppSectionSpacer()
-        AppSectionTitle("Custom actions")
+        AppSectionTitle(stringResource(R.string.w4m_qc_custom_actions))
         if (config.customActions.isEmpty()) {
-            AppFootnote("Add actions such as Settings or Camera to the island.")
+            AppFootnote(stringResource(R.string.w4m_qc_custom_actions_empty))
         } else AppListCard(modifier = Modifier.appReveal(4)) {
             run {
                 config.customActions.forEachIndexed { index, action ->
@@ -237,9 +240,9 @@ fun QuickControlScreen(
         if (availableCustomActions.isEmpty()) {
             AppFootnote(
                 if (!quickControlPro && config.customActions.size >= effectiveMaxCustomActions) {
-                    "Free plan includes 2 custom actions."
+                    stringResource(R.string.w4m_qc_free_custom_actions)
                 } else {
-                    "All custom actions are already added."
+                    stringResource(R.string.w4m_qc_all_custom_added)
                 }
             )
         } else AppListCard(modifier = Modifier.appReveal(5)) {
@@ -267,9 +270,9 @@ fun QuickControlScreen(
         }
 
         AppSectionSpacer()
-        AppSectionTitle("Pinned apps")
+        AppSectionTitle(stringResource(R.string.w4m_qc_pinned_apps))
         if (config.apps.isEmpty()) {
-            AppFootnote("No pinned apps yet. Add one below.")
+            AppFootnote(stringResource(R.string.w4m_qc_pinned_apps_empty))
         } else AppListCard(modifier = Modifier.appReveal(3)) {
             run {
                 config.apps.forEachIndexed { index, app ->
@@ -303,15 +306,15 @@ fun QuickControlScreen(
 
         Spacer(modifier = Modifier.height(AppTheme.spacing.md))
         run {
-            AppSearchField(query = searchQuery, onQueryChange = { searchQuery = it }, placeholder = "Search apps", enabled = config.apps.size < effectiveMaxApps)
+            AppSearchField(query = searchQuery, onQueryChange = { searchQuery = it }, placeholder = stringResource(R.string.gesture_search_apps), enabled = config.apps.size < effectiveMaxApps)
             Spacer(modifier = Modifier.height(AppTheme.spacing.sm))
         }
         if (visibleApps.isEmpty()) {
             AppFootnote(
                 when {
-                    installedApps.isEmpty() -> "Loading apps…"
-                    !quickControlPro && config.apps.size >= effectiveMaxApps -> "Free plan includes ${QuickControlSlots.FREE_SLOTS} pinned apps."
-                    else -> "No matching apps."
+                    installedApps.isEmpty() -> stringResource(R.string.w4m_qc_loading_apps)
+                    !quickControlPro && config.apps.size >= effectiveMaxApps -> pluralStringResource(R.plurals.w4m_qc_free_pinned_apps, QuickControlSlots.FREE_SLOTS, QuickControlSlots.FREE_SLOTS)
+                    else -> stringResource(R.string.w4m_qc_no_matching_apps)
                 }
             )
         } else AppListCard(modifier = Modifier.appReveal(4)) {
@@ -327,9 +330,9 @@ fun QuickControlScreen(
         }
 
         AppSectionSpacer()
-        AppSectionTitle("Favourite contacts")
+        AppSectionTitle(stringResource(R.string.w4m_qc_fav_contacts))
         if (config.contacts.isEmpty()) {
-            AppFootnote("No favourite contacts yet. Add one below.")
+            AppFootnote(stringResource(R.string.w4m_qc_fav_contacts_empty))
         } else AppListCard(modifier = Modifier.appReveal(5)) {
             run {
                 config.contacts.forEachIndexed { index, contact ->
@@ -362,7 +365,7 @@ fun QuickControlScreen(
         }
         Spacer(modifier = Modifier.height(AppTheme.spacing.md))
         AppButton(
-            text = "Add contact",
+            text = stringResource(R.string.w4m_qc_add_contact),
             glyph = PillGlyph.Phone,
             enabled = config.contacts.size < effectiveMaxContacts,
             onClick = {
@@ -374,15 +377,15 @@ fun QuickControlScreen(
             }
         )
         if (!quickControlPro && config.contacts.size >= effectiveMaxContacts) {
-            AppFootnote("Free plan includes 2 favourite contacts.")
+            AppFootnote(stringResource(R.string.w4m_qc_free_contacts))
         } else {
-            AppFootnote("Pick people you call often from your contacts. Only the people you pick are saved, on this device.")
+            AppFootnote(stringResource(R.string.w4m_qc_contacts_footnote))
         }
         AppSectionSpacer()
 
         if (!quickControlPro) {
             AppButton(
-                text = "Unlock all controls, ${config.maxApps} apps, ${config.maxContacts} contacts, ${config.maxCustomActions} actions",
+                text = stringResource(R.string.w4m_qc_unlock_all, config.maxApps, config.maxContacts, config.maxCustomActions),
                 glyph = PillGlyph.Crown,
                 style = com.blur.notch.notificationbar.ui.kit.AppButtonStyle.Secondary,
                 onClick = { showLock = true }
@@ -397,7 +400,7 @@ fun QuickControlScreen(
             }
         }
 
-        AppFootnote("Pinned apps open from the island. Contacts open the dialler.")
+        AppFootnote(stringResource(R.string.w4m_qc_footer))
     }
 
     if (showLock) {
@@ -438,7 +441,7 @@ private fun PinnedCustomActionRow(
         Spacer(modifier = Modifier.size(AppTheme.spacing.md))
         Column(modifier = Modifier.weight(1f)) {
             AppText(action.label, style = AppTheme.typography.body, fontWeight = FontWeight.SemiBold, color = AppTheme.colors.textPrimary)
-            AppText("Custom action $order", style = AppTheme.typography.caption, color = AppTheme.colors.textSecondary)
+            AppText(stringResource(R.string.w4m_qc_custom_action_n, order), style = AppTheme.typography.caption, color = AppTheme.colors.textSecondary)
         }
         ReorderButtons(canMoveUp, canMoveDown, onMoveUp, onMoveDown)
         AppIconButton(glyph = PillGlyph.Close, onClick = onRemove, tint = AppTheme.colors.textSecondary)
@@ -538,7 +541,7 @@ private fun PinnedAppRow(
         Spacer(modifier = Modifier.size(AppTheme.spacing.md))
         Column(modifier = Modifier.weight(1f)) {
             AppText(name, style = AppTheme.typography.body, fontWeight = FontWeight.SemiBold, color = AppTheme.colors.textPrimary)
-            AppText("Shortcut $order", style = AppTheme.typography.caption, color = AppTheme.colors.textSecondary)
+            AppText(stringResource(R.string.w4m_qc_shortcut_n, order), style = AppTheme.typography.caption, color = AppTheme.colors.textSecondary)
         }
         if (locked) ProBadge(modifier = Modifier.padding(end = AppTheme.spacing.xs))
         ReorderButtons(
@@ -579,7 +582,7 @@ private fun InstalledAppRow(app: InstalledAppInfo, onAdd: () -> Unit) {
         Spacer(modifier = Modifier.size(AppTheme.spacing.md))
         Column(modifier = Modifier.weight(1f)) {
             AppText(app.appName, style = AppTheme.typography.body, fontWeight = FontWeight.Medium, color = AppTheme.colors.textPrimary)
-            AppText(if (app.isSystemApp) "System app" else "Installed app", style = AppTheme.typography.caption, color = AppTheme.colors.textSecondary)
+            AppText(stringResource(if (app.isSystemApp) R.string.w4m_qc_system_app else R.string.w4m_qc_installed_app), style = AppTheme.typography.caption, color = AppTheme.colors.textSecondary)
         }
         PillIcon(glyph = PillGlyph.Expand, tint = AppTheme.colors.accent, size = 17.dp)
     }
@@ -614,7 +617,7 @@ private fun PinnedContactRow(
         Spacer(modifier = Modifier.size(AppTheme.spacing.md))
         Column(modifier = Modifier.weight(1f)) {
             AppText(name, style = AppTheme.typography.body, fontWeight = FontWeight.SemiBold, color = AppTheme.colors.textPrimary)
-            AppText("$number · Favorite $order", style = AppTheme.typography.caption, color = AppTheme.colors.textSecondary)
+            AppText(stringResource(R.string.w4m_qc_contact_favorite_n, number, order), style = AppTheme.typography.caption, color = AppTheme.colors.textSecondary)
         }
         ReorderButtons(
             canMoveUp = canMoveUp,

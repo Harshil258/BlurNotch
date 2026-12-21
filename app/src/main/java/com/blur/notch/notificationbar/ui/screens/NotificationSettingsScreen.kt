@@ -10,6 +10,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.blur.notch.notificationbar.R
@@ -51,6 +52,7 @@ fun NotificationSettingsScreen(
     onOpenGroup: (NotificationGroup) -> Unit = {}
 ) {
     val context = LocalContext.current
+    val res = LocalResources.current
     val scope = rememberCoroutineScope()
     val preferences = remember { AuroraPreferences(context) }
 
@@ -71,9 +73,9 @@ fun NotificationSettingsScreen(
             NotificationInfo(
                 id = "notification_settings_preview",
                 packageName = context.packageName,
-                appName = "Messages",
+                appName = res.getString(R.string.notif_group_messages),
                 title = "Alex",
-                text = "See you at 6?"
+                text = res.getString(R.string.w4s_see_you_at_6)
             )
         )
     }
@@ -103,7 +105,7 @@ fun NotificationSettingsScreen(
     AppScreen(
         topBar = {
             AppTopBar(
-                title = "Notifications",
+                title = stringResource(R.string.w4s_notifications),
                 subtitle = stringResource(R.string.notif_summary_subtitle),
                 onBack = onBack
             )
@@ -140,18 +142,18 @@ fun NotificationSettingsScreen(
         AppSectionTitle(stringResource(R.string.notif_section_troubleshooting))
         AppListCard(modifier = Modifier.appReveal(6)) {
             AppNavRow(
-                title = "Reconnect notification access",
+                title = stringResource(R.string.w4s_reconnect_notification_access),
                 glyph = PillGlyph.Rotate,
                 onClick = { showNotificationDisclosure = true }
             )
             AppRowDivider()
             AppNavRow(
-                title = "Reset notification settings",
+                title = stringResource(R.string.w4s_reset_notification_settings),
                 glyph = PillGlyph.Reset,
                 onClick = { showResetDialog = true }
             )
         }
-        AppFootnote("Notifications stopped? Battery saver may have paused notification access.")
+        AppFootnote(stringResource(R.string.w4s_notifications_stopped_battery_saver_may))
         AppSectionSpacer()
 
         AppButton(
@@ -166,7 +168,7 @@ fun NotificationSettingsScreen(
                 }
             }
         )
-        AppFootnote("Requires notification access.")
+        AppFootnote(stringResource(R.string.w4s_requires_notification_access))
         QuietBannerPlacement(
             placement = AdPlacements.NOTIFICATION_SETTINGS_BANNER,
             modifier = Modifier.padding(top = AppTheme.spacing.lg)
@@ -185,8 +187,8 @@ fun NotificationSettingsScreen(
 
         if (showResetDialog) {
             ResetConfirmationDialog(
-                title = "Reset notification settings?",
-                message = "Styles, durations, badges and muted apps go back to their defaults.",
+                title = stringResource(R.string.w4s_reset_notification_settings_2),
+                message = stringResource(R.string.w4s_styles_durations_badges_and_muted_apps),
                 onDismiss = { showResetDialog = false },
                 onConfirmReset = { scope.launch { preferences.resetNotificationSettingsToDefaults() } }
             )

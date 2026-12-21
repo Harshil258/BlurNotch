@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.island.expanded
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.unit.sp
@@ -58,7 +59,7 @@ fun PillTimerExpanded(
         if (onToggleRunning != null) IslandRoundControl(
             glyph = if (isRunning) PillGlyph.Pause else PillGlyph.Play, onClick = onToggleRunning,
             // Ref 439310: pause bars 22.5 tall, reset arrow 28.7, close x 19.4.
-            contentDescription = if (isRunning) "Pause" else "Resume", size = 50.dp, glyphSize = 22.5.dp, fill = TimerTint, tint = IslandAccent.orange
+            contentDescription = if (isRunning) stringResource(R.string.live_pause) else stringResource(R.string.home_action_resume), size = 50.dp, glyphSize = 22.5.dp, fill = TimerTint, tint = IslandAccent.orange
         )
         if (onSecondary != null) IslandRoundControl(
             glyph = when (secondary) {
@@ -124,8 +125,8 @@ private fun SnoozeGlyph() {
 fun IslandAlarmExpanded(
     time: String,
     modifier: Modifier = Modifier,
-    title: String = "Alarm",
-    snoozeLabel: String = "Snooze",
+    title: String = stringResource(R.string.w4i_i_alarm),
+    snoozeLabel: String = stringResource(R.string.w4i_i_snooze),
     onSnooze: (() -> Unit)? = {},
     onStop: (() -> Unit)? = {},
 ) {
@@ -153,7 +154,7 @@ fun IslandAlarmExpanded(
         }
         if (onSnooze != null && onStop != null) Spacer(Modifier.size(8.dp))
         if (onStop != null) {
-            IslandRoundControl(PillGlyph.Close, onStop, "Stop", size = 44.dp, glyphSize = 16.dp, fill = Color(0xFF3A3A3C))
+            IslandRoundControl(PillGlyph.Close, onStop, stringResource(R.string.style_trial_stop), size = 44.dp, glyphSize = 16.dp, fill = Color(0xFF3A3A3C))
         }
     }
 }

@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.components
 
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -94,7 +96,7 @@ fun OngoingCallIslandSide(modifier: Modifier = Modifier) {
  */
 @Composable
 fun OngoingCallIslandBanner(
-    name: String = "Call",
+    name: String = stringResource(R.string.w4i_c_call),
     duration: String = "02:45",
     modifier: Modifier = Modifier
 ) {
@@ -209,9 +211,9 @@ fun OngoingCallIslandBanner(
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun OngoingCallIslandExpanded(
-    name: String = "Call",
+    name: String = stringResource(R.string.w4i_c_call),
     avatarUri: String? = null,
-    label: String = "Mobile Call",
+    label: String = stringResource(R.string.w4i_c_mobile_call),
     duration: String = "02:45",
     variant: OngoingCallVariant = OngoingCallVariant.Standard,
     isMutedState: Boolean? = null,
@@ -266,7 +268,7 @@ fun OngoingCallIslandExpanded(
                     if (variant == OngoingCallVariant.SharedMedia) {
                         Image(
                             painter = painterResource(R.drawable.shared_media_art),
-                            contentDescription = "Shared media artwork",
+                            contentDescription = stringResource(R.string.w4i_c_shared_media_artwork),
                             modifier = Modifier.fillMaxSize(),
                             contentScale = ContentScale.FillBounds
                         )
@@ -335,7 +337,7 @@ fun OngoingCallIslandExpanded(
                             if (isSpeakerState == null) localSpeaker = !localSpeaker
                             onControlAction(IslandControlAction.CallToggleSpeaker)
                         },
-                        contentDescription = "Toggle speakerphone",
+                        contentDescription = stringResource(R.string.w4i_c_toggle_speaker),
                         fill = if (variant == OngoingCallVariant.VideoCall || isSpeaker) Color.White else com.blur.notch.notificationbar.ui.island.tokens.IslandLayout.controlFill,
                         tint = if (variant == OngoingCallVariant.VideoCall || isSpeaker) Color.Black else Color.White
                     )
@@ -349,7 +351,7 @@ fun OngoingCallIslandExpanded(
                             if (isMutedState == null) localMuted = !localMuted
                             onControlAction(IslandControlAction.CallToggleMute)
                         },
-                        contentDescription = "Toggle microphone mute",
+                        contentDescription = stringResource(R.string.w4i_c_toggle_mute),
                         fill = if (isMuted) Color.White else com.blur.notch.notificationbar.ui.island.tokens.IslandLayout.controlFill,
                         tint = if (isMuted) Color.Black else Color.White
                     )
@@ -363,7 +365,7 @@ fun OngoingCallIslandExpanded(
                             if (isVideoOnState == null) localVideoOn = !localVideoOn
                             onControlAction(IslandControlAction.CallToggleVideo)
                         },
-                        contentDescription = "Toggle video camera",
+                        contentDescription = stringResource(R.string.w4i_c_toggle_video),
                         fill = if (isVideoOn) Color.White else com.blur.notch.notificationbar.ui.island.tokens.IslandLayout.controlFill,
                         tint = if (isVideoOn) Color.Black else Color.White
                     )
@@ -377,7 +379,7 @@ fun OngoingCallIslandExpanded(
                             if (isSharedSessionState == null) localSharedSession = !localSharedSession
                             onControlAction(IslandControlAction.CallToggleSharedSession)
                         },
-                        contentDescription = "Toggle SharedSession",
+                        contentDescription = stringResource(R.string.w4i_c_toggle_shared_session),
                         fill = if (isSharedSession) Color.White else com.blur.notch.notificationbar.ui.island.tokens.IslandLayout.controlFill,
                         tint = if (isSharedSession) Color.Black else Color.White
                     )
@@ -388,7 +390,7 @@ fun OngoingCallIslandExpanded(
                     com.blur.notch.notificationbar.ui.island.expanded.IslandRoundControl(
                         glyph = if (variant == OngoingCallVariant.SharedMedia) PillGlyph.Close else PillGlyph.EndCall,
                         onClick = { onControlAction(IslandControlAction.CallEnd) },
-                        contentDescription = "End call",
+                        contentDescription = stringResource(R.string.w4i_c_end_call),
                         fill = com.blur.notch.notificationbar.ui.island.kit.IslandAccent.red
                     )
                 }

@@ -108,6 +108,7 @@ import com.blur.notch.notificationbar.data.premium.MobileAdsRewardedInterstitial
 import com.blur.notch.notificationbar.data.premium.PaywallPlans
 import com.blur.notch.notificationbar.R
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 import com.blur.notch.notificationbar.data.premium.PaywallPricing
 import com.blur.notch.notificationbar.data.premium.PlanPricing
 import com.blur.notch.notificationbar.data.premium.PlayBillingPremiumAccessGateway
@@ -139,6 +140,7 @@ import com.blur.notch.notificationbar.ui.kit.AppPlanSelectorRow
 import com.blur.notch.notificationbar.ui.kit.AppSectionTitle
 import com.blur.notch.notificationbar.ui.kit.AppSubscriptionDisclosures
 import com.blur.notch.notificationbar.ui.kit.ProBenefits
+import com.blur.notch.notificationbar.ui.kit.bodyText
 import com.blur.notch.notificationbar.ui.motion.AppMotion
 import com.blur.notch.notificationbar.ui.motion.LocalReducedMotion
 import com.blur.notch.notificationbar.ui.motion.appReveal
@@ -156,11 +158,11 @@ private val TouchTarget = 48.dp
 private val TopBarHeight = 56.dp
 
 private val HeroStates = listOf(
-    IslandDemoState.MusicExpanded to "Music",
-    IslandDemoState.CallExpanded to "Incoming call",
-    IslandDemoState.ChargingExpanded to "Charging",
-    IslandDemoState.TimerExpanded to "Timer",
-    IslandDemoState.NotificationExpanded to "Notification"
+    IslandDemoState.MusicExpanded to R.string.w4m_paykit_seg_music,
+    IslandDemoState.CallExpanded to R.string.w4m_premium_hero_call,
+    IslandDemoState.ChargingExpanded to R.string.w4m_premium_hero_charging,
+    IslandDemoState.TimerExpanded to R.string.w4m_premium_hero_timer,
+    IslandDemoState.NotificationExpanded to R.string.w4m_premium_hero_notification
 )
 
 
@@ -301,9 +303,9 @@ fun PremiumScreen(onBack: () -> Unit) {
                         chip = when {
                             isPaidPro -> null
                             entitlement.isTrial && entitlement.remainingDays > 0 ->
-                                "Trial · ${daysLabel(entitlement.remainingDays)} left"
+                                stringResource(R.string.w4m_premium_chip_trial, daysLabel(entitlement.remainingDays))
                             entitlement.isRewarded && entitlement.remainingDays > 0 ->
-                                "Free pass · ${daysLabel(entitlement.remainingDays)} left"
+                                stringResource(R.string.w4m_premium_chip_pass, daysLabel(entitlement.remainingDays))
                             else -> null
                         }
                     )
@@ -316,7 +318,7 @@ fun PremiumScreen(onBack: () -> Unit) {
                             OfflineGraceNote(days = entitlement.remainingDays)
                         }
                         AppButton(
-                            text = "Manage in Google Play",
+                            text = stringResource(R.string.w4m_premium_manage_play),
                             glyph = PillGlyph.Settings,
                             style = AppButtonStyle.Secondary,
                             onClick = { billingGateway.openManageSubscription(context) }
@@ -335,7 +337,7 @@ fun PremiumScreen(onBack: () -> Unit) {
                         }
                     } else {
                         Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)) {
-                            AppSectionTitle("Choose your plan")
+                            AppSectionTitle(stringResource(R.string.w4m_premium_choose_plan))
                             primaryPlans.forEach { plan ->
                                 PlanCard(
                                     plan = plan,
@@ -362,7 +364,7 @@ fun PremiumScreen(onBack: () -> Unit) {
                                     }
                                 }
                                 ExpandToggle(
-                                    label = if (showMorePlans) "Fewer plans" else "More plans",
+                                    label = if (showMorePlans) stringResource(R.string.w4m_premium_fewer_plans) else stringResource(R.string.w4m_premium_more_plans),
                                     expanded = showMorePlans,
                                     onClick = {
                                         showMorePlans = !showMorePlans
@@ -374,7 +376,7 @@ fun PremiumScreen(onBack: () -> Unit) {
                             val missing = visiblePlans.filter { it.id in unavailablePlans && pricing[it.id] == null }
                             if (missing.isNotEmpty()) {
                                 BillingNotice(
-                                    status = "Google Play did not return prices for " + missing.joinToString { it.title } + ".",
+                                    status = stringResource(R.string.w4m_premium_prices_missing, missing.joinToString { it.title }),
                                     onRetry = billingGateway::refreshPrices
                                 )
                             } else if (!billingReady) {
@@ -412,7 +414,7 @@ fun PremiumScreen(onBack: () -> Unit) {
                         .onSizeChanged { purchaseBarHeight = it.height },
                     hazeState = purchaseHaze,
                     disclosure = disclosureFor(selectedPlan, selectedPricing),
-                    ctaLabel = if (selectedPlan == null || selectedPricing == null) "Try again"
+                    ctaLabel = if (selectedPlan == null || selectedPricing == null) stringResource(R.string.w4m_adreward_try_again)
                         else PaywallPlans.ctaLabel(selectedPlan, selectedPricing),
                     status = (if (billingReady) billingStatus else null) ?: message,
                     onCta = {
@@ -492,7 +494,8 @@ fun PremiumScreen(onBack: () -> Unit) {
     }
 }
 
-private fun daysLabel(days: Int) = "$days day${if (days == 1) "" else "s"}"
+@Composable
+private fun daysLabel(days: Int) = pluralStringResource(R.plurals.w4m_premium_days, days, days)
 
 private fun disclosureFor(plan: FormattedPlanDetails?, pricing: PlanPricing?): String =
     PaywallPricing.disclosure(plan?.price.orEmpty(), pricing.takeIf { plan != null }, System.currentTimeMillis())
@@ -506,6 +509,7 @@ private fun TopBar(collapsed: Boolean, onClose: () -> Unit, onRestore: () -> Uni
         label = "bar_content"
     )
     val barColor = AppTheme.colors.background
+    val closeLabel = stringResource(R.string.w4m_premium_close)
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -520,7 +524,7 @@ private fun TopBar(collapsed: Boolean, onClose: () -> Unit, onRestore: () -> Uni
                 .size(TouchTarget)
                 .clip(CircleShape)
                 .clickable(role = Role.Button, onClick = onClose)
-                .semantics { contentDescription = "Close" },
+                .semantics { contentDescription = closeLabel },
             contentAlignment = Alignment.Center
         ) {
             PillIcon(glyph = PillGlyph.Close, tint = contentColor, size = 20.dp)
@@ -534,7 +538,7 @@ private fun TopBar(collapsed: Boolean, onClose: () -> Unit, onRestore: () -> Uni
                 .padding(horizontal = AppTheme.spacing.md),
             contentAlignment = Alignment.Center
         ) {
-            AppText("Restore", style = AppTheme.typography.button, color = contentColor)
+            AppText(stringResource(R.string.backup_restore_confirm), style = AppTheme.typography.button, color = contentColor)
         }
     }
 }
@@ -567,6 +571,7 @@ private fun PaywallHero(height: Dp, contentTop: Dp, reduceMotion: Boolean) {
     val track = remember { previewMusicTrack(context) }
     val light = AppTheme.colors.onAccent
     val heroCorner = AppTheme.radius.xl + AppTheme.radius.md
+    val heroDescription = stringResource(R.string.w4m_premium_preview_state, stringResource(HeroStates[index].second))
 
     Box(
         modifier = Modifier
@@ -586,7 +591,7 @@ private fun PaywallHero(height: Dp, contentTop: Dp, reduceMotion: Boolean) {
                 glow(blue, 0.25f, 0.5f, 0.15f + 0.2f * t, 0.5f)
             }
             .semantics(mergeDescendants = true) {
-                contentDescription = "Island preview: ${HeroStates[index].second}"
+                contentDescription = heroDescription
             }
     ) {
         PhoneMock(
@@ -611,7 +616,7 @@ private fun PaywallHero(height: Dp, contentTop: Dp, reduceMotion: Boolean) {
                     musicTrack = track,
                     musicIsPlaying = true,
                     onTap = { index = (index + 1) % HeroStates.size },
-                    mainContentDescription = "Island preview"
+                    mainContentDescription = stringResource(R.string.w4m_premium_preview)
                 )
             }
         }
@@ -808,14 +813,14 @@ private fun Headline(isPaidPro: Boolean, chip: String?) {
         verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.xs)
     ) {
         AppText(
-            text = if (isPaidPro) "You're Pro" else "Make your notch come alive",
+            text = if (isPaidPro) stringResource(R.string.w4m_premium_youre_pro) else stringResource(R.string.w4m_premium_headline),
             style = AppTheme.typography.h1,
             fontWeight = FontWeight.Bold,
             color = AppTheme.colors.textPrimary,
             textAlign = TextAlign.Center
         )
         AppText(
-            text = if (isPaidPro) "Pro is unlocked. Thanks for supporting the app." else "Style every island your way with Style Studio.",
+            text = if (isPaidPro) stringResource(R.string.w4m_premium_sub_paid) else stringResource(R.string.w4m_premium_sub_free),
             style = AppTheme.typography.body,
             color = AppTheme.colors.textSecondary,
             textAlign = TextAlign.Center
@@ -850,8 +855,8 @@ private fun BenefitList() {
             ) {
                 AppGlyphBadge(glyph = benefit.glyph, tint = AppTheme.colors.accent, size = 40.dp)
                 Column(Modifier.weight(1f)) {
-                    AppText(benefit.title, style = AppTheme.typography.body, fontWeight = FontWeight.SemiBold, color = AppTheme.colors.textPrimary)
-                    AppText(benefit.body, style = AppTheme.typography.caption, color = AppTheme.colors.textSecondary)
+                    AppText(androidx.compose.ui.res.stringResource(benefit.title), style = AppTheme.typography.body, fontWeight = FontWeight.SemiBold, color = AppTheme.colors.textPrimary)
+                    AppText(benefit.bodyText(), style = AppTheme.typography.caption, color = AppTheme.colors.textSecondary)
                 }
             }
         }
@@ -890,12 +895,12 @@ private fun TrustSection(config: ReleaseRuntimeConfig) {
 private fun SocialProofRow(config: ReleaseRuntimeConfig) {
     val rating = config.paywallRating.toFloatOrNull()?.takeIf { it in 0f..5f }
     val counts = listOfNotNull(
-        config.paywallReviewCount.takeIf { it.isNotBlank() }?.let { "$it reviews" },
-        config.paywallUserCount.takeIf { it.isNotBlank() }?.let { "$it users" }
+        config.paywallReviewCount.takeIf { it.isNotBlank() }?.let { stringResource(R.string.w4m_premium_reviews, it) },
+        config.paywallUserCount.takeIf { it.isNotBlank() }?.let { stringResource(R.string.w4m_premium_users, it) }
     ).joinToString(" · ")
     if (rating == null && counts.isEmpty()) return
     val gold = AppTheme.colors.pro
-    val summary = listOfNotNull(rating?.let { "Rated ${config.paywallRating} out of 5" }, counts.ifEmpty { null }).joinToString(". ")
+    val summary = listOfNotNull(rating?.let { stringResource(R.string.w4m_premium_rated, config.paywallRating) }, counts.ifEmpty { null }).joinToString(". ")
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -977,7 +982,7 @@ private fun PlanCard(
         priceCaption = perMonth,
         detail = when {
             own == null -> plan.note
-            trial != null -> "Free for $trial, then ${PaywallPricing.billedLabel(plan.price, own).lowercase()}"
+            trial != null -> stringResource(R.string.w4m_premium_free_then, trial, PaywallPricing.billedLabel(plan.price, own).lowercase())
             else -> PaywallPricing.billedLabel(plan.price, own)
         },
         badge = PaywallPlans.badge(plan.id, pricing),
@@ -1021,13 +1026,13 @@ private fun BillingNotice(status: String?, onRetry: () -> Unit) {
         PillIcon(glyph = PillGlyph.Info, tint = AppTheme.colors.warning, size = 18.dp)
         Column(Modifier.weight(1f)) {
             AppText(
-                text = if (status != null) "Some prices are unavailable" else "Connecting to Google Play…",
+                text = if (status != null) stringResource(R.string.w4m_premium_prices_unavailable) else stringResource(R.string.w4m_premium_connecting),
                 style = AppTheme.typography.bodySmall,
                 fontWeight = FontWeight.SemiBold,
                 color = AppTheme.colors.textPrimary
             )
             AppText(
-                text = status ?: "Prices appear as soon as Google Play responds.",
+                text = status ?: stringResource(R.string.w4m_premium_prices_appear),
                 style = AppTheme.typography.caption,
                 color = AppTheme.colors.textSecondary
             )
@@ -1040,7 +1045,7 @@ private fun BillingNotice(status: String?, onRetry: () -> Unit) {
                 .padding(horizontal = AppTheme.spacing.md),
             contentAlignment = Alignment.Center
         ) {
-            AppText("Retry", style = AppTheme.typography.button, color = AppTheme.colors.accent)
+            AppText(stringResource(R.string.w4m_premium_retry), style = AppTheme.typography.button, color = AppTheme.colors.accent)
         }
     }
 }
@@ -1058,7 +1063,7 @@ private fun OfflineGraceNote(days: Int) {
     ) {
         PillIcon(glyph = PillGlyph.Info, tint = AppTheme.colors.warning, size = 18.dp)
         AppText(
-            text = "Offline · Pro stays active for ${daysLabel(days)}. Reconnect to Google Play to keep it.",
+            text = stringResource(R.string.w4m_premium_offline_grace, daysLabel(days)),
             style = AppTheme.typography.bodySmall,
             color = AppTheme.colors.textPrimary,
             modifier = Modifier.weight(1f)
@@ -1075,7 +1080,7 @@ private fun TrustRow() {
     ) {
         PillIcon(glyph = PillGlyph.Lock, tint = AppTheme.colors.textSecondary, size = 14.dp)
         AppText(
-            "Secure checkout with Google Play · Cancel anytime",
+            stringResource(R.string.w4m_premium_secure_checkout),
             style = AppTheme.typography.caption,
             color = AppTheme.colors.textSecondary,
             textAlign = TextAlign.Center
@@ -1200,14 +1205,14 @@ private fun PurchaseCelebration(planName: String, reduceMotion: Boolean, onDone:
             ) {
                 PillIcon(glyph = PillGlyph.Crown, tint = AppTheme.colors.pro, size = 30.dp)
             }
-            AppText("You're Pro", style = AppTheme.typography.h1, fontWeight = FontWeight.Bold, color = AppTheme.colors.textPrimary, textAlign = TextAlign.Center)
+            AppText(stringResource(R.string.w4m_premium_youre_pro), style = AppTheme.typography.h1, fontWeight = FontWeight.Bold, color = AppTheme.colors.textPrimary, textAlign = TextAlign.Center)
             AppText(
-                "$planName is active. Style Studio, Pro presets and bigger Quick Controls are yours.",
+                stringResource(R.string.w4m_premium_success_body, planName),
                 style = AppTheme.typography.body,
                 color = AppTheme.colors.textSecondary,
                 textAlign = TextAlign.Center
             )
-            AppButton(style = com.blur.notch.notificationbar.ui.kit.AppButtonStyle.Pro, text = "Start customizing", onClick = onDone, glyph = null)
+            AppButton(style = com.blur.notch.notificationbar.ui.kit.AppButtonStyle.Pro, text = stringResource(R.string.w4m_premium_start_customizing), onClick = onDone, glyph = null)
         }
         if (!reduceMotion) ConfettiBurst(Modifier.matchParentSize())
     }

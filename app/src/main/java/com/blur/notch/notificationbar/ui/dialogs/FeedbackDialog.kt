@@ -42,11 +42,15 @@ import com.blur.notch.notificationbar.ui.kit.AppDialogActions
 import com.blur.notch.notificationbar.ui.kit.AppSheet
 import com.blur.notch.notificationbar.ui.theme.AppTheme
 import com.blur.notch.notificationbar.data.support.FeedbackPolicy
+import com.blur.notch.notificationbar.R
+import androidx.compose.ui.res.stringResource
+import androidx.annotation.StringRes
 
-enum class FeedbackType(val label: String) {
-    BUG("Bug"),
-    FEATURE("Idea"),
-    GENERAL("Praise")
+// ponytail: `label` stays English for the support email; `labelRes` is what the UI shows.
+enum class FeedbackType(val label: String, @StringRes val labelRes: Int) {
+    BUG("Bug", R.string.w4m_fbdlg_type_bug),
+    FEATURE("Idea", R.string.w4m_fbdlg_type_idea),
+    GENERAL("Praise", R.string.w4m_fbdlg_type_praise)
 }
 
 @Composable
@@ -62,23 +66,23 @@ fun FeedbackDialog(
 
     AppSheet(
         onDismiss = onDismiss,
-        title = "Send feedback",
-        subtitle = "Tell us what to improve next.",
+        title = stringResource(R.string.w4m_feedback_title),
+        subtitle = stringResource(R.string.w4m_fbdlg_subtitle),
         actions = {
             AppDialogActions(
-                primary = "Send",
+                primary = stringResource(R.string.w4m_fbdlg_send),
                 primaryEnabled = canSubmit,
                 onPrimary = {
                     composerUnavailable = !sendFeedbackEmail(context, selectedRating, selectedCategory, feedbackComment)
                     if (!composerUnavailable) onDismiss()
                 },
-                secondary = "Cancel",
+                secondary = stringResource(R.string.w4m_fbdlg_cancel),
                 onSecondary = onDismiss
             )
         }
     ) {
         AppText(
-            text = "How would you rate the app?",
+            text = stringResource(R.string.w4m_fbdlg_rate),
             style = AppTheme.typography.bodySmall,
             color = AppTheme.colors.textSecondary,
             textAlign = TextAlign.Center,
@@ -142,7 +146,7 @@ fun FeedbackDialog(
                     contentAlignment = Alignment.Center
                 ) {
                     AppText(
-                        text = category.label,
+                        text = stringResource(category.labelRes),
                         style = AppTheme.typography.button,
                         color = if (isSelected) AppTheme.colors.accent else AppTheme.colors.textSecondary
                     )
@@ -162,7 +166,7 @@ fun FeedbackDialog(
         ) {
             if (feedbackComment.isEmpty()) {
                 AppText(
-                    text = "Add a note (optional)",
+                    text = stringResource(R.string.w4m_fbdlg_hint),
                     style = AppTheme.typography.bodySmall,
                     color = AppTheme.colors.textTertiary
                 )
@@ -179,7 +183,7 @@ fun FeedbackDialog(
         }
 
         AppText(
-            text = "${feedbackComment.length}/${FeedbackPolicy.maxCommentLength}",
+            text = stringResource(R.string.w4m_fbdlg_count, feedbackComment.length, FeedbackPolicy.maxCommentLength),
             style = AppTheme.typography.caption,
             color = AppTheme.colors.textTertiary,
             textAlign = TextAlign.End,
@@ -189,7 +193,7 @@ fun FeedbackDialog(
         if (composerUnavailable) {
             Spacer(modifier = Modifier.height(AppTheme.spacing.sm))
             AppText(
-                text = "No email app is available. Install or enable one to send feedback.",
+                text = stringResource(R.string.w4m_fbdlg_no_email),
                 style = AppTheme.typography.caption,
                 color = AppTheme.colors.warning,
                 textAlign = TextAlign.Center,
@@ -235,7 +239,7 @@ private fun sendFeedbackEmail(
             putExtra(Intent.EXTRA_TEXT, body)
         }
         try {
-            context.startActivity(Intent.createChooser(fallback, "Send feedback"))
+            context.startActivity(Intent.createChooser(fallback, context.getString(R.string.w4m_feedback_title)))
             return true
         } catch (ignored: Exception) {
             return false

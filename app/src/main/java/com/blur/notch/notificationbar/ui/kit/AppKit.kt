@@ -318,7 +318,7 @@ fun AppTopBar(
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (showBack) {
-            AppIconButton(glyph = PillGlyph.ChevronLeft, onClick = onBack, contentDescription = "Back")
+            AppIconButton(glyph = PillGlyph.ChevronLeft, onClick = onBack, contentDescription = androidx.compose.ui.res.stringResource(com.blur.notch.notificationbar.R.string.w4h_back))
             Spacer(modifier = Modifier.size(AppTheme.spacing.md))
         }
         Column(modifier = Modifier.weight(1f)) {
@@ -596,11 +596,12 @@ fun AppToggleRow(
             )
         }
         if (onInfoClick != null) {
+            val aboutLabel = androidx.compose.ui.res.stringResource(com.blur.notch.notificationbar.R.string.w4h_about_fmt, title)
             Box(
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
                     .clickable(role = Role.Button, onClick = onInfoClick)
-                    .semantics { contentDescription = "About $title" },
+                    .semantics { contentDescription = aboutLabel },
                 contentAlignment = Alignment.Center
             ) {
                 PillIcon(glyph = PillGlyph.Info, tint = AppTheme.colors.textTertiary, size = AppTheme.size.iconSmall)

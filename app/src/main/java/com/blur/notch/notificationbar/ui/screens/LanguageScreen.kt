@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -75,14 +77,14 @@ fun LanguageScreen(
     AppScreen(
         topBar = {
             AppTopBar(
-                title = "Language",
-                subtitle = "Choose the app's language",
+                title = stringResource(R.string.w4s_language),
+                subtitle = stringResource(R.string.w4s_choose_the_app_s_language),
                 onBack = onBack,
                 showBack = onComplete == null
             )
         },
         bottomAction = if (onComplete != null) ({
-            AppButton(text = "Continue", glyph = PillGlyph.Check, onClick = {
+            AppButton(text = stringResource(R.string.calendar_prime_allow), glyph = PillGlyph.Check, onClick = {
                 scope.launch {
                     preferences.setLanguageSelectionCompleted(true)
                     onComplete()
@@ -90,7 +92,7 @@ fun LanguageScreen(
             })
         }) else null
     ) {
-        AppSectionTitle("Current")
+        AppSectionTitle(stringResource(R.string.w4s_current))
         AppListCard(modifier = Modifier.appReveal(1)) {
             Row(
                 modifier = Modifier
@@ -127,7 +129,7 @@ fun LanguageScreen(
             exit = fadeOut() + shrinkVertically()
         ) {
             Column {
-                AppSectionTitle("Suggested")
+                AppSectionTitle(stringResource(R.string.w4s_suggested))
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -149,18 +151,18 @@ fun LanguageScreen(
         AppSearchField(
             query = query,
             onQueryChange = { query = it },
-            placeholder = "Search languages",
+            placeholder = stringResource(R.string.w4s_search_languages),
             modifier = Modifier.appReveal(2)
         )
 
         Spacer(modifier = Modifier.height(AppTheme.spacing.lg))
 
-        AppSectionTitle(if (query.isEmpty()) "All languages" else "Results")
+        AppSectionTitle(if (query.isEmpty()) stringResource(R.string.w4s_all_languages) else stringResource(R.string.w4s_results))
 
         if (results.isEmpty()) {
             AppListCard {
                 AppText(
-                    text = "No match for \"$query\". Try the English name.",
+                    text = stringResource(R.string.w4s_no_match_for_try_the_english, query),
                     style = AppTheme.typography.bodySmall,
                     color = AppTheme.colors.textSecondary,
                     modifier = Modifier.padding(horizontal = AppTheme.layout.cardPadding, vertical = AppTheme.spacing.md)
@@ -168,7 +170,7 @@ fun LanguageScreen(
             }
             Spacer(modifier = Modifier.height(AppTheme.spacing.md))
             AppButton(
-                text = "Clear search",
+                text = stringResource(R.string.w4s_clear_search),
                 onClick = { query = "" },
                 style = AppButtonStyle.Secondary
             )
@@ -187,9 +189,9 @@ fun LanguageScreen(
 
         AppFootnote(
             if (AppLocalization.translatedLocaleCodes.contains(savedLanguage)) {
-                "Some system names stay in their original language."
+                stringResource(R.string.w4s_some_system_names_stay_in_their)
             } else {
-                "This language isn't translated yet, so most text stays in English."
+                stringResource(R.string.w4s_this_language_isn_t_translated_yet)
             }
         )
     }

@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.island.expanded
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
 import com.blur.notch.notificationbar.ui.components.PillGlyph
 import com.blur.notch.notificationbar.ui.components.PillIcon
 import com.blur.notch.notificationbar.ui.components.IslandActionPill
@@ -56,12 +58,20 @@ fun ExpandedEarbudsCard(
                         verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(IslandLayout.textGap * 2)
                     ) {
                         com.blur.notch.notificationbar.ui.island.kit.IslandProgressRing(percent / 100f, accent)
-                        IslandLine("$label $percent%", IslandType.caption)
+                        IslandLine("${earbudLabel(label)} $percent%", IslandType.caption)
                     }
                 }
             }
         }}
     )
+}
+
+/** Parser keys stay English; only the shown text is localized. */
+@Composable
+private fun earbudLabel(key: String): String = when (key) {
+    "Case" -> stringResource(R.string.w4i_i_case)
+    "Battery" -> stringResource(R.string.w4i_i_battery)
+    else -> key
 }
 
 private val EarbudBattery = Regex("""\b(L|R|Left|Right|Case)\s*:?\s*(\d{1,3})\s*%""", RegexOption.IGNORE_CASE)
@@ -119,7 +129,7 @@ fun ExpandedMapNavigationCard(
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = "In $distanceRemaining · ETA $eta",
+                    text = stringResource(R.string.w4i_i_nav_eta, distanceRemaining, eta),
                     style = IslandReferenceTokens.ExpandedSubtitle.copy(
                         color = IslandReferenceTokens.NavigationCyan,
                         fontWeight = FontWeight.Medium
@@ -138,8 +148,8 @@ fun ExpandedRecordingCard(
     onStop: () -> Unit = {}
 ) {
     val time = "%02d:%02d".format(durationSeconds / 60, durationSeconds % 60)
-    if (isScreen) PillRecordingBanner(time, "Screen Recording", modifier, dimStatus = true) {
-        IslandStopButton(onStop, "Stop screen recording")
+    if (isScreen) PillRecordingBanner(time, stringResource(R.string.live_payload_screen_recording), modifier, dimStatus = true) {
+        IslandStopButton(onStop, stringResource(R.string.w4i_i_stop_screen_recording))
     } else PillVoiceMemoBanner(durationSeconds, modifier, onStop)
 }
 
@@ -173,7 +183,7 @@ fun PillRecordingBanner(
 fun PillRecordingSavedBanner(durationSeconds: Long?, thumbnail: androidx.compose.ui.graphics.ImageBitmap?, modifier: Modifier = Modifier) {
     // No duration in the saved notification: the time line stays empty rather than inventing one (D-29).
     val time = durationSeconds?.let { "%02d:%02d".format(it / 60, it % 60) }.orEmpty()
-    PillRecordingBanner(time, "Recording Saved to Photos", modifier) {
+    PillRecordingBanner(time, stringResource(R.string.w4i_i_recording_saved), modifier) {
         Box(Modifier.padding(end = 8.dp).size(52.dp).clip(RoundedCornerShape(IslandLayout.artworkRadius)).background(IslandLayout.surfaceRaised)) {
             if (thumbnail != null) androidx.compose.foundation.Image(thumbnail, null, Modifier.fillMaxWidth().fillMaxHeight(),
                 contentScale = androidx.compose.ui.layout.ContentScale.Crop)
@@ -191,7 +201,7 @@ fun PillVoiceMemoBanner(durationSeconds: Long, modifier: Modifier = Modifier, on
         }
         Text("%d:%02d".format(durationSeconds / 60, durationSeconds % 60), style = BannerText.copy(fontSize = 20.sp, lineHeight = 24.sp, color = red, fontFeatureSettings = "tnum"))
         Spacer(Modifier.width(14.dp))
-        IslandStopButton(onStop, "Stop voice memo", size = 51.5.dp)
+        IslandStopButton(onStop, stringResource(R.string.w4i_i_stop_voice_memo), size = 51.5.dp)
     }
 }
 

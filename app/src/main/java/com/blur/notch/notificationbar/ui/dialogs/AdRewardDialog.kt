@@ -92,6 +92,8 @@ import com.blur.notch.notificationbar.ui.kit.AppButtonStyle
 import com.blur.notch.notificationbar.ui.kit.AppHeroArt
 import com.blur.notch.notificationbar.ui.kit.AppHeroText
 import com.blur.notch.notificationbar.R
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import com.blur.notch.notificationbar.ui.motion.rememberBreathing
 import com.blur.notch.notificationbar.ui.motion.appReveal
 import com.blur.notch.notificationbar.ui.kit.AppGlyphBadge
@@ -178,26 +180,26 @@ fun AdRewardDialog(
 
     AppDialog(
         onDismiss = onDismiss,
-        title = if (showRewardCelebration) "$passLabel of Pro unlocked" else "Get Pro free for $passLabel",
+        title = if (showRewardCelebration) stringResource(R.string.w4m_adreward_title_unlocked, passLabel) else stringResource(R.string.w4m_adreward_title_get, passLabel),
         glow = AppTheme.colors.pro,
         hero = {
             AppHeroArt(art = R.drawable.art_hero_pro_gem, celebrating = showRewardCelebration)
             AppHeroText(
-                pill = if (snapshot.isActive) "PRO PASS ACTIVE" else "FREE PRO PASS",
+                pill = if (snapshot.isActive) stringResource(R.string.w4m_adreward_pill_active) else stringResource(R.string.w4m_adreward_pill_free),
                 pillDot = snapshot.isActive,
-                title = if (showRewardCelebration) "+$passLabel of Pro unlocked" else "Get Pro free for $passLabel",
-                subtitle = if (showRewardCelebration) "Every Pro feature is on. Enjoy your island."
-                else "Watch one short ad to unlock every Pro feature. Each ad adds more days."
+                title = if (showRewardCelebration) stringResource(R.string.w4m_adreward_hero_unlocked, passLabel) else stringResource(R.string.w4m_adreward_title_get, passLabel),
+                subtitle = if (showRewardCelebration) stringResource(R.string.w4m_adreward_sub_celebrate)
+                else stringResource(R.string.w4m_adreward_sub_offer)
             )
         },
         showClose = true,
         actions = {
             AppDialogActions(
                 primary = when {
-                    cooldownSeconds > 0 -> "Next ad in ${cooldownSeconds}s"
-                    errorMessage != null -> "Try again"
-                    snapshot.isActive -> "Watch ad · add more days"
-                    else -> "Watch ad · unlock Pro"
+                    cooldownSeconds > 0 -> stringResource(R.string.w4m_adreward_next_ad, cooldownSeconds)
+                    errorMessage != null -> stringResource(R.string.w4m_adreward_try_again)
+                    snapshot.isActive -> stringResource(R.string.w4m_adreward_watch_more)
+                    else -> stringResource(R.string.w4m_adreward_watch_unlock)
                 },
                 primaryStyle = AppButtonStyle.Pro,
                 primaryGlyph = when {
@@ -225,7 +227,7 @@ fun AdRewardDialog(
                 },
                 primaryEnabled = canWatch,
                 primaryLoading = isAdLoading,
-                secondary = "Get Pro without ads",
+                secondary = stringResource(R.string.w4m_adreward_without_ads),
                 onSecondary = {
                     onDismiss()
                     onNavigateToPremium()
@@ -238,11 +240,11 @@ fun AdRewardDialog(
         FreeWeekCard(snapshot)
 
         val status = when {
-            isAdLoading -> "Preparing your ad…"
-            errorMessage != null -> "The ad couldn't load. Check your connection and try again."
-            !rewardedConfiguration.enabled -> "Rewarded passes are unavailable right now."
-            !canRequestAds && consentSnapshot.status == AdConsentStatus.LOADING -> "Preparing ad consent…"
-            !canRequestAds -> "Ad consent is needed before a rewarded pass."
+            isAdLoading -> stringResource(R.string.w4m_adreward_status_preparing)
+            errorMessage != null -> stringResource(R.string.w4m_adreward_status_failed)
+            !rewardedConfiguration.enabled -> stringResource(R.string.w4m_adreward_status_unavailable)
+            !canRequestAds && consentSnapshot.status == AdConsentStatus.LOADING -> stringResource(R.string.w4m_adreward_status_consent_loading)
+            !canRequestAds -> stringResource(R.string.w4m_adreward_status_consent_needed)
             else -> null
         }
         if (status != null) {
@@ -258,7 +260,7 @@ fun AdRewardDialog(
 
         Spacer(modifier = Modifier.height(AppTheme.spacing.md))
         AppText(
-            text = "No payment or sign-up. Pro switches on the moment the ad ends.",
+            text = stringResource(R.string.w4m_adreward_footer),
             style = AppTheme.typography.caption,
             color = AppTheme.colors.textTertiary,
             textAlign = TextAlign.Center,
@@ -274,9 +276,9 @@ private fun ProBenefits() {
         horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)
     ) {
         listOf(
-            PillGlyph.Music to "Music & calls",
-            PillGlyph.Controls to "Action Island",
-            PillGlyph.Sparkles to "Every style"
+            PillGlyph.Music to stringResource(R.string.w4m_adreward_benefit_music),
+            PillGlyph.Controls to stringResource(R.string.w4m_adreward_benefit_action),
+            PillGlyph.Sparkles to stringResource(R.string.w4m_adreward_benefit_style)
         ).forEachIndexed { index, (glyph, label) ->
             Column(
                 modifier = Modifier
@@ -317,7 +319,7 @@ private fun FreeWeekCard(snapshot: com.blur.notch.notificationbar.data.premium.R
     ) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             AppText(
-                text = "Your free week",
+                text = stringResource(R.string.w4m_adreward_free_week),
                 style = AppTheme.typography.body,
                 fontWeight = FontWeight.SemiBold,
                 color = colors.textPrimary,
@@ -325,7 +327,7 @@ private fun FreeWeekCard(snapshot: com.blur.notch.notificationbar.data.premium.R
             )
             val left = snapshot.remainingDays
             AppText(
-                text = if (left > 0) "$left ${if (left == 1) "day" else "days"} left" else "Not started",
+                text = if (left > 0) pluralStringResource(R.plurals.w4m_adreward_days_left, left, left) else stringResource(R.string.w4m_adreward_not_started),
                 style = AppTheme.typography.bodySmall,
                 fontWeight = FontWeight.SemiBold,
                 color = if (left > 0) colors.pro else colors.textTertiary
@@ -409,7 +411,7 @@ private fun FreeWeekCard(snapshot: com.blur.notch.notificationbar.data.premium.R
             Row(modifier = Modifier.fillMaxWidth()) {
                 days.forEachIndexed { index, (label, isUnlocked) ->
                     AppText(
-                        text = if (index == 0) "Today" else label,
+                        text = if (index == 0) stringResource(R.string.w4m_trial_today) else label,
                         style = AppTheme.typography.badge,
                         color = if (isUnlocked || index == 0) colors.textPrimary else colors.textTertiary,
                         textAlign = TextAlign.Center,
@@ -423,9 +425,9 @@ private fun FreeWeekCard(snapshot: com.blur.notch.notificationbar.data.premium.R
             val expiry = remember(snapshot.expiresAtMillis) {
                 SimpleDateFormat("MMM d · h:mm a", Locale.getDefault()).format(Date(snapshot.expiresAtMillis))
             }
-            val stacked = if (snapshot.extraDaysStacked > 0) " · +${snapshot.extraDaysStacked} stacked" else ""
+            val stacked = if (snapshot.extraDaysStacked > 0) stringResource(R.string.w4m_adreward_stacked, snapshot.extraDaysStacked) else ""
             AppText(
-                text = "Pro until $expiry$stacked",
+                text = stringResource(R.string.w4m_adreward_pro_until, expiry, stacked),
                 style = AppTheme.typography.caption,
                 color = colors.textSecondary
             )

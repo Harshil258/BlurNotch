@@ -123,8 +123,9 @@ class PlaygroundOverlayService : Service(), LifecycleOwner, ViewModelStoreOwner,
             else if (Build.VERSION.SDK_INT >= 28) body.rootWindowInsets?.displayCutout?.boundingRects.orEmpty() else emptyList()
         val bar = if (Build.VERSION.SDK_INT >= 30) window!!.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.statusBars()).top
             else @Suppress("DEPRECATION") (body.rootWindowInsets?.systemWindowInsetTop ?: 0)
-        val placement = IslandPlacementPolicy.resolve(window?.bounds?.width() ?: metrics.widthPixels,
-            window?.bounds?.height() ?: metrics.heightPixels, body.width, body.height,
+        val bounds = if (Build.VERSION.SDK_INT >= 30) window?.bounds else null
+        val placement = IslandPlacementPolicy.resolve(bounds?.width() ?: metrics.widthPixels,
+            bounds?.height() ?: metrics.heightPixels, body.width, body.height,
             0, (11 * metrics.density).toInt(), snapshot.state.presentationMode == IslandPresentationMode.EXPANDED,
             bar, (11 * metrics.density).toInt(), (snapshot.options.cameraClearance * metrics.density).toInt(),
             cutouts.map { IslandCutout(it.left, it.top, it.right, it.bottom) })
@@ -137,7 +138,7 @@ class PlaygroundOverlayService : Service(), LifecycleOwner, ViewModelStoreOwner,
             layout.x = placement.centerOffsetX; layout.y = placement.top; layout.width = width; layout.height = height; layout.flags = flags
             runCatching { manager.updateViewLayout(body, layout) }
         }
-        PlaygroundSession.physicalInfo.value = "Actual device: ${window?.bounds?.width() ?: metrics.widthPixels}×${window?.bounds?.height() ?: metrics.heightPixels}px · density ${metrics.density} · ${cutouts.size} cutout(s) · window ${body.width}×${body.height}px · ${if (locked) "hidden on keyguard" else "unlocked"}"
+        PlaygroundSession.physicalInfo.value = "Actual device: ${bounds?.width() ?: metrics.widthPixels}×${bounds?.height() ?: metrics.heightPixels}px · density ${metrics.density} · ${cutouts.size} cutout(s) · window ${body.width}×${body.height}px · ${if (locked) "hidden on keyguard" else "unlocked"}"
     }
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
         super.onConfigurationChanged(newConfig); view?.requestApplyInsets(); view?.post { updatePlacement() }

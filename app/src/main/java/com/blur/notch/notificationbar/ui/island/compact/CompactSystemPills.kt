@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.island.compact
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
 import com.blur.notch.notificationbar.ui.components.PillGlyph
 import com.blur.notch.notificationbar.ui.components.PillIcon
 import com.blur.notch.notificationbar.ui.icons.FigmaExactGlyphCatalog
@@ -60,7 +62,7 @@ fun CompactBatteryPill(
     // vendor alert pill: label leading, value + battery ring trailing (same shape as Charging).
     val accent = if (model.isLowBattery) com.blur.notch.notificationbar.ui.island.kit.IslandAccent.red else com.blur.notch.notificationbar.ui.island.kit.IslandAccent.green
     com.blur.notch.notificationbar.ui.island.kit.IslandAlertPill(
-        label = if (model.isLowBattery) "Low Battery" else "Battery",
+        label = if (model.isLowBattery) stringResource(R.string.w4i_i_low_battery) else stringResource(R.string.w4i_i_battery),
         modifier = modifier,
         leading = { PillIcon(glyph = PillGlyph.Battery, tint = accent, size = 22.dp) },
         trailing = { com.blur.notch.notificationbar.ui.island.kit.IslandBatteryValue(model.batteryPercent, accent) }
@@ -219,7 +221,7 @@ fun CompactHotspotPill(
     }, trailing = {
         Text(
             // Client count needs the hidden tethering API; show the state, not a guess.
-            text = "Hotspot",
+            text = stringResource(R.string.w4i_i_hotspot),
             style = IslandReferenceTokens.CompactTitle.copy(
                 color = IslandReferenceTokens.ChargingGreen,
                 fontWeight = FontWeight.SemiBold,

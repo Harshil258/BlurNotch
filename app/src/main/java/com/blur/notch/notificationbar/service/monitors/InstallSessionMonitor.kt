@@ -35,13 +35,13 @@ class InstallSessionMonitor(context: Context, private val scope: CoroutineScope)
             val label = info.appLabel?.toString()?.ifBlank { null } ?: info.appPackageName ?: return
             labels[sessionId] = label
             // D-97: the installer (another store) is the source, so its progress steps aside while that store is in front.
-            post(sessionId, label, progress.coerceIn(0f, 0.99f), appContext.getString(R.string.island_value_installing), info.installerPackageName)
+            post(sessionId, label, progress.coerceIn(0f, 0.99f), com.blur.notch.notificationbar.ui.localization.AppLocaleContext.wrap(appContext).getString(R.string.island_value_installing), info.installerPackageName)
         }
 
         override fun onFinished(sessionId: Int, success: Boolean) {
             val label = labels.remove(sessionId) ?: return
             // Done at 100 % lingers 2 s (lingerMillis); a failure just clears.
-            if (success) post(sessionId, label, 1f, appContext.getString(R.string.island_value_installed))
+            if (success) post(sessionId, label, 1f, com.blur.notch.notificationbar.ui.localization.AppLocaleContext.wrap(appContext).getString(R.string.island_value_installed))
             else IslandStateManager.clearLiveActivity(id(sessionId))
         }
     }

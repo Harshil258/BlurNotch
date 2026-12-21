@@ -36,6 +36,9 @@ import com.blur.notch.notificationbar.ui.theme.AppTheme
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.blur.notch.notificationbar.R
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 
 enum class CallLogType {
     INCOMING,
@@ -64,8 +67,8 @@ fun CallHistorySheet(
 
     AppSheet(
         onDismiss = onDismiss,
-        title = "Call history",
-        subtitle = if (callLogs.isEmpty()) "No records" else "${callLogs.size} recent calls",
+        title = stringResource(R.string.w4m_calls_title),
+        subtitle = if (callLogs.isEmpty()) stringResource(R.string.w4m_calls_no_records) else pluralStringResource(R.plurals.w4m_calls_recent_count, callLogs.size, callLogs.size),
         showClose = true
     ) {
         if (callLogs.isEmpty()) {
@@ -78,13 +81,13 @@ fun CallHistorySheet(
             ) {
                 AppGlyphBadge(glyph = PillGlyph.Phone, tint = AppTheme.colors.success, size = AppTheme.size.touchTarget)
                 AppText(
-                    text = "No calls yet",
+                    text = stringResource(R.string.w4m_calls_empty_title),
                     style = AppTheme.typography.body,
                     fontWeight = FontWeight.SemiBold,
                     color = AppTheme.colors.textPrimary
                 )
                 AppText(
-                    text = "Calls shown on the island appear here so you can call back in one tap.",
+                    text = stringResource(R.string.w4m_calls_empty_body),
                     style = AppTheme.typography.bodySmall,
                     color = AppTheme.colors.textSecondary,
                     textAlign = TextAlign.Center
@@ -108,7 +111,7 @@ fun CallHistorySheet(
 
         if (confirmClear) {
             AppText(
-                text = "Delete all ${callLogs.size} calls from this list? This can't be undone.",
+                text = pluralStringResource(R.plurals.w4m_calls_confirm_clear, callLogs.size, callLogs.size),
                 style = AppTheme.typography.bodySmall,
                 color = AppTheme.colors.textSecondary,
                 textAlign = TextAlign.Center,
@@ -116,18 +119,18 @@ fun CallHistorySheet(
             )
             Spacer(modifier = Modifier.height(AppTheme.spacing.md))
             AppDialogActions(
-                primary = "Clear",
+                primary = stringResource(R.string.live_clear),
                 primaryStyle = AppButtonStyle.Destructive,
                 onPrimary = {
                     confirmClear = false
                     onClearHistory()
                 },
-                secondary = "Cancel",
+                secondary = stringResource(R.string.backup_cancel),
                 onSecondary = { confirmClear = false }
             )
         } else {
             AppButton(
-                text = "Clear history",
+                text = stringResource(R.string.home_health_clear),
                 style = AppButtonStyle.DestructiveTonal,
                 size = AppButtonSize.Dialog,
                 onClick = { confirmClear = true }
@@ -164,9 +167,9 @@ private fun CallLogRow(
         CallLogType.MISSED -> AppTheme.colors.error
     }
     val label = when (item.type) {
-        CallLogType.INCOMING -> "Incoming"
-        CallLogType.OUTGOING -> "Outgoing"
-        CallLogType.MISSED -> "Missed"
+        CallLogType.INCOMING -> stringResource(R.string.w4m_calls_incoming)
+        CallLogType.OUTGOING -> stringResource(R.string.w4m_calls_outgoing)
+        CallLogType.MISSED -> stringResource(R.string.w4m_calls_missed)
     }
 
     Row(
@@ -186,7 +189,7 @@ private fun CallLogRow(
                 maxLines = 1
             )
             AppText(
-                text = "$label · ${item.timestamp}",
+                text = stringResource(R.string.w4m_calls_meta, label, item.timestamp),
                 style = AppTheme.typography.caption,
                 color = AppTheme.colors.textSecondary,
                 maxLines = 1
@@ -203,7 +206,7 @@ private fun CallLogRow(
         AppIconButton(
             glyph = PillGlyph.Phone,
             onClick = onCallClick,
-            contentDescription = "Call ${item.contactName}",
+            contentDescription = stringResource(R.string.w4m_calls_call_cd, item.contactName),
             tint = AppTheme.colors.success
         )
     }

@@ -5,6 +5,8 @@ import com.blur.notch.notificationbar.ui.components.PillGlyph
 import com.blur.notch.notificationbar.ui.kit.AppCheckList
 import com.blur.notch.notificationbar.ui.kit.AppDialog
 import com.blur.notch.notificationbar.ui.kit.AppDialogActions
+import com.blur.notch.notificationbar.R
+import androidx.compose.ui.res.stringResource
 
 @Composable
 fun SensitiveContentDialog(
@@ -13,23 +15,23 @@ fun SensitiveContentDialog(
 ) {
     AppDialog(
         onDismiss = onDismiss,
-        title = "Hide private content when locked?",
-        subtitle = "Codes and message previews stay hidden until you unlock.",
+        title = stringResource(R.string.w4m_sensitive_title),
+        subtitle = stringResource(R.string.w4m_sensitive_subtitle),
         glyph = PillGlyph.Shield,
         actions = {
             AppDialogActions(
-                primary = "Hide",
+                primary = stringResource(R.string.w4m_sensitive_hide),
                 onPrimary = onEnableMasking,
-                secondary = "Not now",
+                secondary = stringResource(R.string.upsell_not_now),
                 onSecondary = onDismiss
             )
         }
     ) {
         AppCheckList(
             listOf(
-                "Hides one-time and banking codes",
-                "Shows \"Notification received\" instead of the preview",
-                "Full text appears as soon as you unlock"
+                stringResource(R.string.w4m_sensitive_point1),
+                stringResource(R.string.w4m_sensitive_point2),
+                stringResource(R.string.w4m_sensitive_point3)
             )
         )
     }

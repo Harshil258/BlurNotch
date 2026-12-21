@@ -7,6 +7,8 @@ import com.blur.notch.notificationbar.ui.kit.AppCheckList
 import com.blur.notch.notificationbar.ui.kit.AppDialog
 import com.blur.notch.notificationbar.ui.kit.AppDialogActions
 import com.blur.notch.notificationbar.ui.motion.appReveal
+import com.blur.notch.notificationbar.R
+import androidx.compose.ui.res.stringResource
 
 /** Blocking update prompt: cannot be dismissed. */
 @Composable
@@ -17,13 +19,13 @@ fun ForceUpdateDialog(
 ) {
     AppDialog(
         onDismiss = {},
-        title = "Update required",
+        title = stringResource(R.string.w4m_update_required_title),
         subtitle = notes.firstOrNull()
-            ?: versionCode?.let { "Version $it or newer keeps the island showing alerts." }
-            ?: "This version can stop the island from showing alerts. Update to continue.",
+            ?: versionCode?.let { stringResource(R.string.w4m_update_required_version, it) }
+            ?: stringResource(R.string.w4m_update_required_body),
         glyph = PillGlyph.Sparkles,
         dismissOnOutsideTap = false,
-        actions = { AppDialogActions(primary = "Update", onPrimary = onUpdateClick) }
+        actions = { AppDialogActions(primary = stringResource(R.string.w4m_update_action), onPrimary = onUpdateClick) }
     )
 }
 
@@ -37,22 +39,22 @@ fun SoftUpdateDialog(
 ) {
     val visibleChanges = changes.ifEmpty {
         listOf(
-            "Redesigned interface across every screen",
-            "Smoother island expand and collapse",
-            "Fixes for notification previews"
+            stringResource(R.string.w4m_update_change1),
+            stringResource(R.string.w4m_update_change2),
+            stringResource(R.string.w4m_update_change3)
         )
     }
 
     AppDialog(
         onDismiss = onDismiss,
-        title = "Update available",
-        subtitle = versionCode?.let { "Version $it is ready on Google Play." } ?: "A new version is ready on Google Play.",
+        title = stringResource(R.string.w4m_update_available_title),
+        subtitle = versionCode?.let { stringResource(R.string.w4m_update_available_version, it) } ?: stringResource(R.string.w4m_update_available_body),
         glyph = PillGlyph.Sparkles,
         actions = {
             AppDialogActions(
-                primary = "Update",
+                primary = stringResource(R.string.w4m_update_action),
                 onPrimary = onUpdateClick,
-                secondary = "Later",
+                secondary = stringResource(R.string.w4m_dlg_later),
                 onSecondary = onDismiss
             )
         }

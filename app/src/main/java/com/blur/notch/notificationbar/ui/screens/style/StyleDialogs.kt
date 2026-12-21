@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -54,7 +55,7 @@ internal fun Context.shareStylePreset(preset: StylePreset, method: String) {
             Intent.createChooser(
                 Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
-                    putExtra(Intent.EXTRA_SUBJECT, "Blur Notch island style: ${preset.name}")
+                    putExtra(Intent.EXTRA_SUBJECT, getString(R.string.w4h_share_style_subject, preset.name))
                     putExtra(Intent.EXTRA_TEXT, text)
                 },
                 getString(R.string.style_share_chooser),
@@ -113,12 +114,12 @@ internal fun PresetNameDialog(onDismiss: () -> Unit, onSave: (String) -> Unit, i
         glyph = PillGlyph.Palette,
         actions = {
             AppDialogActions(
-                primary = "Save",
+                primary = stringResource(R.string.w4h_save),
                 onPrimary = {
                     onSave(name.trim().ifEmpty { defaultName })
                     onDismiss()
                 },
-                secondary = "Cancel",
+                secondary = stringResource(R.string.w4h_cancel),
                 onSecondary = onDismiss,
             )
         },
@@ -143,13 +144,13 @@ internal fun DeletePresetDialog(name: String, onDismiss: () -> Unit, onConfirm: 
         accent = AppTheme.colors.error,
         actions = {
             AppDialogActions(
-                primary = "Delete",
+                primary = stringResource(R.string.w4h_delete),
                 primaryStyle = AppButtonStyle.Destructive,
                 onPrimary = {
                     onConfirm()
                     onDismiss()
                 },
-                secondary = "Cancel",
+                secondary = stringResource(R.string.w4h_cancel),
                 onSecondary = onDismiss,
             )
         },
@@ -185,6 +186,7 @@ internal fun ImportStyleDialog(
     onSave: (StylePreset) -> Unit,
 ) {
     val context = LocalContext.current
+    val res = LocalResources.current
     val clipText = remember { context.clipboardStyleText() }
     var text by rememberSaveable { mutableStateOf(clipText.orEmpty()) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
@@ -194,12 +196,12 @@ internal fun ImportStyleDialog(
     AppDialog(
         onDismiss = onDismiss,
         title = preset?.name ?: stringResource(R.string.style_import_title),
-        subtitle = if (preset == null) "Paste a style someone shared with you." else "Preview the imported look.",
+        subtitle = if (preset == null) stringResource(R.string.w4h_import_paste_hint) else stringResource(R.string.w4h_import_preview_hint),
         glyph = PillGlyph.Link,
         actions = {
             if (preset == null) {
                 AppDialogActions(
-                    primary = "Preview",
+                    primary = stringResource(R.string.settings_preview),
                     primaryEnabled = text.isNotBlank(),
                     onPrimary = {
                         StyleCodec.decode(text)
@@ -208,11 +210,11 @@ internal fun ImportStyleDialog(
                                 StyleAnalytics.presetImported(context, "ok")
                             }
                             .onFailure {
-                                error = context.getString(R.string.style_import_error)
+                                error = res.getString(R.string.style_import_error)
                                 StyleAnalytics.presetImported(context, "invalid")
                             }
                     },
-                    secondary = "Cancel",
+                    secondary = stringResource(R.string.w4h_cancel),
                     onSecondary = onDismiss,
                 )
             } else {
@@ -227,7 +229,7 @@ internal fun ImportStyleDialog(
                         onDismiss()
                         onSave(preset)
                     },
-                    tertiary = "Cancel",
+                    tertiary = stringResource(R.string.w4h_cancel),
                     onTertiary = onDismiss,
                 )
             }

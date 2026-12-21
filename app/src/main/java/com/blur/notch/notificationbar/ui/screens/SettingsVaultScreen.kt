@@ -1,5 +1,8 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.blur.notch.notificationbar.R
 import android.app.Activity
 import android.content.Intent
 import androidx.compose.foundation.layout.Column
@@ -22,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.font.FontWeight
 import com.blur.notch.notificationbar.data.model.AppLanguages
 import com.blur.notch.notificationbar.data.preferences.AuroraPreferences
@@ -94,11 +98,12 @@ fun SettingsVaultScreen(
     onThemeModeChange: (AppThemeMode) -> Unit = {}
 ) {
     val context = LocalContext.current
+    val res = LocalResources.current
     val preferences = remember { AuroraPreferences(context) }
     val premiumGateway = remember { PlayBillingPremiumAccessGateway.getInstance(context) }
     val isDebugBuild = com.blur.notch.notificationbar.BuildConfig.DEBUG
     val releaseEndpoint = remember {
-        context.getString(com.blur.notch.notificationbar.R.string.release_config_endpoint)
+        res.getString(com.blur.notch.notificationbar.R.string.release_config_endpoint)
     }
     val releaseConfigProvider = remember(isDebugBuild) {
         AppReleaseRuntimeConfig.provider(context, isDebugBuild)
@@ -185,7 +190,7 @@ fun SettingsVaultScreen(
 
     AppScreen(bottomInset = rememberDockBottomInset()) {
         AppLargeTitle(
-            title = "Settings",
+            title = stringResource(R.string.w4s_settings),
             subtitle = androidx.compose.ui.res.stringResource(
                 com.blur.notch.notificationbar.R.string.settings_subtitle_format,
                 appVersion,
@@ -206,7 +211,7 @@ fun SettingsVaultScreen(
         // ---------------------------------------------------------------
         // 1. Membership
         // ---------------------------------------------------------------
-        AppSectionTitle("Membership")
+        AppSectionTitle(stringResource(R.string.w4s_membership))
         AppCard(modifier = Modifier.appReveal(1)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -215,10 +220,10 @@ fun SettingsVaultScreen(
                 Column(modifier = Modifier.weight(1f)) {
                     AppText(
                         text = when {
-                            entitlementSnapshot.source == EntitlementSource.LIFETIME -> "Blur notch notification bar Pro Lifetime"
+                            entitlementSnapshot.source == EntitlementSource.LIFETIME -> stringResource(R.string.w4s_blur_notch_notification_bar_pro_lifetime)
                             entitlementSnapshot.source in listOf(EntitlementSource.WEEKLY, EntitlementSource.MONTHLY, EntitlementSource.YEARLY) -> "Blur notch notification bar Pro"
-                            entitlementSnapshot.isTrial -> "Free trial"
-                            else -> "Unlock Blur notch notification bar Pro"
+                            entitlementSnapshot.isTrial -> stringResource(R.string.w4s_free_trial)
+                            else -> stringResource(R.string.w4s_unlock_blur_notch_notification_bar_pro)
                         },
                         style = AppTheme.typography.body,
                         fontWeight = FontWeight.SemiBold,
@@ -230,8 +235,8 @@ fun SettingsVaultScreen(
                             entitlementSnapshot.source == EntitlementSource.LIFETIME -> androidx.compose.ui.res.stringResource(com.blur.notch.notificationbar.R.string.membership_lifetime)
                             isPaidPro && entitlementSnapshot.isAutoRenewing -> androidx.compose.ui.res.stringResource(com.blur.notch.notificationbar.R.string.membership_renews, entitlementSnapshot.planDisplayName)
                             isPaidPro -> androidx.compose.ui.res.stringResource(com.blur.notch.notificationbar.R.string.membership_ends, entitlementSnapshot.planDisplayName)
-                            entitlementSnapshot.isTrial -> "${entitlementSnapshot.remainingDays} days left in your trial"
-                            else -> "Remove ads and style every island type in the Style Studio"
+                            entitlementSnapshot.isTrial -> pluralStringResource(R.plurals.w4s_trial_days_left, entitlementSnapshot.remainingDays, entitlementSnapshot.remainingDays)
+                            else -> stringResource(R.string.w4s_remove_ads_and_style_every_island)
                         },
                         style = AppTheme.typography.caption,
                         color = AppTheme.colors.textSecondary
@@ -240,10 +245,10 @@ fun SettingsVaultScreen(
                 Spacer(modifier = Modifier.width(AppTheme.spacing.sm))
                 AppStatusPill(
                     text = when {
-                        entitlementSnapshot.source == EntitlementSource.LIFETIME -> "Lifetime"
-                        entitlementSnapshot.source in listOf(EntitlementSource.WEEKLY, EntitlementSource.MONTHLY, EntitlementSource.YEARLY) -> "Active"
-                        entitlementSnapshot.isTrial -> "Trial · ${entitlementSnapshot.remainingDays}d"
-                        else -> "Free"
+                        entitlementSnapshot.source == EntitlementSource.LIFETIME -> stringResource(R.string.w4s_lifetime)
+                        entitlementSnapshot.source in listOf(EntitlementSource.WEEKLY, EntitlementSource.MONTHLY, EntitlementSource.YEARLY) -> stringResource(R.string.style_active)
+                        entitlementSnapshot.isTrial -> stringResource(R.string.w4s_trial_d, entitlementSnapshot.remainingDays)
+                        else -> stringResource(R.string.w4s_free)
                     },
                     color = if (entitlementSnapshot.isActive) AppTheme.colors.success else AppTheme.colors.textTertiary
                 )
@@ -253,14 +258,14 @@ fun SettingsVaultScreen(
                 Spacer(modifier = Modifier.height(AppTheme.spacing.md))
 
                 AppButton(
-                    text = "See Pro plans",
+                    text = stringResource(R.string.trial_keep_pro),
                     onClick = onNavigatePremium,
                     glyph = PillGlyph.Crown,
                     style = AppButtonStyle.Primary
                 )
                 Spacer(modifier = Modifier.height(AppTheme.spacing.xs))
                 AppText(
-                    text = "Prices come from Google Play.",
+                    text = stringResource(R.string.w4s_prices_come_from_google_play),
                     style = AppTheme.typography.caption,
                     color = AppTheme.colors.textSecondary
                 )
@@ -325,11 +330,11 @@ fun SettingsVaultScreen(
         // ---------------------------------------------------------------
         // 2. Appearance & Language
         // ---------------------------------------------------------------
-        AppSectionTitle("Appearance")
+        AppSectionTitle(stringResource(R.string.style_tab_appearance))
         AppListCard(modifier = Modifier.appReveal(2)) {
             AppNavRow(
-                title = "Theme",
-                subtitle = "Match system, light, or dark appearance",
+                title = stringResource(R.string.w4s_theme),
+                subtitle = stringResource(R.string.w4s_match_system_light_or_dark_appearance),
                 value = themeMode.label,
                 glyph = PillGlyph.Moon,
                 onClick = onNavigateTheme
@@ -338,8 +343,8 @@ fun SettingsVaultScreen(
             if (AppLanguages.all.size > 1) {
                 AppRowDivider()
                 AppNavRow(
-                    title = "App language",
-                    subtitle = "Choose from ${AppLanguages.all.size} supported languages",
+                    title = stringResource(R.string.w4s_app_language),
+                    subtitle = stringResource(R.string.w4s_choose_from_supported_languages, AppLanguages.all.size),
                     value = AppLanguages.displayName(savedLanguage),
                     glyph = PillGlyph.Globe,
                     onClick = onNavigateLanguage
@@ -352,27 +357,27 @@ fun SettingsVaultScreen(
         // ---------------------------------------------------------------
         // 3. Global Display & Behavior
         // ---------------------------------------------------------------
-        AppSectionTitle("Display and behavior")
+        AppSectionTitle(stringResource(R.string.w4s_display_and_behavior))
         AppListCard(modifier = Modifier.appReveal(3)) {
             AppToggleRow(
-                title = "Always on top",
-                subtitle = "Keep the Blur notch notification bar visible over other apps",
+                title = stringResource(R.string.w4s_always_on_top),
+                subtitle = stringResource(R.string.w4s_keep_the_blur_notch_notification_bar),
                 checked = alwaysOnTop,
                 glyph = PillGlyph.Notch,
                 onCheckedChange = { value -> scope.launch { preferences.setAlwaysOnTop(value) } }
             )
             AppRowDivider()
             AppToggleRow(
-                title = "Show on lock screen",
-                subtitle = "Display live island states while your device is locked",
+                title = stringResource(R.string.w4s_show_on_lock_screen),
+                subtitle = stringResource(R.string.w4s_display_live_island_states_while_your),
                 checked = showOnLockScreen,
                 glyph = PillGlyph.Lock,
                 onCheckedChange = { value -> scope.launch { preferences.setShowOnLockScreen(value) } }
             )
             AppRowDivider()
             AppToggleRow(
-                title = "Reduce motion",
-                subtitle = "Replace spring animations with simple fades",
+                title = stringResource(R.string.w4s_reduce_motion),
+                subtitle = stringResource(R.string.w4s_replace_spring_animations_with_simple_fa),
                 checked = reduceMotion,
                 glyph = PillGlyph.Sparkles,
                 onCheckedChange = { value -> scope.launch { preferences.setReduceMotion(value) } }
@@ -389,25 +394,25 @@ fun SettingsVaultScreen(
         // ---------------------------------------------------------------
         // 4. Permissions & Privacy
         // ---------------------------------------------------------------
-        AppSectionTitle("Permissions and privacy")
+        AppSectionTitle(stringResource(R.string.w4s_permissions_and_privacy))
         AppListCard(modifier = Modifier.appReveal(4)) {
             AppNavRow(
-                title = "Permissions",
-                subtitle = "Manage Accessibility, Notification, and system access",
+                title = stringResource(R.string.w4s_permissions),
+                subtitle = stringResource(R.string.w4s_manage_accessibility_notification_and_sy),
                 glyph = PillGlyph.Shield,
                 onClick = onNavigatePermissions
             )
             AppRowDivider()
             AppNavRow(
-                title = "Keep alive and battery",
-                subtitle = "Exempt Blur notch notification bar from aggressive background battery limits",
+                title = stringResource(R.string.w4s_keep_alive_and_battery),
+                subtitle = stringResource(R.string.w4s_exempt_blur_notch_notification_bar_from),
                 glyph = PillGlyph.Power,
                 onClick = onNavigateBatteryOptimization
             )
             AppRowDivider()
             AppNavRow(
-                title = "Privacy policy",
-                subtitle = "How on-device data is handled",
+                title = stringResource(R.string.w4s_privacy_policy),
+                subtitle = stringResource(R.string.w4s_how_on_device_data_is_handled),
                 glyph = PillGlyph.Shield,
                 onClick = {
                     if (!openExternalUrl(context, releaseConfig.privacyUrl)) {
@@ -417,8 +422,8 @@ fun SettingsVaultScreen(
             )
             AppRowDivider()
             AppNavRow(
-                title = "Terms of service",
-                subtitle = "Rules and disclosures for using Blur notch notification bar",
+                title = stringResource(R.string.w4s_terms_of_service),
+                subtitle = stringResource(R.string.w4s_rules_and_disclosures_for_using_blur),
                 glyph = PillGlyph.Info,
                 onClick = {
                     if (!openExternalUrl(context, releaseConfig.termsUrl)) {
@@ -433,65 +438,65 @@ fun SettingsVaultScreen(
         // ---------------------------------------------------------------
         // 5. Support & About
         // ---------------------------------------------------------------
-        AppSectionTitle("Support and about")
+        AppSectionTitle(stringResource(R.string.w4s_support_and_about))
         AppListCard(modifier = Modifier.appReveal(5)) {
             AppNavRow(
-                title = "Help and FAQ",
-                subtitle = "Answers to common setup questions",
+                title = stringResource(R.string.w4s_help_and_faq),
+                subtitle = stringResource(R.string.w4s_answers_to_common_setup_questions),
                 glyph = PillGlyph.Info,
                 onClick = onNavigateFAQ
             )
             AppRowDivider()
             AppNavRow(
-                title = "Gestures guide",
-                subtitle = "Learn tap, hold, and swipe shortcuts",
+                title = stringResource(R.string.w4s_gestures_guide),
+                subtitle = stringResource(R.string.w4s_learn_tap_hold_and_swipe_shortcuts),
                 glyph = PillGlyph.Controls,
                 onClick = onNavigateHelpGuide
             )
             AppRowDivider()
             AppNavRow(
-                title = "Rate the app",
+                title = stringResource(R.string.w4s_rate_the_app),
                 glyph = PillGlyph.Star,
                 accent = AppTheme.colors.pro,
                 onClick = { showRating = true }
             )
             AppRowDivider()
             AppNavRow(
-                title = "Send feedback",
+                title = stringResource(R.string.w4s_send_feedback),
                 glyph = PillGlyph.Bell,
                 onClick = onNavigateFeedback
             )
             if (isDebugBuild) {
                 AppRowDivider()
                 AppNavRow(
-                    title = "Component gallery",
-                    subtitle = "Preview shared UI kit controls",
+                    title = stringResource(R.string.w4s_component_gallery),
+                    subtitle = stringResource(R.string.w4s_preview_shared_ui_kit_controls),
                     glyph = PillGlyph.Sparkles,
                     onClick = onNavigateGallery
                 )
             }
             AppRowDivider()
             AppNavRow(
-                title = "Share the app",
-                subtitle = "Send Blur notch notification bar to a friend",
+                title = stringResource(R.string.w4s_share_the_app),
+                subtitle = stringResource(R.string.w4s_send_blur_notch_notification_bar_to),
                 glyph = PillGlyph.Link,
                 onClick = { context.shareApp() }
             )
             AppRowDivider()
             AppNavRow(
-                title = "Check for updates",
+                title = stringResource(R.string.w4s_check_for_updates),
                 glyph = PillGlyph.Reset,
                 onClick = onCheckForUpdates
             )
             AppRowDivider()
             AppNavRow(
-                title = "About",
-                subtitle = "App and device details",
+                title = stringResource(R.string.w4s_about),
+                subtitle = stringResource(R.string.w4s_app_and_device_details),
                 glyph = PillGlyph.Info,
                 onClick = onNavigateAbout
             )
             AppRowDivider()
-            AppInfoRow(title = "Version", value = appVersion)
+            AppInfoRow(title = stringResource(R.string.w4s_version), value = appVersion)
         }
 
         AppSectionSpacer()
@@ -532,25 +537,25 @@ fun SettingsVaultScreen(
     }
     if (showPrivacy) {
         LegalDocumentDialog(
-            title = "Privacy policy",
+            title = stringResource(R.string.w4s_privacy_policy),
             paragraphs = listOf(
-                "Blur notch notification bar is developed and operated by the Developer.",
-                "Blur notch notification bar processes only notifications, contacts, phone state, and device signals strictly required for the features you enable.",
-                "Notification content, caller details, and call records stay entirely on your device and are never uploaded or transmitted to any server.",
-                "All advertising complies with Google AdMob policies and UMP consent standards. No private data is ever shared with advertising partners.",
-                "You can revoke any optional permission from Android Settings at any time."
+                stringResource(R.string.w4s_blur_notch_notification_bar_is_developed),
+                stringResource(R.string.w4s_blur_notch_notification_bar_processes_on),
+                stringResource(R.string.w4s_notification_content_caller_details_and),
+                stringResource(R.string.w4s_all_advertising_complies_with_google_adm),
+                stringResource(R.string.w4s_you_can_revoke_any_optional_permission)
             ),
             onDismiss = { showPrivacy = false }
         )
     }
     if (showTerms) {
         LegalDocumentDialog(
-            title = "Terms of service",
+            title = stringResource(R.string.w4s_terms_of_service),
             paragraphs = listOf(
-                "Blur notch notification bar is an overlay and notification utility developed by the Developer.",
-                "System controls are executed through official Android permissions and APIs. The app does not bypass platform security restrictions.",
-                "Blur notch notification bar Pro subscriptions and lifetime purchases unlock premium customization features as described in the store listing.",
-                "Subscriptions can be managed or cancelled at any time through Google Play Subscriptions."
+                stringResource(R.string.w4s_blur_notch_notification_bar_is_an),
+                stringResource(R.string.w4s_system_controls_are_executed_through_off),
+                stringResource(R.string.w4s_blur_notch_notification_bar_pro_subscrip),
+                stringResource(R.string.w4s_subscriptions_can_be_managed_or_cancelle)
             ),
             onDismiss = { showTerms = false }
         )
@@ -576,11 +581,11 @@ private fun android.content.Context.shareApp() {
         type = "text/plain"
         putExtra(
             Intent.EXTRA_TEXT,
-            "Try Blur notch notification bar — a calm, local-first island for calls, media and notifications.\n" +
+            getString(R.string.w4s_try_blur_notch_notification_bar_a) + "\n" +
                 "https://play.google.com/store/apps/details?id=$packageName"
         )
     }
     runCatching {
-        startActivity(Intent.createChooser(shareIntent, "Share Blur notch notification bar"))
+        startActivity(Intent.createChooser(shareIntent, getString(R.string.w4s_share_blur_notch_notification_bar)))
     }
 }

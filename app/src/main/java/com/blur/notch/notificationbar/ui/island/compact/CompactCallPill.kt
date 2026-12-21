@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.island.compact
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
 import com.blur.notch.notificationbar.ui.components.PillGlyph
 import com.blur.notch.notificationbar.ui.island.expanded.IslandLine
 import com.blur.notch.notificationbar.ui.island.expanded.IslandRoundControl
@@ -18,14 +20,14 @@ internal fun CompactDialingCallPill(onEndCall: () -> Unit) {
             IslandRoundControl(
                 glyph = PillGlyph.EndCall,
                 onClick = onEndCall,
-                contentDescription = "End call",
+                contentDescription = stringResource(R.string.w4i_i_end_call),
                 modifier = Modifier.width(CompactIconPair.leadingSize + CompactIconPair.leadingInset * 2),
                 size = CompactIconPair.leadingSize,
                 fill = IslandReferenceTokens.CallDeclineRed,
             )
         },
         trailing = {
-            IslandLine("Calling…", IslandType.status.copy(color = IslandReferenceTokens.CallAcceptGreen))
+            IslandLine(stringResource(R.string.w4i_i_calling), IslandType.status.copy(color = IslandReferenceTokens.CallAcceptGreen))
         },
     )
 }

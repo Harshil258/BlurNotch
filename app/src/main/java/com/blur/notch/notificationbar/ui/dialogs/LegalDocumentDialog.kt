@@ -8,6 +8,8 @@ import androidx.compose.ui.platform.LocalContext
 import com.blur.notch.notificationbar.ui.components.AppText
 import com.blur.notch.notificationbar.ui.kit.AppSheet
 import com.blur.notch.notificationbar.ui.theme.AppTheme
+import com.blur.notch.notificationbar.R
+import androidx.compose.ui.res.stringResource
 
 /** Read-only document: no action to cancel, so the sheet's close X is its one dismiss (D-91). */
 @Composable
@@ -24,7 +26,7 @@ fun LegalDocumentDialog(
     AppSheet(
         onDismiss = onDismiss,
         title = title,
-        subtitle = "Blur notch notification bar" + (versionName?.let { " · v$it" } ?: ""),
+        subtitle = versionName?.let { stringResource(R.string.w4m_legal_subtitle_version, stringResource(R.string.app_name), it) } ?: stringResource(R.string.app_name),
         showClose = true
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.md)) {

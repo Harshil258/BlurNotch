@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
@@ -27,8 +29,8 @@ internal fun UserIslandStyle(content: @Composable () -> Unit) {
 internal fun StyleThisIslandCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
     AppListCard(modifier = modifier) {
         AppNavRow(
-            title = "Style this island",
-            subtitle = "Colour, shape and motion in the Style Studio",
+            title = stringResource(R.string.w4s_style_this_island),
+            subtitle = stringResource(R.string.w4s_colour_shape_and_motion_in_the),
             glyph = PillGlyph.Palette,
             onClick = onClick
         )

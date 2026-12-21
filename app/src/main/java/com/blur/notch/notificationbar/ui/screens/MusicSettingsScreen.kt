@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
 import com.blur.notch.notificationbar.ui.components.QuietBannerPlacement
 import com.blur.notch.notificationbar.data.premium.AdPlacements
 import androidx.compose.runtime.Composable
@@ -63,16 +65,16 @@ fun MusicSettingsScreen(
     AppScreen(
         topBar = {
             AppTopBar(
-                title = "Music & media",
-                subtitle = "Album art and playback controls",
+                title = stringResource(R.string.w4s_music_media),
+                subtitle = stringResource(R.string.w4s_album_art_and_playback_controls),
                 onBack = onBack
             )
         }
     ) {
         AppStage(
             modifier = Modifier.appReveal(1),
-            caption = if (compactMusicControlsEnabled) "Compact controls enabled"
-            else if (isExpandedPreview) "Tap the island to collapse" else "Tap the island to expand",
+            caption = if (compactMusicControlsEnabled) stringResource(R.string.w4s_compact_controls_enabled)
+            else if (isExpandedPreview) stringResource(R.string.onb_tap_collapse) else stringResource(R.string.onb_tap_expand),
             targetHeight = stageTargetHeight
         ) {
             UserIslandStyle {
@@ -94,27 +96,27 @@ fun MusicSettingsScreen(
         StyleThisIslandCard(onClick = onStyleIsland, modifier = Modifier.appReveal(2))
         AppSectionSpacer()
 
-        AppSectionTitle("Playback and layout")
+        AppSectionTitle(stringResource(R.string.w4s_playback_and_layout))
         AppListCard(modifier = Modifier.appReveal(2)) {
             AppToggleRow(
-                title = "Show island for music",
-                subtitle = "Display album art whenever audio is playing",
+                title = stringResource(R.string.w4s_show_island_for_music),
+                subtitle = stringResource(R.string.w4s_display_album_art_whenever_audio_is),
                 glyph = PillGlyph.Music,
                 checked = musicIslandEnabled,
                 onCheckedChange = { scope.launch { preferences.setMusicIslandEnabled(it) } }
             )
             AppRowDivider()
             AppToggleRow(
-                title = "Compact music controls",
+                title = stringResource(R.string.w4s_compact_music_controls),
                 subtitle = if (canUseCompactMusic) {
-                    "Keep playback in the smaller island"
+                    stringResource(R.string.w4s_keep_playback_in_the_smaller_island)
                 } else {
-                    "Pro · Keep playback in the smaller island"
+                    stringResource(R.string.w4s_pro_keep_playback_in_the_smaller)
                 },
                 glyph = PillGlyph.Expand,
                 checked = compactMusicControlsEnabled,
                 enabled = musicIslandEnabled,
-                trailingLabel = if (canUseCompactMusic) null else "PRO",
+                trailingLabel = if (canUseCompactMusic) null else stringResource(R.string.pro_mark),
                 onCheckedChange = {
                     if (canUseCompactMusic) {
                         scope.launch { preferences.setCompactMusicControls(it) }
@@ -125,8 +127,8 @@ fun MusicSettingsScreen(
             )
             AppRowDivider()
             AppToggleRow(
-                title = "Long-press to adjust volume",
-                subtitle = "Hold the island, then slide",
+                title = stringResource(R.string.w4s_long_press_to_adjust_volume),
+                subtitle = stringResource(R.string.w4s_hold_the_island_then_slide),
                 glyph = PillGlyph.Speaker,
                 checked = musicLongPressVolume,
                 enabled = musicIslandEnabled,
@@ -143,7 +145,7 @@ fun MusicSettingsScreen(
                 glyph = PillGlyph.Music,
                 checked = onlineLyrics && canUseOnlineLyrics,
                 enabled = musicIslandEnabled,
-                trailingLabel = if (canUseOnlineLyrics) null else "PRO",
+                trailingLabel = if (canUseOnlineLyrics) null else stringResource(R.string.pro_mark),
                 onCheckedChange = { on ->
                     if (on && !canUseOnlineLyrics) showLyricsLock = true else scope.launch { preferences.setOnlineLyrics(on) }
                 }
@@ -153,11 +155,11 @@ fun MusicSettingsScreen(
         AppSectionSpacer()
 
         AppButton(
-            text = "Preview media playback",
+            text = stringResource(R.string.w4s_preview_media_playback),
             glyph = PillGlyph.Play,
             onClick = { isExpandedPreview = true }
         )
-        AppFootnote("Media info comes from the app that is currently playing.")
+        AppFootnote(stringResource(R.string.w4s_media_info_comes_from_the_app))
         QuietBannerPlacement(
             placement = AdPlacements.MUSIC_SETTINGS_BANNER,
             modifier = Modifier.padding(top = AppTheme.spacing.lg)

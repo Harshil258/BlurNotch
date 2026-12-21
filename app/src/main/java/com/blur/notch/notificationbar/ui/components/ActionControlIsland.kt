@@ -1,5 +1,11 @@
 package com.blur.notch.notificationbar.ui.components
 
+import androidx.compose.ui.res.pluralStringResource
+
+import androidx.compose.ui.res.stringResource
+
+import com.blur.notch.notificationbar.R
+
 import com.blur.notch.notificationbar.data.model.ActionAppShortcut
 import com.blur.notch.notificationbar.data.model.ActionContactShortcut
 import com.blur.notch.notificationbar.data.model.ActionCustomShortcut
@@ -180,12 +186,12 @@ internal fun ActionControlExpandedContent(
                 HeaderUtilityButton(
                     glyph = PillGlyph.Lock,
                     onClick = { onUtilityAction(ActionUtilityAction.LOCK) },
-                    contentDescription = "Lock screen"
+                    contentDescription = stringResource(R.string.w4i_c_lock_screen)
                 )
                 HeaderUtilityButton(
                     glyph = PillGlyph.Timer,
                     onClick = { onUtilityAction(ActionUtilityAction.STANDBY) },
-                    contentDescription = "StandBy mode"
+                    contentDescription = stringResource(R.string.w4i_c_standby_mode)
                 )
             }
 
@@ -197,7 +203,7 @@ internal fun ActionControlExpandedContent(
                         HeaderUtilityButton(
                             glyph = PillGlyph.Bell,
                             onClick = onOpenNotifications,
-                            contentDescription = "$notificationCount notifications"
+                            contentDescription = pluralStringResource(R.plurals.w4i_c_notifications_count, notificationCount, notificationCount)
                         )
                         IslandBadge(
                             text = if (notificationCount > 99) "99+" else "$notificationCount",
@@ -209,17 +215,17 @@ internal fun ActionControlExpandedContent(
                 HeaderUtilityButton(
                     glyph = PillGlyph.Camera,
                     onClick = { onSystemTileClick(ActionSystemTile.SCREENSHOT) },
-                    contentDescription = "Take screenshot"
+                    contentDescription = stringResource(R.string.w4i_c_take_screenshot)
                 )
                 HeaderUtilityButton(
                     glyph = PillGlyph.Controls,
                     onClick = { onUtilityAction(ActionUtilityAction.EDIT) },
-                    contentDescription = "Edit quick controls"
+                    contentDescription = stringResource(R.string.w4i_c_edit_quick_controls)
                 )
                 HeaderUtilityButton(
                     glyph = PillGlyph.Settings,
                     onClick = { onUtilityAction(ActionUtilityAction.SETTINGS) },
-                    contentDescription = "Settings"
+                    contentDescription = stringResource(R.string.w4i_c_settings)
                 )
             }
         }
@@ -263,10 +269,10 @@ internal fun ActionControlExpandedContent(
             onValueChange = onMediaVolumeChange,
             onDown = { onUtilityAction(ActionUtilityAction.VOLUME_DOWN) },
             downGlyph = PillGlyph.Mute,
-            downLabel = "Lower media volume",
+            downLabel = stringResource(R.string.w4i_c_lower_media_volume),
             onUp = { onUtilityAction(ActionUtilityAction.VOLUME_UP) },
-            upLabel = "Raise media volume",
-            sliderLabel = "Media volume"
+            upLabel = stringResource(R.string.w4i_c_raise_media_volume),
+            sliderLabel = stringResource(R.string.w4i_c_media_volume)
         )
 
         Spacer(Modifier.height(ActionControlTokens.sliderToSliderGap))
@@ -279,14 +285,14 @@ internal fun ActionControlExpandedContent(
             onValueChange = onBrightnessChange,
             onDown = { onUtilityAction(ActionUtilityAction.BRIGHTNESS_DOWN) },
             downGlyph = PillGlyph.SunMin,
-            downLabel = "Lower brightness",
+            downLabel = stringResource(R.string.w4i_c_lower_brightness),
             downGlyphSize = 16.dp,
             downGlyphAlpha = 0.90f,
             onUp = { onUtilityAction(ActionUtilityAction.BRIGHTNESS_UP) },
-            upLabel = "Raise brightness",
+            upLabel = stringResource(R.string.w4i_c_raise_brightness),
             upGlyphSize = 16.5.dp,
             upGlyphAlpha = 0.96f,
-            sliderLabel = "Screen brightness"
+            sliderLabel = stringResource(R.string.w4i_c_screen_brightness)
         )
 
         Spacer(Modifier.height(ActionControlTokens.slidersToActionsGap))
@@ -299,7 +305,7 @@ internal fun ActionControlExpandedContent(
             horizontalArrangement = Arrangement.spacedBy(ActionControlTokens.actionButtonGap)
         ) {
             ActionPillButton(
-                label = "History",
+                label = stringResource(R.string.w4i_c_history),
                 glyph = PillGlyph.Phone,
                 modifier = Modifier
                     .weight(1f)
@@ -307,7 +313,7 @@ internal fun ActionControlExpandedContent(
                 onClick = { onUtilityAction(ActionUtilityAction.CALL_HISTORY) }
             )
             ActionPillButton(
-                label = "AI",
+                label = stringResource(R.string.w4i_c_ai),
                 glyph = PillGlyph.Sparkles,
                 modifier = Modifier
                     .weight(1f)
@@ -642,13 +648,15 @@ internal fun QuickControlChip(
     onClick: () -> Unit
 ) {
     val active = state == true
+    val onLabel = stringResource(R.string.w4i_c_on)
+    val offLabel = stringResource(R.string.w4i_c_off)
     val shape = CircleShape
     val labelColor = if (active) ActionControlTokens.activeToggleLabel else ActionControlTokens.inactiveToggleLabel
 
     Column(
         modifier = modifier
             .clickable(role = Role.Button, onClick = onClick)
-            .semantics { if (state != null) stateDescription = if (active) "On" else "Off" },
+            .semantics { if (state != null) stateDescription = if (active) onLabel else offLabel },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(ActionControlTokens.toggleLabelGap)
     ) {
@@ -678,8 +686,8 @@ internal fun QuickControlChip(
         }
         BasicText(
             text = when (tile.title) {
-                "Mobile data", "Mobile Data" -> "Data"
-                "Do Not Disturb", "Do not disturb" -> "Focus"
+                "Mobile data", "Mobile Data" -> stringResource(R.string.w4i_c_data)
+                "Do Not Disturb", "Do not disturb" -> stringResource(R.string.w4i_c_focus)
                 else -> tile.title
             },
             style = ActionControlTokens.toggleLabelStyle.copy(color = labelColor),
@@ -799,10 +807,10 @@ fun QuickControlIslandCompact(
     com.blur.notch.notificationbar.ui.island.compact.CompactPillSlots(modifier, endInset = 11.dp, leading = {
         androidx.compose.foundation.Image(
             painter = androidx.compose.ui.res.painterResource(id = com.blur.notch.notificationbar.R.drawable.ic_small_notch_quick),
-            contentDescription = "Quick Controls",
+            contentDescription = stringResource(R.string.w4i_c_quick_controls),
             modifier = Modifier.size(24.dp)
         )
     }, trailing = {
-        Text("Controls", style = IslandType.status.copy(color = Color.White), maxLines = 1)
+        Text(stringResource(R.string.w4i_c_controls), style = IslandType.status.copy(color = Color.White), maxLines = 1)
     })
 }

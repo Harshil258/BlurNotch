@@ -20,6 +20,8 @@ import com.blur.notch.notificationbar.ui.kit.AppListCard
 import com.blur.notch.notificationbar.ui.kit.AppSheet
 import com.blur.notch.notificationbar.ui.screens.PermissionItemData
 import com.blur.notch.notificationbar.ui.theme.AppTheme
+import com.blur.notch.notificationbar.R
+import androidx.compose.ui.res.stringResource
 
 /**
  * Play "prominent disclosure": shown in-app before every system permission prompt, says what is
@@ -34,13 +36,13 @@ fun PermissionExplanationSheet(
     AppSheet(
         onDismiss = onDismiss,
         title = permission.disclosureTitle,
-        subtitle = if (permission.isRequired) "Required" else "Optional",
+        subtitle = if (permission.isRequired) stringResource(R.string.w4m_perm_required) else stringResource(R.string.w4m_perm_optional),
         glyph = permission.glyph,
         actions = {
             AppDialogActions(
-                primary = if (permission.isGranted) "Open settings" else "Agree and allow",
+                primary = if (permission.isGranted) stringResource(R.string.w4m_dlg_open_settings) else stringResource(R.string.w4m_perm_agree_allow),
                 onPrimary = onGrantClick,
-                secondary = "Not now",
+                secondary = stringResource(R.string.upsell_not_now),
                 onSecondary = onDismiss
             )
         }
@@ -52,7 +54,7 @@ fun PermissionExplanationSheet(
             AppText(permission.why, style = AppTheme.typography.body, color = AppTheme.colors.textPrimary)
 
             if (permission.accesses.isNotEmpty()) {
-                Heading("What Blur Notch can access")
+                Heading(stringResource(R.string.w4m_perm_h_access))
                 AppListCard {
                     Column(
                         Modifier.padding(AppTheme.layout.cardPadding),
@@ -63,18 +65,18 @@ fun PermissionExplanationSheet(
                 }
             }
 
-            Heading("How it's used")
+            Heading(stringResource(R.string.w4m_perm_h_used))
             AppText(permission.privacyDetail, style = AppTheme.typography.bodySmall, color = AppTheme.colors.textSecondary)
 
             if (permission.id == "accessibility") {
                 AppText(
-                    "In the next screen, open Installed apps › Blur Notch and turn it on. Leave the accessibility shortcut off.",
+                    stringResource(R.string.w4m_perm_a11y_hint),
                     style = AppTheme.typography.caption,
                     color = AppTheme.colors.textTertiary
                 )
             }
             AppText(
-                "You can turn this off anytime in your phone's Settings.",
+                stringResource(R.string.w4m_perm_turn_off),
                 style = AppTheme.typography.caption,
                 color = AppTheme.colors.textTertiary
             )

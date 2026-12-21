@@ -73,25 +73,25 @@ fun ProPaywallSheet(
     LaunchedEffect(releaseConfig.weeklyPlanId, releaseConfig.monthlyPlanId, releaseConfig.yearlyPlanId, releaseConfig.lifetimePlanId) {
         billingGateway.refreshPrices()
     }
-    val benefits = remember { ProBenefits.map { it.title } }
+    val benefits = ProBenefits.map { androidx.compose.ui.res.stringResource(it.title) }
 
     HideIslandWhileVisible()
 
     AppSheet(
         onDismiss = onDismiss,
-        title = "Unlock Pro",
+        title = androidx.compose.ui.res.stringResource(com.blur.notch.notificationbar.R.string.w4m_ctxpay_unlock_pro),
         glyph = PillGlyph.Crown,
         accent = AppTheme.colors.pro,
         actions = {
             AppDialogActions(
-                primary = if (canPurchase) PaywallPlans.ctaLabel(selectedPlan, pricing[selectedPlan.id]) else "Retry prices",
+                primary = if (canPurchase) PaywallPlans.ctaLabel(selectedPlan, pricing[selectedPlan.id]) else androidx.compose.ui.res.stringResource(com.blur.notch.notificationbar.R.string.w4m_premium_retry_prices),
                 onPrimary = { if (canPurchase) onSelectPlan(selectedPlan.id) else billingGateway.refreshPrices() },
                 primaryStyle = AppButtonStyle.Pro,
                 // M-19: no purchase until Play has returned a real price for the selected plan.
                 primaryEnabled = selectedPlan != null && pricing[selectedPlan.id] != null,
-                secondary = "Restore purchases",
+                secondary = androidx.compose.ui.res.stringResource(com.blur.notch.notificationbar.R.string.membership_restore),
                 onSecondary = { billingGateway.restorePurchases() },
-                tertiary = "Maybe later",
+                tertiary = androidx.compose.ui.res.stringResource(com.blur.notch.notificationbar.R.string.w4m_exitoffer_maybe_later),
                 onTertiary = onDismiss
             )
             billingStatus?.let { status ->

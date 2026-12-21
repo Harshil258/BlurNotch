@@ -67,6 +67,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
@@ -156,6 +157,7 @@ fun LiveActivitiesScreen(
     onNavigatePermissions: () -> Unit = {}
 ) {
     val context = LocalContext.current
+    val res = LocalResources.current
     val catalog = remember { defaultPlaygroundCatalog }
     val categories = remember(catalog) {
         listOf(ALL_CATEGORY) + catalog.map { it.experienceCategory() }.distinct()
@@ -308,7 +310,7 @@ fun LiveActivitiesScreen(
                     LiveActivityInfo(
                         id = "preview-timer",
                         kind = LiveActivityKind.TIMER,
-                        title = context.getString(R.string.live_payload_timer),
+                        title = res.getString(R.string.live_payload_timer),
                         subtitle = formatTimer(timerRemainingSeconds),
                         progress = timerRemainingSeconds / (5f * 60f),
                         isExpanded = true,
@@ -330,7 +332,7 @@ fun LiveActivitiesScreen(
                     LiveActivityInfo(
                         id = "preview-stopwatch",
                         kind = LiveActivityKind.STOPWATCH,
-                        title = context.getString(R.string.live_stopwatch_title),
+                        title = res.getString(R.string.live_stopwatch_title),
                         subtitle = formatTimer(stopwatchSeconds),
                         isExpanded = true,
                         isRunning = true
@@ -350,8 +352,8 @@ fun LiveActivitiesScreen(
                     LiveActivityInfo(
                         id = "preview-download",
                         kind = LiveActivityKind.DOWNLOAD,
-                        title = context.getString(R.string.live_download_title),
-                        subtitle = context.getString(R.string.live_payload_download_progress, pct),
+                        title = res.getString(R.string.live_download_title),
+                        subtitle = res.getString(R.string.live_payload_download_progress, pct),
                         progress = downloadProgress,
                         isExpanded = true
                     )
@@ -363,8 +365,8 @@ fun LiveActivitiesScreen(
                 LiveActivityInfo(
                     id = "preview-download",
                     kind = LiveActivityKind.DOWNLOAD,
-                    title = context.getString(R.string.live_download_title),
-                    subtitle = context.getString(R.string.live_payload_download_complete),
+                    title = res.getString(R.string.live_download_title),
+                    subtitle = res.getString(R.string.live_payload_download_complete),
                     progress = 1f,
                     isExpanded = true
                 )
@@ -380,7 +382,7 @@ fun LiveActivitiesScreen(
                     LiveActivityInfo(
                         id = "preview-delivery",
                         kind = LiveActivityKind.DELIVERY,
-                        title = context.getString(R.string.live_payload_delivery),
+                        title = res.getString(R.string.live_payload_delivery),
                         subtitle = deliverySubtitle(context, deliveryProgress),
                         progress = deliveryProgress,
                         isExpanded = true
@@ -393,8 +395,8 @@ fun LiveActivitiesScreen(
                 LiveActivityInfo(
                     id = "preview-delivery",
                     kind = LiveActivityKind.DELIVERY,
-                    title = context.getString(R.string.live_payload_delivery),
-                    subtitle = context.getString(R.string.live_delivery_delivered),
+                    title = res.getString(R.string.live_payload_delivery),
+                    subtitle = res.getString(R.string.live_delivery_delivered),
                     progress = 1f,
                     isExpanded = true
                 )
@@ -410,7 +412,7 @@ fun LiveActivitiesScreen(
                     LiveActivityInfo(
                         id = "preview-navigation",
                         kind = LiveActivityKind.NAVIGATION,
-                        title = context.getString(R.string.live_payload_directions),
+                        title = res.getString(R.string.live_payload_directions),
                         subtitle = navigationSubtitle(context, navigationProgress),
                         progress = navigationProgress,
                         isExpanded = true
@@ -423,8 +425,8 @@ fun LiveActivitiesScreen(
                 LiveActivityInfo(
                     id = "preview-navigation",
                     kind = LiveActivityKind.NAVIGATION,
-                    title = context.getString(R.string.live_payload_directions),
-                    subtitle = context.getString(R.string.live_nav_arrived),
+                    title = res.getString(R.string.live_payload_directions),
+                    subtitle = res.getString(R.string.live_nav_arrived),
                     progress = 1f,
                     isExpanded = true
                 )
@@ -454,7 +456,7 @@ fun LiveActivitiesScreen(
                     id = "preview-sports",
                     kind = LiveActivityKind.SPORTS,
                     title = "Champions League",
-                    subtitle = context.getString(R.string.live_sports_full_time_score),
+                    subtitle = res.getString(R.string.live_sports_full_time_score),
                     progress = 1f,
                     isExpanded = true
                 )
@@ -484,7 +486,7 @@ fun LiveActivitiesScreen(
                     id = "preview-flight",
                     kind = LiveActivityKind.FLIGHT,
                     title = "DL 492",
-                    subtitle = context.getString(R.string.live_flight_landed_at_jfk),
+                    subtitle = res.getString(R.string.live_flight_landed_at_jfk),
                     progress = 1f,
                     isExpanded = true
                 )
@@ -534,9 +536,9 @@ fun LiveActivitiesScreen(
         NotificationInfo(
             id = "single-msg",
             packageName = "com.whatsapp",
-            appName = context.getString(R.string.live_fixture_messages_app),
+            appName = res.getString(R.string.live_fixture_messages_app),
             title = "Sarah Jenkins",
-            text = context.getString(R.string.live_fixture_message_text),
+            text = res.getString(R.string.live_fixture_message_text),
 
             isPriority = true
         )
@@ -591,8 +593,8 @@ fun LiveActivitiesScreen(
 
         // 2. Single Scenario Switcher Bar
         ScenarioSwitcherCard(
-            category = selectedSpec.experienceCategory(),
-            label = selectedSpec.label,
+            category = stringResource(categoryLabelRes(selectedSpec.experienceCategory())),
+            label = stringResource(selectedSpec.title),
             position = selectedIndex + 1,
             total = catalog.size,
             onBrowse = { showExperiencePicker = true },
@@ -949,8 +951,8 @@ fun LiveActivitiesScreen(
                 )
 
                 else -> ExperienceDetailCard(
-                    headline = selectedSpec.headline,
-                    detail = selectedSpec.detail,
+                    headline = stringResource(selectedSpec.headline),
+                    detail = stringResource(selectedSpec.detail),
                     title = name,
                     supportsExpand = selectedSpec.supportsExpand,
                     isExpandedMode = isExpandedPreviewMode,

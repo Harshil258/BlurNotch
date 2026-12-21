@@ -1,5 +1,8 @@
 package com.blur.notch.notificationbar.ui.screens.style
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -57,10 +60,10 @@ internal fun StyleIslandPreview(
             callDurationSeconds = 252L,
             timerLabel = "04:32",
             timerProgress = 0.6f,
-            liveActivityTitle = "Photos backup",
-            liveActivitySubtitle = "124 of 200",
+            liveActivityTitle = stringResource(R.string.w4h_preview_photos_backup),
+            liveActivitySubtitle = stringResource(R.string.w4h_preview_count_of, 124, 200),
             liveActivityProgress = 0.62f,
-            bluetoothDeviceName = "Earbuds",
+            bluetoothDeviceName = stringResource(R.string.live_fixture_earbuds),
             bluetoothBatteryPercent = 85,
             batteryPercent = if (state == IslandDemoState.LowBatteryCompact || state == IslandDemoState.LowBatteryExpanded) 12 else 82,
         )

@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.island.expanded
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -69,31 +71,31 @@ fun ExpandedControlsCard(
             ) {
                 QuickActionTile(
                     glyph = PillGlyph.Torch,
-                    label = "Torch",
+                    label = stringResource(R.string.w4i_i_torch),
                     isActive = false,
                     onClick = { onTileClick("torch") }
                 )
                 QuickActionTile(
                     glyph = PillGlyph.Camera,
-                    label = "Camera",
+                    label = stringResource(R.string.island_event_camera),
                     isActive = false,
                     onClick = { onTileClick("camera") }
                 )
                 QuickActionTile(
                     glyph = PillGlyph.Lock,
-                    label = "Lock",
+                    label = stringResource(R.string.w4i_i_lock),
                     isActive = false,
                     onClick = { onTileClick("lock") }
                 )
                 QuickActionTile(
                     glyph = PillGlyph.ScreenMirroring,
-                    label = "Capture",
+                    label = stringResource(R.string.w4i_i_capture),
                     isActive = false,
                     onClick = { onTileClick("screenshot") }
                 )
                 QuickActionTile(
                     glyph = PillGlyph.Settings,
-                    label = "Settings",
+                    label = stringResource(R.string.w4i_i_settings),
                     isActive = false,
                     onClick = { onTileClick("settings") }
                 )
@@ -105,10 +107,10 @@ fun ExpandedControlsCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                AppLauncherPill(iconGlyph = PillGlyph.Music, label = "Music", onClick = { onTileClick("app_music") })
-                AppLauncherPill(iconGlyph = PillGlyph.Phone, label = "Phone", onClick = { onTileClick("app_phone") })
-                AppLauncherPill(iconGlyph = PillGlyph.Chat, label = "Messages", onClick = { onTileClick("app_messages") })
-                AppLauncherPill(iconGlyph = PillGlyph.Timer, label = "Timer", onClick = { onTileClick("app_timer") })
+                AppLauncherPill(iconGlyph = PillGlyph.Music, label = stringResource(R.string.w4i_i_music), onClick = { onTileClick("app_music") })
+                AppLauncherPill(iconGlyph = PillGlyph.Phone, label = stringResource(R.string.w4i_i_phone), onClick = { onTileClick("app_phone") })
+                AppLauncherPill(iconGlyph = PillGlyph.Chat, label = stringResource(R.string.w4i_i_messages), onClick = { onTileClick("app_messages") })
+                AppLauncherPill(iconGlyph = PillGlyph.Timer, label = stringResource(R.string.w4i_i_timer), onClick = { onTileClick("app_timer") })
             }
 
             // Volume Control & Sound Mode Row
@@ -168,7 +170,7 @@ fun ExpandedControlsCard(
                             size = 14.dp
                         )
                         Text(
-                            text = "Ring",
+                            text = stringResource(R.string.w4i_i_ring),
                             color = IslandReferenceTokens.ContentPrimary,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold

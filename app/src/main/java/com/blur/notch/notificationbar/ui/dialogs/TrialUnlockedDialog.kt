@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import com.blur.notch.notificationbar.R
 import com.blur.notch.notificationbar.ui.kit.AppCheckList
 import com.blur.notch.notificationbar.ui.kit.AppDialog
@@ -30,32 +32,33 @@ fun TrialUnlockedDialog(
         SimpleDateFormat("EEE, MMM d", Locale.getDefault())
             .format(Date(System.currentTimeMillis() + TimeUnit.DAYS.toMillis(remainingDays.toLong())))
     }
+    val trialTitle = pluralStringResource(R.plurals.w4m_trial_title, remainingDays, remainingDays)
     AppDialog(
         onDismiss = onDismiss,
-        title = "Your $remainingDays-day trial is on",
+        title = trialTitle,
         glow = AppTheme.colors.pro,
         hero = {
             AppHeroArt(art = R.drawable.art_hero_crown, burstOnEnter = true)
             AppHeroText(
-                pill = "PRO TRIAL",
+                pill = stringResource(R.string.w4m_trial_pill),
                 pillDot = true,
-                title = "Your $remainingDays-day trial is on",
-                subtitle = "Every Pro feature is unlocked on this device. No payment needed."
+                title = trialTitle,
+                subtitle = stringResource(R.string.w4m_trial_subtitle)
             )
         },
-        actions = { AppDialogActions(primary = "Start exploring", onPrimary = onExplore) }
+        actions = { AppDialogActions(primary = stringResource(R.string.w4m_trial_start_exploring), onPrimary = onExplore) }
     ) {
         AppListCard(modifier = Modifier.appReveal(1)) {
-            AppInfoRow(title = "Today", value = "All Pro on", valueColor = AppTheme.colors.pro)
-            AppInfoRow(title = "Trial ends", value = endsOn)
+            AppInfoRow(title = stringResource(R.string.w4m_trial_today), value = stringResource(R.string.w4m_trial_all_pro_on), valueColor = AppTheme.colors.pro)
+            AppInfoRow(title = stringResource(R.string.w4m_trial_ends), value = endsOn)
         }
         Spacer(modifier = Modifier.height(AppTheme.spacing.lg))
         AppCheckList(
             listOf(
-                "No ads",
-                "Custom colours and border glow",
-                "Every compact and expanded style",
-                "Gestures and multi-action shortcuts"
+                stringResource(R.string.w4m_trial_no_ads),
+                stringResource(R.string.w4m_trial_custom_colours),
+                stringResource(R.string.w4m_trial_every_style),
+                stringResource(R.string.w4m_trial_gestures)
             ),
             modifier = Modifier.appReveal(2)
         )

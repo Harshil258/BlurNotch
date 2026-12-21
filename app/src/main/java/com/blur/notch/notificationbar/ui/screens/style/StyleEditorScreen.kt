@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -120,6 +121,7 @@ fun StyleEditorScreen(
     onNavigateToPremium: () -> Unit,
 ) {
     val context = LocalContext.current
+    val res = LocalResources.current
     val scope = rememberCoroutineScope()
     val repository = remember { IslandStyleRepository.getInstance(context) }
     val entitlements = remember { Entitlements.getInstance(context) }
@@ -156,7 +158,7 @@ fun StyleEditorScreen(
     val dirty = draft != null && draft != baseline
     val sheet = remember(current) { IslandStyleSheet.resolve(current.global, current.overrides) }
     val demos = remember(family) {
-        family?.demos ?: StyleFamily.entries.map { f -> f.demos.first().copy(label = f.label) }
+        family?.demos ?: StyleFamily.entries.map { f -> f.demos.first().copy(label = f.labelRes) }
     }
     val demo = demos[demoIndex.coerceIn(0, demos.lastIndex)]
     val previewState = if (expanded && demo.canExpand) demo.expanded else demo.compact
@@ -192,7 +194,7 @@ fun StyleEditorScreen(
                 ApplyResult.Applied -> {
                     baseline = target
                     com.blur.notch.notificationbar.data.premium.recordTaskCompleted(context)
-                    context.styleToast(context.getString(R.string.style_toast_applied))
+                    context.styleToast(res.getString(R.string.style_toast_applied))
                 }
             }
         }
@@ -201,7 +203,7 @@ fun StyleEditorScreen(
     fun resetDraft() {
         draft = if (family == null) current.copy(global = IslandStyle()) else current.copy(overrides = current.overrides - family)
         commit("reset", if (family == null) "global" else "family")
-        context.styleToast(if (family == null) context.getString(R.string.style_toast_reset_global) else context.getString(R.string.style_toast_reset_family))
+        context.styleToast(if (family == null) res.getString(R.string.style_toast_reset_global) else res.getString(R.string.style_toast_reset_family))
     }
 
     BackHandler(enabled = dirty) { showDiscard = true }
@@ -299,7 +301,7 @@ fun StyleEditorScreen(
                     when (val result = repository.savePreset(name, target.global, target.overrides)) {
                         is SaveResult.Saved -> {
                             com.blur.notch.notificationbar.data.premium.recordTaskCompleted(context)
-                            context.styleToast(context.getString(R.string.style_toast_saved_to_presets, result.preset.name))
+                            context.styleToast(res.getString(R.string.style_toast_saved_to_presets, result.preset.name))
                         }
                         is SaveResult.LimitReached -> paywall = PaywallRequest(Feature.USER_PRESETS_UNLIMITED, "preset_limit", false)
                     }
@@ -319,8 +321,8 @@ fun StyleEditorScreen(
                     val target = draft
                     if (target != null) scope.launch {
                         when (repository.startTrial(target.global, target.overrides, null, request.feature)) {
-                            is TrialResult.Started -> context.styleToast(context.getString(R.string.style_toast_trying))
-                            TrialResult.LimitReached -> context.styleToast(context.getString(R.string.style_toast_trial_limit))
+                            is TrialResult.Started -> context.styleToast(res.getString(R.string.style_toast_trying))
+                            TrialResult.LimitReached -> context.styleToast(res.getString(R.string.style_toast_trial_limit))
                         }
                     }
                 }
@@ -352,7 +354,7 @@ private fun PreviewPanel(
         StyleIslandPreview(
             state = state,
             sheet = sheet,
-            description = stringResource(R.string.style_preview_desc, demos[demoIndex.coerceIn(0, demos.lastIndex)].label),
+            description = stringResource(R.string.style_preview_desc, stringResource(demos[demoIndex.coerceIn(0, demos.lastIndex)].label)),
             onTap = { if (canExpand) onExpanded(!expanded) },
         )
     }
@@ -385,7 +387,7 @@ private fun PreviewPanel(
             horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm),
         ) {
             demos.forEachIndexed { index, item ->
-                StyleChip(label = item.label, selected = index == demoIndex, onClick = { onDemo(index) })
+                StyleChip(label = stringResource(item.label), selected = index == demoIndex, onClick = { onDemo(index) })
             }
         }
     }
@@ -412,10 +414,23 @@ private fun LockedFamilyNote(family: StyleFamily) {
     }
 }
 
+@Composable
 private fun sourceOf(isNull: Boolean, family: StyleFamily?) =
-    FieldSource(inherited = isNull, overridden = !isNull, inheritedLabel = if (family == null) "Default" else "Inherited")
+    FieldSource(
+        inherited = isNull,
+        overridden = !isNull,
+        inheritedLabel = stringResource(if (family == null) R.string.w4h_source_default else R.string.w4h_source_inherited),
+    )
 
-private fun percent(value: Float) = "${(value * 100).roundToInt()}%"
+/** Slider value label from a unit format resource (e.g. "%1$.1f dp"); [value] maps the raw float to the format arg. */
+@Composable
+private fun unitFormat(@androidx.annotation.StringRes id: Int, value: (Float) -> Any = { it }): (Float) -> String {
+    val res = LocalContext.current.resources
+    return { res.getString(id, value(it)) }
+}
+
+@Composable
+private fun percentFormat(): (Float) -> String = unitFormat(R.string.w4h_unit_percent) { (it * 100).roundToInt() }
 
 @Composable
 private fun SectionLabel(text: String) {
@@ -544,7 +559,7 @@ private fun AppearanceTab(
                 onChange = { angle -> update { s -> s.copy(fill = fill.copy(angle = angle)) } },
                 onCommit = { commit("gradient_angle", bucketOf(it, 0f..360f)) },
                 onReset = { update { it.copy(fill = null) } },
-                format = { "${it.roundToInt()}°" },
+                format = unitFormat(R.string.w4h_unit_degrees) { it.roundToInt() },
                 pro = gradientLocked,
             )
         }
@@ -579,7 +594,7 @@ private fun AppearanceTab(
         onChange = { v -> update { it.copy(opacity = v) } },
         onCommit = { commit("opacity", bucketOf(it, 0.8f..1f)) },
         onReset = { update { it.copy(opacity = null) } },
-        format = ::percent,
+        format = percentFormat(),
     )
 
     SectionLabel(stringResource(R.string.style_section_border))
@@ -616,7 +631,7 @@ private fun AppearanceTab(
             onChange = { v -> update { s -> s.copy(border = (s.border ?: baseBorder).copy(widthDp = v)) } },
             onCommit = { commit("border_width", bucketOf(it, 0.5f..3f)) },
             onReset = resetBorder,
-            format = { "%.1f dp".format(it) },
+            format = unitFormat(R.string.w4h_unit_dp),
         )
         StyleToggleField(
             title = stringResource(R.string.style_field_glow),
@@ -639,7 +654,7 @@ private fun AppearanceTab(
                 onChange = { v -> update { s -> s.copy(border = (s.border ?: baseBorder).copy(speed = v)) } },
                 onCommit = { commit("border_speed", bucketOf(it, 0.5f..2f)) },
                 onReset = resetBorder,
-                format = { "%.1f×".format(it) },
+                format = unitFormat(R.string.w4h_unit_times),
                 pro = !canUse(Feature.STYLE_GLOW_BORDER),
             )
         }
@@ -683,7 +698,7 @@ private fun LayoutTab(
         onChange = { v -> update { it.copy(widthScale = v) } },
         onCommit = { commit("width", bucketOf(it, 0.8f..1.2f)) },
         onReset = { update { it.copy(widthScale = null) } },
-        format = ::percent,
+        format = percentFormat(),
     )
     StyleSliderField(
         title = stringResource(R.string.style_field_pill_height),
@@ -693,7 +708,7 @@ private fun LayoutTab(
         onChange = { v -> update { it.copy(pillHeightScale = v) } },
         onCommit = { commit("pill_height", bucketOf(it, 0.9f..1.15f)) },
         onReset = { update { it.copy(pillHeightScale = null) } },
-        format = ::percent,
+        format = percentFormat(),
     )
     SectionLabel(stringResource(R.string.style_section_shape))
     StyleSliderField(
@@ -704,7 +719,7 @@ private fun LayoutTab(
         onChange = { v -> update { it.copy(cornerScale = v) } },
         onCommit = { commit("corner", bucketOf(it, 0.6f..1f)) },
         onReset = { update { it.copy(cornerScale = null) } },
-        format = ::percent,
+        format = percentFormat(),
     )
     StyleToggleField(
         title = stringResource(R.string.style_field_flat_top),
@@ -762,7 +777,7 @@ private fun MotionTab(
             replay()
         },
         onReset = { update { it.copy(motionSpeed = null) } },
-        format = ::percent,
+        format = percentFormat(),
     )
     AppText(
         text = stringResource(R.string.style_motion_note),
@@ -825,7 +840,7 @@ private fun BehaviourTab(
             onChange = { v -> update { it.copy(previewMillis = (v * 1_000).roundToInt()) } },
             onCommit = { commit("preview_duration", bucketOf(it, 2f..8f)) },
             onReset = { update { it.copy(previewMillis = null) } },
-            format = { "%.1f s".format(it) },
+            format = unitFormat(R.string.w4h_unit_seconds),
         )
     }
     if (family == StyleFamily.SYSTEM) {
@@ -840,7 +855,7 @@ private fun BehaviourTab(
             onChange = { v -> update { it.copy(previewMillis = (v * 1_000).roundToInt()) } },
             onCommit = { commit("alert_stays_for", bucketOf(it, 2f..8f)) },
             onReset = { update { it.copy(previewMillis = null) } },
-            format = { "%.1f s".format(it) },
+            format = unitFormat(R.string.w4h_unit_seconds),
         )
     }
     SectionLabel(stringResource(R.string.style_section_feedback))
@@ -864,7 +879,7 @@ private fun BehaviourTab(
         onChange = { v -> update { it.copy(textScale = v) } },
         onCommit = { commit("text_size", bucketOf(it, 0.9f..1.15f)) },
         onReset = { update { it.copy(textScale = null) } },
-        format = ::percent,
+        format = percentFormat(),
     )
     StyleChoiceField(
         title = stringResource(R.string.style_field_weight),

@@ -90,7 +90,7 @@ object FaceScanMonitor {
                     LiveActivityInfo(
                         id = ACTIVITY_ID,
                         kind = LiveActivityKind.FACE_UNLOCK,
-                        title = "Scanning",
+                        title = com.blur.notch.notificationbar.ui.localization.AppLocaleContext.string(com.blur.notch.notificationbar.R.string.w4i_s_scanning) ?: "Scanning",
                         subtitle = scanStyle.value, // P2-2 look, read by FaceScanCard
                         isExpanded = true,
                         expandedByUser = false,

@@ -151,7 +151,7 @@ private fun AutoBackupRow(onNavigateToPremium: () -> Unit) {
         },
         glyph = PillGlyph.Archive,
         checked = on && canUse,
-        trailingLabel = if (canUse) null else "PRO",
+        trailingLabel = if (canUse) null else stringResource(R.string.pro_mark),
         onCheckedChange = { turnOn ->
             when {
                 !turnOn -> { AutoBackupJobService.disable(context); on = false; lost = false }

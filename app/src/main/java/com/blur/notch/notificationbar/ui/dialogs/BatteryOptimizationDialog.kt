@@ -6,6 +6,8 @@ import com.blur.notch.notificationbar.ui.kit.AppDialog
 import com.blur.notch.notificationbar.ui.kit.AppDialogActions
 import com.blur.notch.notificationbar.ui.kit.AppStepList
 import com.blur.notch.notificationbar.ui.theme.AppTheme
+import com.blur.notch.notificationbar.R
+import androidx.compose.ui.res.stringResource
 
 @Composable
 fun BatteryOptimizationDialog(
@@ -14,30 +16,30 @@ fun BatteryOptimizationDialog(
     onOpenAutoStartSettings: () -> Unit = {}
 ) {
     val steps = listOf(
-        "Set battery usage to Unrestricted",
-        "Enable Autostart (Xiaomi, Oppo, Vivo)",
-        "Exclude the app from memory cleaners"
+        stringResource(R.string.w4m_battery_step1),
+        stringResource(R.string.w4m_battery_step2),
+        stringResource(R.string.w4m_battery_step3)
     )
 
     AppDialog(
         onDismiss = onDismiss,
-        title = "Keep the island alive",
-        subtitle = "Some phones close background apps. These steps keep the island on.",
+        title = stringResource(R.string.w4m_battery_title),
+        subtitle = stringResource(R.string.w4m_battery_subtitle),
         glyph = PillGlyph.Battery,
         accent = AppTheme.colors.success,
         actions = {
             AppDialogActions(
-                primary = "Battery settings",
+                primary = stringResource(R.string.w4m_battery_settings),
                 onPrimary = {
                     onOpenBatterySettings()
                     onDismiss()
                 },
-                secondary = "Autostart settings",
+                secondary = stringResource(R.string.w4m_battery_autostart),
                 onSecondary = {
                     onOpenAutoStartSettings()
                     onDismiss()
                 },
-                tertiary = "Later",
+                tertiary = stringResource(R.string.w4m_dlg_later),
                 onTertiary = onDismiss
             )
         }

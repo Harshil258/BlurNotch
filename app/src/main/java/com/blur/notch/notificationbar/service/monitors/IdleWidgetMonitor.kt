@@ -87,7 +87,7 @@ class IdleWidgetMonitor(
         IdleWidgetKind.UNREAD -> unreadCount.value.takeIf { it > 0 }?.let { IdleWidgetInfo(kind, if (it > 99) "99+" else "$it") }
         IdleWidgetKind.DND -> appContext.getSystemService(NotificationManager::class.java)?.currentInterruptionFilter
             ?.takeIf { it != NotificationManager.INTERRUPTION_FILTER_ALL && it != NotificationManager.INTERRUPTION_FILTER_UNKNOWN }
-            ?.let { IdleWidgetInfo(kind, appContext.getString(R.string.island_value_on), description = appContext.getString(R.string.idle_widget_dnd)) }
+            ?.let { IdleWidgetInfo(kind, com.blur.notch.notificationbar.ui.localization.AppLocaleContext.wrap(appContext).getString(R.string.island_value_on), description = com.blur.notch.notificationbar.ui.localization.AppLocaleContext.wrap(appContext).getString(R.string.idle_widget_dnd)) }
     }
 
     private fun time(millis: Long) = DateFormat.format(if (DateFormat.is24HourFormat(appContext)) "H:mm" else "h:mm", millis).toString()

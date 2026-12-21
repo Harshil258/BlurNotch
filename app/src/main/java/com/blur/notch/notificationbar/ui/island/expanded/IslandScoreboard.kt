@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.island.expanded
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
 import com.blur.notch.notificationbar.data.model.LiveActivityInfo
 import com.blur.notch.notificationbar.ui.components.PillGlyph
 import com.blur.notch.notificationbar.ui.components.IslandControlAction
@@ -40,8 +42,8 @@ fun LiveScoreboardCard(
     onControlAction: (IslandControlAction) -> Unit = {},
 ) {
     val line = parseScoreline(info, fallbackTitle)
-    val clock = info?.statusBadgeText?.ifBlank { null } ?: line.overs?.let { "$it ov" }
-    val title = info?.entityName?.ifBlank { null } ?: info?.title?.ifBlank { null } ?: fallbackTitle.ifBlank { "Live score" }
+    val clock = info?.statusBadgeText?.ifBlank { null } ?: line.overs?.let { stringResource(R.string.w4i_i_overs, it) }
+    val title = info?.entityName?.ifBlank { null } ?: info?.title?.ifBlank { null } ?: fallbackTitle.ifBlank { stringResource(R.string.w4i_i_live_score) }
     val subtitle = info?.subtitle?.ifBlank { null }?.takeIf { it.alnum() != title.alnum() && it.alnum() != clock?.alnum() }
     val score = scoreLine(line.leftScore, line.rightScore) ?: line.leftScore ?: line.rightScore
     val hasBoard = score != null || line.leftName != null || line.rightName != null
@@ -111,11 +113,11 @@ private fun ScoreboardTeam(name: String?, crestRes: Int?, modifier: Modifier) {
 
 @Composable
 internal fun RowScope.AllMatchesAction(onClick: () -> Unit) =
-    IslandButton("All Matches", onClick, Modifier.weight(1f), IslandButtonStyle.Neutral, PillGlyph.ChevronRight)
+    IslandButton(stringResource(R.string.w4i_i_all_matches), onClick, Modifier.weight(1f), IslandButtonStyle.Neutral, PillGlyph.ChevronRight)
 
 @Composable
 internal fun RefreshScoreControl(onClick: () -> Unit) = IslandRoundControl(
-    PillGlyph.Reset, onClick, "Refresh score", size = IslandLayout.closeVisual, glyphSize = IslandLayout.closeVisual * 0.45f
+    PillGlyph.Reset, onClick, stringResource(R.string.w4i_i_refresh_score), size = IslandLayout.closeVisual, glyphSize = IslandLayout.closeVisual * 0.45f
 )
 
 internal fun scoreLine(left: Any?, right: Any?): String? = if (left != null && right != null) "$left – $right" else null

@@ -33,6 +33,11 @@ class CallEndActivity : ComponentActivity() {
     private var record by mutableStateOf<CallRecord?>(null)
     private var autoLaunched by mutableStateOf(false)
 
+    // W4: the call-end screen follows the in-app language, not the system locale.
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(com.blur.notch.notificationbar.ui.localization.AppLocaleContext.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)

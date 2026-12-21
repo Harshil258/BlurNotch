@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.island.expanded
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
 import com.blur.notch.notificationbar.ui.components.PillGlyph
 import com.blur.notch.notificationbar.ui.components.PillIcon
 import com.blur.notch.notificationbar.ui.island.kit.IslandAccent
@@ -47,7 +49,7 @@ import androidx.compose.ui.unit.sp
 fun ExpandedBluetoothCard(
     deviceName: String? = null,
     batteryPercent: Int? = null,
-    subtitle: String = "Connected",
+    subtitle: String = stringResource(R.string.island_value_connected),
     leftBattery: Int? = null,
     rightBattery: Int? = null,
     caseBattery: Int? = null,
@@ -64,12 +66,13 @@ fun ExpandedBluetoothCard(
         )
         return
     }
-    val name = deviceName?.ifBlank { null } ?: "Bluetooth device"
+    val name = deviceName?.ifBlank { null } ?: stringResource(R.string.w4i_i_bluetooth_device)
     val earbuds = name.contains("pods", true) || name.contains("buds", true)
+    val connectingLabel = stringResource(R.string.w4i_i_connecting)
     IslandAlertPill(
-        label = if (connecting) "Connecting" else subtitle,
+        label = if (connecting) stringResource(R.string.w4i_i_connecting) else subtitle,
         labelColor = if (connecting) IslandAccent.blue else Color.White,
-        modifier = modifier.semantics { contentDescription = "$name ${if (connecting) "connecting" else subtitle}" },
+        modifier = modifier.semantics { contentDescription = "$name ${if (connecting) connectingLabel else subtitle}" },
         leading = { PillIcon(glyph = if (earbuds) PillGlyph.Earbuds else PillGlyph.Bluetooth, tint = IslandAccent.blue, size = 22.dp) },
         trailing = when {
             !connecting && batteryPercent != null -> {{ IslandBatteryValue(batteryPercent, IslandAccent.green) }}
@@ -95,13 +98,13 @@ fun ExpandedMultiBluetoothCard(
         batteryPercent?.let { null to it },
         leftBattery?.let { "L" to it },
         rightBattery?.let { "R" to it },
-        caseBattery?.let { "Case" to it }
+        caseBattery?.let { stringResource(R.string.w4i_i_case) to it }
     )
     IslandExpandedScaffold(
         modifier = modifier,
-        status = "Connected",
+        status = stringResource(R.string.island_value_connected),
         statusColor = BatteryGreen,
-        title = deviceName.ifBlank { "Headphones" },
+        title = deviceName.ifBlank { stringResource(R.string.island_event_headphones) },
         leading = {
             Canvas(Modifier.size(IslandLayout.leadingGlyph)) {
                 drawIslandVector(vector = FigmaExactGlyphCatalog.Earbuds, tint = Color.White)
@@ -127,7 +130,7 @@ fun ExpandedMultiBluetoothCard(
 @Composable
 fun ExpandedVolumeCard(
     initialVolume: Float = 0.7f,
-    modeName: String = "Media",
+    modeName: String = stringResource(R.string.w4i_i_media),
     modifier: Modifier = Modifier,
     onVolumeChange: (Float) -> Unit = {}
 ) {
@@ -156,7 +159,7 @@ fun ExpandedVolumeCard(
                     )
                 }
                 Text(
-                    text = "$modeName Volume",
+                    text = stringResource(R.string.w4i_i_mode_volume, modeName),
                     color = Color.White,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold

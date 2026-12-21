@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
 import android.os.Build
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -39,33 +41,33 @@ fun BatteryOptimizationScreen(
     AppScreen(
         topBar = {
             AppTopBar(
-                title = "Battery and background",
+                title = stringResource(R.string.w4s_battery_and_background),
                 onBack = onBack
             )
         }
     ) {
-        AppSectionTitle(text = "Keep running in background")
+        AppSectionTitle(text = stringResource(R.string.w4s_keep_running_in_background))
         AppListCard {
             AppNavRow(
-                title = "Unrestricted battery",
-                subtitle = "Find Blur Notch in the list and turn off battery limits",
-                value = if (batteryDone) "Done" else "Not done",
+                title = stringResource(R.string.w4s_unrestricted_battery),
+                subtitle = stringResource(R.string.w4s_find_blur_notch_in_the_list),
+                value = if (batteryDone) stringResource(R.string.w4s_done) else stringResource(R.string.w4s_not_done),
                 glyph = PillGlyph.Battery,
                 onClick = { PermissionUtils.openBatteryOptimizationSettings(context) }
             )
             if (autoStartAvailable) {
                 AppRowDivider()
                 AppNavRow(
-                    title = "Allow auto-start",
-                    subtitle = "$deviceBrand can stop apps from starting by themselves",
-                    value = if (autoStartOpened) "Opened" else null,
+                    title = stringResource(R.string.w4s_allow_auto_start),
+                    subtitle = stringResource(R.string.w4s_can_stop_apps_from_starting_by, deviceBrand),
+                    value = if (autoStartOpened) stringResource(R.string.w4s_opened) else null,
                     glyph = PillGlyph.Controls,
                     onClick = { AutoStartManager.openAutoStart(context) }
                 )
             }
         }
         AppFootnote(
-            text = "Some phones stop background apps when the screen is off, which hides the island. You can also lock the app in Recents so it isn't closed.",
+            text = stringResource(R.string.w4s_some_phones_stop_background_apps_when),
             modifier = Modifier.padding(horizontal = AppTheme.spacing.xs, vertical = AppTheme.spacing.sm)
         )
 

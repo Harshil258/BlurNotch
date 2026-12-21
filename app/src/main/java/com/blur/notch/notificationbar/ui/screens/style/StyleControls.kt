@@ -1,5 +1,8 @@
 package com.blur.notch.notificationbar.ui.screens.style
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -56,7 +59,7 @@ internal fun Modifier.onGestureEnd(onEnd: () -> Unit): Modifier = pointerInput(U
 
 @Composable
 internal fun ProBadge(modifier: Modifier = Modifier) {
-    AppStatusPill(text = "PRO", tone = Tone.Pro, showDot = false, modifier = modifier)
+    AppStatusPill(text = stringResource(R.string.pro_mark), tone = Tone.Pro, showDot = false, modifier = modifier)
 }
 
 @Composable
@@ -97,7 +100,7 @@ internal fun FieldHeader(
             AppIconButton(
                 glyph = PillGlyph.Reset,
                 onClick = onReset,
-                contentDescription = "Reset $title",
+                contentDescription = stringResource(R.string.w4h_reset_fmt, title),
                 iconSize = AppTheme.size.iconSmall,
                 filled = false,
             )

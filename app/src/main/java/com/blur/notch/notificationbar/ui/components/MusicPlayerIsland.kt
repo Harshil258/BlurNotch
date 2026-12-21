@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.components
 
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -63,6 +65,13 @@ fun MusicPlayerIsland(
     var progress by remember { mutableFloatStateOf(initialProgress) }
     var isDragging by remember { mutableStateOf(false) }
     val playing = isPlaying
+    val openMusicAppLabel = stringResource(R.string.w4i_c_open_music_app)
+    val skipBack10Label = stringResource(R.string.w4i_c_skip_back_10)
+    val previousTrackLabel = stringResource(R.string.w4i_c_previous_track)
+    val playPauseLabel = if (playing) stringResource(R.string.w4i_c_pause_playback) else stringResource(R.string.w4i_c_play_playback)
+    val nextTrackLabel = stringResource(R.string.w4i_c_next_track)
+    val skipForward10Label = stringResource(R.string.w4i_c_skip_forward_10)
+    val audioOutputLabel = stringResource(R.string.w4i_c_audio_output)
     // Output-route metadata is unavailable here; tapping Settings is not a connection event.
 
     LaunchedEffect(initialProgress) {
@@ -109,7 +118,7 @@ fun MusicPlayerIsland(
                     UriArtwork(
                         uri = albumArtUri,
                         fallbackRes = R.drawable.music_album_art,
-                        contentDescription = "Album art",
+                        contentDescription = stringResource(R.string.w4i_c_album_art),
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop
                     )
@@ -123,7 +132,7 @@ fun MusicPlayerIsland(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = title.ifBlank { "Now playing" },
+                            text = title.ifBlank { stringResource(R.string.w4i_c_now_playing) },
                             color = Color.White,
                             fontSize = 16.sp, lineHeight = 18.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -136,7 +145,7 @@ fun MusicPlayerIsland(
                     Spacer(modifier = Modifier.height(2.dp * scale))
 
                     Text(
-                        text = artist.ifBlank { "Unknown Artist" },
+                        text = artist.ifBlank { stringResource(R.string.w4i_c_unknown_artist) },
                         color = Color(0xFF9A9A9A),
                         fontSize = 14.sp, lineHeight = 18.sp,
                         fontWeight = FontWeight.Normal,
@@ -160,7 +169,7 @@ fun MusicPlayerIsland(
                                     role = androidx.compose.ui.semantics.Role.Button,
                                     onClick = onOpenMusicApp
                                 )
-                                .semantics { contentDescription = "Open music app" },
+                                .semantics { contentDescription = openMusicAppLabel },
                             contentAlignment = Alignment.Center
                         ) {
                             PillIcon(
@@ -247,7 +256,7 @@ fun MusicPlayerIsland(
                                 indication = null,
                                 onClick = onSkipBackward10
                             )
-                            .semantics { contentDescription = "Skip back 10 seconds" },
+                            .semantics { contentDescription = skipBack10Label },
                         contentAlignment = Alignment.Center
                     ) {
                         PillIcon(
@@ -271,7 +280,7 @@ fun MusicPlayerIsland(
                                 indication = null,
                                 onClick = { progress = 0f; onPrevious() }
                             )
-                            .semantics { contentDescription = "Previous track" },
+                            .semantics { contentDescription = previousTrackLabel },
                         contentAlignment = Alignment.Center
                     ) {
                         PillIcon(
@@ -295,7 +304,7 @@ fun MusicPlayerIsland(
                                 indication = null,
                                 onClick = onPlayPause
                             )
-                            .semantics { contentDescription = if (playing) "Pause playback" else "Play playback" },
+                            .semantics { contentDescription = playPauseLabel },
                         contentAlignment = Alignment.Center
                     ) {
                         PillIcon(
@@ -319,7 +328,7 @@ fun MusicPlayerIsland(
                                 indication = null,
                                 onClick = { progress = (progress + 0.05f).coerceAtMost(1f); onNext() }
                             )
-                            .semantics { contentDescription = "Next track" },
+                            .semantics { contentDescription = nextTrackLabel },
                         contentAlignment = Alignment.Center
                     ) {
                         PillIcon(
@@ -343,7 +352,7 @@ fun MusicPlayerIsland(
                                 indication = null,
                                 onClick = onSkipForward10
                             )
-                            .semantics { contentDescription = "Skip forward 10 seconds" },
+                            .semantics { contentDescription = skipForward10Label },
                         contentAlignment = Alignment.Center
                     ) {
                         PillIcon(
@@ -367,7 +376,7 @@ fun MusicPlayerIsland(
                                 indication = null,
                                 onClick = onAudioRoute
                             )
-                            .semantics { contentDescription = "Audio output" },
+                            .semantics { contentDescription = audioOutputLabel },
                         contentAlignment = Alignment.Center
                     ) {
                         PillIcon(
@@ -393,6 +402,7 @@ fun PillAudioScrubber(
     activeColor: Color = Color.White.copy(alpha = .8f),
     modifier: Modifier = Modifier
 ) {
+    val playbackPositionLabel = stringResource(R.string.w4i_c_playback_position)
     Canvas(
         modifier = modifier
             .pointerInput(Unit) {
@@ -411,7 +421,7 @@ fun PillAudioScrubber(
                 )
             }
             .semantics {
-                contentDescription = "Playback position"
+                contentDescription = playbackPositionLabel
                 progressBarRangeInfo = ProgressBarRangeInfo(progress.coerceIn(0f, 1f), 0f..1f)
                 setProgress { value ->
                     onProgressChange(value.coerceIn(0f, 1f))

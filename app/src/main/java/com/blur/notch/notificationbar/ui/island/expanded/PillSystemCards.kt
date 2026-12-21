@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.island.expanded
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.aspectRatio
 import com.blur.notch.notificationbar.ui.components.PillGlyph
@@ -59,16 +61,17 @@ fun PillAlarmExpanded(
         horizontalArrangement = Arrangement.spacedBy(IslandLayout.rowGap),
     ) {
         PillIcon(glyph = PillGlyph.Timer, tint = IslandAccent.orange, size = IslandLayout.leadingGlyph)
-        IslandLine("Alarm", IslandType.value.copy(color = IslandAccent.orange))
+        IslandLine(stringResource(R.string.w4i_i_alarm), IslandType.value.copy(color = IslandAccent.orange))
         IslandLine(time, IslandType.value.copy(color = IslandAccent.orange.copy(alpha = 0.55f)), Modifier.weight(1f))
-        IslandRoundControl(PillGlyph.Moon, onSnooze, "Snooze", fill = IslandAccent.orange.copy(alpha = 0.25f), tint = IslandAccent.orange)
-        IslandRoundControl(PillGlyph.Close, onDismiss, "Dismiss")
+        IslandRoundControl(PillGlyph.Moon, onSnooze, stringResource(R.string.w4i_i_snooze), fill = IslandAccent.orange.copy(alpha = 0.25f), tint = IslandAccent.orange)
+        IslandRoundControl(PillGlyph.Close, onDismiss, stringResource(R.string.w4i_i_dismiss))
     }
 }
 
 /** system Face unlock card (459052): the reference app's face_unlock Lottie (ring sweeps closed, then the check), played once. */
 @Composable
 fun PillFaceUnlockCompact(modifier: Modifier = Modifier) {
+    val faceUnlockedLabel = stringResource(R.string.w4i_i_face_unlocked)
     val reduced = com.blur.notch.notificationbar.ui.motion.LocalReducedMotion.current
     val composition by com.airbnb.lottie.compose.rememberLottieComposition(
         com.airbnb.lottie.compose.LottieCompositionSpec.RawRes(com.blur.notch.notificationbar.R.raw.face_unlock_lottie))
@@ -80,15 +83,16 @@ fun PillFaceUnlockCompact(modifier: Modifier = Modifier) {
     // Ref 459052: glyph 70.6 wide, its centre 3.3 below the card's.
     androidx.compose.foundation.layout.Box(modifier.fillMaxSize().padding(top = 6.6.dp), contentAlignment = Alignment.Center) {
         com.airbnb.lottie.compose.LottieAnimation(composition, { if (reduced) 1f else progress },
-            Modifier.size(90.dp).semantics { contentDescription = "Face unlock unlocked" })
+            Modifier.size(90.dp).semantics { contentDescription = faceUnlockedLabel })
     }
 }
 
 /** system Face unlock wide pill (465525 1.2-2.3 s): green Face unlock glyph leading, green circled check trailing. */
 @Composable
 fun PillFaceCheckPill(modifier: Modifier = Modifier) {
+    val faceUnlockedLabel = stringResource(R.string.w4i_i_face_unlocked)
     com.blur.notch.notificationbar.ui.island.compact.CompactPillSlots(
-        modifier.semantics { contentDescription = "Face unlock unlocked" },
+        modifier.semantics { contentDescription = faceUnlockedLabel },
         startInset = com.blur.notch.notificationbar.ui.island.compact.CompactIconPair.concentricInset(20.dp),
         endInset = com.blur.notch.notificationbar.ui.island.compact.CompactIconPair.concentricInset(18.5.dp),
         leading = { PillIcon(glyph = PillGlyph.FaceCheck, tint = PillGreen, size = 20.dp) },
@@ -117,13 +121,14 @@ fun PillFlashlightCompact(modifier: Modifier = Modifier) {
  */
 @Composable
 fun PillFlashlightCard(modifier: Modifier = Modifier) {
+    val flashlightOnLabel = stringResource(R.string.w4i_i_flashlight_on)
     val reduced = com.blur.notch.notificationbar.ui.motion.LocalReducedMotion.current
     val p = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(if (reduced) 1f else 0f) }
     androidx.compose.runtime.LaunchedEffect(reduced) {
         if (reduced) p.snapTo(1f) else p.animateTo(1f, androidx.compose.animation.core.tween(950, easing = androidx.compose.animation.core.LinearEasing))
     }
     // Fractions measured on ref 446894 10.5 s (card 240.5 x 348).
-    Canvas(modifier.fillMaxWidth().aspectRatio(241f / 348f).semantics { contentDescription = "Flashlight on" }) {
+    Canvas(modifier.fillMaxWidth().aspectRatio(241f / 348f).semantics { contentDescription = flashlightOnLabel }) {
         fun phase(start: Float, len: Float) = ((p.value - start) / len).coerceIn(0f, 1f)
         val ease = androidx.compose.animation.core.FastOutSlowInEasing
         val w = size.width; val h = size.height; val cx = w / 2f

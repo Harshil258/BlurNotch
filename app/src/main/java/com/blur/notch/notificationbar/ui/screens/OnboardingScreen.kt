@@ -224,6 +224,9 @@ fun OnboardingScreen(
     }
 
     // Realistic demonstration models
+    val sampleMessage = stringResource(R.string.w4h_onb_sample_message)
+    val flashlightLabel = stringResource(R.string.live_fixture_flashlight)
+    val lockScreenLabel = stringResource(R.string.live_fixture_lock_screen)
     val sampleNotifications = remember {
         listOf(
             NotificationInfo(
@@ -231,7 +234,7 @@ fun OnboardingScreen(
                 packageName = "com.whatsapp",
                 appName = "WhatsApp",
                 title = "Sarah Jenkins",
-                text = "Hey! Let's catch up tonight at 7 PM ☕",
+                text = sampleMessage,
                 isPriority = true,
                 timestamp = System.currentTimeMillis()
             )
@@ -249,8 +252,8 @@ fun OnboardingScreen(
 
     val sampleCustomActions = remember {
         listOf(
-            ActionCustomShortcut(actionId = "torch", label = "Flashlight", iconKey = "torch", order = 0),
-            ActionCustomShortcut(actionId = "lock", label = "Lock Screen", iconKey = "lock", order = 1)
+            ActionCustomShortcut(actionId = "torch", label = flashlightLabel, iconKey = "torch", order = 0),
+            ActionCustomShortcut(actionId = "lock", label = lockScreenLabel, iconKey = "lock", order = 1)
         )
     }
 

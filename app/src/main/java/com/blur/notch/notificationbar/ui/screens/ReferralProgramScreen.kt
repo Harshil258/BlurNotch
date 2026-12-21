@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import com.blur.notch.notificationbar.ui.components.PillGlyph
@@ -32,58 +33,61 @@ import com.blur.notch.notificationbar.ui.kit.AppSectionSpacer
 import com.blur.notch.notificationbar.ui.kit.AppSectionTitle
 import com.blur.notch.notificationbar.ui.kit.AppTopBar
 import com.blur.notch.notificationbar.ui.theme.AppTheme
+import com.blur.notch.notificationbar.R
+import androidx.compose.ui.res.stringResource
 
 @Composable
 fun ReferralProgramScreen(
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
+    val res = LocalResources.current
     val clipboardManager = LocalClipboardManager.current
     val myReferralCode = "BLURPRO-889"
     var inputCode by remember { mutableStateOf("") }
     var codeRedeemed by remember { mutableStateOf(false) }
-    var feedbackMessage by remember { mutableStateOf<String?>(null) }
+    var feedbackMessage by remember { mutableStateOf<Int?>(null) }
 
     AppScreen(
         topBar = {
             AppTopBar(
-                title = "Invite friends",
-                subtitle = "Share Blur notch notification bar and get free Pro time",
+                title = stringResource(R.string.w4m_referral_title),
+                subtitle = stringResource(R.string.w4m_referral_subtitle),
                 onBack = onBack
             )
         }
     ) {
-        AppSectionTitle("Your code")
+        AppSectionTitle(stringResource(R.string.w4m_referral_your_code))
         AppListCard {
-            AppInfoRow(title = "Invite code", value = myReferralCode, valueColor = AppTheme.colors.accent)
+            AppInfoRow(title = stringResource(R.string.w4m_referral_invite_code), value = myReferralCode, valueColor = AppTheme.colors.accent)
         }
         Spacer(modifier = Modifier.height(AppTheme.spacing.md))
         AppButton(
-            text = "Share invite",
+            text = stringResource(R.string.w4m_referral_share),
             glyph = PillGlyph.Link,
             onClick = {
                 val sendIntent = Intent(Intent.ACTION_SEND).apply {
                     putExtra(
                         Intent.EXTRA_TEXT,
-                        "Try Blur notch notification bar. Use my code $myReferralCode: https://play.google.com/store/apps/details?id=${context.packageName}"
+                        res.getString(R.string.w4m_referral_share_text, myReferralCode, "https://play.google.com/store/apps/details?id=${context.packageName}")
                     )
                     type = "text/plain"
                 }
-                context.startActivity(Intent.createChooser(sendIntent, "Share Blur notch notification bar"))
+                context.startActivity(Intent.createChooser(sendIntent, res.getString(R.string.w4m_referral_chooser)))
             }
         )
         Spacer(modifier = Modifier.height(AppTheme.spacing.sm))
         AppButton(
-            text = "Copy code",
+            text = stringResource(R.string.w4m_referral_copy),
             style = AppButtonStyle.Secondary,
             onClick = {
                 clipboardManager.setText(AnnotatedString(myReferralCode))
-                feedbackMessage = "Code copied."
+                feedbackMessage = R.string.w4m_referral_copied
             }
         )
 
         AppSectionSpacer()
-        AppSectionTitle("Have a code?")
+        AppSectionTitle(stringResource(R.string.w4m_referral_have_code))
         AppListCard {
             Box(
                 modifier = Modifier
@@ -94,7 +98,7 @@ fun ReferralProgramScreen(
             ) {
                 if (inputCode.isEmpty()) {
                     AppText(
-                        text = "Enter a friend's code",
+                        text = stringResource(R.string.w4m_referral_hint),
                         style = AppTheme.typography.body,
                         color = AppTheme.colors.textTertiary
                     )
@@ -111,15 +115,15 @@ fun ReferralProgramScreen(
         }
         Spacer(modifier = Modifier.height(AppTheme.spacing.md))
         AppButton(
-            text = if (codeRedeemed) "Code redeemed" else "Redeem code",
+            text = stringResource(if (codeRedeemed) R.string.w4m_referral_redeemed else R.string.w4m_referral_redeem),
             enabled = inputCode.isNotBlank() && !codeRedeemed,
             onClick = {
                 codeRedeemed = true
-                feedbackMessage = "Code redeemed."
+                feedbackMessage = R.string.w4m_referral_redeemed_msg
             }
         )
 
-        feedbackMessage?.let { AppFootnote(it) }
+        feedbackMessage?.let { AppFootnote(stringResource(it)) }
         AppSectionSpacer()
     }
 }

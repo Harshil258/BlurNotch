@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.island.kit
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -91,14 +93,14 @@ fun IslandCardMenu(
             .padding(horizontal = IslandLayout.controlInset, vertical = IslandLayout.verticalInset)
     ) {
         Column(Modifier.fillMaxWidth().clip(sheetShape).background(IslandLayout.controlFill)) {
-            MenuRow(PillGlyph.Close, "Hide this") { choose { onHideItem(target.itemId) } }
+            MenuRow(PillGlyph.Close, stringResource(R.string.w4i_i_hide_this)) { choose { onHideItem(target.itemId) } }
             val pkg = target.packageName
             if (pkg != null) {
                 MenuDivider()
-                MenuRow(PillGlyph.BellSlash, "Don't show ${target.appName?.ifBlank { null } ?: "this app"}") { choose { onMuteApp(pkg) } }
+                MenuRow(PillGlyph.BellSlash, stringResource(R.string.w4i_i_dont_show_app, target.appName?.ifBlank { null } ?: stringResource(R.string.w4i_i_this_app))) { choose { onMuteApp(pkg) } }
             }
             MenuDivider()
-            MenuRow(PillGlyph.Settings, "Island settings") { choose(onOpenIslandSettings) }
+            MenuRow(PillGlyph.Settings, stringResource(R.string.w4i_i_island_settings)) { choose(onOpenIslandSettings) }
         }
     }
 }

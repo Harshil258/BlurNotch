@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.island.expanded
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
 import com.blur.notch.notificationbar.ui.components.PillGlyph
 import com.blur.notch.notificationbar.ui.components.PillIcon
 import com.blur.notch.notificationbar.ui.icons.FigmaExactGlyphCatalog
@@ -44,7 +46,7 @@ fun ExpandedChargingCard(
 ) {
     val isFull = (batteryPercent ?: 0) >= 100
     ReferenceChargingBanner(
-        label = if (isFull) "Full Battery" else "Charging",
+        label = if (isFull) stringResource(R.string.w4i_i_full_battery) else stringResource(R.string.w4i_i_charging),
         glyph = PillGlyph.Charging,
         batteryPercent = batteryPercent,
         accent = IslandAccent.green, // Charging is always green; red is reserved for Low Battery.
@@ -70,9 +72,9 @@ fun ExpandedVolumeAlertCard(
     modifier: Modifier = Modifier
 ) {
     val (label, labelColor, iconVector) = when (mode) {
-        VolumeAlertMode.SILENT -> Triple("Silent", Color(0xFFFF3B30), FigmaExactGlyphCatalog.BellSlash)
-        VolumeAlertMode.VIBRATE -> Triple("Vibrate", Color(0xFFFF9F0A), FigmaExactGlyphCatalog.Waveform)
-        VolumeAlertMode.RING -> Triple("Ring", Color.White, FigmaExactGlyphCatalog.Bell)
+        VolumeAlertMode.SILENT -> Triple(stringResource(R.string.w4i_i_silent), Color(0xFFFF3B30), FigmaExactGlyphCatalog.BellSlash)
+        VolumeAlertMode.VIBRATE -> Triple(stringResource(R.string.w4i_i_vibrate), Color(0xFFFF9F0A), FigmaExactGlyphCatalog.Waveform)
+        VolumeAlertMode.RING -> Triple(stringResource(R.string.w4i_i_ring), Color.White, FigmaExactGlyphCatalog.Bell)
     }
 
     Row(
@@ -118,7 +120,7 @@ fun ExpandedLowBatteryCard(
     modifier: Modifier = Modifier
 ) {
     ReferenceChargingBanner(
-        label = "Low Battery",
+        label = stringResource(R.string.w4i_i_low_battery),
         glyph = PillGlyph.Battery,
         batteryPercent = batteryPercent,
         accent = IslandAccent.red,

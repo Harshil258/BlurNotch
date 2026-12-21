@@ -16,6 +16,8 @@ import com.blur.notch.notificationbar.ui.components.PillGlyph
 import com.blur.notch.notificationbar.ui.kit.AppDialog
 import com.blur.notch.notificationbar.ui.kit.AppDialogActions
 import com.blur.notch.notificationbar.ui.theme.AppTheme
+import com.blur.notch.notificationbar.R
+import androidx.compose.ui.res.stringResource
 
 @Composable
 fun PrivacyRespectDialog(
@@ -24,18 +26,18 @@ fun PrivacyRespectDialog(
 ) {
     AppDialog(
         onDismiss = onDismiss,
-        title = "Your privacy comes first",
-        subtitle = "Overlay and accessibility access only draw the island above your apps.",
+        title = stringResource(R.string.w4m_setup_privacy_title),
+        subtitle = stringResource(R.string.w4m_setup_privacy_subtitle),
         glyph = PillGlyph.Lock,
         actions = {
-            AppDialogActions(primary = "I understand", onPrimary = onProceed, secondary = "Not now", onSecondary = onDismiss)
+            AppDialogActions(primary = stringResource(R.string.w4m_setup_understand), onPrimary = onProceed, secondary = stringResource(R.string.upsell_not_now), onSecondary = onDismiss)
         }
     ) {
         AppCheckList(
             listOf(
-                "We never read passwords, keystrokes, chats or payment details",
-                "Everything is processed on your device",
-                "The island never shows ads"
+                stringResource(R.string.w4m_setup_privacy_p1),
+                stringResource(R.string.w4m_setup_privacy_p2),
+                stringResource(R.string.w4m_setup_privacy_p3)
             )
         )
     }
@@ -49,7 +51,7 @@ fun SetupCompleteDialog(
     val success = AppTheme.colors.success
     AppDialog(
         onDismiss = onDismiss,
-        title = "You're all set",
+        title = stringResource(R.string.w4m_setup_done_title),
         glow = success,
         hero = {
             AppHero(glow = success, burstOnEnter = true) {
@@ -64,11 +66,11 @@ fun SetupCompleteDialog(
                 }
             }
             AppHeroText(
-                title = "You're all set",
-                subtitle = "Every permission is in place. Your island is live and ready for alerts."
+                title = stringResource(R.string.w4m_setup_done_title),
+                subtitle = stringResource(R.string.w4m_setup_done_subtitle)
             )
         },
-        actions = { AppDialogActions(primary = "Get started", onPrimary = onContinue) }
+        actions = { AppDialogActions(primary = stringResource(R.string.onb_get_started), onPrimary = onContinue) }
     )
 }
 
@@ -79,11 +81,11 @@ fun QuickSetupPromptDialog(
 ) {
     AppDialog(
         onDismiss = onSkipToHome,
-        title = "Fit the island to your camera?",
-        subtitle = "Adjust its position and size so it sits right around your front camera.",
+        title = stringResource(R.string.w4m_setup_calibrate_title),
+        subtitle = stringResource(R.string.w4m_setup_calibrate_subtitle),
         glyph = PillGlyph.Controls,
         actions = {
-            AppDialogActions(primary = "Calibrate", onPrimary = onCalibrateNow, secondary = "Later", onSecondary = onSkipToHome)
+            AppDialogActions(primary = stringResource(R.string.w4m_setup_calibrate), onPrimary = onCalibrateNow, secondary = stringResource(R.string.w4m_dlg_later), onSecondary = onSkipToHome)
         }
     )
 }

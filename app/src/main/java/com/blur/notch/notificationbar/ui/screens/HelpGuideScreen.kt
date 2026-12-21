@@ -26,19 +26,22 @@ import com.blur.notch.notificationbar.ui.kit.AppSectionTitle
 import com.blur.notch.notificationbar.ui.kit.AppStage
 import com.blur.notch.notificationbar.ui.kit.AppTopBar
 import com.blur.notch.notificationbar.ui.theme.AppTheme
+import com.blur.notch.notificationbar.R
+import androidx.compose.ui.res.stringResource
+import androidx.annotation.StringRes
 
 private data class GestureStep(
-    val title: String,
-    val description: String,
+    @StringRes val title: Int,
+    @StringRes val description: Int,
     val glyph: PillGlyph
 )
 
 private val GESTURE_STEPS = listOf(
-    GestureStep("Tap", "Open the app or expand the alert", PillGlyph.Chat),
-    GestureStep("Touch and hold", "Show quick controls like flashlight and camera", PillGlyph.Controls),
-    GestureStep("Double tap", "Run the shortcut you choose", PillGlyph.Lock),
-    GestureStep("Swipe left or right", "Dismiss an alert or skip a track", PillGlyph.ChevronRight),
-    GestureStep("Swipe up", "Collapse an expanded island", PillGlyph.NavigationStraight)
+    GestureStep(R.string.w4m_help_tap_title, R.string.w4m_help_tap_desc, PillGlyph.Chat),
+    GestureStep(R.string.w4m_help_hold_title, R.string.w4m_help_hold_desc, PillGlyph.Controls),
+    GestureStep(R.string.w4m_help_double_title, R.string.w4m_help_double_desc, PillGlyph.Lock),
+    GestureStep(R.string.w4m_help_swipe_side_title, R.string.w4m_help_swipe_side_desc, PillGlyph.ChevronRight),
+    GestureStep(R.string.w4m_help_swipe_up_title, R.string.w4m_help_swipe_up_desc, PillGlyph.NavigationStraight)
 )
 
 @Composable
@@ -47,10 +50,10 @@ fun HelpGuideScreen(
     onNavigateGestures: () -> Unit = {}
 ) {
     AppScreen(
-        topBar = { AppTopBar(title = "Gestures guide", onBack = onBack) }
+        topBar = { AppTopBar(title = stringResource(R.string.w4m_help_title), onBack = onBack) }
     ) {
-        AppSectionTitle("Try it")
-        AppStage(caption = "Tap the island") {
+        AppSectionTitle(stringResource(R.string.w4m_help_try))
+        AppStage(caption = stringResource(R.string.w4m_help_stage)) {
             BlurNotchPill(
                 state = IslandDemoState.Minimal,
                 modifier = Modifier,
@@ -59,7 +62,7 @@ fun HelpGuideScreen(
         }
 
         AppSectionSpacer()
-        AppSectionTitle("Gestures")
+        AppSectionTitle(stringResource(R.string.w4m_help_gestures))
         AppListCard {
             GESTURE_STEPS.forEachIndexed { index, step ->
                 if (index > 0) AppRowDivider()
@@ -73,9 +76,9 @@ fun HelpGuideScreen(
                     AppGlyphBadge(glyph = step.glyph, tint = AppTheme.colors.accent)
                     Spacer(modifier = Modifier.width(AppTheme.spacing.md))
                     Column(modifier = Modifier.weight(1f)) {
-                        AppText(text = step.title, style = AppTheme.typography.body, fontWeight = FontWeight.Medium)
+                        AppText(text = stringResource(step.title), style = AppTheme.typography.body, fontWeight = FontWeight.Medium)
                         AppText(
-                            text = step.description,
+                            text = stringResource(step.description),
                             style = AppTheme.typography.bodySmall,
                             color = AppTheme.colors.textSecondary
                         )
@@ -85,11 +88,11 @@ fun HelpGuideScreen(
         }
 
         AppSectionSpacer()
-        AppSectionTitle("Customize")
+        AppSectionTitle(stringResource(R.string.w4m_help_customize))
         AppListCard {
             AppNavRow(
-                title = "Gesture settings",
-                subtitle = "Change what tap, double tap and hold do",
+                title = stringResource(R.string.w4m_help_settings),
+                subtitle = stringResource(R.string.w4m_help_settings_sub),
                 glyph = PillGlyph.Controls,
                 onClick = onNavigateGestures
             )

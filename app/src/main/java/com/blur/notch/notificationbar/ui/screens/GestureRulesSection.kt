@@ -112,7 +112,7 @@ internal fun GestureRulesSection(onNavigateToPremium: () -> Unit) {
                 AppNavRow(
                     title = stringResource(
                         R.string.rules_row_title,
-                        GESTURE_ROWS.firstOrNull { it.key == rule.gesture }?.title ?: rule.gesture,
+                        GESTURE_ROWS.firstOrNull { it.key == rule.gesture }?.let { stringResource(it.title) } ?: rule.gesture,
                         actionLabel(rule.action)
                     ),
                     subtitle = if (paused) stringResource(R.string.rules_paused_pro)

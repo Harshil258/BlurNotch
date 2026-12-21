@@ -155,14 +155,15 @@ fun StudioScreen(
         (live.first + device.first) to (live.second + device.second)
     }
 
+    val islandOff = stringResource(R.string.w4h_status_island_off)
     val notifActionStatus = when {
-        !isIslandEnabled -> "Island off"
-        !notificationsWorking -> "Needs access"
+        !isIslandEnabled -> islandOff
+        !notificationsWorking -> stringResource(R.string.w4h_status_needs_access)
         else -> null
     }
     val overlayActionStatus = when {
-        !isIslandEnabled -> "Island off"
-        !overlayWorking -> "Needs setup"
+        !isIslandEnabled -> islandOff
+        !overlayWorking -> stringResource(R.string.w4h_status_needs_setup)
         else -> null
     }
 
@@ -174,117 +175,117 @@ fun StudioScreen(
         soundPro, on, off
     ) {
         listOf(
-            "Alerts & communication" to listOf(
+            res.getString(R.string.w4h_feat_section_alerts) to listOf(
                 FeatureEntry(
-                    title = "Notifications",
-                    description = "Messages, ongoing activities and device alerts on the island",
+                    title = res.getString(R.string.w4h_feat_notifications),
+                    description = res.getString(R.string.w4h_feat_notifications_desc),
                     statusText = notifActionStatus ?: countValue(alertsCount),
                     glyph = PillGlyph.Bell,
                     onClick = onNavigateNotifications
                 ),
                 FeatureEntry(
-                    title = "Phone calls",
-                    description = "Caller identity, live call duration, and quick actions",
+                    title = res.getString(R.string.w4h_feat_calls),
+                    description = res.getString(R.string.w4h_feat_calls_desc),
                     statusText = callsValue,
                     glyph = PillGlyph.Phone,
                     onClick = onNavigateCalls
                 ),
                 FeatureEntry(
-                    title = "Bluetooth & earbuds",
-                    description = "Accessory connection popups",
+                    title = res.getString(R.string.w4h_feat_bluetooth),
+                    description = res.getString(R.string.w4h_feat_bluetooth_desc),
                     statusText = overlayActionStatus,
                     glyph = PillGlyph.Earbuds,
                     onClick = onNavigateBluetooth
                 )
             ),
-            "Media & live activities" to listOf(
+            res.getString(R.string.w4h_feat_section_media) to listOf(
                 FeatureEntry(
-                    title = "Music & media",
-                    description = "Album art and media transport controls",
+                    title = res.getString(R.string.w4h_feat_music),
+                    description = res.getString(R.string.w4h_feat_music_desc),
                     statusText = musicValue,
                     glyph = PillGlyph.Music,
                     onClick = onNavigateMusic
                 ),
                 FeatureEntry(
-                    title = "Order tracking",
-                    description = "Follow food and parcel deliveries from supported apps",
+                    title = res.getString(R.string.w4h_feat_orders),
+                    description = res.getString(R.string.w4h_feat_orders_desc),
                     statusText = notifActionStatus,
                     glyph = PillGlyph.Controls,
                     onClick = onNavigateOrderTracking
                 ),
                 FeatureEntry(
-                    title = "Weather",
-                    description = "Display live conditions and temperature updates in the pill",
+                    title = res.getString(R.string.w4h_feat_weather),
+                    description = res.getString(R.string.w4h_feat_weather_desc),
                     statusText = onOff(weatherOn),
                     glyph = PillGlyph.Sparkles,
                     onClick = onNavigateWeather
                 )
             ),
-            "Power & device events" to listOf(
+            res.getString(R.string.w4h_feat_section_power) to listOf(
                 FeatureEntry(
-                    title = "Battery & charging",
-                    description = "Charging alerts and low-battery warnings",
+                    title = res.getString(R.string.w4h_feat_battery),
+                    description = res.getString(R.string.w4h_feat_battery_desc),
                     statusText = onOff(batteryOn),
                     glyph = PillGlyph.Battery,
                     onClick = onNavigateBattery
                 ),
                 FeatureEntry(
-                    title = "Sound",
-                    description = "Ringer mode switches and volume adjustment indicators",
+                    title = res.getString(R.string.w4h_feat_sound),
+                    description = res.getString(R.string.w4h_feat_sound_desc),
                     statusText = countValue(listOf(ringerOn, volumeOn).countOn()),
                     glyph = PillGlyph.Speaker,
                     pro = soundPro,
                     onClick = onNavigateSound
                 )
             ),
-            "Layout & gestures" to listOf(
+            res.getString(R.string.w4h_feat_section_layout) to listOf(
                 FeatureEntry(
-                    title = "Notch alignment",
-                    description = "Position the island around your front camera",
+                    title = res.getString(R.string.w4h_feat_notch),
+                    description = res.getString(R.string.w4h_feat_notch_desc),
                     statusText = null,
                     glyph = PillGlyph.Notch,
                     onClick = onNavigateDisplay
                 ),
                 FeatureEntry(
-                    title = "More notch options",
-                    description = "Auto-hide timer, idle widgets and fullscreen",
+                    title = res.getString(R.string.w4h_feat_more_notch),
+                    description = res.getString(R.string.w4h_feat_more_notch_desc),
                     statusText = null,
                     glyph = PillGlyph.Sparkles,
                     onClick = onNavigateOtherNotch
                 ),
                 FeatureEntry(
-                    title = "Gestures",
-                    description = "Customize tap, long-press, and swipe actions on the pill",
+                    title = res.getString(R.string.w4h_feat_gestures),
+                    description = res.getString(R.string.w4h_feat_gestures_desc),
                     statusText = null,
                     glyph = PillGlyph.Controls,
                     onClick = onNavigateGestures
                 ),
                 FeatureEntry(
-                    title = "Quick controls",
-                    description = "System toggles, sliders, and app shortcuts inside the island",
+                    title = res.getString(R.string.w4h_feat_quick_controls),
+                    description = res.getString(R.string.w4h_feat_quick_controls_desc),
                     statusText = onOff(quickControlsOn),
                     glyph = PillGlyph.Controls,
                     onClick = onNavigateQuickControl
                 )
             ),
-            "App exceptions" to listOf(
+            res.getString(R.string.w4h_feat_section_exceptions) to listOf(
                 FeatureEntry(
-                    title = "Hide in selected apps",
-                    description = "Automatically hide the island while chosen apps are open",
+                    title = res.getString(R.string.w4h_feat_hide_apps),
+                    description = res.getString(R.string.w4h_feat_hide_apps_desc),
                     statusText = apps(hiddenApps),
                     glyph = PillGlyph.Shield,
                     onClick = onNavigateHideInApps
                 ),
                 FeatureEntry(
-                    title = "Muted notification apps",
-                    description = "Prevent specific apps from expanding notification banners",
+                    title = res.getString(R.string.w4h_feat_muted_apps),
+                    description = res.getString(R.string.w4h_feat_muted_apps_desc),
                     statusText = apps(mutedApps),
                     glyph = PillGlyph.Shield,
                     onClick = onNavigateBlockedNotificationApps
                 ),
                 FeatureEntry(
-                    title = "Ignored music apps",
-                    description = "Exclude selected media players from appearing on the island",
+                    title = res.getString(R.string.w4h_feat_ignored_music),
+                    description = res.getString(R.string.w4h_feat_ignored_music_desc),
                     statusText = apps(ignoredMusicApps),
                     glyph = PillGlyph.Shield,
                     onClick = onNavigateBlockedMusicApps
@@ -296,8 +297,8 @@ fun StudioScreen(
     AppScreen(bottomInset = rememberDockBottomInset()) {
         AppLargeTitle(
             modifier = Modifier.appReveal(0),
-            title = "Features",
-            subtitle = "Choose what the island reacts to and customize behaviors"
+            title = stringResource(R.string.w4h_features_title),
+            subtitle = stringResource(R.string.w4h_features_subtitle)
         )
 
         StyleStudioHeroCard(onClick = onNavigateStyleStudio, modifier = Modifier.appReveal(1))
@@ -308,9 +309,9 @@ fun StudioScreen(
             AppCard(modifier = Modifier.appReveal(1)) {
                 AppText(
                     text = if (!overlayWorking) {
-                        "Accessibility service required for live features"
+                        stringResource(R.string.w4h_banner_accessibility_required)
                     } else {
-                        "Notification access required for media and alerts"
+                        stringResource(R.string.w4h_banner_notification_required)
                     },
                     style = AppTheme.typography.body,
                     fontWeight = FontWeight.SemiBold,
@@ -318,13 +319,13 @@ fun StudioScreen(
                 )
                 Spacer(modifier = Modifier.height(AppTheme.spacing.xxs))
                 AppText(
-                    text = "You can customize any feature below. Enable permissions to let them show on your screen.",
+                    text = stringResource(R.string.w4h_banner_body),
                     style = AppTheme.typography.caption,
                     color = AppTheme.colors.textSecondary
                 )
                 Spacer(modifier = Modifier.height(AppTheme.spacing.md))
                 AppButton(
-                    text = "Review permissions",
+                    text = stringResource(R.string.w4h_review_permissions),
                     glyph = PillGlyph.Shield,
                     style = AppButtonStyle.Secondary,
                     onClick = onNavigatePermissions
@@ -360,7 +361,7 @@ fun StudioScreen(
         }
 
         AppSectionSpacer()
-        AppFootnote("Use the Live tab anytime to preview and test these features.")
+        AppFootnote(stringResource(R.string.w4h_features_footnote))
     }
 }
 
@@ -377,7 +378,7 @@ private fun StyleStudioHeroCard(onClick: () -> Unit, modifier: Modifier = Modifi
             StyleIslandPreview(
                 state = IslandDemoState.MusicCompact,
                 sheet = sheet,
-                description = "Your island in its current style",
+                description = stringResource(R.string.w4h_style_hero_desc),
                 onTap = onClick
             )
         }
@@ -385,13 +386,13 @@ private fun StyleStudioHeroCard(onClick: () -> Unit, modifier: Modifier = Modifi
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 AppText(
-                    text = "Island Style Studio",
+                    text = stringResource(R.string.w4h_style_hero_title),
                     style = AppTheme.typography.h3,
                     color = AppTheme.colors.textPrimary
                 )
                 Spacer(modifier = Modifier.height(AppTheme.spacing.xxs))
                 AppText(
-                    text = "Colours, gradients, motion and presets for every island",
+                    text = stringResource(R.string.w4h_style_hero_body),
                     style = AppTheme.typography.bodySmall,
                     color = AppTheme.colors.textSecondary
                 )

@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -83,8 +85,8 @@ fun AboutScreen(
     AppScreen(
         topBar = {
             AppTopBar(
-                title = "About",
-                subtitle = "App and device details",
+                title = stringResource(R.string.w4s_about),
+                subtitle = stringResource(R.string.w4s_app_and_device_details),
                 onBack = onBack
             )
         }
@@ -109,13 +111,13 @@ fun AboutScreen(
                 }
                 AppHeroText(
                     title = "Blur notch notification bar",
-                    subtitle = "Version $versionName",
-                    pill = if (isPro) "Pro" else "Free",
+                    subtitle = stringResource(R.string.w4s_version_2, versionName),
+                    pill = if (isPro) "Pro" else stringResource(R.string.w4s_free),
                     pillTone = if (isPro) Tone.Pro else Tone.Neutral
                 )
                 Spacer(modifier = Modifier.height(AppTheme.spacing.xxs))
                 AppText(
-                    text = "A floating island for alerts and controls.",
+                    text = stringResource(R.string.w4s_a_floating_island_for_alerts_and),
                     style = AppTheme.typography.bodySmall,
                     color = AppTheme.colors.textSecondary,
                     textAlign = TextAlign.Center
@@ -124,10 +126,10 @@ fun AboutScreen(
         }
 
         AppSectionSpacer()
-        AppSectionTitle("Details", modifier = Modifier.appReveal(1))
+        AppSectionTitle(stringResource(R.string.w4s_details), modifier = Modifier.appReveal(1))
         AppListCard(modifier = Modifier.appReveal(1)) {
             AppInfoRow(
-                title = "Device",
+                title = stringResource(R.string.w4s_device),
                 value = "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}"
             )
             AppRowDivider()
@@ -136,57 +138,57 @@ fun AboutScreen(
                 value = "${Build.VERSION.RELEASE} · API ${Build.VERSION.SDK_INT}"
             )
             AppRowDivider()
-            AppInfoRow(title = "App version", value = "$versionName ($versionCode)")
+            AppInfoRow(title = stringResource(R.string.w4s_app_version), value = "$versionName ($versionCode)")
             AppRowDivider()
-            AppInfoRow(title = "Developer", value = "Developer")
+            AppInfoRow(title = stringResource(R.string.w4s_developer), value = stringResource(R.string.w4s_developer))
             AppRowDivider()
             AppInfoRow(
-                title = "Theme",
-                value = if (AppTheme.isDark) "Dark" else "Light"
+                title = stringResource(R.string.w4s_theme),
+                value = if (AppTheme.isDark) stringResource(R.string.w4s_dark) else stringResource(R.string.w4s_light)
             )
         }
 
         AppSectionSpacer()
-        AppSectionTitle("Support", modifier = Modifier.appReveal(2))
+        AppSectionTitle(stringResource(R.string.w4s_support), modifier = Modifier.appReveal(2))
         AppListCard(modifier = Modifier.appReveal(2)) {
             AppNavRow(
-                title = "Rate the app",
-                subtitle = "Help us improve Blur notch notification bar",
+                title = stringResource(R.string.w4s_rate_the_app),
+                subtitle = stringResource(R.string.w4s_help_us_improve_blur_notch_notification),
                 glyph = PillGlyph.Star,
                 onClick = onRate
             )
             AppRowDivider()
             AppNavRow(
-                title = "Send feedback",
-                subtitle = "Share an idea or report a problem",
+                title = stringResource(R.string.w4s_send_feedback),
+                subtitle = stringResource(R.string.w4s_share_an_idea_or_report_a),
                 glyph = PillGlyph.Sparkles,
                 onClick = onNavigateFeedback
             )
             AppRowDivider()
             AppNavRow(
-                title = "Share Blur notch notification bar",
-                subtitle = "Invite someone to try the island",
+                title = stringResource(R.string.w4s_share_blur_notch_notification_bar),
+                subtitle = stringResource(R.string.w4s_invite_someone_to_try_the_island),
                 glyph = PillGlyph.Link,
                 onClick = onShare
             )
             AppRowDivider()
             AppNavRow(
-                title = "Help and FAQ",
-                subtitle = "Answers to common questions",
+                title = stringResource(R.string.w4s_help_and_faq),
+                subtitle = stringResource(R.string.w4s_answers_to_common_questions),
                 glyph = PillGlyph.Info,
                 onClick = onNavigateFAQ
             )
             AppRowDivider()
             AppNavRow(
-                title = "Gestures guide",
-                subtitle = "Learn tap, hold and swipe shortcuts",
+                title = stringResource(R.string.w4s_gestures_guide),
+                subtitle = stringResource(R.string.w4s_learn_tap_hold_and_swipe_shortcuts_2),
                 glyph = PillGlyph.Controls,
                 onClick = onNavigateHelpGuide
             )
             AppRowDivider()
             AppToggleRow(
-                title = "Analytics",
-                subtitle = "Share anonymous usage stats to help improve the app",
+                title = stringResource(R.string.w4s_analytics),
+                subtitle = stringResource(R.string.w4s_share_anonymous_usage_stats_to_help),
                 glyph = PillGlyph.Shield,
                 checked = analyticsOptIn,
                 onCheckedChange = {
@@ -196,8 +198,8 @@ fun AboutScreen(
             )
             if (privacyOptionsRequired) AppRowDivider()
             if (privacyOptionsRequired) AppNavRow(
-                title = "Privacy and ads",
-                subtitle = "Manage your ad privacy choices",
+                title = stringResource(R.string.w4s_privacy_and_ads),
+                subtitle = stringResource(R.string.w4s_manage_your_ad_privacy_choices),
                 glyph = PillGlyph.Lock,
                 onClick = {
                     (context as? android.app.Activity)?.let { act ->
@@ -207,7 +209,7 @@ fun AboutScreen(
             )
         }
 
-        AppFootnote("Notifications, caller details, and device signals stay on this device unless you explicitly use a platform share or feedback action.")
+        AppFootnote(stringResource(R.string.w4s_notifications_caller_details_and_device))
         com.blur.notch.notificationbar.ui.components.QuietBannerPlacement(
             placement = com.blur.notch.notificationbar.data.premium.AdPlacements.ABOUT_BANNER
         )
@@ -227,10 +229,10 @@ fun Context.shareAuroraApp() {
                     putExtra(Intent.EXTRA_SUBJECT, "Blur notch notification bar")
                     putExtra(
                         Intent.EXTRA_TEXT,
-                        "Try Blur notch notification bar: https://play.google.com/store/apps/details?id=$packageName"
+                        getString(R.string.w4s_try_blur_notch_notification_bar_https, packageName)
                     )
                 },
-                "Share Blur notch notification bar"
+                getString(R.string.w4s_share_blur_notch_notification_bar)
             )
         )
     }

@@ -14,17 +14,15 @@ import androidx.compose.ui.graphics.graphicsLayer
  */
 fun Modifier.customBlur(blur: Float): Modifier {
     return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        this.then(
-            graphicsLayer {
-                renderEffect = RenderEffect
-                    .createBlurEffect(
-                        blur,
-                        blur,
-                        Shader.TileMode.DECAL
-                    )
-                    .asComposeRenderEffect()
-            }
-        )
+        this.graphicsLayer {
+            renderEffect = RenderEffect
+                .createBlurEffect(
+                    blur,
+                    blur,
+                    Shader.TileMode.DECAL
+                )
+                .asComposeRenderEffect()
+        }
     } else {
         this
     }

@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.island.expanded
 
+import androidx.compose.ui.res.stringResource
 import com.blur.notch.notificationbar.R
 import com.blur.notch.notificationbar.ui.theme.IslandReferenceFonts
 import androidx.compose.foundation.Image
@@ -43,14 +44,14 @@ fun WelcomeIslandCard(
 ) {
     val kit = com.blur.notch.notificationbar.ui.island.kit.IslandAccent
     IslandExpandedScaffold(
-        title = "Your island is ready",
-        subtitle = "Make it yours in 30 seconds",
+        title = stringResource(R.string.w4i_i_promo_title),
+        subtitle = stringResource(R.string.w4i_i_promo_subtitle),
         modifier = modifier,
         leading = { com.blur.notch.notificationbar.ui.island.kit.IslandGlyphTile(com.blur.notch.notificationbar.ui.components.PillGlyph.Sparkles, kit.purple, brand = true) },
         onClose = onClose,
         body = {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceEvenly) {
-                for ((g, label, c) in listOf(Triple(com.blur.notch.notificationbar.ui.components.PillGlyph.Music, "Music", kit.purple), Triple(com.blur.notch.notificationbar.ui.components.PillGlyph.Phone, "Calls", kit.green), Triple(com.blur.notch.notificationbar.ui.components.PillGlyph.Bell, "Alerts", kit.orange))) {
+                for ((g, label, c) in listOf(Triple(com.blur.notch.notificationbar.ui.components.PillGlyph.Music, stringResource(R.string.w4i_i_music), kit.purple), Triple(com.blur.notch.notificationbar.ui.components.PillGlyph.Phone, stringResource(R.string.w4i_i_calls), kit.green), Triple(com.blur.notch.notificationbar.ui.components.PillGlyph.Bell, stringResource(R.string.w4i_i_alerts), kit.orange))) {
                     androidx.compose.foundation.layout.Column(horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(com.blur.notch.notificationbar.ui.island.tokens.IslandLayout.textGap * 2)) {
                         com.blur.notch.notificationbar.ui.island.kit.IslandGlyphTile(g, c)
@@ -60,8 +61,8 @@ fun WelcomeIslandCard(
             }
         },
         actions = {
-            com.blur.notch.notificationbar.ui.island.kit.IslandTextButton("Later", onClose, Modifier.weight(1f))
-            com.blur.notch.notificationbar.ui.island.kit.IslandButton("Customize", onGo, Modifier.weight(1f),
+            com.blur.notch.notificationbar.ui.island.kit.IslandTextButton(stringResource(R.string.w4i_i_later), onClose, Modifier.weight(1f))
+            com.blur.notch.notificationbar.ui.island.kit.IslandButton(stringResource(R.string.w4i_i_customize), onGo, Modifier.weight(1f),
                 com.blur.notch.notificationbar.ui.island.kit.IslandButtonStyle.Premium)
         }
     )

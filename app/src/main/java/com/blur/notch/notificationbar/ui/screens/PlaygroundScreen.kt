@@ -257,10 +257,10 @@ fun PlaygroundScreen(
             AppCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        AppText(text = "Not over your camera?", style = AppTheme.typography.h3, color = AppTheme.colors.textPrimary)
+                        AppText(text = stringResource(R.string.w4h_camera_tip_title), style = AppTheme.typography.h3, color = AppTheme.colors.textPrimary)
                         Spacer(Modifier.height(AppTheme.spacing.xs))
                         AppText(
-                            text = "Line the island up with your camera in a few taps.",
+                            text = stringResource(R.string.w4h_camera_tip_body),
                             style = AppTheme.typography.bodySmall,
                             color = AppTheme.colors.textSecondary
                         )
@@ -268,11 +268,11 @@ fun PlaygroundScreen(
                     AppIconButton(
                         glyph = PillGlyph.Close,
                         onClick = { scope.launch { preferences.dismissCameraAlignmentTip() } },
-                        contentDescription = "Dismiss"
+                        contentDescription = stringResource(R.string.w4h_dismiss)
                     )
                 }
                 Spacer(Modifier.height(AppTheme.spacing.md))
-                AppButton(text = "Align it", glyph = PillGlyph.Camera, style = AppButtonStyle.Secondary, onClick = onAlignCamera)
+                AppButton(text = stringResource(R.string.w4h_align_it), glyph = PillGlyph.Camera, style = AppButtonStyle.Secondary, onClick = onAlignCamera)
             }
         }
 
@@ -283,9 +283,9 @@ fun PlaygroundScreen(
                 AppToggleRow(
                     title = stringResource(R.string.home_master_title),
                     subtitle = buildString {
-                        append(if (showOnLockScreen) "Lock screen: On" else "Lock screen: Off")
-                        append(" · ")
-                        append(if (hideSensitiveContent) "Privacy shield: On" else "Privacy shield: Off")
+                        append(stringResource(if (showOnLockScreen) R.string.w4h_lock_screen_on else R.string.w4h_lock_screen_off))
+                        append(stringResource(R.string.w4h_dot_separator))
+                        append(stringResource(if (hideSensitiveContent) R.string.w4h_privacy_on else R.string.w4h_privacy_off))
                     },
                     checked = true,
                     onCheckedChange = { setIslandEnabled(it) },
@@ -293,8 +293,8 @@ fun PlaygroundScreen(
                 )
                 AppRowDivider()
                 AppToggleRow(
-                    title = "Pause island",
-                    subtitle = "Hide it for a while, e.g. in banking apps. Also in Quick Settings.",
+                    title = stringResource(R.string.w4h_pause_island),
+                    subtitle = stringResource(R.string.w4h_pause_island_sub),
                     checked = islandPaused,
                     onCheckedChange = { IslandPause.set(context, it) },
                     glyph = PillGlyph.Pause
@@ -319,7 +319,7 @@ fun PlaygroundScreen(
                         title = when {
                             stopsDay > 0 -> pluralStringResource(R.plurals.home_stopped_day, stopsDay, stopsDay)
                             stopsWeek > 0 -> pluralStringResource(R.plurals.health_stopped_week, stopsWeek, stopsWeek)
-                            else -> "Island was stopped by the system"
+                            else -> stringResource(R.string.w4h_island_stopped_by_system)
                         },
                         subtitle = stringResource(R.string.health_stopped_week_subtitle),
                         value = stringResource(R.string.home_action_fix),
@@ -328,8 +328,8 @@ fun PlaygroundScreen(
                         onClick = { showHealthDetail = true }
                     )
                     !batteryExempt -> AppNavRow(
-                        title = "Keep running",
-                        subtitle = "Allow unrestricted battery so Android doesn't close the island",
+                        title = stringResource(R.string.w4h_keep_running),
+                        subtitle = stringResource(R.string.w4h_keep_running_sub),
                         glyph = PillGlyph.Battery,
                         accent = AppTheme.colors.warning,
                         onClick = onNavigateBatteryOptimization
@@ -352,7 +352,7 @@ fun PlaygroundScreen(
         )
 
         AppSectionSpacer()
-        AppFootnote("Blur notch notification bar processes notifications and calls locally on your device.")
+        AppFootnote(stringResource(R.string.w4h_local_processing_footnote))
     }
 
     if (showHealthDetail) {

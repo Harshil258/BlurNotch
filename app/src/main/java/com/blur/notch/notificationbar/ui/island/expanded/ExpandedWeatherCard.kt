@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.island.expanded
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
 import com.blur.notch.notificationbar.ui.components.PillGlyph
 import com.blur.notch.notificationbar.ui.components.PillIcon
 import com.blur.notch.notificationbar.ui.island.model.CompactWeatherModel
@@ -181,7 +183,7 @@ fun ExpandedSportsCard(
     val hasBoard = left != null || right != null || score != null || clock != null
     IslandExpandedScaffold(
         modifier = modifier,
-        title = summaryText?.ifBlank { null } ?: "Match",
+        title = summaryText?.ifBlank { null } ?: stringResource(R.string.w4i_i_match),
         onClose = onDismiss,
         trailing = if (showRefresh) {{ RefreshScoreControl(onRefresh) }} else null,
         body = if (!hasBoard && goals.all { it == null }) null else {{

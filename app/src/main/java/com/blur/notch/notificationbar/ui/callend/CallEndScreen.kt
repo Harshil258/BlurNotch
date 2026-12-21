@@ -51,11 +51,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.blur.notch.notificationbar.R
 import com.blur.notch.notificationbar.MainActivity
 import com.blur.notch.notificationbar.data.callend.CallBlocklist
 import com.blur.notch.notificationbar.data.callend.CallNumbers
@@ -93,21 +96,22 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private val Tabs = listOf("Actions", "History", "Replies", "Reminders", "More")
+private val Tabs = listOf(R.string.w4i_e_tab_actions, R.string.w4i_e_tab_history, R.string.w4i_e_tab_replies, R.string.w4i_e_tab_reminders, R.string.w4i_e_tab_more)
 
 private val QuickReplies = listOf(
-    "Can't talk right now. I'll call you back.",
-    "In a meeting, will call you shortly.",
-    "Driving right now. I'll call when I stop.",
-    "Can I call you later?"
+    R.string.w4i_e_reply_cant_talk,
+    R.string.w4i_e_reply_meeting,
+    R.string.w4i_e_reply_driving,
+    R.string.w4i_e_reply_call_later
 )
 
 @Composable
 fun CallEndScreen(record: CallRecord, onClose: () -> Unit, showAd: Boolean = true) {
     val context = LocalContext.current
+    val res = LocalResources.current
     val number = record.phoneNumber.trim()
     val dialable = CallNumbers.isDialable(number)
-    val who = record.displayName()
+    val who = record.displayName(context)
     val pager = rememberPagerState(pageCount = { Tabs.size })
     val scope = rememberCoroutineScope()
     val keyboard = LocalSoftwareKeyboardController.current
@@ -126,25 +130,25 @@ fun CallEndScreen(record: CallRecord, onClose: () -> Unit, showAd: Boolean = tru
             verticalAlignment = Alignment.CenterVertically
         ) {
             AppText(
-                if (record.isFollowUp()) "Follow up" else "Call ended",
+                stringResource(if (record.isFollowUp()) R.string.w4i_e_follow_up else R.string.w4i_e_call_ended),
                 style = AppTheme.typography.bodySmall,
                 color = AppTheme.colors.textSecondary,
                 modifier = Modifier.weight(1f)
             )
-            AppIconButton(glyph = PillGlyph.Close, onClick = onClose, contentDescription = "Close")
+            AppIconButton(glyph = PillGlyph.Close, onClick = onClose, contentDescription = stringResource(R.string.w4i_e_close))
         }
 
         CallerHeader(
             record = record,
             dialable = dialable,
             onCallBack = { if (CallActionLauncher.openCall(context, number)) onClose() },
-            onMessage = { context.launchOrToast(smsIntent(number, ""), "No messaging app found") },
+            onMessage = { context.launchOrToast(smsIntent(number, ""), res.getString(R.string.w4i_e_no_messaging_app)) },
             modifier = Modifier.padding(horizontal = AppTheme.layout.screenGutter)
         )
 
         Spacer(Modifier.height(AppTheme.spacing.lg))
         AppSegmented(
-            options = Tabs,
+            options = Tabs.map { stringResource(it) },
             selectedIndex = pager.currentPage,
             onOptionSelected = { scope.launch { pager.animateScrollToPage(it) } },
             modifier = Modifier.padding(horizontal = AppTheme.layout.screenGutter)
@@ -197,14 +201,14 @@ private fun CallerHeader(
             Spacer(Modifier.width(AppTheme.spacing.md))
             Column(Modifier.weight(1f)) {
                 AppText(
-                    record.displayName(),
+                    record.displayName(context),
                     style = AppTheme.typography.h2,
                     color = AppTheme.colors.textPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                AppText(record.statusLine(), style = AppTheme.typography.bodySmall, color = statusColor, maxLines = 1)
-                val sub = listOfNotNull(record.phoneNumber.takeIf { it != record.displayName() }, time).joinToString(" · ")
+                AppText(record.statusLine(context), style = AppTheme.typography.bodySmall, color = statusColor, maxLines = 1)
+                val sub = listOfNotNull(record.phoneNumber.takeIf { it != record.displayName(context) }, time).joinToString(" · ")
                 AppText(sub, style = AppTheme.typography.caption, color = AppTheme.colors.textTertiary, maxLines = 1)
             }
         }
@@ -212,7 +216,7 @@ private fun CallerHeader(
             Spacer(Modifier.height(AppTheme.spacing.lg))
             Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)) {
                 AppButton(
-                    text = "Call back",
+                    text = stringResource(R.string.w4i_e_call_back),
                     glyph = PillGlyph.Phone,
                     onClick = onCallBack,
                     fillMaxWidth = false,
@@ -220,7 +224,7 @@ private fun CallerHeader(
                     modifier = Modifier.weight(1f)
                 )
                 AppButton(
-                    text = "Message",
+                    text = stringResource(R.string.w4i_e_message),
                     glyph = PillGlyph.Chat,
                     style = AppButtonStyle.Secondary,
                     onClick = onMessage,
@@ -235,7 +239,7 @@ private fun CallerHeader(
 
 @Composable
 private fun Avatar(record: CallRecord) {
-    val initials = record.displayName().takeIf { name -> name.any(Char::isLetter) }
+    val initials = record.displayName(LocalContext.current).takeIf { name -> name.any(Char::isLetter) }
         ?.split(' ')?.filter { it.isNotBlank() }?.take(2)?.joinToString("") { it.take(1).uppercase() }
     Box(
         Modifier.size(56.dp).clip(CircleShape).background(AppTheme.colors.accentSoft),
@@ -252,6 +256,7 @@ private fun Avatar(record: CallRecord) {
 @Composable
 private fun ColumnScope.ActionsTab(record: CallRecord, dialable: Boolean, who: String) {
     val context = LocalContext.current
+    val res = LocalResources.current
     val number = record.phoneNumber.trim()
     var reminderAt by remember { mutableStateOf(CallReminders.all(context).firstOrNull { it.phone == number && it.triggerAtMillis > System.currentTimeMillis() }?.triggerAtMillis) }
     val schedule = rememberReminderScheduler { reminderAt = it.triggerAtMillis }
@@ -261,36 +266,36 @@ private fun ColumnScope.ActionsTab(record: CallRecord, dialable: Boolean, who: S
             AppGlyphBadge(glyph = PillGlyph.Bell)
             Spacer(Modifier.width(AppTheme.spacing.md))
             Column(Modifier.weight(1f)) {
-                AppText("Never miss a call back", style = AppTheme.typography.body, fontWeight = FontWeight.SemiBold)
+                AppText(stringResource(R.string.w4i_e_never_miss), style = AppTheme.typography.body, fontWeight = FontWeight.SemiBold)
                 AppText(
-                    reminderAt?.let { "Reminder set for ${DateFormat.getTimeFormat(context).format(it)}" }
-                        ?: "Get a reminder to call $who in 10 minutes",
+                    reminderAt?.let { stringResource(R.string.w4i_e_reminder_set_for, DateFormat.getTimeFormat(context).format(it)) }
+                        ?: stringResource(R.string.w4i_e_get_reminder, who),
                     style = AppTheme.typography.caption,
                     color = AppTheme.colors.textSecondary
                 )
             }
             Spacer(Modifier.width(AppTheme.spacing.sm))
             AppButton(
-                text = if (reminderAt != null) "Set" else "10 min",
+                text = stringResource(if (reminderAt != null) R.string.w4i_e_set else R.string.w4i_e_preset_10_min),
                 glyph = if (reminderAt != null) PillGlyph.Check else null,
                 style = AppButtonStyle.Secondary,
                 size = AppButtonSize.Small,
                 fillMaxWidth = false,
                 enabled = dialable && reminderAt == null,
-                onClick = { schedule(record, "Call back $who", System.currentTimeMillis() + 10 * 60_000L) }
+                onClick = { schedule(record, res.getString(R.string.w4i_e_call_back_who, who), System.currentTimeMillis() + 10 * 60_000L) }
             )
         }
     }
 
     Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)) {
         AppTile("WhatsApp", PillGlyph.Chat, selected = false, modifier = Modifier.weight(1f), onClick = {
-            if (!dialable || !CallActionLauncher.openWhatsApp(context, number)) context.toast("WhatsApp is not available")
+            if (!dialable || !CallActionLauncher.openWhatsApp(context, number)) context.toast(res.getString(R.string.w4i_e_whatsapp_unavailable))
         })
-        AppTile("SMS", PillGlyph.NavigationStraight, selected = false, modifier = Modifier.weight(1f), onClick = {
-            context.launchOrToast(smsIntent(number, ""), "No messaging app found")
+        AppTile(stringResource(R.string.w4i_e_sms), PillGlyph.NavigationStraight, selected = false, modifier = Modifier.weight(1f), onClick = {
+            context.launchOrToast(smsIntent(number, ""), res.getString(R.string.w4i_e_no_messaging_app))
         })
-        AppTile("Meeting", PillGlyph.Timer, selected = false, modifier = Modifier.weight(1f), onClick = {
-            context.launchOrToast(calendarIntent("Meeting with $who", number), "No calendar app found")
+        AppTile(stringResource(R.string.w4i_e_meeting), PillGlyph.Timer, selected = false, modifier = Modifier.weight(1f), onClick = {
+            context.launchOrToast(calendarIntent(res.getString(R.string.w4i_e_meeting_with, who), number), res.getString(R.string.w4i_e_no_calendar_app))
         })
     }
 
@@ -300,6 +305,7 @@ private fun ColumnScope.ActionsTab(record: CallRecord, dialable: Boolean, who: S
 @Composable
 private fun BlockRow(number: String) {
     val context = LocalContext.current
+    val res = LocalResources.current
     val blocklist = remember { CallBlocklist(context) }
     var blocked by remember { mutableStateOf(blocklist.isBlocked(number)) }
     var screening by remember { mutableStateOf(CallScreeningRole.isHeld(context)) }
@@ -308,18 +314,18 @@ private fun BlockRow(number: String) {
     }
     AppListCard {
         AppToggleRow(
-            title = "Block this number",
+            title = stringResource(R.string.w4i_e_block_number),
             subtitle = when {
-                !blocked -> "Reject future calls from this number"
-                screening -> "Calls from this number are rejected"
-                else -> "Set Blur Notch as your call screening app to reject calls"
+                !blocked -> stringResource(R.string.w4i_e_block_sub_reject)
+                screening -> stringResource(R.string.w4i_e_block_sub_rejected)
+                else -> stringResource(R.string.w4i_e_block_sub_screening)
             },
             glyph = PillGlyph.Shield,
             checked = blocked,
             onCheckedChange = { checked ->
                 blocklist.setBlocked(number, checked)
                 blocked = checked
-                context.toast(if (checked) "$number blocked" else "$number unblocked")
+                context.toast(res.getString(if (checked) R.string.w4i_e_number_blocked else R.string.w4i_e_number_unblocked, number))
                 if (checked && !screening) CallScreeningRole.requestIntent(context)?.let(roleLauncher::launch)
             }
         )
@@ -335,14 +341,14 @@ private fun ColumnScope.HistoryTab(record: CallRecord) {
         if (key.isEmpty()) emptyList() else all.filter { CallNumbers.key(it.phoneNumber) == key }.take(20)
     }
     if (calls.isEmpty()) {
-        EmptyNote("No calls with this number yet")
+        EmptyNote(stringResource(R.string.w4i_e_no_calls))
         return
     }
     AppListCard {
         calls.forEachIndexed { index, call ->
             if (index > 0) AppRowDivider()
             AppNavRow(
-                title = call.directionLabel(),
+                title = call.directionLabel(context),
                 subtitle = DateUtils.getRelativeDateTimeString(
                     context, call.startedAtMillis, DateUtils.MINUTE_IN_MILLIS, DateUtils.WEEK_IN_MILLIS, 0
                 ).toString(),
@@ -357,32 +363,34 @@ private fun ColumnScope.HistoryTab(record: CallRecord) {
 @Composable
 private fun ColumnScope.RepliesTab(number: String, dialable: Boolean) {
     val context = LocalContext.current
+    val res = LocalResources.current
     if (!dialable) {
-        EmptyNote("No number to reply to")
+        EmptyNote(stringResource(R.string.w4i_e_no_number_reply))
         return
     }
-    AppSectionTitle("Quick replies")
+    AppSectionTitle(stringResource(R.string.w4i_e_quick_replies))
     AppListCard {
-        QuickReplies.forEachIndexed { index, reply ->
+        QuickReplies.forEachIndexed { index, replyRes ->
             if (index > 0) AppRowDivider()
+            val reply = stringResource(replyRes)
             AppNavRow(
                 title = reply,
                 glyph = PillGlyph.Chat,
-                onClick = { context.launchOrToast(smsIntent(number, reply), "No messaging app found") }
+                onClick = { context.launchOrToast(smsIntent(number, reply), res.getString(R.string.w4i_e_no_messaging_app)) }
             )
         }
     }
-    AppSectionTitle("Your message")
+    AppSectionTitle(stringResource(R.string.w4i_e_your_message))
     var draft by remember { mutableStateOf("") }
     MessageField(
         value = draft,
         onValueChange = { draft = it },
-        placeholder = "Write a message",
+        placeholder = stringResource(R.string.w4i_e_write_message),
         onSend = {
-            if (context.launchOrToast(smsIntent(number, draft.trim()), "No messaging app found")) draft = ""
+            if (context.launchOrToast(smsIntent(number, draft.trim()), res.getString(R.string.w4i_e_no_messaging_app))) draft = ""
         }
     )
-    Footnote("Opens your messaging app with the text ready. Nothing is sent until you tap send there.")
+    Footnote(stringResource(R.string.w4i_e_sms_footnote))
 }
 
 @Composable
@@ -390,36 +398,37 @@ private fun ColumnScope.RemindersTab(record: CallRecord, who: String) {
     val context = LocalContext.current
     var reminders by remember { mutableStateOf(CallReminders.all(context).upcoming()) }
     val schedule = rememberReminderScheduler { reminders = CallReminders.all(context).upcoming() }
-    var message by remember { mutableStateOf("Call back $who") }
+    val callBackWho = stringResource(R.string.w4i_e_call_back_who, who)
+    var message by remember { mutableStateOf(callBackWho) }
     val presets = remember { reminderPresets() }
     var preset by remember { mutableStateOf(0) }
 
     AppCard {
-        AppText("Remind me about", style = AppTheme.typography.body, fontWeight = FontWeight.SemiBold)
+        AppText(stringResource(R.string.w4i_e_remind_me_about), style = AppTheme.typography.body, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(AppTheme.spacing.sm))
-        MessageField(value = message, onValueChange = { message = it }, placeholder = "Call back $who")
+        MessageField(value = message, onValueChange = { message = it }, placeholder = callBackWho)
         Spacer(Modifier.height(AppTheme.spacing.md))
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.xs)
         ) {
             presets.forEachIndexed { index, (label, _) ->
-                AppChip(label = label, selected = preset == index, onClick = { preset = index })
+                AppChip(label = stringResource(label), selected = preset == index, onClick = { preset = index })
             }
         }
         Spacer(Modifier.height(AppTheme.spacing.md))
         AppButton(
-            text = "Save reminder",
+            text = stringResource(R.string.w4i_e_save_reminder),
             glyph = PillGlyph.Bell,
             enabled = CallNumbers.isDialable(record.phoneNumber),
-            onClick = { schedule(record, message.trim().ifBlank { "Call back $who" }, presets[preset].second()) }
+            onClick = { schedule(record, message.trim().ifBlank { callBackWho }, presets[preset].second()) }
         )
     }
 
     if (reminders.isEmpty()) {
-        EmptyNote("No reminders yet")
+        EmptyNote(stringResource(R.string.w4i_e_no_reminders))
     } else {
-        AppSectionTitle("Upcoming")
+        AppSectionTitle(stringResource(R.string.w4i_e_upcoming))
         AppListCard {
             reminders.forEachIndexed { index, reminder ->
                 if (index > 0) AppRowDivider()
@@ -441,7 +450,7 @@ private fun ColumnScope.RemindersTab(record: CallRecord, who: String) {
                     AppIconButton(
                         glyph = PillGlyph.Close,
                         filled = false,
-                        contentDescription = "Delete reminder",
+                        contentDescription = stringResource(R.string.w4i_e_delete_reminder),
                         onClick = {
                             CallReminders.cancel(context, reminder.id)
                             reminders = CallReminders.all(context).upcoming()
@@ -456,6 +465,7 @@ private fun ColumnScope.RemindersTab(record: CallRecord, who: String) {
 @Composable
 private fun ColumnScope.MoreTab(record: CallRecord, dialable: Boolean, who: String) {
     val context = LocalContext.current
+    val res = LocalResources.current
     val number = record.phoneNumber.trim()
     var contact by remember { mutableStateOf(ContactLookup()) }
     var showBlocked by remember { mutableStateOf(false) }
@@ -464,7 +474,7 @@ private fun ColumnScope.MoreTab(record: CallRecord, dialable: Boolean, who: Stri
     AppListCard {
         if (dialable) {
             AppNavRow(
-                title = if (contact.uri != null) "Edit contact" else "Save contact",
+                title = stringResource(if (contact.uri != null) R.string.w4i_e_edit_contact else R.string.w4i_e_save_contact),
                 glyph = PillGlyph.Info,
                 onClick = {
                     val uri = contact.uri
@@ -472,51 +482,51 @@ private fun ColumnScope.MoreTab(record: CallRecord, dialable: Boolean, who: Stri
                         context.launchOrToast(
                             Intent(Intent.ACTION_EDIT).setDataAndType(uri, ContactsContract.Contacts.CONTENT_ITEM_TYPE)
                                 .putExtra("finishActivityOnSaveCompleted", true),
-                            "No contacts app found"
+                            res.getString(R.string.w4i_e_no_contacts_app)
                         )
                     } else if (!CallActionLauncher.openSaveContact(context, record.contactName, number)) {
-                        context.toast("No contacts app found")
+                        context.toast(res.getString(R.string.w4i_e_no_contacts_app))
                     }
                 }
             )
             contact.email?.let { email ->
                 AppRowDivider()
                 AppNavRow(
-                    title = "Send email",
+                    title = stringResource(R.string.w4i_e_send_email),
                     subtitle = email,
                     glyph = PillGlyph.Link,
-                    onClick = { context.launchOrToast(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:${Uri.encode(email)}")), "No email app found") }
+                    onClick = { context.launchOrToast(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:${Uri.encode(email)}")), res.getString(R.string.w4i_e_no_email_app)) }
                 )
             }
             AppRowDivider()
             AppNavRow(
-                title = "Add to calendar",
+                title = stringResource(R.string.w4i_e_add_calendar),
                 glyph = PillGlyph.Timer,
-                onClick = { context.launchOrToast(calendarIntent("Call with $who", number), "No calendar app found") }
+                onClick = { context.launchOrToast(calendarIntent(res.getString(R.string.w4i_e_call_with, who), number), res.getString(R.string.w4i_e_no_calendar_app)) }
             )
             AppRowDivider()
             AppNavRow(
-                title = "Search this number",
+                title = stringResource(R.string.w4i_e_search_number),
                 glyph = PillGlyph.Globe,
                 onClick = {
                     context.launchOrToast(
                         Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=${Uri.encode(number)}")),
-                        "No browser found"
+                        res.getString(R.string.w4i_e_no_browser)
                     )
                 }
             )
             AppRowDivider()
             AppNavRow(
-                title = "Copy number",
+                title = stringResource(R.string.w4i_e_copy_number),
                 glyph = PillGlyph.Link,
-                onClick = { if (CallActionLauncher.copyToClipboard(context, number)) context.toast("Number copied") }
+                onClick = { if (CallActionLauncher.copyToClipboard(context, number)) context.toast(res.getString(R.string.w4i_e_number_copied)) }
             )
             AppRowDivider()
         }
-        AppNavRow(title = "Blocked numbers", glyph = PillGlyph.Shield, onClick = { showBlocked = true })
+        AppNavRow(title = stringResource(R.string.w4i_e_blocked_numbers), glyph = PillGlyph.Shield, onClick = { showBlocked = true })
         AppRowDivider()
         AppNavRow(
-            title = "Call settings",
+            title = stringResource(R.string.w4i_e_call_settings),
             glyph = PillGlyph.Settings,
             onClick = {
                 context.startActivity(
@@ -536,16 +546,16 @@ private fun BlockedNumbersSheet(onDismiss: () -> Unit) {
     val context = LocalContext.current
     val blocklist = remember { CallBlocklist(context) }
     var numbers by remember { mutableStateOf(blocklist.all()) }
-    AppSheet(onDismiss = onDismiss, title = "Blocked numbers", showClose = true) {
+    AppSheet(onDismiss = onDismiss, title = stringResource(R.string.w4i_e_blocked_numbers), showClose = true) {
         if (numbers.isEmpty()) {
-            EmptyNote("You haven't blocked any numbers")
+            EmptyNote(stringResource(R.string.w4i_e_no_blocked))
         } else {
             AppListCard {
                 numbers.forEachIndexed { index, blocked ->
                     if (index > 0) AppRowDivider()
                     AppNavRow(
                         title = blocked,
-                        value = "Unblock",
+                        value = stringResource(R.string.w4i_e_unblock),
                         onClick = {
                             blocklist.setBlocked(blocked, false)
                             numbers = blocklist.all()
@@ -588,7 +598,7 @@ private fun MessageField(
         if (onSend != null) {
             AppIconButton(
                 glyph = PillGlyph.NavigationStraight,
-                contentDescription = "Send",
+                contentDescription = stringResource(R.string.w4i_e_send),
                 tint = if (value.isBlank()) colors.textTertiary else colors.accent,
                 filled = false,
                 onClick = { if (value.isNotBlank()) onSend() }
@@ -619,17 +629,18 @@ private fun Footnote(text: String) {
 @Composable
 private fun rememberReminderScheduler(onScheduled: (CallReminder) -> Unit): (CallRecord, String, Long) -> Unit {
     val context = LocalContext.current
+    val res = LocalResources.current
     var pending by remember { mutableStateOf<CallReminder?>(null) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         pending?.let { commit(context, it, onScheduled) }
-        if (!granted) context.toast("Allow notifications so the reminder can alert you")
+        if (!granted) context.toast(res.getString(R.string.w4i_e_allow_notifications))
         pending = null
     }
     return { record, message, at ->
         val reminder = CallReminder(
             id = System.currentTimeMillis() % Int.MAX_VALUE,
             phone = record.phoneNumber.trim(),
-            name = record.displayName(),
+            name = record.displayName(context),
             message = message,
             triggerAtMillis = at
         )
@@ -647,15 +658,15 @@ private fun rememberReminderScheduler(onScheduled: (CallReminder) -> Unit): (Cal
 private fun commit(context: Context, reminder: CallReminder, onScheduled: (CallReminder) -> Unit) {
     CallReminders.schedule(context, reminder)
     onScheduled(reminder)
-    context.toast("Reminder set for ${formatWhen(context, reminder.triggerAtMillis)}")
+    context.toast(context.getString(R.string.w4i_e_reminder_set_for, formatWhen(context, reminder.triggerAtMillis)))
 }
 
-private fun reminderPresets(): List<Pair<String, () -> Long>> = listOf(
-    "10 min" to { System.currentTimeMillis() + 10 * 60_000L },
-    "30 min" to { System.currentTimeMillis() + 30 * 60_000L },
-    "1 hour" to { System.currentTimeMillis() + 60 * 60_000L },
-    "3 hours" to { System.currentTimeMillis() + 3 * 60 * 60_000L },
-    "Tomorrow 9 AM" to {
+private fun reminderPresets(): List<Pair<Int, () -> Long>> = listOf(
+    R.string.w4i_e_preset_10_min to { System.currentTimeMillis() + 10 * 60_000L },
+    R.string.w4i_e_preset_30_min to { System.currentTimeMillis() + 30 * 60_000L },
+    R.string.w4i_e_preset_1_hour to { System.currentTimeMillis() + 60 * 60_000L },
+    R.string.w4i_e_preset_3_hours to { System.currentTimeMillis() + 3 * 60 * 60_000L },
+    R.string.w4i_e_preset_tomorrow_9 to {
         Calendar.getInstance().apply {
             add(Calendar.DAY_OF_YEAR, 1)
             set(Calendar.HOUR_OF_DAY, 9)
@@ -717,15 +728,15 @@ private fun formatWhen(context: Context, millis: Long): String =
 
 private fun CallRecord.isFollowUp() = durationSeconds < 0
 
-private fun CallRecord.displayName(): String =
+private fun CallRecord.displayName(context: Context): String =
     contactName.trim().takeUnless { it.isBlank() || it.equals("Unknown Caller", ignoreCase = true) }
-        ?: phoneNumber.trim().ifBlank { "Unknown caller" }
+        ?: phoneNumber.trim().ifBlank { context.getString(R.string.w4i_e_unknown_caller) }
 
-private fun CallRecord.directionLabel(): String = when (direction) {
-    CallDirection.INCOMING -> "Incoming call"
-    CallDirection.OUTGOING -> "Outgoing call"
-    CallDirection.MISSED -> "Missed call"
-}
+private fun CallRecord.directionLabel(context: Context): String = context.getString(when (direction) {
+    CallDirection.INCOMING -> R.string.w4i_e_incoming
+    CallDirection.OUTGOING -> R.string.w4i_e_outgoing
+    CallDirection.MISSED -> R.string.w4i_e_missed
+})
 
 private fun CallRecord.durationLabel(): String? {
     if (direction == CallDirection.MISSED || durationSeconds <= 0) return null
@@ -739,5 +750,5 @@ private fun CallRecord.durationLabel(): String? {
     }
 }
 
-private fun CallRecord.statusLine(): String =
-    if (isFollowUp()) "Call-back reminder" else listOfNotNull(directionLabel(), durationLabel()).joinToString(" · ")
+private fun CallRecord.statusLine(context: Context): String =
+    if (isFollowUp()) context.getString(R.string.w4i_e_callback_reminder) else listOfNotNull(directionLabel(context), durationLabel()).joinToString(" · ")

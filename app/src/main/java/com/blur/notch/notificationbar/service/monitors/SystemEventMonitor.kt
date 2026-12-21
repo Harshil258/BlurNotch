@@ -309,7 +309,7 @@ class SystemEventMonitor(
         inService = null
     }
 
-    private fun string(id: Int) = appContext.getString(id)
+    private fun string(id: Int) = com.blur.notch.notificationbar.ui.localization.AppLocaleContext.wrap(appContext).getString(id)
 
     private companion object {
         const val SETTLE_MS = 1500L

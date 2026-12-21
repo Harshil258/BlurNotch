@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
@@ -46,15 +48,15 @@ fun WeatherSettingsScreen(
     AppScreen(
         topBar = {
             AppTopBar(
-                title = "Live weather",
-                subtitle = "Forecast and temperature",
+                title = stringResource(R.string.w4s_live_weather),
+                subtitle = stringResource(R.string.w4s_forecast_and_temperature),
                 onBack = onBack
             )
         }
     ) {
         AppStage(
             modifier = Modifier.appReveal(1),
-            caption = if (isExpandedPreview) "Expanded · tap to toggle" else "Compact · tap to toggle",
+            caption = if (isExpandedPreview) stringResource(R.string.w4s_expanded_tap_to_toggle) else stringResource(R.string.w4s_compact_tap_to_toggle),
             targetHeight = stageTargetHeight
         ) {
             UserIslandStyle {
@@ -70,11 +72,11 @@ fun WeatherSettingsScreen(
         StyleThisIslandCard(onClick = onStyleIsland, modifier = Modifier.appReveal(2))
         AppSectionSpacer()
 
-        AppSectionTitle("Display")
+        AppSectionTitle(stringResource(R.string.w4s_display))
         AppListCard(modifier = Modifier.appReveal(3)) {
             AppToggleRow(
-                title = "Show weather",
-                subtitle = "Temperature and conditions",
+                title = stringResource(R.string.w4s_show_weather),
+                subtitle = stringResource(R.string.w4s_temperature_and_conditions),
                 glyph = PillGlyph.Sparkles,
                 checked = weatherEnabled,
                 onCheckedChange = { scope.launch { preferences.setWeatherEnabled(it) } }
@@ -84,7 +86,7 @@ fun WeatherSettingsScreen(
         AppSectionSpacer()
 
         AppButton(
-            text = if (isSimulating) "Updating weather…" else "Refresh weather preview",
+            text = if (isSimulating) stringResource(R.string.w4s_updating_weather) else stringResource(R.string.w4s_refresh_weather_preview),
             glyph = PillGlyph.Reset,
             enabled = !isSimulating,
             onClick = {
@@ -95,6 +97,6 @@ fun WeatherSettingsScreen(
                 }
             }
         )
-        AppFootnote("Your location is only used to fetch the forecast.")
+        AppFootnote(stringResource(R.string.w4s_your_location_is_only_used_to))
     }
 }

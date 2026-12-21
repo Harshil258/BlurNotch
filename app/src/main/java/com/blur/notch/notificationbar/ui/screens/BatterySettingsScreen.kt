@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
 import com.blur.notch.notificationbar.ui.components.QuietBannerPlacement
 import com.blur.notch.notificationbar.data.premium.AdPlacements
 import android.content.BroadcastReceiver
@@ -90,13 +92,13 @@ fun BatterySettingsScreen(
     AppScreen(
         topBar = {
             AppTopBar(
-                title = "Battery & charging",
-                subtitle = "Status, charging animation and alerts",
+                title = stringResource(R.string.w4s_battery_charging),
+                subtitle = stringResource(R.string.w4s_status_charging_animation_and_alerts),
                 onBack = onBack
             )
         }
     ) {
-        AppSectionTitle("Battery status")
+        AppSectionTitle(stringResource(R.string.w4s_battery_status))
         AppListCard(modifier = Modifier.appReveal(0)) {
             Row(
                 modifier = Modifier
@@ -137,21 +139,21 @@ fun BatterySettingsScreen(
                 )
             )
             AppRowDivider()
-            AppInfoRow(title = "Health", value = metrics.healthText)
+            AppInfoRow(title = stringResource(R.string.home_health_section), value = metrics.healthText)
             AppRowDivider()
-            AppInfoRow(title = "Temperature", value = "%.1f °C".format(metrics.temperatureC))
+            AppInfoRow(title = stringResource(R.string.w4s_temperature), value = "%.1f °C".format(metrics.temperatureC))
             AppRowDivider()
-            AppInfoRow(title = "Voltage", value = "%.2f V".format(metrics.voltageVolts))
+            AppInfoRow(title = stringResource(R.string.w4s_voltage), value = "%.2f V".format(metrics.voltageVolts))
             AppRowDivider()
-            AppInfoRow(title = "Technology", value = metrics.technology)
+            AppInfoRow(title = stringResource(R.string.w4s_technology), value = metrics.technology)
         }
 
         AppSectionSpacer()
 
-        AppSectionTitle("Charging preview")
+        AppSectionTitle(stringResource(R.string.w4s_charging_preview))
         AppStage(
             modifier = Modifier.appReveal(1),
-            caption = if (isExpandedCharging) "Expanded · tap to toggle" else "Compact · tap to toggle",
+            caption = if (isExpandedCharging) stringResource(R.string.w4s_expanded_tap_to_toggle) else stringResource(R.string.w4s_compact_tap_to_toggle),
             targetHeight = stageTargetHeight
         ) {
             UserIslandStyle {
@@ -169,27 +171,27 @@ fun BatterySettingsScreen(
 
         AppSectionSpacer()
 
-        AppSectionTitle("Alerts")
+        AppSectionTitle(stringResource(R.string.notif_section_alerts))
         AppListCard(modifier = Modifier.appReveal(3)) {
             AppToggleRow(
-                title = "Battery notifications",
-                subtitle = "Charging and power events",
+                title = stringResource(R.string.w4s_battery_notifications),
+                subtitle = stringResource(R.string.w4s_charging_and_power_events),
                 glyph = PillGlyph.Battery,
                 checked = showBatteryNotifications,
                 onCheckedChange = { scope.launch { preferences.setShowBatteryNotifications(it) } }
             )
             AppRowDivider()
             AppToggleRow(
-                title = "Plug-in charging animation",
-                subtitle = "Animation and level when plugged in",
+                title = stringResource(R.string.w4s_plug_in_charging_animation),
+                subtitle = stringResource(R.string.w4s_animation_and_level_when_plugged_in),
                 glyph = PillGlyph.Battery,
                 checked = isChargingAnimationEnabled,
                 onCheckedChange = { scope.launch { preferences.setChargingAnimationEnabled(it) } }
             )
             AppRowDivider()
             AppToggleRow(
-                title = "Low battery warning",
-                subtitle = "Alert when the battery runs low",
+                title = stringResource(R.string.w4s_low_battery_warning),
+                subtitle = stringResource(R.string.w4s_alert_when_the_battery_runs_low),
                 glyph = PillGlyph.Info,
                 checked = isLowBatteryAlertEnabled,
                 onCheckedChange = { scope.launch { preferences.setLowBatteryAlertEnabled(it) } }
@@ -198,7 +200,7 @@ fun BatterySettingsScreen(
                 AppRowDivider()
                 Column(modifier = Modifier.padding(horizontal = AppTheme.layout.cardPadding, vertical = AppTheme.spacing.md)) {
                     AppSlider(
-                        title = "Low battery threshold",
+                        title = stringResource(R.string.w4s_low_battery_threshold),
                         value = batteryLowThreshold.toFloat(),
                         valueRange = 5f..50f,
                         valueFormatter = { "${it.roundToInt()}%" },
@@ -212,21 +214,21 @@ fun BatterySettingsScreen(
 
         AppSectionSpacer()
 
-        AppSectionTitle("Keep the island alive")
+        AppSectionTitle(stringResource(R.string.w4s_keep_the_island_alive))
         AppListCard(modifier = Modifier.appReveal(4)) {
             AppNavRow(
-                title = "Background protection",
-                subtitle = "Stop battery savers from closing the island",
+                title = stringResource(R.string.w4s_background_protection),
+                subtitle = stringResource(R.string.w4s_stop_battery_savers_from_closing_the),
                 glyph = PillGlyph.Shield,
                 onClick = { showOptimizationDialog = true }
             )
         }
-        AppFootnote("Samsung, Xiaomi, Vivo and OnePlus devices need this step for reliable behaviour.")
+        AppFootnote(stringResource(R.string.w4s_samsung_xiaomi_vivo_and_oneplus_devices))
 
         AppSectionSpacer()
 
         AppButton(
-            text = "Test charging animation",
+            text = stringResource(R.string.w4s_test_charging_animation),
             glyph = PillGlyph.Battery,
             onClick = { isExpandedCharging = true }
         )
@@ -249,13 +251,13 @@ fun BatterySettingsScreen(
 private fun rememberBatteryMetrics(context: Context): BatteryLiveMetrics {
     val state = remember {
         mutableStateOf(
-            parseBatteryIntent(context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)))
+            parseBatteryIntent(context, context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)))
         )
     }
     DisposableEffect(context) {
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(ctx: Context?, intent: Intent?) {
-                state.value = parseBatteryIntent(intent)
+                state.value = parseBatteryIntent(context, intent)
             }
         }
         context.registerReceiver(receiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
@@ -268,35 +270,35 @@ private fun rememberBatteryMetrics(context: Context): BatteryLiveMetrics {
     return state.value
 }
 
-private fun parseBatteryIntent(intent: Intent?): BatteryLiveMetrics {
-    if (intent == null) return BatteryLiveMetrics()
+private fun parseBatteryIntent(context: Context, intent: Intent?): BatteryLiveMetrics {
+    if (intent == null) return BatteryLiveMetrics(statusText = context.getString(R.string.style_active), healthText = context.getString(R.string.w4s_good))
     val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
     val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
     val pct = if (scale > 0) (level * 100) / scale else level
     val status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
     val isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL
     val statusText = when (status) {
-        BatteryManager.BATTERY_STATUS_CHARGING -> "Charging"
-        BatteryManager.BATTERY_STATUS_DISCHARGING -> "Discharging"
-        BatteryManager.BATTERY_STATUS_FULL -> "Full (100%)"
-        BatteryManager.BATTERY_STATUS_NOT_CHARGING -> "Not Charging"
-        else -> "Active"
+        BatteryManager.BATTERY_STATUS_CHARGING -> context.getString(R.string.rule_cond_charging)
+        BatteryManager.BATTERY_STATUS_DISCHARGING -> context.getString(R.string.w4s_discharging)
+        BatteryManager.BATTERY_STATUS_FULL -> context.getString(R.string.w4s_full_100)
+        BatteryManager.BATTERY_STATUS_NOT_CHARGING -> context.getString(R.string.w4s_not_charging)
+        else -> context.getString(R.string.style_active)
     }
     val plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, -1)
     val powerSource = when (plugged) {
-        BatteryManager.BATTERY_PLUGGED_AC -> "AC Charger"
-        BatteryManager.BATTERY_PLUGGED_USB -> "USB Cable"
-        BatteryManager.BATTERY_PLUGGED_WIRELESS -> "Wireless Dock"
-        else -> "Battery Power"
+        BatteryManager.BATTERY_PLUGGED_AC -> context.getString(R.string.w4s_ac_charger)
+        BatteryManager.BATTERY_PLUGGED_USB -> context.getString(R.string.w4s_usb_cable)
+        BatteryManager.BATTERY_PLUGGED_WIRELESS -> context.getString(R.string.w4s_wireless_dock)
+        else -> context.getString(R.string.w4s_battery_power)
     }
     val health = intent.getIntExtra(BatteryManager.EXTRA_HEALTH, -1)
     val healthText = when (health) {
-        BatteryManager.BATTERY_HEALTH_GOOD -> "Good"
-        BatteryManager.BATTERY_HEALTH_OVERHEAT -> "Overheat"
-        BatteryManager.BATTERY_HEALTH_DEAD -> "Dead"
-        BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE -> "Over Voltage"
-        BatteryManager.BATTERY_HEALTH_COLD -> "Cold"
-        else -> "Normal"
+        BatteryManager.BATTERY_HEALTH_GOOD -> context.getString(R.string.w4s_good)
+        BatteryManager.BATTERY_HEALTH_OVERHEAT -> context.getString(R.string.w4s_overheat)
+        BatteryManager.BATTERY_HEALTH_DEAD -> context.getString(R.string.w4s_dead)
+        BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE -> context.getString(R.string.w4s_over_voltage)
+        BatteryManager.BATTERY_HEALTH_COLD -> context.getString(R.string.w4s_cold)
+        else -> context.getString(R.string.w4s_normal)
     }
     val tempRaw = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0)
     val tempC = tempRaw / 10.0f

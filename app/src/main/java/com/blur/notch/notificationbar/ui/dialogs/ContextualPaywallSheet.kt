@@ -36,23 +36,15 @@ import com.blur.notch.notificationbar.ui.screens.style.headline
 import com.blur.notch.notificationbar.ui.theme.AppTheme
 
 // Must stay true to the D-87/D-88 free-vs-Pro matrix.
-private val freeIncludes = listOf(
-    "The full island on every state",
-    "Colour, size, corners and flat top for every island",
-    "Smooth, Snappy and Calm motion",
-    "Style the Music island on its own",
-    "Built-in presets, including Material You, and ${com.blur.notch.notificationbar.data.premium.StyleGate.FREE_USER_PRESETS} saved looks",
-)
-
 private val proAdds = listOf(
-    "Style all 10 island types separately",
-    "Gradient fills, frosted glass and animated glow",
-    "Bouncy and Liquid motion",
-    "9 Pro presets, including seasonal, and 50 saved looks",
-    "Bigger Quick Controls and compact music controls",
-    "Typefaces and bolder text",
-    "Meeting countdown and face-unlock scan",
-    "No ads on paid plans",
+    R.string.w4m_ctxpay_pro_types,
+    R.string.w4m_ctxpay_pro_gradient,
+    R.string.w4m_ctxpay_pro_motion,
+    R.string.w4m_ctxpay_pro_presets,
+    R.string.w4m_ctxpay_pro_quick_controls,
+    R.string.w4m_ctxpay_pro_typefaces,
+    R.string.w4m_ctxpay_pro_meeting,
+    R.string.w4m_ctxpay_pro_no_ads,
 )
 
 /** Upsell shown where the user hit a Pro style feature; never inside the island itself (D-86 §4). */
@@ -82,20 +74,20 @@ fun ContextualPaywallSheet(
 
     val title = when {
         feature != null -> feature.headline()
-        trigger == TRIGGER_TRIAL_ENDED -> "Your 60-second try has ended"
-        else -> "Unlock the full Style Studio"
+        trigger == TRIGGER_TRIAL_ENDED -> stringResource(R.string.w4m_ctxpay_title_trial_ended)
+        else -> stringResource(R.string.w4m_ctxpay_title_unlock_studio)
     }
     val dayTry = onTryDay?.takeIf { tryOffer != TryOffer.NONE }
     val subtitle = when {
-        trigger == TRIGGER_TRIAL_ENDED -> "Your island is back to your own style. Keep the look with Pro."
-        onTry != null -> "Try it on your real island for 60 seconds, or keep it with Pro."
+        trigger == TRIGGER_TRIAL_ENDED -> stringResource(R.string.w4m_ctxpay_sub_trial_ended)
+        onTry != null -> stringResource(R.string.w4m_ctxpay_sub_try)
         // A7: the reward and its end are stated before the ad.
         dayTry != null && tryOffer == TryOffer.REWARDED ->
             stringResource(R.string.feature_try_rewarded_disclosure, tryHours)
         dayTry != null -> stringResource(R.string.feature_try_free_disclosure, tryHours)
         feature != null && !feature.id.startsWith("style_") && !feature.id.startsWith("preset") ->
-            "Pro unlocks this and every other Pro feature."
-        else -> "Pro unlocks every style control and preset."
+            stringResource(R.string.w4m_ctxpay_sub_feature)
+        else -> stringResource(R.string.w4m_ctxpay_sub_style)
     }
 
     AppSheet(
@@ -106,7 +98,7 @@ fun ContextualPaywallSheet(
         accent = AppTheme.colors.pro,
         actions = {
             AppDialogActions(
-                primary = "Unlock Pro",
+                primary = stringResource(R.string.w4m_ctxpay_unlock_pro),
                 primaryGlyph = PillGlyph.Crown,
                 primaryStyle = AppButtonStyle.Pro,
                 onPrimary = {
@@ -114,13 +106,13 @@ fun ContextualPaywallSheet(
                     onUnlockPro()
                 },
                 secondary = when {
-                    onTry != null -> "Try it for 60 s"
+                    onTry != null -> stringResource(R.string.w4m_ctxpay_try_60s)
                     dayTry != null && tryOffer == TryOffer.REWARDED -> stringResource(R.string.feature_try_rewarded_cta, tryHours)
                     dayTry != null -> stringResource(R.string.feature_try_free_cta, tryHours)
                     else -> null
                 },
                 onSecondary = (onTry ?: dayTry)?.let { tryIt -> { onDismiss(); tryIt() } },
-                tertiary = "Not now",
+                tertiary = stringResource(R.string.upsell_not_now),
                 onTertiary = onDismiss,
             )
         },
@@ -128,40 +120,47 @@ fun ContextualPaywallSheet(
         if (previewSheet != null) {
             AppStage(
                 modifier = Modifier.appReveal(0),
-                caption = "Preview",
+                caption = stringResource(R.string.settings_preview),
                 targetHeight = AppTheme.size.hero,
             ) {
                 StyleIslandPreview(
                     state = previewState ?: IslandDemoState.MusicCompact,
                     sheet = previewSheet,
-                    description = "Preview of the locked style",
+                    description = stringResource(R.string.w4m_ctxpay_preview_desc),
                 )
             }
             Spacer(Modifier.height(AppTheme.spacing.lg))
         }
 
         AppText(
-            text = "Free includes",
+            text = stringResource(R.string.w4m_ctxpay_free_includes),
             style = AppTheme.typography.caption,
             color = AppTheme.colors.textSecondary,
             modifier = Modifier.appReveal(1),
         )
         Spacer(Modifier.height(AppTheme.spacing.xs))
-        AppCheckList(items = freeIncludes, modifier = Modifier.appReveal(1))
+        AppCheckList(
+            items = listOf(
+                stringResource(R.string.w4m_ctxpay_free_full_island),
+                stringResource(R.string.w4m_ctxpay_free_colour),
+                stringResource(R.string.w4m_ctxpay_free_motion),
+                stringResource(R.string.w4m_ctxpay_free_music),
+                stringResource(R.string.w4m_ctxpay_free_presets, com.blur.notch.notificationbar.data.premium.StyleGate.FREE_USER_PRESETS),
+            ), modifier = Modifier.appReveal(1))
 
         Spacer(Modifier.height(AppTheme.spacing.lg))
         AppText(
-            text = "Pro adds",
+            text = stringResource(R.string.w4m_ctxpay_pro_adds),
             style = AppTheme.typography.caption,
             color = AppTheme.colors.pro,
             modifier = Modifier.appReveal(2),
         )
         Spacer(Modifier.height(AppTheme.spacing.xs))
-        AppCheckList(items = proAdds, modifier = Modifier.appReveal(2))
+        AppCheckList(items = proAdds.map { stringResource(it) }, modifier = Modifier.appReveal(2))
 
         Spacer(Modifier.height(AppTheme.spacing.sm))
         AppTextButton(
-            text = "Restore purchases",
+            text = stringResource(R.string.membership_restore),
             onClick = {
                 billingGateway.clearStatus()
                 restoring = true
@@ -172,7 +171,7 @@ fun ContextualPaywallSheet(
         )
         if (restoring) {
             AppText(
-                text = billingStatus ?: "Checking Google Play purchases…",
+                text = billingStatus ?: stringResource(R.string.w4m_ctxpay_checking_play),
                 style = AppTheme.typography.caption,
                 color = AppTheme.colors.textSecondary,
                 textAlign = TextAlign.Center,

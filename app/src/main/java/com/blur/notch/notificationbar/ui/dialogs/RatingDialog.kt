@@ -27,6 +27,9 @@ import com.blur.notch.notificationbar.ui.components.PillIcon
 import com.blur.notch.notificationbar.ui.kit.AppDialog
 import com.blur.notch.notificationbar.ui.kit.AppDialogActions
 import com.blur.notch.notificationbar.ui.theme.AppTheme
+import com.blur.notch.notificationbar.R
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 
 @Composable
 fun RatingDialog(
@@ -38,14 +41,14 @@ fun RatingDialog(
 
     AppDialog(
         onDismiss = onDismiss,
-        title = "Enjoying the app?",
-        subtitle = "Tap a star to rate. Your review helps us keep improving.",
+        title = stringResource(R.string.w4m_rating_title),
+        subtitle = stringResource(R.string.w4m_rating_subtitle),
         actions = {
             AppDialogActions(
-                primary = "Rate on Play Store",
+                primary = stringResource(R.string.w4m_rating_rate),
                 onPrimary = { onRateClick(selectedStars) },
                 primaryEnabled = selectedStars > 0,
-                secondary = "Not now",
+                secondary = stringResource(R.string.upsell_not_now),
                 onSecondary = onDismiss
             )
         }
@@ -62,12 +65,13 @@ fun RatingDialog(
                     animationSpec = spring(dampingRatio = 0.5f),
                     label = "star_scale"
                 )
+                val starDescription = pluralStringResource(R.plurals.w4m_rating_stars_cd, star, star)
                 Box(
                     modifier = Modifier
                         .size(AppTheme.size.touchTarget + AppTheme.spacing.xs)
                         .clip(CircleShape)
                         .semantics {
-                            contentDescription = if (star == 1) "1 star" else "$star stars"
+                            contentDescription = starDescription
                             selected = star == selectedStars
                         }
                         .clickable(role = Role.Button) { selectedStars = star },

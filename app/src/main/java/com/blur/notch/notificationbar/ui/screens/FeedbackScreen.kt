@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -47,12 +48,17 @@ import com.blur.notch.notificationbar.ui.kit.AppSectionSpacer
 import com.blur.notch.notificationbar.ui.kit.AppSectionTitle
 import com.blur.notch.notificationbar.ui.kit.AppTopBar
 import com.blur.notch.notificationbar.ui.theme.AppTheme
+import com.blur.notch.notificationbar.R
+import androidx.compose.ui.res.stringResource
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.pluralStringResource
 
-enum class FeedbackCategory(val label: String, val glyph: PillGlyph) {
-    BUG("Report a bug", PillGlyph.Info),
-    FEATURE("Suggest a feature", PillGlyph.Sparkles),
-    GENERAL("General feedback", PillGlyph.Check),
-    SUPPORT("Get support", PillGlyph.Phone)
+// ponytail: `label` stays English for the support email; `labelRes` is what the UI shows.
+enum class FeedbackCategory(val label: String, @StringRes val labelRes: Int, val glyph: PillGlyph) {
+    BUG("Report a bug", R.string.w4m_feedback_cat_bug, PillGlyph.Info),
+    FEATURE("Suggest a feature", R.string.w4m_feedback_cat_feature, PillGlyph.Sparkles),
+    GENERAL("General feedback", R.string.w4m_feedback_cat_general, PillGlyph.Check),
+    SUPPORT("Get support", R.string.w4m_feedback_cat_support, PillGlyph.Phone)
 }
 
 @Composable
@@ -60,10 +66,11 @@ fun FeedbackScreen(
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
+    val res = LocalResources.current
     var selectedRating by remember { mutableIntStateOf(0) }
     var selectedCategory by remember { mutableStateOf(FeedbackCategory.FEATURE) }
     var feedbackText by remember { mutableStateOf("") }
-    var submissionStatus by remember { mutableStateOf<String?>(null) }
+    var submissionStatus by remember { mutableStateOf<Int?>(null) }
     val versionName = remember(context) {
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "unknown"
     }
@@ -72,13 +79,13 @@ fun FeedbackScreen(
         screenName = "feedback",
         topBar = {
             AppTopBar(
-                title = "Send feedback",
-                subtitle = "Tell us what to fix or add",
+                title = stringResource(R.string.w4m_feedback_title),
+                subtitle = stringResource(R.string.w4m_feedback_subtitle),
                 onBack = onBack
             )
         }
     ) {
-        AppSectionTitle("Rating")
+        AppSectionTitle(stringResource(R.string.w4m_feedback_rating))
         AppListCard {
             Column(
                 modifier = Modifier
@@ -89,11 +96,12 @@ fun FeedbackScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.xs)) {
                     for (star in 1..5) {
                         val isSelected = star <= selectedRating
+                        val starDescription = pluralStringResource(R.plurals.w4m_feedback_star_cd, star, star)
                         Box(
                             modifier = Modifier
                                 .size(44.dp)
                                 .clickable(role = Role.Button) { selectedRating = star }
-                                .semantics { contentDescription = "$star star" },
+                                .semantics { contentDescription = starDescription },
                             contentAlignment = Alignment.Center
                         ) {
                             PillIcon(
@@ -105,7 +113,7 @@ fun FeedbackScreen(
                     }
                 }
                 AppText(
-                    text = if (selectedRating == 0) "Optional" else "$selectedRating of 5 stars",
+                    text = if (selectedRating == 0) stringResource(R.string.w4m_feedback_optional) else stringResource(R.string.w4m_feedback_rating_value, selectedRating),
                     style = AppTheme.typography.caption,
                     color = AppTheme.colors.textSecondary
                 )
@@ -113,7 +121,7 @@ fun FeedbackScreen(
         }
 
         AppSectionSpacer()
-        AppSectionTitle("Category")
+        AppSectionTitle(stringResource(R.string.w4m_feedback_category))
         AppListCard {
             FeedbackCategory.entries.forEachIndexed { index, category ->
                 if (index > 0) AppRowDivider()
@@ -128,7 +136,7 @@ fun FeedbackScreen(
                     AppGlyphBadge(glyph = category.glyph, tint = AppTheme.colors.accent)
                     Spacer(modifier = Modifier.width(AppTheme.spacing.md))
                     AppText(
-                        text = category.label,
+                        text = stringResource(category.labelRes),
                         style = AppTheme.typography.body,
                         fontWeight = FontWeight.Medium,
                         modifier = Modifier.weight(1f)
@@ -141,7 +149,7 @@ fun FeedbackScreen(
         }
 
         AppSectionSpacer()
-        AppSectionTitle("Message")
+        AppSectionTitle(stringResource(R.string.w4m_feedback_message))
         AppListCard {
             Box(
                 modifier = Modifier
@@ -151,7 +159,7 @@ fun FeedbackScreen(
             ) {
                 if (feedbackText.isEmpty()) {
                     AppText(
-                        text = "Describe what happened or what you'd like added",
+                        text = stringResource(R.string.w4m_feedback_hint),
                         style = AppTheme.typography.body,
                         color = AppTheme.colors.textTertiary
                     )
@@ -165,11 +173,11 @@ fun FeedbackScreen(
                 )
             }
         }
-        AppFootnote("Device, app version and island status (permissions, stops this week) are added to your email. You can edit them before sending. ${feedbackText.length}/1000")
+        AppFootnote(stringResource(R.string.w4m_feedback_diag_note, feedbackText.length, 1000))
 
         AppSectionSpacer()
         AppButton(
-            text = "Send feedback",
+            text = stringResource(R.string.w4m_feedback_title),
             glyph = PillGlyph.Forward,
             style = AppButtonStyle.Primary,
             enabled = feedbackText.isNotBlank(),
@@ -194,26 +202,26 @@ fun FeedbackScreen(
                     putExtra(Intent.EXTRA_TEXT, "$feedbackText\n$deviceInfo")
                 }
 
-                val chooser = Intent.createChooser(emailIntent, "Send feedback")
+                val chooser = Intent.createChooser(emailIntent, res.getString(R.string.w4m_feedback_title))
                 chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
                 try {
                     context.startActivity(chooser)
-                    submissionStatus = "Finish sending in your email app."
+                    submissionStatus = R.string.w4m_feedback_status_sent
                 } catch (_: Exception) {
                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
                     clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("Blur notch notification bar feedback", "$feedbackText\n$deviceInfo"))
-                    submissionStatus = "No email app found. Your message was copied to clipboard."
-                    Toast.makeText(context, "No email app found. Message copied.", Toast.LENGTH_LONG).show()
+                    submissionStatus = R.string.w4m_feedback_status_copied
+                    Toast.makeText(context, R.string.w4m_feedback_toast_copied, Toast.LENGTH_LONG).show()
                 }
             }
         )
 
         submissionStatus?.let { status ->
             Spacer(modifier = Modifier.height(AppTheme.spacing.sm))
-            AppFootnote(status)
+            AppFootnote(stringResource(status))
         }
 
-        AppFootnote("Feedback is sent via your email app.")
+        AppFootnote(stringResource(R.string.w4m_feedback_via_email))
     }
 }

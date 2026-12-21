@@ -69,7 +69,7 @@ internal fun CalendarCountdownRow(onNavigateToPremium: () -> Unit) {
         },
         glyph = PillGlyph.History,
         checked = on,
-        trailingLabel = if (canUse) null else "PRO",
+        trailingLabel = if (canUse) null else stringResource(R.string.pro_mark),
         onCheckedChange = { turnOn ->
             when {
                 !turnOn -> scope.launch { preferences.setCalendarCountdown(false) }

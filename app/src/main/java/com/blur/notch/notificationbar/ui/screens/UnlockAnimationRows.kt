@@ -68,7 +68,7 @@ internal fun UnlockAnimationRows(onNavigateToPremium: () -> Unit) {
         glyph = PillGlyph.FaceCheck,
         checked = scanOn && canUse && unlockOn,
         enabled = unlockOn,
-        trailingLabel = if (canUse) null else "PRO",
+        trailingLabel = if (canUse) null else stringResource(R.string.pro_mark),
         onCheckedChange = { on ->
             if (on && !canUse) showLock = true else scope.launch { preferences.setUnlockScan(on) }
         }
@@ -130,7 +130,7 @@ private fun scanStyleLabel(style: String): Int = when (FaceScanStyles.orDefault(
 @Composable
 private fun ScanStyleCard(style: String, selected: Boolean, locked: Boolean, modifier: Modifier, onClick: () -> Unit) {
     AppOptionCard(
-        title = stringResource(scanStyleLabel(style)) + if (locked) " · PRO" else "",
+        title = stringResource(scanStyleLabel(style)) + if (locked) " · " + stringResource(R.string.pro_mark) else "",
         selected = selected,
         onClick = onClick,
         modifier = modifier

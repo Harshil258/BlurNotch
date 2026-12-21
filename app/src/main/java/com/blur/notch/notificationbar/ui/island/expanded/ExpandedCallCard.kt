@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.island.expanded
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
 import com.blur.notch.notificationbar.ui.components.PillGlyph
 import com.blur.notch.notificationbar.ui.components.IslandControlAction
 import com.blur.notch.notificationbar.ui.components.canRenderIslandControl
@@ -56,8 +58,8 @@ fun ExpandedIncomingCallCard(
     val appLabel = com.blur.notch.notificationbar.ui.island.kit.rememberAppLabel(sourcePackage)
     IslandExpandedScaffold(
         modifier = modifier,
-        title = contact?.name?.takeIf { it.isNotBlank() } ?: contact?.phoneNumber?.takeIf { it.isNotBlank() } ?: "Call",
-        subtitle = appLabel ?: "Mobile",
+        title = contact?.name?.takeIf { it.isNotBlank() } ?: contact?.phoneNumber?.takeIf { it.isNotBlank() } ?: stringResource(R.string.w4i_i_call),
+        subtitle = appLabel ?: stringResource(R.string.w4i_i_mobile),
         leading = {
             if (sourcePackage == null) ContactAvatar(name = contact?.name ?: "", avatarUri = contact?.avatarUri,
                 modifier = Modifier.size(IslandLayout.avatar).clip(CircleShape))
@@ -71,9 +73,9 @@ fun ExpandedIncomingCallCard(
 @Composable
 internal fun IncomingCallControls(onAccept: () -> Unit, onDecline: () -> Unit, canDecline: Boolean = true) {
     if (canDecline && canRenderIslandControl(IslandControlAction.CallDecline))
-        IslandRoundControl(PillGlyph.EndCall, onDecline, "Decline call", fill = IslandAccent.red)
+        IslandRoundControl(PillGlyph.EndCall, onDecline, stringResource(R.string.w4i_i_decline_call), fill = IslandAccent.red)
     if (canRenderIslandControl(IslandControlAction.CallAccept))
-        IslandRoundControl(PillGlyph.Phone, onAccept, "Accept call", fill = IslandAccent.green)
+        IslandRoundControl(PillGlyph.Phone, onAccept, stringResource(R.string.w4i_i_accept_call), fill = IslandAccent.green)
 }
 
 @Composable
@@ -93,17 +95,17 @@ fun ExpandedOngoingCallCard(
         modifier = modifier,
         status = "%02d:%02d".format(seconds / 60, seconds % 60),
         statusColor = IslandAccent.green,
-        title = contact?.name?.takeIf { it.isNotBlank() } ?: contact?.phoneNumber?.takeIf { it.isNotBlank() } ?: "Call",
+        title = contact?.name?.takeIf { it.isNotBlank() } ?: contact?.phoneNumber?.takeIf { it.isNotBlank() } ?: stringResource(R.string.w4i_i_call),
         leading = {
             if (sourcePackage == null) ContactAvatar(name = contact?.name ?: "", avatarUri = contact?.avatarUri,
                 modifier = Modifier.size(IslandLayout.avatar).clip(CircleShape))
             else CallAvatarSlot(contact, sourcePackage, incoming = false)
         },
         trailing = {
-            if (canRenderIslandControl(IslandControlAction.CallToggleMute)) ToggleControl(PillGlyph.Microphone, isMuted, onToggleMute, if (isMuted) "Unmute" else "Mute")
-            if (canRenderIslandControl(IslandControlAction.CallToggleSpeaker)) ToggleControl(PillGlyph.Speaker, isSpeakerOn, onToggleSpeaker, "Speaker")
+            if (canRenderIslandControl(IslandControlAction.CallToggleMute)) ToggleControl(PillGlyph.Microphone, isMuted, onToggleMute, if (isMuted) stringResource(R.string.w4i_i_unmute) else stringResource(R.string.w4i_i_mute))
+            if (canRenderIslandControl(IslandControlAction.CallToggleSpeaker)) ToggleControl(PillGlyph.Speaker, isSpeakerOn, onToggleSpeaker, stringResource(R.string.w4i_i_speaker))
             if (canRenderIslandControl(IslandControlAction.CallEnd))
-                IslandRoundControl(PillGlyph.EndCall, onEndCall, "End call", fill = IslandAccent.red)
+                IslandRoundControl(PillGlyph.EndCall, onEndCall, stringResource(R.string.w4i_i_end_call), fill = IslandAccent.red)
         }
     )
 }

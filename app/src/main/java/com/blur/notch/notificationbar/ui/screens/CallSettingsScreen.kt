@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
 import com.blur.notch.notificationbar.ui.components.QuietBannerPlacement
 import com.blur.notch.notificationbar.data.premium.AdPlacements
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -98,15 +100,15 @@ fun CallSettingsScreen(
     AppScreen(
         topBar = {
             AppTopBar(
-                title = "Phone calls",
-                subtitle = "Caller banner and call timer",
+                title = stringResource(R.string.w4s_phone_calls),
+                subtitle = stringResource(R.string.w4s_caller_banner_and_call_timer),
                 onBack = onBack
             )
         }
     ) {
         AppStage(
             modifier = Modifier.appReveal(1),
-            caption = if (isExpandedCall) "Tap the island to collapse" else "Tap the island to expand",
+            caption = if (isExpandedCall) stringResource(R.string.onb_tap_collapse) else stringResource(R.string.onb_tap_expand),
             targetHeight = stageTargetHeight
         ) {
             UserIslandStyle {
@@ -121,27 +123,27 @@ fun CallSettingsScreen(
         StyleThisIslandCard(onClick = onStyleIsland, modifier = Modifier.appReveal(2))
         AppSectionSpacer()
 
-        AppSectionTitle("During a call")
+        AppSectionTitle(stringResource(R.string.w4s_during_a_call))
         AppListCard(modifier = Modifier.appReveal(2)) {
             AppToggleRow(
-                title = "Incoming call banner",
-                subtitle = "Caller name, photo, answer and decline",
+                title = stringResource(R.string.w4s_incoming_call_banner),
+                subtitle = stringResource(R.string.w4s_caller_name_photo_answer_and_decline),
                 glyph = PillGlyph.Phone,
                 checked = callBannerEnabled,
                 onCheckedChange = { scope.launch { preferences.setCallBannerEnabled(it) } }
             )
             AppRowDivider()
             AppToggleRow(
-                title = "Call duration timer",
-                subtitle = "Live ticking timer while the call is active",
+                title = stringResource(R.string.w4s_call_duration_timer),
+                subtitle = stringResource(R.string.w4s_live_ticking_timer_while_the_call),
                 glyph = PillGlyph.Timer,
                 checked = callTimerEnabled,
                 onCheckedChange = { scope.launch { preferences.setCallTimerEnabled(it) } }
             )
             AppRowDivider()
             AppToggleRow(
-                title = "After-call screen",
-                subtitle = "Call back, reply, remind, or block right after a call",
+                title = stringResource(R.string.w4s_after_call_screen),
+                subtitle = stringResource(R.string.w4s_call_back_reply_remind_or_block),
                 glyph = PillGlyph.History,
                 checked = effectiveCallSummaryEnabled,
                 onCheckedChange = { checked ->
@@ -151,10 +153,10 @@ fun CallSettingsScreen(
             if (effectiveCallSummaryEnabled) {
                 AppRowDivider()
                 AppNavRow(
-                    title = "Call summary timeout",
-                    subtitle = if (callCustomizationPro) "Closes after 6 seconds" else "Customize auto-dismiss and quick actions",
+                    title = stringResource(R.string.w4s_call_summary_timeout),
+                    subtitle = if (callCustomizationPro) stringResource(R.string.w4s_closes_after_6_seconds) else stringResource(R.string.w4s_customize_auto_dismiss_and_quick_actions),
                     glyph = PillGlyph.Timer,
-                    value = if (callCustomizationPro) "6s" else "PRO",
+                    value = if (callCustomizationPro) "6s" else stringResource(R.string.pro_mark),
                     accent = if (callCustomizationPro) AppTheme.colors.accent else AppTheme.colors.textTertiary,
                     onClick = {
                         if (!callCustomizationPro) showLock = true
@@ -165,19 +167,19 @@ fun CallSettingsScreen(
 
         AppSectionSpacer()
 
-        AppSectionTitle("Caller identity")
+        AppSectionTitle(stringResource(R.string.w4s_caller_identity))
         AppListCard(modifier = Modifier.appReveal(3)) {
             AppNavRow(
-                title = "Call screening role",
+                title = stringResource(R.string.w4s_call_screening_role),
                 subtitle = when {
-                    screeningHeld -> "Shows caller details more reliably"
-                    screeningAvailable -> "Show caller details more reliably"
-                    else -> "Not available on this device"
+                    screeningHeld -> stringResource(R.string.w4s_shows_caller_details_more_reliably)
+                    screeningAvailable -> stringResource(R.string.w4s_show_caller_details_more_reliably)
+                    else -> stringResource(R.string.w4s_not_available_on_this_device)
                 },
                 value = when {
-                    screeningHeld -> "Enabled"
-                    screeningAvailable -> "Optional"
-                    else -> "Unavailable"
+                    screeningHeld -> stringResource(R.string.w4s_enabled)
+                    screeningAvailable -> stringResource(R.string.w4s_optional)
+                    else -> stringResource(R.string.w4s_unavailable)
                 },
                 glyph = PillGlyph.Shield,
                 accent = if (screeningHeld) AppTheme.colors.success else AppTheme.colors.accent,
@@ -191,13 +193,13 @@ fun CallSettingsScreen(
         val isOemSupported = remember { AutoStartSettings.isSupported(context) }
         if (isOemSupported && oem != AutoStartOem.OTHER) {
             AppSectionSpacer()
-            AppSectionTitle("Background reliability")
+            AppSectionTitle(stringResource(R.string.w4s_background_reliability))
             AppListCard(modifier = Modifier.appReveal(4)) {
                 AppNavRow(
-                    title = "${oem.displayName} background protection",
-                    subtitle = "Keep call detection running in the background",
+                    title = stringResource(R.string.w4s_background_protection_2, oem.displayName),
+                    subtitle = stringResource(R.string.w4s_keep_call_detection_running_in_the),
                     glyph = PillGlyph.Battery,
-                    value = "Configure",
+                    value = stringResource(R.string.w4s_configure),
                     onClick = { AutoStartSettings.open(context) }
                 )
             }
@@ -205,13 +207,13 @@ fun CallSettingsScreen(
 
         AppSectionSpacer()
 
-        AppSectionTitle("Preview")
+        AppSectionTitle(stringResource(R.string.settings_preview))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)
         ) {
             AppButton(
-                text = "After-call screen",
+                text = stringResource(R.string.w4s_after_call_screen),
                 glyph = PillGlyph.Phone,
                 style = AppButtonStyle.Secondary,
                 fillMaxWidth = false,
@@ -224,7 +226,7 @@ fun CallSettingsScreen(
                 }
             )
             AppButton(
-                text = "Call history",
+                text = stringResource(R.string.w4s_call_history),
                 glyph = PillGlyph.History,
                 style = AppButtonStyle.Secondary,
                 fillMaxWidth = false,
@@ -236,11 +238,11 @@ fun CallSettingsScreen(
         Spacer(modifier = Modifier.height(AppTheme.spacing.sm))
 
         AppButton(
-            text = "Test an incoming call",
+            text = stringResource(R.string.w4s_test_an_incoming_call),
             glyph = PillGlyph.Phone,
             onClick = { isExpandedCall = true }
         )
-        AppFootnote("Call records stay on this device and are never uploaded.")
+        AppFootnote(stringResource(R.string.w4s_call_records_stay_on_this_device))
         QuietBannerPlacement(
             placement = AdPlacements.CALL_SETTINGS_BANNER,
             modifier = Modifier.padding(top = AppTheme.spacing.lg)

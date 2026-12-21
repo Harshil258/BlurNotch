@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
 import com.blur.notch.notificationbar.ui.kit.AppRowPlaceholders
 
 import android.content.Intent
@@ -98,22 +100,22 @@ fun HideInAppsScreen(
 
     AppScreen(
         scrollable = false,
-        topBar = { AppTopBar(title = "Hide in apps", onBack = onBack) }
+        topBar = { AppTopBar(title = stringResource(R.string.w4s_hide_in_apps), onBack = onBack) }
     ) {
         Column(modifier = Modifier.fillMaxSize().padding(vertical = AppTheme.spacing.sm)) {
             AppSearchField(
                 query = searchQuery,
                 onQueryChange = { searchQuery = it },
-                placeholder = "Search apps"
+                placeholder = stringResource(R.string.gesture_search_apps)
             )
             Spacer(Modifier.height(AppTheme.spacing.sm))
-            AppFootnote("The island hides while any selected app is open.")
+            AppFootnote(stringResource(R.string.w4s_the_island_hides_while_any_selected))
             Spacer(Modifier.height(AppTheme.spacing.lg))
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                AppSectionTitle(text = "Installed apps", modifier = Modifier.weight(1f))
+                AppSectionTitle(text = stringResource(R.string.w4s_installed_apps), modifier = Modifier.weight(1f))
                 if (hiddenPackages.isNotEmpty()) {
                     AppChip(
-                        label = "Clear all",
+                        label = stringResource(R.string.w4s_clear_all),
                         selected = false,
                         onClick = { scope.launch { preferences.clearAllAppHideIslandPackages() } }
                     )
@@ -122,7 +124,7 @@ fun HideInAppsScreen(
             Spacer(Modifier.height(AppTheme.spacing.sm))
             when {
                 isLoading -> AppListCard { AppRowPlaceholders() }
-                filteredApps.isEmpty() -> AppFootnote("No apps found")
+                filteredApps.isEmpty() -> AppFootnote(stringResource(R.string.gesture_no_apps))
                 else -> AppListCard(modifier = Modifier.weight(1f, fill = false)) {
                     LazyColumn {
                         itemsIndexed(filteredApps, key = { _, app -> app.packageName }) { index, app ->

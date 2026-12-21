@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.screens.style
 
+import androidx.compose.ui.res.pluralStringResource
+
 import androidx.compose.ui.res.stringResource
 import com.blur.notch.notificationbar.R
 import androidx.compose.foundation.background
@@ -36,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -105,6 +108,7 @@ fun StyleStudioScreen(
     source: String = "features",
 ) {
     val context = LocalContext.current
+    val res = LocalResources.current
     val scope = rememberCoroutineScope()
     val repository = remember { IslandStyleRepository.getInstance(context) }
     val entitlements = remember { Entitlements.getInstance(context) }
@@ -133,8 +137,8 @@ fun StyleStudioScreen(
     fun startTrial(preset: StylePreset, feature: Feature) {
         scope.launch {
             when (repository.startTrial(preset.global, preset.overrides, preset.id.takeIf { it.startsWith("bi_") }, feature)) {
-                is TrialResult.Started -> context.styleToast(context.getString(R.string.style_toast_trying_named, preset.name))
-                TrialResult.LimitReached -> context.styleToast(context.getString(R.string.style_toast_trial_limit))
+                is TrialResult.Started -> context.styleToast(res.getString(R.string.style_toast_trying_named, preset.name))
+                TrialResult.LimitReached -> context.styleToast(res.getString(R.string.style_toast_trial_limit))
             }
         }
     }
@@ -157,7 +161,7 @@ fun StyleStudioScreen(
         scope.launch {
             when (val result = repository.applyPreset(item.preset.id)) {
                 is ApplyResult.Locked -> gate(item.preset, result.features.minByOrNull { it.ordinal }, "preset_gallery")
-                ApplyResult.Applied -> context.styleToast(context.getString(R.string.style_toast_preset_applied, item.preset.name))
+                ApplyResult.Applied -> context.styleToast(res.getString(R.string.style_toast_preset_applied, item.preset.name))
             }
         }
     }
@@ -168,7 +172,7 @@ fun StyleStudioScreen(
                 is ApplyResult.Locked -> gate(preset, result.features.minByOrNull { it.ordinal }, "user_preset")
                 ApplyResult.Applied -> {
                     com.blur.notch.notificationbar.data.premium.recordTaskCompleted(context)
-                    context.styleToast("${preset.name} applied")
+                    context.styleToast(res.getString(R.string.style_toast_preset_applied, preset.name))
                 }
             }
         }
@@ -180,7 +184,7 @@ fun StyleStudioScreen(
                 is ApplyResult.Locked -> gate(preset, result.features.minByOrNull { it.ordinal }, "import")
                 ApplyResult.Applied -> {
                     com.blur.notch.notificationbar.data.premium.recordTaskCompleted(context)
-                    context.styleToast("${preset.name} applied")
+                    context.styleToast(res.getString(R.string.style_toast_preset_applied, preset.name))
                 }
             }
         }
@@ -193,7 +197,7 @@ fun StyleStudioScreen(
             when (result) {
                 is SaveResult.Saved -> {
                     com.blur.notch.notificationbar.data.premium.recordTaskCompleted(context)
-                    context.styleToast(context.getString(R.string.style_toast_saved, result.preset.name))
+                    context.styleToast(res.getString(R.string.style_toast_saved, result.preset.name))
                 }
                 is SaveResult.LimitReached -> paywall = StudioPaywall(Feature.USER_PRESETS_UNLIMITED, "preset_limit", null, null)
             }
@@ -264,7 +268,7 @@ fun StyleStudioScreen(
                 glyph = PillGlyph.Shortcut,
                 onClick = {
                     val doc = document ?: return@AppNavRow
-                    context.shareStylePreset(StylePreset(id = "shared", name = context.getString(R.string.style_shared_name), global = doc.global, overrides = doc.overrides), SHARE_METHOD)
+                    context.shareStylePreset(StylePreset(id = "shared", name = res.getString(R.string.style_shared_name), global = doc.global, overrides = doc.overrides), SHARE_METHOD)
                 },
             )
         }
@@ -322,11 +326,12 @@ private fun TrialBanner(trial: StyleTrial, onKeep: () -> Unit, onStop: () -> Uni
                     fontWeight = FontWeight.SemiBold,
                     color = AppTheme.colors.textPrimary,
                 )
+                val trialReturnsLabel = pluralStringResource(R.plurals.w4h_trial_returns_in_seconds, secondsLeft.toInt(), secondsLeft.toInt())
                 AppText(
                     text = stringResource(R.string.style_trial_countdown, secondsLeft.toString().padStart(2, '0')),
                     style = AppTheme.typography.caption,
                     color = AppTheme.colors.textSecondary,
-                    modifier = Modifier.semantics { contentDescription = "Your own style returns in $secondsLeft seconds" },
+                    modifier = Modifier.semantics { contentDescription = trialReturnsLabel },
                 )
             }
         }
@@ -366,7 +371,7 @@ private fun CyclingStage(sheet: IslandStyleSheet, reducedMotion: Boolean, modifi
     val family = families[index % families.size]
     AppStage(
         modifier = modifier,
-        caption = "${family.label} · your current style" + if (reducedMotion) " · tap to see the next" else "",
+        caption = if (reducedMotion) stringResource(R.string.w4h_stage_caption_reduced, family.label) else stringResource(R.string.w4h_stage_caption, family.label),
         targetHeight = AppTheme.size.hero,
     ) {
         // A fresh pill per family: the stage never shows one family's caption over another's half-morphed shell.
@@ -374,7 +379,7 @@ private fun CyclingStage(sheet: IslandStyleSheet, reducedMotion: Boolean, modifi
             StyleIslandPreview(
                 state = shown.demos.first().compact,
                 sheet = sheet,
-                description = "${shown.label} island in your current style",
+                description = stringResource(R.string.w4h_stage_island_desc, shown.label),
                 onTap = { index = (index + 1) % families.size },
             )
         }
@@ -410,11 +415,14 @@ private fun PresetCard(item: BuiltInPreset, active: Boolean, locked: Boolean, on
     val colors = AppTheme.colors
     val shape = RoundedCornerShape(AppTheme.radius.card)
     val sheet = remember(item.preset.id) { IslandStyleSheet.resolve(item.preset.global, item.preset.overrides) }
+    val proPart = stringResource(R.string.w4h_preset_cd_pro)
+    val activePart = stringResource(R.string.w4h_preset_cd_active)
+    val lockedPart = stringResource(R.string.w4h_preset_cd_locked)
     val label = buildString {
         append(item.preset.name)
-        if (item.pro) append(", Pro preset")
-        if (active) append(", active")
-        if (locked) append(", locked, tap to preview")
+        if (item.pro) append(proPart)
+        if (active) append(activePart)
+        if (locked) append(lockedPart)
     }
     Column(
         modifier = Modifier
@@ -422,7 +430,7 @@ private fun PresetCard(item: BuiltInPreset, active: Boolean, locked: Boolean, on
             .clip(shape)
             .background(colors.surface)
             .border(if (active) AppTheme.stroke.focus else AppTheme.stroke.hairline, if (active) colors.accent else colors.border, shape)
-            .clickable(role = Role.Button, onClickLabel = if (locked) "Preview" else "Apply", onClick = onClick)
+            .clickable(role = Role.Button, onClickLabel = stringResource(if (locked) R.string.settings_preview else R.string.style_apply), onClick = onClick)
             .semantics(mergeDescendants = true) { contentDescription = label }
             .padding(AppTheme.spacing.sm),
     ) {
@@ -520,7 +528,7 @@ private fun UserPresetRow(preset: StylePreset, active: Boolean, onApply: () -> U
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = AppTheme.size.rowMin)
-            .clickable(role = Role.Button, onClickLabel = "Apply", onClick = onApply)
+            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.style_apply), onClick = onApply)
             .padding(start = AppTheme.layout.cardPadding, end = AppTheme.spacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -588,13 +596,14 @@ private fun FamilyRow(
     locked: Boolean,
     onClick: () -> Unit,
 ) {
+    val rowLabel = stringResource(if (locked) R.string.w4h_family_row_cd_pro else R.string.w4h_family_row_cd, title, subtitle)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = AppTheme.size.rowMin)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics(mergeDescendants = true) {
-                contentDescription = "$title, $subtitle" + if (locked) ", Pro" else ""
+                contentDescription = rowLabel
             }
             .padding(horizontal = AppTheme.layout.cardPadding, vertical = AppTheme.spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
@@ -606,7 +615,7 @@ private fun FamilyRow(
             AppText(text = subtitle, style = AppTheme.typography.caption, color = AppTheme.colors.textSecondary)
         }
         if (locked) {
-            AppStatusPill(text = "PRO", tone = Tone.Pro, showDot = false, modifier = Modifier.padding(end = AppTheme.spacing.sm))
+            AppStatusPill(text = stringResource(R.string.pro_mark), tone = Tone.Pro, showDot = false, modifier = Modifier.padding(end = AppTheme.spacing.sm))
         }
         swatch()
         Spacer(Modifier.width(AppTheme.spacing.sm))

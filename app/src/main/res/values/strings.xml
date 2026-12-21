@@ -36,7 +36,7 @@
     <string name="settings_earbud_battery_subtitle">Battery level on Bluetooth connect, when the device reports it</string>
     <string name="settings_battery_full_subtitle">Once per charge, when the battery reaches 100%</string>
     <string name="settings_bluetooth_low">Headphones battery low</string>
-    <string name="settings_bluetooth_low_subtitle">When Bluetooth headphones report 20% or less</string>
+    <string name="settings_bluetooth_low_subtitle" formatted="false">When Bluetooth headphones report 20% or less</string>
     <string name="settings_rotation_lock_subtitle">When auto-rotate turns on or off</string>
     <string name="settings_location_subtitle">When location turns on or off</string>
     <string name="settings_app_installed">App installed</string>

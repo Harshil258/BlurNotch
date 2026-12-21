@@ -121,6 +121,7 @@ import com.blur.notch.notificationbar.ui.theme.AppTheme
 import android.content.Context
 import com.blur.notch.notificationbar.ui.screens.PlaygroundStateItem
 import com.blur.notch.notificationbar.ui.screens.experienceCategory
+import com.blur.notch.notificationbar.ui.screens.categoryLabelRes
 import androidx.compose.ui.res.stringResource
 
 /** Scenario switcher: category + position, title, previous / next, Browse. */
@@ -279,13 +280,14 @@ internal fun ExperiencePickerSheet(
     val inCategory = remember(category, catalog) {
         catalog.filter { category == ALL_CATEGORY || it.experienceCategory() == category }
     }
-    val matchingSpecs = remember(inCategory, query) {
+    val res = androidx.compose.ui.platform.LocalContext.current.resources
+    val matchingSpecs = remember(inCategory, query, res) {
         val q = query.trim()
         inCategory.filter { item ->
             q.isEmpty() ||
-                item.label.contains(q, ignoreCase = true) ||
-                item.detail.contains(q, ignoreCase = true) ||
-                item.experienceCategory().contains(q, ignoreCase = true)
+                res.getString(item.title).contains(q, ignoreCase = true) ||
+                res.getString(item.detail).contains(q, ignoreCase = true) ||
+                res.getString(categoryLabelRes(item.experienceCategory())).contains(q, ignoreCase = true)
         }
     }
 
@@ -310,7 +312,7 @@ internal fun ExperiencePickerSheet(
         ) {
             categories.forEach { chip ->
                 AppChip(
-                    label = if (chip == ALL_CATEGORY) stringResource(R.string.live_picker_all) else chip,
+                    label = if (chip == ALL_CATEGORY) stringResource(R.string.live_picker_all) else stringResource(categoryLabelRes(chip)),
                     selected = category == chip,
                     onClick = { onCategoryChange(chip) }
                 )
@@ -354,7 +356,7 @@ internal fun ExperiencePickerSheet(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             AppText(
-                                text = spec.label,
+                                text = stringResource(spec.title),
                                 style = AppTheme.typography.body,
                                 fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Medium,
                                 color = if (isCurrent) AppTheme.colors.accent else AppTheme.colors.textPrimary,
@@ -362,7 +364,7 @@ internal fun ExperiencePickerSheet(
                                 overflow = TextOverflow.Ellipsis
                             )
                             AppText(
-                                text = stringResource(R.string.live_picker_row_detail, spec.experienceCategory(), spec.detail),
+                                text = stringResource(R.string.live_picker_row_detail, stringResource(categoryLabelRes(spec.experienceCategory())), stringResource(spec.detail)),
                                 style = AppTheme.typography.caption,
                                 color = AppTheme.colors.textSecondary,
                                 maxLines = 1,

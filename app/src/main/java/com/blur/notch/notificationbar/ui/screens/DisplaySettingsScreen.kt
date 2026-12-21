@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import androidx.compose.ui.res.stringResource
+import com.blur.notch.notificationbar.R
 import com.blur.notch.notificationbar.ui.components.QuietBannerPlacement
 import com.blur.notch.notificationbar.data.premium.AdPlacements
 import androidx.compose.foundation.background
@@ -88,14 +90,14 @@ fun DisplaySettingsScreen(
     AppScreen(
         topBar = {
             AppTopBar(
-                title = "Notch alignment",
-                subtitle = "Fit the island around your camera cutout",
+                title = stringResource(R.string.w4s_notch_alignment),
+                subtitle = stringResource(R.string.w4s_fit_the_island_around_your_camera),
                 onBack = onBack
             )
         }
     ) {
 
-        AppSectionTitle("Preview")
+        AppSectionTitle(stringResource(R.string.settings_preview))
         AppCard(padding = AppTheme.spacing.md) {
             Box(
                 modifier = Modifier
@@ -147,14 +149,14 @@ fun DisplaySettingsScreen(
             }
 
         }
-        AppFootnote("Adjust the controls until the island sits around your camera.")
+        AppFootnote(stringResource(R.string.w4s_adjust_the_controls_until_the_island))
 
         AppSectionSpacer()
 
         AppListCard(modifier = Modifier.appReveal(1)) {
             AppNavRow(
-                title = "Customize look",
-                subtitle = "Width, shape, colour and motion in the Style Studio",
+                title = stringResource(R.string.w4s_customize_look),
+                subtitle = stringResource(R.string.w4s_width_shape_colour_and_motion_in),
                 glyph = PillGlyph.Palette,
                 accent = AppTheme.colors.accent,
                 onClick = onCustomizeLook
@@ -163,7 +165,7 @@ fun DisplaySettingsScreen(
 
         AppSectionSpacer()
 
-        AppSectionTitle("Presets")
+        AppSectionTitle(stringResource(R.string.style_section_presets))
         Column(
             modifier = Modifier.appReveal(1),
             verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)
@@ -173,7 +175,7 @@ fun DisplaySettingsScreen(
                     horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)
                 ) {
                     AppButton(
-                        text = "Center",
+                        text = stringResource(R.string.w4s_center),
                         glyph = PillGlyph.Notch,
                         style = AppButtonStyle.Secondary,
                         modifier = Modifier.weight(1f),
@@ -188,7 +190,7 @@ fun DisplaySettingsScreen(
                         }
                     )
                     AppButton(
-                        text = "Left",
+                        text = stringResource(R.string.w4s_left),
                         glyph = PillGlyph.ChevronLeft,
                         style = AppButtonStyle.Secondary,
                         modifier = Modifier.weight(1f),
@@ -208,7 +210,7 @@ fun DisplaySettingsScreen(
                     horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)
                 ) {
                     AppButton(
-                        text = "Monobrow",
+                        text = stringResource(R.string.w4s_monobrow),
                         glyph = PillGlyph.Notch,
                         style = AppButtonStyle.Secondary,
                         modifier = Modifier.weight(1f),
@@ -223,7 +225,7 @@ fun DisplaySettingsScreen(
                         }
                     )
                     AppButton(
-                        text = "Compact",
+                        text = stringResource(R.string.notif_style_compact),
                         glyph = PillGlyph.Controls,
                         style = AppButtonStyle.Secondary,
                         modifier = Modifier.weight(1f),
@@ -239,15 +241,15 @@ fun DisplaySettingsScreen(
                     )
                 }
         }
-        AppFootnote("One-tap setups for common camera cutouts.")
+        AppFootnote(stringResource(R.string.w4s_one_tap_setups_for_common_camera))
 
         AppSectionSpacer()
 
-        AppSectionTitle("Camera position")
+        AppSectionTitle(stringResource(R.string.w4s_camera_position))
         AppListCard(modifier = Modifier.appReveal(2)) {
             AppSegmented(
                 modifier = Modifier.padding(horizontal = AppTheme.layout.cardPadding, vertical = AppTheme.spacing.md),
-                options = listOf("Left", "Centre", "Right"),
+                options = listOf(stringResource(R.string.w4s_left), stringResource(R.string.w4s_centre), stringResource(R.string.w4s_right_2)),
                 selectedIndex = selectedCutoutIndex,
                 onOptionSelected = { selectedCutoutIndex = it }
             )
@@ -255,11 +257,11 @@ fun DisplaySettingsScreen(
 
         AppSectionSpacer()
 
-        AppSectionTitle("Position")
+        AppSectionTitle(stringResource(R.string.w4s_position))
         AppListCard(modifier = Modifier.appReveal(3)) {
             AppNavRow(
-                title = "Align with camera",
-                subtitle = "See the camera through the island and fine-tune it",
+                title = stringResource(R.string.w4s_align_with_camera),
+                subtitle = stringResource(R.string.w4s_see_the_camera_through_the_island),
                 glyph = PillGlyph.Camera,
                 accent = AppTheme.colors.accent,
                 onClick = onAlignCamera
@@ -267,7 +269,7 @@ fun DisplaySettingsScreen(
             AppRowDivider()
             PrecisePixelControl(
                 modifier = Modifier.padding(horizontal = AppTheme.layout.cardPadding, vertical = AppTheme.spacing.md),
-                title = "Distance from top",
+                title = stringResource(R.string.w4s_distance_from_top),
                 value = verticalOffset.roundToInt(),
                 range = -20..80,
                 unit = "dp",
@@ -280,7 +282,7 @@ fun DisplaySettingsScreen(
             AppRowDivider()
             PrecisePixelControl(
                 modifier = Modifier.padding(horizontal = AppTheme.layout.cardPadding, vertical = AppTheme.spacing.md),
-                title = "Horizontal offset",
+                title = stringResource(R.string.w4s_horizontal_offset),
                 value = horizontalOffset.roundToInt(),
                 range = -200..200,
                 unit = "dp",
@@ -293,11 +295,11 @@ fun DisplaySettingsScreen(
 
         AppSectionSpacer()
 
-        AppSectionTitle("Behavior")
+        AppSectionTitle(stringResource(R.string.w4s_behavior))
         AppListCard(modifier = Modifier.appReveal(5)) {
             AppToggleRow(
-                title = "Auto-hide when idle",
-                subtitle = "Hide when nothing is playing or pending",
+                title = stringResource(R.string.w4s_auto_hide_when_idle),
+                subtitle = stringResource(R.string.w4s_hide_when_nothing_is_playing_or),
                 glyph = PillGlyph.Moon,
                 checked = savedIdleAutoHide,
                 onCheckedChange = { checked ->
@@ -309,7 +311,7 @@ fun DisplaySettingsScreen(
                 AppRowDivider()
                 Column(modifier = Modifier.padding(horizontal = AppTheme.layout.cardPadding, vertical = AppTheme.spacing.md)) {
                     AppSlider(
-                        title = "Auto-hide delay",
+                        title = stringResource(R.string.w4s_auto_hide_delay),
                         value = savedIdleTimeout.toFloat(),
                         valueRange = 5f..30f,
                         valueFormatter = { "${it.roundToInt()}s" },
@@ -323,8 +325,8 @@ fun DisplaySettingsScreen(
             AppRowDivider()
 
             AppToggleRow(
-                title = "Camera cutout mode",
-                subtitle = "Shrink to a dot over the camera",
+                title = stringResource(R.string.w4s_camera_cutout_mode),
+                subtitle = stringResource(R.string.w4s_shrink_to_a_dot_over_the),
                 glyph = PillGlyph.Camera,
                 checked = savedCutoutMode,
                 onCheckedChange = { checked ->
@@ -336,7 +338,7 @@ fun DisplaySettingsScreen(
                 AppRowDivider()
                 Column(modifier = Modifier.padding(horizontal = AppTheme.layout.cardPadding, vertical = AppTheme.spacing.md)) {
                     PrecisePixelControl(
-                        title = "Cutout dot size",
+                        title = stringResource(R.string.w4s_cutout_dot_size),
                         value = savedCutoutSize,
                         range = 40..140,
                         unit = "px",
@@ -350,11 +352,11 @@ fun DisplaySettingsScreen(
 
         AppSectionSpacer()
 
-        AppSectionTitle("Fullscreen")
+        AppSectionTitle(stringResource(R.string.w4s_fullscreen))
         AppListCard(modifier = Modifier.appReveal(8)) {
             AppToggleRow(
-                title = "Hide in fullscreen",
-                subtitle = "Hide during fullscreen video and games",
+                title = stringResource(R.string.w4s_hide_in_fullscreen),
+                subtitle = stringResource(R.string.w4s_hide_during_fullscreen_video_and_games),
                 glyph = PillGlyph.Play,
                 checked = notchGameModeHide,
                 onCheckedChange = { scope.launch { preferences.setNotchGameModeHide(it) } }
@@ -364,7 +366,7 @@ fun DisplaySettingsScreen(
         AppSectionSpacer()
 
         AppButton(
-            text = "Reset to defaults",
+            text = stringResource(R.string.w4s_reset_to_defaults),
             glyph = PillGlyph.Reset,
             style = AppButtonStyle.Secondary,
             onClick = {
@@ -376,7 +378,7 @@ fun DisplaySettingsScreen(
                 }
             }
         )
-        AppFootnote("All alignment controls are free.")
+        AppFootnote(stringResource(R.string.w4s_all_alignment_controls_are_free))
         QuietBannerPlacement(
             placement = AdPlacements.DISPLAY_SETTINGS_BANNER,
             modifier = Modifier.padding(top = AppTheme.spacing.lg)

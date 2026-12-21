@@ -32,7 +32,7 @@
     <string name="settings_earbud_battery_subtitle">Bluetooth कनेक्ट होने पर बैटरी स्तर, अगर डिवाइस बताए</string>
     <string name="settings_battery_full_subtitle">हर चार्ज में एक बार, जब बैटरी 100% हो जाए</string>
     <string name="settings_bluetooth_low">हेडफ़ोन की बैटरी कम</string>
-    <string name="settings_bluetooth_low_subtitle">जब Bluetooth हेडफ़ोन 20% या उससे कम दिखाएं</string>
+    <string name="settings_bluetooth_low_subtitle" formatted="false">जब Bluetooth हेडफ़ोन 20% या उससे कम दिखाएं</string>
     <string name="settings_rotation_lock_subtitle">जब ऑटो-रोटेट चालू या बंद हो</string>
     <string name="settings_location_subtitle">जब लोकेशन चालू या बंद हो</string>
     <string name="settings_app_installed">ऐप इंस्टॉल हुआ</string>

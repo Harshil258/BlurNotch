@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.island.compact
 
+import androidx.compose.ui.res.stringResource
 import com.blur.notch.notificationbar.R
 import com.blur.notch.notificationbar.ui.components.UriArtwork
 import com.blur.notch.notificationbar.ui.icons.FigmaExactGlyphCatalog
@@ -93,7 +94,7 @@ fun PillChargingCompact(batteryPercent: Int, modifier: Modifier = Modifier) {
     // The shell already insets ~11 pt; ref text/battery sit 13 pt from the edges.
     Wings(modifier, inset = 10.2.dp, startInset = 11.3.dp,
         // Ref 479172 pixels: label 61.4 wide at x 12.3, 15 pt percent, 36.8x18.4 battery 5.2 after it, 10.2 from the edge.
-        leading = { Text(com.blur.notch.notificationbar.ui.localization.appString("Charging"), color = Color.White, style = compactText.copy(fontSize = 15.sp, fontWeight = FontWeight.Medium)) },
+        leading = { Text(stringResource(R.string.w4i_i_charging), color = Color.White, style = compactText.copy(fontSize = 15.sp, fontWeight = FontWeight.Medium)) },
         trailing = {
             com.blur.notch.notificationbar.ui.island.kit.IslandRollingText("$batteryPercent%", compactText.copy(fontSize = 15.sp, fontWeight = FontWeight.Medium, color = PillGreen))
             Spacer(Modifier.width(4.dp))
@@ -143,11 +144,7 @@ private val PillOrange = Color(0xFFFF9F0A)
 /** Ringer alert (system v7 recording): Silent = white bell.slash on a red capsule + red label; Ring = white bell + white label. */
 @Composable
 fun PillRingerCompact(mode: RingerModeType, modifier: Modifier = Modifier) {
-    val (label, labelColor) = when (mode) {
-        RingerModeType.SILENT -> "Silent" to PillRed
-        RingerModeType.VIBRATE -> "Vibrate" to PillOrange
-        RingerModeType.NORMAL -> "Ring" to Color.White
-    }
+    val (label, labelColor) = ringerLabel(mode)
     // Ref 486215: capsule 53x23.5 at x 8.2, labels end 12.3 from the edge.
     CompactPillSlots(modifier, startInset = 8.dp, endInset = 12.dp, leading = {
         if (mode == RingerModeType.SILENT) {
@@ -164,10 +161,11 @@ fun PillRingerCompact(mode: RingerModeType, modifier: Modifier = Modifier) {
     })
 }
 
+@Composable
 private fun ringerLabel(mode: RingerModeType): Pair<String, Color> = when (mode) {
-    RingerModeType.SILENT -> "Silent" to PillRed
-    RingerModeType.VIBRATE -> "Vibrate" to PillOrange
-    RingerModeType.NORMAL -> "Ring" to Color.White
+    RingerModeType.SILENT -> stringResource(R.string.w4i_i_silent) to PillRed
+    RingerModeType.VIBRATE -> stringResource(R.string.w4i_i_vibrate) to PillOrange
+    RingerModeType.NORMAL -> stringResource(R.string.w4i_i_ring) to Color.White
 }
 
 /**

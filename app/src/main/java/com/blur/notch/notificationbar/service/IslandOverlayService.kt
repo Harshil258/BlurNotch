@@ -303,7 +303,7 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
                 com.blur.notch.notificationbar.data.model.LiveActivityInfo(
                     id = FACE_UNLOCK_ACTIVITY_ID,
                     kind = com.blur.notch.notificationbar.data.model.LiveActivityKind.FACE_UNLOCK,
-                    title = "Unlocked",
+                    title = com.blur.notch.notificationbar.ui.localization.AppLocaleContext.wrap(this@IslandOverlayService).getString(com.blur.notch.notificationbar.R.string.w4i_s_unlocked),
                     isExpanded = true,
                     expandedByUser = false,
                     sourceStyle = com.blur.notch.notificationbar.ui.island.system.FINGERPRINT_UNLOCK_STYLE.takeIf { fingerprintOnlyDevice() }
@@ -639,7 +639,7 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
                                 com.blur.notch.notificationbar.data.model.LiveActivityInfo(
                                     id = HOTSPOT_ACTIVITY_ID,
                                     kind = com.blur.notch.notificationbar.data.model.LiveActivityKind.HOTSPOT,
-                                    title = "Hotspot"
+                                    title = com.blur.notch.notificationbar.ui.localization.AppLocaleContext.wrap(applicationContext).getString(com.blur.notch.notificationbar.R.string.w4i_s_hotspot)
                                 )
                             )
                         } else {
@@ -776,6 +776,9 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
 
         windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
         preferences = AuroraPreferences(applicationContext)
+        com.blur.notch.notificationbar.ui.localization.AppLocaleContext.init(applicationContext)
+        // W4: overlay + monitors follow the in-app language, not the system locale.
+        scope.launch { preferences.languageCode.collect { com.blur.notch.notificationbar.ui.localization.AppLocaleContext.code = it } }
         gestureRules // D-138: start reading rules now so the first gesture sees them
         scope.launch { preferences.volumeHud.collect { showVolumeHud = it } }
         scope.launch { preferences.showRingerModeIndicator.collect { showRingerHud = it } }
@@ -1035,6 +1038,13 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
 
             setContent {
                 val settings by remember { overlaySettings() }.collectAsState(initial = OverlaySettings())
+                // W4: the chosen app language drives stringResource() in the overlay (as MainActivity does).
+                val savedLanguage by preferences.languageCode.collectAsState(initial = com.blur.notch.notificationbar.ui.localization.AppLocaleContext.code)
+                val appLanguage = com.blur.notch.notificationbar.data.model.AppLanguages.effectiveCode(savedLanguage)
+                val systemConfiguration = androidx.compose.ui.platform.LocalConfiguration.current
+                val localizedResources = remember(appLanguage, systemConfiguration) {
+                    com.blur.notch.notificationbar.ui.localization.AppLocaleContext.wrap(this@IslandOverlayService, appLanguage, systemConfiguration).resources
+                }
                 val styleSheet by remember {
                     com.blur.notch.notificationbar.data.style.IslandStyleRepository.getInstance(applicationContext).effectiveSheet
                 }.collectAsState(initial = com.blur.notch.notificationbar.data.style.IslandStyleSheet.Default)
@@ -1116,7 +1126,10 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
                 ) {
                     androidx.compose.runtime.CompositionLocalProvider(
                         com.blur.notch.notificationbar.ui.motion.LocalReducedMotion provides reduceMotion,
-                        com.blur.notch.notificationbar.ui.components.LocalIslandStyle provides styleSheet
+                        com.blur.notch.notificationbar.ui.components.LocalIslandStyle provides styleSheet,
+                        com.blur.notch.notificationbar.ui.localization.LocalAppLanguage provides appLanguage,
+                        androidx.compose.ui.platform.LocalConfiguration provides localizedResources.configuration,
+                        androidx.compose.ui.platform.LocalResources provides localizedResources
                     ) {
                         AppTheme(darkTheme = true) {
                         var brightnessLevel by remember {

@@ -1838,8 +1838,8 @@ object IslandStateManager {
                     LiveActivityInfo(
                         id = "focus-mode",
                         kind = com.blur.notch.notificationbar.data.model.LiveActivityKind.FOCUS_MODE,
-                        title = "Focus",
-                        subtitle = "Do Not Disturb is on",
+                        title = com.blur.notch.notificationbar.ui.localization.AppLocaleContext.string(com.blur.notch.notificationbar.R.string.w4i_s_focus) ?: "Focus",
+                        subtitle = com.blur.notch.notificationbar.ui.localization.AppLocaleContext.string(com.blur.notch.notificationbar.R.string.w4i_s_dnd_on) ?: "Do Not Disturb is on",
                         isExpanded = false
                     )
                 )
@@ -2268,7 +2268,7 @@ object IslandStateManager {
             return
         }
         val card = com.blur.notch.notificationbar.data.model.LiveActivityInfo(
-            id = FLASHLIGHT_ACTIVITY_ID, kind = LiveActivityKind.FLASHLIGHT, title = "Flashlight",
+            id = FLASHLIGHT_ACTIVITY_ID, kind = LiveActivityKind.FLASHLIGHT, title = com.blur.notch.notificationbar.ui.localization.AppLocaleContext.string(com.blur.notch.notificationbar.R.string.w4i_s_flashlight) ?: "Flashlight",
             isExpanded = true, expandedByUser = false
         )
         postLiveActivity(card)

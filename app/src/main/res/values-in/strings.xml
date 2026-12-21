@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="accessibility_service_description">Blur Notch bukan alat aksesibilitas. Aplikasi ini memakai API AccessibilityService hanya untuk: (1) menampilkan island di atas potongan kamera, di atas semua aplikasi dan layar kunci; (2) membaca nama paket aplikasi yang sedang dibuka serta jenis, posisi, dan ukuran jendela di layar, untuk menyembunyikan island di layar sistem, video dan game layar penuh, serta aplikasi yang Anda pilih, dan menyembunyikan aktivitas langsung, panggilan, atau lagu saat Anda berada di aplikasi yang menampilkannya; (3) menjalankan pintasan Kontrol cepat atau gestur island yang Anda gunakan (Kembali, Beranda, Aplikasi terbaru, panel notifikasi, Setelan cepat, menu daya, layar kunci, screenshot). Aplikasi ini tidak pernah membaca konten layar, apa yang Anda ketik, atau tombol yang Anda tekan, tidak pernah bertindak sendiri, dan tidak ada data yang diterimanya disimpan atau dibagikan.</string>
     <string name="island_event_wifi">Wi-Fi</string>
     <string name="island_event_vpn">VPN</string>
@@ -32,7 +32,7 @@
     <string name="settings_earbud_battery_subtitle">Level baterai saat Bluetooth terhubung, jika perangkat melaporkannya</string>
     <string name="settings_battery_full_subtitle">Sekali per pengisian, saat baterai mencapai 100%</string>
     <string name="settings_bluetooth_low">Baterai headphone lemah</string>
-    <string name="settings_bluetooth_low_subtitle">Saat headphone Bluetooth melaporkan 20% atau kurang</string>
+    <string name="settings_bluetooth_low_subtitle" formatted="false" tools:ignore="StringFormatInvalid">Saat headphone Bluetooth melaporkan 20% atau kurang</string>
     <string name="settings_rotation_lock_subtitle">Saat putar otomatis aktif atau nonaktif</string>
     <string name="settings_location_subtitle">Saat lokasi aktif atau nonaktif</string>
     <string name="settings_app_installed">Aplikasi terpasang</string>

@@ -1,5 +1,9 @@
 package com.blur.notch.notificationbar.ui.components
 
+import androidx.compose.ui.res.stringResource
+
+import com.blur.notch.notificationbar.R
+
 import com.blur.notch.notificationbar.ui.motion.rememberBreathing
 import com.blur.notch.notificationbar.ui.motion.pressScale
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -108,11 +112,11 @@ private fun LeadingArt(res: Int, contentDescription: String) = Image(
 @Composable
 internal fun AirplaneAlertContent(onControlAction: (IslandControlAction) -> Unit = {}) {
     IslandExpandedScaffold(
-        title = "Airplane Mode",
-        subtitle = "Turn it off or use Wi-Fi to access data",
+        title = stringResource(R.string.w4i_c_airplane_mode),
+        subtitle = stringResource(R.string.w4i_c_airplane_mode_sub),
         leading = { LeadingGlyph(PillGlyph.Airplane, com.blur.notch.notificationbar.ui.island.kit.IslandAccent.orange) },
         actions = {
-            AlertAction("Open Settings", { onControlAction(IslandControlAction.OpenSettings) }, PillGlyph.Settings, modifier = Modifier.weight(1f))
+            AlertAction(stringResource(R.string.w4i_c_open_settings), { onControlAction(IslandControlAction.OpenSettings) }, PillGlyph.Settings, modifier = Modifier.weight(1f))
         }
     )
 }
@@ -124,11 +128,11 @@ internal fun ScreenMirroringContent(
     onControlAction: (IslandControlAction) -> Unit = {}
 ) {
     IslandExpandedScaffold(
-        title = title.ifBlank { "Screen Mirroring" },
+        title = title.ifBlank { stringResource(R.string.w4i_c_screen_mirroring) },
         subtitle = subtitle?.ifBlank { null },
         leading = { LeadingGlyph(PillGlyph.ScreenMirroring, IslandAccent.blue) },
         actions = if (!canRenderIslandControl(IslandControlAction.ScreenMirroringStop)) null else {{
-            IslandButton("Stop Mirroring", { onControlAction(IslandControlAction.ScreenMirroringStop) }, Modifier.weight(1f), IslandButtonStyle.Destructive)
+            IslandButton(stringResource(R.string.w4i_c_stop_mirroring), { onControlAction(IslandControlAction.ScreenMirroringStop) }, Modifier.weight(1f), IslandButtonStyle.Destructive)
         }}
     )
 }
@@ -136,14 +140,14 @@ internal fun ScreenMirroringContent(
 @Composable
 internal fun MobileDataContent(onControlAction: (IslandControlAction) -> Unit = {}) {
     IslandExpandedScaffold(
-        title = "Mobile Data Is Off",
-        subtitle = "Turn on mobile data or use Wi-Fi",
+        title = stringResource(R.string.w4i_c_mobile_data_off),
+        subtitle = stringResource(R.string.w4i_c_mobile_data_off_sub),
         leading = { LeadingGlyph(PillGlyph.Cellular, com.blur.notch.notificationbar.ui.island.kit.IslandAccent.green) },
         actions = {
-            AlertAction("OK", { onControlAction(IslandControlAction.MobileDataOk) },
-                style = IslandActionStyle.Tertiary, contentDescription = "Dismiss mobile data notice", modifier = Modifier.weight(1f))
-            AlertAction("Settings", { onControlAction(IslandControlAction.MobileDataSettings) }, PillGlyph.Settings,
-                IslandActionStyle.Primary, IslandSemanticAccent.Cyan, "Open Cellular Settings", modifier = Modifier.weight(1f))
+            AlertAction(stringResource(R.string.w4i_c_ok), { onControlAction(IslandControlAction.MobileDataOk) },
+                style = IslandActionStyle.Tertiary, contentDescription = stringResource(R.string.w4i_c_dismiss_mobile_data), modifier = Modifier.weight(1f))
+            AlertAction(stringResource(R.string.w4i_c_settings), { onControlAction(IslandControlAction.MobileDataSettings) }, PillGlyph.Settings,
+                IslandActionStyle.Primary, IslandSemanticAccent.Cyan, stringResource(R.string.w4i_c_open_cellular_settings), modifier = Modifier.weight(1f))
         }
     )
 }
@@ -155,11 +159,11 @@ internal fun TransitRouteContent(
     onControlAction: (IslandControlAction) -> Unit = {}
 ) {
     IslandExpandedScaffold(
-        title = title?.takeIf { it.isNotBlank() } ?: "Transit Route",
+        title = title?.takeIf { it.isNotBlank() } ?: stringResource(R.string.w4i_c_transit_route),
         subtitle = subtitle?.ifBlank { null },
         leading = { LeadingGlyph(PillGlyph.TransitTrain, IslandAccent.green) },
         actions = if (!canRenderIslandControl(IslandControlAction.TransitEndRoute)) null else {{
-            IslandButton("End Route", { onControlAction(IslandControlAction.TransitEndRoute) }, Modifier.weight(1f), IslandButtonStyle.Destructive)
+            IslandButton(stringResource(R.string.w4i_c_end_route), { onControlAction(IslandControlAction.TransitEndRoute) }, Modifier.weight(1f), IslandButtonStyle.Destructive)
         }}
     )
 }
@@ -178,10 +182,10 @@ internal fun TurnByTurnNavigationContent(onControlAction: (IslandControlAction) 
             Row(Modifier.fillMaxWidth().padding(horizontal = tokens.navigationLaneInset),
                 horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 val lanes = listOf(
-                    Triple(PillGlyph.NavigationLeft, IslandControlAction.NavigationLeft, "Left lane"),
-                    Triple(PillGlyph.NavigationStraight, IslandControlAction.NavigationStraight, "First straight lane"),
-                    Triple(PillGlyph.NavigationStraight, IslandControlAction.NavigationStraight, "Second straight lane"),
-                    Triple(PillGlyph.NavigationRight, IslandControlAction.NavigationRight, "Right lane")
+                    Triple(PillGlyph.NavigationLeft, IslandControlAction.NavigationLeft, stringResource(R.string.w4i_c_lane_left)),
+                    Triple(PillGlyph.NavigationStraight, IslandControlAction.NavigationStraight, stringResource(R.string.w4i_c_lane_straight_first)),
+                    Triple(PillGlyph.NavigationStraight, IslandControlAction.NavigationStraight, stringResource(R.string.w4i_c_lane_straight_second)),
+                    Triple(PillGlyph.NavigationRight, IslandControlAction.NavigationRight, stringResource(R.string.w4i_c_lane_right))
                 )
                 lanes.forEachIndexed { index, (glyph, action, label) ->
                     androidx.compose.material3.IconButton(
@@ -219,6 +223,7 @@ private fun RecordingStopControl(action: IslandControlAction, onControlAction: (
     if (!canRenderIslandControl(action)) return
     val tokens = AppTheme.island
     val interaction = remember { MutableInteractionSource() }
+    val stopLabel = if (action == IslandControlAction.VoiceMemoStop) stringResource(R.string.w4i_c_stop_voice_memo) else stringResource(R.string.w4i_c_stop_screen_recording)
     Box(
         Modifier.size(tokens.recordingControlSize)
             .pressScale(interaction, pressedScale = 0.94f)
@@ -228,7 +233,7 @@ private fun RecordingStopControl(action: IslandControlAction, onControlAction: (
                 role = androidx.compose.ui.semantics.Role.Button,
                 onClick = { onControlAction(action) }
             )
-            .semantics { contentDescription = if (action == IslandControlAction.VoiceMemoStop) "Stop voice memo" else "Stop screen recording" },
+            .semantics { contentDescription = stopLabel },
         contentAlignment = Alignment.Center
     ) {
         Box(Modifier.fillMaxSize().clip(CircleShape).border(2.dp, Color.White, CircleShape), contentAlignment = Alignment.Center) {
@@ -241,7 +246,7 @@ private fun RecordingStopControl(action: IslandControlAction, onControlAction: (
 internal fun VoiceMemoExpandedContent(onControlAction: (IslandControlAction) -> Unit = {}) {
     VoiceRecordingIslandExpanded(
         durationText = "00:06",
-        title = "Voice Memo",
+        title = stringResource(R.string.w4i_c_voice_memo),
         onStop = { onControlAction(IslandControlAction.VoiceMemoStop) }
     )
 }
@@ -250,7 +255,7 @@ internal fun VoiceMemoExpandedContent(onControlAction: (IslandControlAction) -> 
 internal fun ScreenRecordingExpandedContent(onControlAction: (IslandControlAction) -> Unit = {}) {
     ScreenRecordingIslandExpanded(
         durationText = "00:06",
-        title = "Screen Recording",
+        title = stringResource(R.string.w4i_c_screen_recording),
         onStop = { onControlAction(IslandControlAction.ScreenRecordingStop) }
     )
 }
@@ -281,7 +286,7 @@ internal fun ShortcutExpandedContent(
     }
     IslandExpandedScaffold(
         modifier = Modifier.clickable { onControlAction(IslandControlAction.ShortcutOpen) },
-        title = title.ifBlank { "Shortcut" },
+        title = title.ifBlank { stringResource(R.string.w4i_c_shortcut) },
         subtitle = subtitle?.ifBlank { null },
         leading = { LeadingGlyph(PillGlyph.Shortcut, if (phase == ShortcutPhase.Failed) IslandAccent.red else IslandAccent.indigo) },
         trailing = {
@@ -323,7 +328,7 @@ private fun spinAngle(): androidx.compose.runtime.State<Float> {
 @Composable
 internal fun FocusModeExpandedContent(title: String = "", subtitle: String? = null) {
     IslandExpandedScaffold(
-        title = title.ifBlank { "Focus" },
+        title = title.ifBlank { stringResource(R.string.w4i_c_focus) },
         subtitle = subtitle?.ifBlank { null },
         leading = { LeadingGlyph(PillGlyph.Moon, IslandAccent.indigo) }
     )
@@ -443,7 +448,7 @@ internal fun EarbudsConnectedContent(
                 ) {
                     Image(
                         painter = painterResource(com.blur.notch.notificationbar.R.drawable.earbuds_art),
-                        contentDescription = "Earbuds",
+                        contentDescription = stringResource(R.string.w4i_c_earbuds),
                         modifier = Modifier.size(30.dp),
                         contentScale = ContentScale.FillBounds
                     )
@@ -453,7 +458,7 @@ internal fun EarbudsConnectedContent(
 
                 Column(Modifier.weight(1f)) {
                     Text(
-                        text = subtitle.substringBefore(" · ").ifBlank { "Connected" },
+                        text = subtitle.substringBefore(" · ").ifBlank { stringResource(R.string.w4i_c_connected) },
                         color = Color(0xFFA4A4A9),
                         fontSize = 14.sp, lineHeight = 18.sp,
                         fontWeight = FontWeight.Normal,
@@ -536,13 +541,13 @@ internal fun SatelliteConnectionContent(
 ) {
     val green = com.blur.notch.notificationbar.ui.island.kit.IslandAccent.green
     IslandExpandedScaffold(
-        status = title.ifBlank { "Connected" },
+        status = title.ifBlank { stringResource(R.string.w4i_c_connected) },
         statusColor = green,
-        title = subtitle.ifBlank { "Keep pointing at Satellite" },
-        leading = { LeadingArt(com.blur.notch.notificationbar.R.drawable.satellite_radar, "Satellite signal") },
+        title = subtitle.ifBlank { stringResource(R.string.w4i_c_satellite_keep_pointing) },
+        leading = { LeadingArt(com.blur.notch.notificationbar.R.drawable.satellite_radar, stringResource(R.string.w4i_c_satellite_signal)) },
         trailing = {
             IslandRoundControl(PillGlyph.Chat, { onControlAction(IslandControlAction.SatelliteMessage) },
-                "Message via satellite")
+                stringResource(R.string.w4i_c_satellite_message))
         }
     )
 }
@@ -560,9 +565,9 @@ internal fun LocatorAlertContent(
         ?.trim()?.trim('·', '-', ',')?.trim()?.ifBlank { null }
     IslandExpandedScaffold(
         modifier = Modifier.clickable { onControlAction(IslandControlAction.LiveActivityOpen) },
-        title = title.ifBlank { "Locator" },
+        title = title.ifBlank { stringResource(R.string.w4i_c_locator) },
         subtitle = rest,
-        leading = { LeadingArt(com.blur.notch.notificationbar.R.drawable.locator_radar, "Locator signal") },
+        leading = { LeadingArt(com.blur.notch.notificationbar.R.drawable.locator_radar, stringResource(R.string.w4i_c_locator_signal)) },
         trailing = if (distance == null) null else {{ IslandLine(distance, IslandType.value.copy(color = IslandAccent.green)) }}
     )
 }
@@ -574,11 +579,11 @@ internal fun MovedToPhoneContent(
     onControlAction: (IslandControlAction) -> Unit = {}
 ) {
     IslandExpandedScaffold(
-        title = title.ifBlank { "Moved to this phone" },
+        title = title.ifBlank { stringResource(R.string.w4i_c_moved_to_phone) },
         subtitle = subtitle?.ifBlank { null },
-        leading = { LeadingArt(com.blur.notch.notificationbar.R.drawable.moved_earbuds_art, "Earbuds") },
+        leading = { LeadingArt(com.blur.notch.notificationbar.R.drawable.moved_earbuds_art, stringResource(R.string.w4i_c_earbuds)) },
         trailing = if (!canRenderIslandControl(IslandControlAction.MovedUndo)) null else {{
-            IslandRoundControl(PillGlyph.Undo, { onControlAction(IslandControlAction.MovedUndo) }, "Undo move")
+            IslandRoundControl(PillGlyph.Undo, { onControlAction(IslandControlAction.MovedUndo) }, stringResource(R.string.w4i_c_undo_move))
         }}
     )
 }
@@ -591,6 +596,7 @@ internal fun NearbyShareTransferContent(
     onControlAction: (IslandControlAction) -> Unit = {}
 ) {
     val canStop = canRenderIslandControl(IslandControlAction.NearbySharePause)
+    val cancelTransferLabel = stringResource(R.string.w4i_c_cancel_transfer)
     IslandExpandedScaffold(
         title = title.ifBlank { "NearbyShare" },
         subtitle = subtitle?.ifBlank { null },
@@ -600,7 +606,7 @@ internal fun NearbyShareTransferContent(
                 Modifier.size(IslandLayout.touchTarget).clip(CircleShape)
                     .then(if (canStop) Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button) {
                         onControlAction(IslandControlAction.NearbySharePause)
-                    }.semantics { contentDescription = "Cancel transfer" } else Modifier),
+                    }.semantics { contentDescription = cancelTransferLabel } else Modifier),
                 contentAlignment = Alignment.Center
             ) {
                 IslandProgressRing(progress ?: 0f, IslandAccent.blue)
