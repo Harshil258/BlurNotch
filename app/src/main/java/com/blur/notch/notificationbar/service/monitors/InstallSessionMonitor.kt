@@ -34,7 +34,7 @@ class InstallSessionMonitor(context: Context, private val scope: CoroutineScope)
             if (info.installerPackageName == PLAY_STORE) return
             val label = info.appLabel?.toString()?.ifBlank { null } ?: info.appPackageName ?: return
             labels[sessionId] = label
-            // D-97: the installer (another store) is the source, so its progress steps aside while that store is in front.
+            // D-109: the installer (another store) is the source, so its progress steps aside while that store is in front.
             post(sessionId, label, progress.coerceIn(0f, 0.99f), com.blur.notch.notificationbar.ui.localization.AppLocaleContext.wrap(appContext).getString(R.string.island_value_installing), info.installerPackageName)
         }
 

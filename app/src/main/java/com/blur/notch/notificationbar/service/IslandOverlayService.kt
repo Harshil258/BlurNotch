@@ -2276,7 +2276,7 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
             }
             "PREV_NOTIFICATION" -> IslandStateManager.selectPreviousNotification()
             "NEXT_NOTIFICATION" -> IslandStateManager.selectNextNotification()
-            // D-99: Home and Power menu are user-started global actions, declared in D-97 / D-94.
+            // D-99: Home and Power menu are user-started global actions, declared in D-109 / D-94.
             GestureActionCatalog.HOME -> performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
             GestureActionCatalog.POWER_MENU -> performGlobalAction(AccessibilityService.GLOBAL_ACTION_POWER_DIALOG)
             GestureActionCatalog.ASSISTANT -> actionSystemController.openAssistant()
@@ -2739,7 +2739,7 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
             currentEvent.eventType != AccessibilityEvent.TYPE_WINDOWS_CHANGED) return
         noteHeartbeat()
         val eventPackage = currentEvent.packageName?.toString()
-        // Our overlay's own window events are skipped; our settings activity coming to front is a real app switch (D-97).
+        // Our overlay's own window events are skipped; our settings activity coming to front is a real app switch (D-109).
         if (eventPackage == packageName && currentEvent.className?.toString() != MainActivity::class.java.name) return
         if (eventPackage != null) pendingEventPackage = eventPackage
         if (windowCheckPending) return
@@ -2784,7 +2784,7 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
         updateForegroundSource(currentPackage, windowList)
     }
 
-    // D-97: same package and window type the hide rules already read; no new event types or window fields.
+    // D-109: same package and window type the hide rules already read; no new event types or window fields.
     private var foregroundSourcePackage: String? = null
     private fun updateForegroundSource(candidate: String?, windowList: List<android.view.accessibility.AccessibilityWindowInfo>?) {
         val activeAppWindow = windowList?.firstOrNull {

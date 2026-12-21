@@ -1,7 +1,7 @@
 package com.blur.notch.notificationbar.data.model
 
 /**
- * D-97: a live activity, song or call hides while the app that posts it is in front (iPhone behaviour);
+ * D-109: a live activity, song or call hides while the app that posts it is in front (iPhone behaviour);
  * the lock screen and anything the user opened always show.
  */
 object ForegroundSourcePolicy {

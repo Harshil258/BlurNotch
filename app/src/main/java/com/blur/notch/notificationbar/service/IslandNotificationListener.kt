@@ -600,7 +600,7 @@ class IslandNotificationListener : NotificationListenerService() {
         val progressPoints = if (liveUpdateApi) extras.bundleList("android.progressPoints").map {
             com.blur.notch.notificationbar.data.model.LiveProgressPoint(it.getInt("position", 0), it.elementColor())
         } else emptyList()
-        // D-97: HyperOS / Samsung ongoing-activity extras count as Live Updates on any API level.
+        // D-109: HyperOS / Samsung ongoing-activity extras count as Live Updates on any API level.
         val oemLiveKeys = extras.keySet().filter(LiveUpdatePolicy::isOemLiveKey)
         @Suppress("DEPRECATION")
         val samsungProgress = if (oemLiveKeys.isEmpty()) null else LiveUpdatePolicy.samsungProgress(oemLiveKeys.associateWith { extras.get(it) })
@@ -709,7 +709,7 @@ class IslandNotificationListener : NotificationListenerService() {
         val isConversationSource = messageBundles.isNotEmpty() ||
             extras.containsKey(Notification.EXTRA_CONVERSATION_TITLE)
         val conversationMessages = messageBundles.mapNotNull(::messageInfo).takeLast(6)
-        // D-97: the newest message is the user's own reply (sent from the island or the app): update quietly.
+        // D-109: the newest message is the user's own reply (sent from the island or the app): update quietly.
         val selfPerson = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) runCatching {
             @Suppress("DEPRECATION")
             extras.getParcelable<android.app.Person>(Notification.EXTRA_MESSAGING_PERSON)

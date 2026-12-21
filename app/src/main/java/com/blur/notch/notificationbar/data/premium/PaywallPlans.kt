@@ -25,9 +25,10 @@ object PaywallPlans {
 
     /** Preferred plan (RC, default Yearly) among plans Play priced; unpriced plans are picked only when none is priced. */
     fun defaultSelection(visible: List<FormattedPlanDetails>, preferred: String = YEARLY): FormattedPlanDetails? =
-        visible.filter { PaywallPricing.of(it) != null }.let { priced ->
-            priced.firstOrNull { it.id == preferred } ?: priced.firstOrNull { it.id == YEARLY } ?: priced.firstOrNull()
-        } ?: visible.firstOrNull { it.id == preferred } ?: visible.firstOrNull()
+        pick(visible.filter { PaywallPricing.of(it) != null }, preferred) ?: pick(visible, preferred)
+
+    private fun pick(plans: List<FormattedPlanDetails>, preferred: String) =
+        plans.firstOrNull { it.id == preferred } ?: plans.firstOrNull { it.id == YEARLY } ?: plans.firstOrNull()
 
     /** Yearly saving against the cheapest shorter plan the user can see; null when none applies. */
     fun yearlySavePercent(pricing: Map<String, PlanPricing?>): Int? {

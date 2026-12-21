@@ -80,7 +80,7 @@ Silent alert, large ringer, notification banner, multi-row expanded cards (e.g. 
 ## Missing features
 
 - ~~A waiting-message indicator while a live activity owns the island.~~ Covered by the D-85 child badge: a message under a compact activity, call or music emerges as a child and leaves an unread badge on the parent ([D85_SCENARIO_QA](D85_SCENARIO_QA.md) S01-S03).
-- Settings with no runtime reader (from 2026-11-16 audit; re-check before acting): `gesture_partitioning_enabled`, `gesture_haptic_enabled`, `music_long_press_volume`, ~~`notif_expanded_disappear_seconds`~~ (gone from code; superseded by the D-96 "Close after" setting `user_close_after_seconds`), `weather_enabled` (`notif_swipe_to_dismiss` is read again since D-85) ([ACCESS_MATRIX](ACCESS_MATRIX.md)).
+- Settings with no runtime reader (from 2026-11-16 audit; re-check before acting): `gesture_partitioning_enabled`, `gesture_haptic_enabled`, `music_long_press_volume`, ~~`notif_expanded_disappear_seconds`~~ (gone from code; superseded by the D-108 "Close after" setting `user_close_after_seconds`), `weather_enabled` (`notif_swipe_to_dismiss` is read again since D-85) ([ACCESS_MATRIX](ACCESS_MATRIX.md)).
 
 ## Full trackers
 

@@ -151,7 +151,7 @@ sealed class IslandState {
         /** Optional source notification and hang-up action for VoIP calls. */
         val sourceNotificationId: String? = null,
         val endActionId: String? = null,
-        /** D-97: the VoIP app's own mute action (found by keyword); null = toggle the system microphone. */
+        /** D-109: the VoIP app's own mute action (found by keyword); null = toggle the system microphone. */
         val muteActionId: String? = null
     ) : IslandState()
 

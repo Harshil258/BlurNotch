@@ -365,7 +365,7 @@ object NotificationLiveActivityMapper {
 
         // W3-TRANSPORT: Android's CATEGORY_TRANSPORT ("transport") means media playback controls, not vehicles,
         // so trips are recognised by the ride package hint plus a trip signal below (RIDE layout).
-        // D-97: package lists are a secondary signal (D-95 signal-first); the ongoing post must also read like a trip.
+        // D-109: package lists are a secondary signal (D-95 signal-first); the ongoing post must also read like a trip.
         val isRide = packageName in ridePackages && (rideWords.any(searchableText::contains) ||
             notification.progressMax > 0 || notification.showChronometer || !notification.sourceShortCriticalText.isNullOrBlank())
         if (isRide) {

@@ -12,7 +12,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-/** D-97 review: tapping the stand-in shown while the source app is in front must not lose the hidden surface. */
+/** D-109 review: tapping the stand-in shown while the source app is in front must not lose the hidden surface. */
 class ForegroundStandInTapTest {
     private val voipKey = "0|com.whatsapp|12|null|10123"
     private val launcher = "com.google.android.apps.nexuslauncher"

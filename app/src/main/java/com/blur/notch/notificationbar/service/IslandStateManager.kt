@@ -167,7 +167,7 @@ object IslandStateManager {
 
     @Volatile private var deviceLocked = false
 
-    // D-97: the app in front (from the accessibility service) and whether its own activities step aside.
+    // D-109: the app in front (from the accessibility service) and whether its own activities step aside.
     @Volatile private var foregroundApp: String? = null
     @Volatile private var hideForegroundSource = true
     @Volatile private var callUiPackages: Set<String> = emptySet()
@@ -298,7 +298,7 @@ object IslandStateManager {
 
     @Volatile private var idleCloseAfterMs = USER_IDLE_CLOSE_MS
 
-    /** D-96: the service forwards the "Close after" preference (4-30 s, default 8 s). */
+    /** D-108: the service forwards the "Close after" preference (4-30 s, default 8 s). */
     fun setUserIdleCloseMs(ms: Long) {
         // The service sends only changes (distinctUntilChanged), so no equality guard here.
         synchronized(stateLock) {
@@ -308,7 +308,7 @@ object IslandStateManager {
         }
     }
 
-    /** Any touch on the island or a child: restarts the auto-close (D-96, default 8 s) of a user-owned surface. */
+    /** Any touch on the island or a child: restarts the auto-close (D-108, default 8 s) of a user-owned surface. */
     fun noteUserTouch() {
         synchronized(stateLock) {
             if (IslandPresentationOwnershipPolicy.isUserOwned(_currentState.value)) armUserIdleClose()
@@ -2100,7 +2100,7 @@ object IslandStateManager {
     fun onDeviceLocked() {
         synchronized(stateLock) {
             deviceLocked = true
-            // D-97: the lock screen shows everything, including what the app in front had hidden.
+            // D-109: the lock screen shows everything, including what the app in front had hidden.
             if (foregroundSubstituted) publishSurface(_currentState.value)
             (notificationReturnSurface as? IslandState.LiveActivity)?.let { endLiveActivityExpansion(it.activity.id) }
             (interruptedByIncomingCall as? IslandState.LiveActivity)?.let { endLiveActivityExpansion(it.activity.id) }

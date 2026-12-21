@@ -22,7 +22,7 @@ object CallNotificationPolicy {
 
     private val answerWords = Regex("""\b(answer|accept|pick up)\b""", RegexOption.IGNORE_CASE)
     private val declineWords = Regex("""\b(decline|reject|dismiss)\b""", RegexOption.IGNORE_CASE)
-    // D-97: Motu's hang-up (42) and mute (94) action titles in ~30 languages, plus our English ones.
+    // D-109: Motu's hang-up (42) and mute (94) action titles in ~30 languages, plus our English ones.
     private val hangUpWords = CallActionWords(listOf(
         "hang up", "hangup", "end call", "end", "terminate", "leave", "終了", "종료", "desligar", "encerrar", "colgar", "finalizar",
         "raccrocher", "auflegen", "beenden", "riaggancia", "termina", "ophangen", "kapat", "sonlandır", "rozłącz", "zavěsit",

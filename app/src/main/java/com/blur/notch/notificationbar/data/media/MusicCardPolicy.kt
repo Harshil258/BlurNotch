@@ -5,7 +5,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
 
-/** Expanded music card: track swipes and the album-art tint (Motu parity, D-97 bundle). */
+/** Expanded music card: track swipes and the album-art tint (Motu parity, D-109 bundle). */
 object MusicCardPolicy {
     const val SWIPE_DP = 56f
     private const val DOMINANCE = 1.5f

@@ -92,7 +92,7 @@ fun ExpandedMusicCard(
 
     val L = com.blur.notch.notificationbar.ui.island.tokens.IslandLayout
     val T = com.blur.notch.notificationbar.ui.island.tokens.IslandType
-    // D-97: the scrim takes the cover's darkened colour; its alpha is computed so the artist line keeps 4.5:1 (R-19).
+    // D-109: the scrim takes the cover's darkened colour; its alpha is computed so the artist line keeps 4.5:1 (R-19).
     val artState = com.blur.notch.notificationbar.ui.components.rememberSourceImage(artUri)
     val readyArt = (artState as? com.blur.notch.notificationbar.ui.components.IslandImageState.Ready)?.bitmap
     // Review fix 6: the 8x8 sample (and a HARDWARE bitmap copy) runs off the main thread.

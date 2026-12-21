@@ -13,7 +13,7 @@ object LiveUpdatePolicy {
     private const val MIUI_FOCUS = "miui.focus.param"
     private const val SAMSUNG_ONGOING_PREFIX = "android.ongoingActivityNoti"
 
-    /** D-97: HyperOS focus notifications and Samsung Now Bar ongoing activities are live on any API level. */
+    /** D-109: HyperOS focus notifications and Samsung Now Bar ongoing activities are live on any API level. */
     fun isOemPromoted(extraKeys: Collection<String>, ongoing: Boolean): Boolean =
         ongoing && extraKeys.any { it == MIUI_FOCUS || it.startsWith(SAMSUNG_ONGOING_PREFIX) }
 

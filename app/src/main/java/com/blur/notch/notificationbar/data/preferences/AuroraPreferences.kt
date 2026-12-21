@@ -391,7 +391,7 @@ class AuroraPreferences(private val context: Context) {
     val quickControlsEnabled: Flow<Boolean> = context.auroraDataStore.data.map { it[KEY_QUICK_CONTROLS_ENABLED] ?: true }
     val idleAutoHideEnabled: Flow<Boolean> = context.auroraDataStore.data.map { it[KEY_IDLE_AUTO_HIDE_ENABLED] ?: false }
     val idleAutoHideTimeoutSeconds: Flow<Int> = context.auroraDataStore.data.map { it[KEY_IDLE_AUTO_HIDE_TIMEOUT_SECONDS] ?: 10 }
-    // D-96: how long an opened card stays after the last touch.
+    // D-108: how long an opened card stays after the last touch.
     val closeAfterSeconds: Flow<Int> = context.auroraDataStore.data.map {
         (it[KEY_USER_CLOSE_AFTER_SECONDS] ?: DEFAULT_CLOSE_AFTER_SECONDS).coerceIn(CLOSE_AFTER_RANGE)
     }
@@ -473,7 +473,7 @@ class AuroraPreferences(private val context: Context) {
             usbDevice = prefs[KEY_LIVE_ALERT_USB_DEVICE] ?: false
         )
     }
-    /** D-97: hide a live activity, call or song while its own app is in front (default on, free). */
+    /** D-109: hide a live activity, call or song while its own app is in front (default on, free). */
     val hideSourceApp: Flow<Boolean> = context.auroraDataStore.data.map { it[KEY_HIDE_SOURCE_APP] ?: true }
     val liveAlertFaceUnlockEnabled: Flow<Boolean> = context.auroraDataStore.data.map { it[KEY_LIVE_ALERT_FACE_UNLOCK_ENABLED] ?: true }
     /** D-37: opt-in, empty (off) by default; holds IdleWidgetKind names. */

@@ -26,7 +26,7 @@ Audited 2026-12-10 after the 2026-12 rejection ("insufficient prominent disclosu
 |---|---|---|---|
 | `TYPE_ACCESSIBILITY_OVERLAY` window | `IslandOverlayService` window setup | The island above every app, the status bar and the lock screen | Use 1 |
 | `TYPE_WINDOW_STATE_CHANGED`, `TYPE_WINDOWS_CHANGED` events: `event.packageName` only | `onAccessibilityEvent` | Which app is in front | Use 2 + data list |
-| `getWindows()`: window type, bounds, focus, title of `TYPE_SYSTEM` windows; `rootInActiveWindow.packageName` / `window.root.packageName` only | `evaluateForegroundWindows`, `updateShade`, `updateForegroundFullscreen`, `updateForegroundSource` (D-97) | Hide on the shade, permission and system screens, full-screen apps, Hide in apps; **D-97:** hide a live activity, call or song while the app that posts it is in front (same package name, no new event type or field; never stored) | Use 2 + data list |
+| `getWindows()`: window type, bounds, focus, title of `TYPE_SYSTEM` windows; `rootInActiveWindow.packageName` / `window.root.packageName` only | `evaluateForegroundWindows`, `updateShade`, `updateForegroundFullscreen`, `updateForegroundSource` (D-109) | Hide on the shade, permission and system screens, full-screen apps, Hide in apps; **D-109:** hide a live activity, call or song while the app that posts it is in front (same package name, no new event type or field; never stored) | Use 2 + data list |
 | `performGlobalAction` (Back, **Home** (D-99), Recents, Notifications, Quick settings, Power dialog (also an island gesture since D-99), Lock screen, Screenshot) | Quick controls taps, island gestures from Gestures, the "Notifications" custom action | User-started shortcuts only | Use 3 |
 | No node text, no `dispatchGesture` (`canPerformGestures=false`), no `takeScreenshot`, no key filtering, nothing stored, logged (beyond a boolean) or sent | | | "Never" list |
 
@@ -58,7 +58,7 @@ Known unused code: `PrivacyRespectDialog` (`ui/dialogs/SetupDialogs.kt`) says "W
 
 ## 4. Play Console: Accessibility declaration (copy-ready)
 
-> **D-97 (2026-12-21): OWNER ACTION — re-submit this declaration.** The text below now includes the foreground-source hiding (Use 2) and the Home / Power-menu island gestures (Use 3). Update the Console free text and the listing sentence, and add one shot to the video: open the Play Store during a download, the island hides; go Home, it returns.
+> **D-109 (2026-12-21): OWNER ACTION — re-submit this declaration.** The text below now includes the foreground-source hiding (Use 2) and the Home / Power-menu island gestures (Use 3). Update the Console free text and the listing sentence, and add one shot to the video: open the Play Store during a download, the island hides; go Home, it returns.
 
 - **Q1 Why does your app need the Accessibility Services API?** App functionality.
 - **Q2 Do you collect and/or share personal or sensitive data using the accessibility capabilities?** No. The package name and window information are used in memory on the device to show or hide the island. They are never stored, logged or transmitted.

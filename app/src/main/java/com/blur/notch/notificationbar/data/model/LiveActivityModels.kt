@@ -6,7 +6,7 @@ import androidx.compose.runtime.Immutable
 enum class LiveActivityKind {
     TIMER,
     DELIVERY,
-    /** D-97: taxi / ride-hailing trip (Uber, Ola, Lyft...), separate from food and parcel delivery. */
+    /** D-109: taxi / ride-hailing trip (Uber, Ola, Lyft...), separate from food and parcel delivery. */
     RIDE,
     FLIGHT,
     SPORTS,
