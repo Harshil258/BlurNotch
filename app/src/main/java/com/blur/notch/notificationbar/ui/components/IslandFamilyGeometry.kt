@@ -27,8 +27,6 @@ object PillIslandSpec {
     const val defaultTopInset = 11f
     val recordingBannerHeight: Float get() = 83.3f * scale // ref photos 23-22-52/55
     val sideInset: Float get() = (393f - 369f) / 2f * scale
-    /** Empty base pill that content swaps pass through (0.345 of screen, measured). */
-    val waistWidth: Float get() = 135.5f * scale
     val silentAlertWidth: Float get() = 247.7f * scale // ref 486215 pixels (expanded ringer alert)
     // D-92: measured system-indicator capsules (pre-D-89 widths); silent and wide alerts reuse the tokens above.
     val ringAlertWidth: Float get() = 211f * scale // ref 486215 pixels: 210.8
@@ -295,28 +293,17 @@ object IslandFamilyGeometry {
         }
     }
 
-    /** Measured corner smoothing; compact radii still clamp to circular capsule ends. */
-    fun cornerSmoothing(state: IslandDemoState): Float = when {
-        state == IslandDemoState.FlashlightExpanded || state == IslandDemoState.FaceUnlockCompact ||
-            state == IslandDemoState.FingerprintUnlockCompact -> .8f
-        // D-34: pills, compacts and one-row alerts are true capsules (R = h/2, no smoothing).
-        state.contentTier() == 0 -> 0f
-        else -> cornerSmoothingCard(state)
-    }
+    /** Not cards: the tall torch and the face / fingerprint tile keep the shape measured from the reference (D-34). */
+    private fun hasOwnShape(state: IslandDemoState): Boolean = state == IslandDemoState.FlashlightExpanded ||
+        state == IslandDemoState.FaceUnlockCompact || state == IslandDemoState.FingerprintUnlockCompact
 
-    private fun cornerSmoothingCard(state: IslandDemoState): Float = when (state) {
-        IslandDemoState.Idle, IslandDemoState.Minimal,
-        IslandDemoState.NotificationCompact, IslandDemoState.NotificationStacked,
-        IslandDemoState.NotificationExpanded, IslandDemoState.NotificationImage,
-        IslandDemoState.MusicExpanded,
-        IslandDemoState.WeatherExpanded, IslandDemoState.StandByClockExpanded,
-        IslandDemoState.BasketballExpanded, IslandDemoState.NavigationExpanded,
-        IslandDemoState.DownloadExpanded -> 0f
-        IslandDemoState.SharedMediaCallExpanded -> 1f
-        IslandDemoState.MusicCompact, IslandDemoState.NearbyShareActivity,
-        IslandDemoState.TimerExpanded, IslandDemoState.EarbudsConnected,
-        IslandDemoState.ShortcutExpanded, IslandDemoState.SilentModeExpanded,
-        IslandDemoState.RingerModeExpanded, IslandDemoState.MovedToPhone -> .61f
+    /**
+     * D-151, as on iPhone: a pill is a true capsule, every card has the same continuous curve. The path shortens the
+     * curve by itself when a card is too low for it, so size decides the shape and no card has a value of its own.
+     */
+    fun cornerSmoothing(state: IslandDemoState): Float = when {
+        hasOwnShape(state) -> .8f
+        state.contentTier() == 0 -> 0f
         else -> .6f
     }
 
@@ -378,7 +365,9 @@ object IslandFamilyGeometry {
             else minOf(t.width, available)
         val height = maxOf(t.height, cutoutHeight, contentHeight ?: 0f,
             if (compact) t.height else t.height + (fontScale.coerceAtLeast(1f) - 1f) * 32f)
-        val radius = t.radius
+        // One corner for every island: 44 pt, or half the real height when that is less. The table's height is only a
+        // minimum, so a radius taken from it left taller one-row alerts (charging, ringer) with squarer ends.
+        val radius = if (hasOwnShape(state)) t.radius else PillIslandSpec.expandedRadius
         return IslandSurfaceGeometry(width, height, minOf(radius, width / 2f, height / 2f))
     }
 }

@@ -67,6 +67,7 @@ object IslandType {
     private val base = TextStyle(
         fontFamily = IslandReferenceFonts.Text,
         color = Color.White,
+        textDirection = androidx.compose.ui.text.style.TextDirection.Content,
         lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both)
     )
     private const val TABULAR = "tnum"

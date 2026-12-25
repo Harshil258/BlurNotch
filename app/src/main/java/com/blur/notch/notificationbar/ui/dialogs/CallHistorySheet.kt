@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.dialogs
 
+import androidx.compose.ui.platform.LocalContext
+import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,7 +35,6 @@ import com.blur.notch.notificationbar.ui.kit.AppRowDivider
 import com.blur.notch.notificationbar.ui.kit.AppSheet
 import com.blur.notch.notificationbar.ui.motion.appReveal
 import com.blur.notch.notificationbar.ui.theme.AppTheme
-import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import com.blur.notch.notificationbar.R
@@ -62,7 +63,7 @@ fun CallHistorySheet(
     records: List<CallRecord> = emptyList(),
     onClearHistory: () -> Unit = {}
 ) {
-    val callLogs = records.map(CallRecord::toLogItem)
+    val callLogs = LocalContext.current.let { context -> records.map { it.toLogItem(context) } }
     var confirmClear by remember { mutableStateOf(false) }
 
     AppSheet(
@@ -139,12 +140,14 @@ fun CallHistorySheet(
     }
 }
 
-private fun CallRecord.toLogItem(): CallLogItem = CallLogItem(
+private fun CallRecord.toLogItem(context: android.content.Context): CallLogItem = CallLogItem(
     id = id,
     contactName = contactName,
     phoneNumber = phoneNumber,
     durationFormatted = if (direction == CallDirection.MISSED) "—" else formatDuration(durationSeconds),
-    timestamp = SimpleDateFormat("MMM d, HH:mm", Locale.getDefault()).format(Date(startedAtMillis)),
+    timestamp = DateUtils.formatDateTime(
+        context, startedAtMillis, DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH
+    ),
     type = when (direction) {
         CallDirection.INCOMING -> CallLogType.INCOMING
         CallDirection.OUTGOING -> CallLogType.OUTGOING

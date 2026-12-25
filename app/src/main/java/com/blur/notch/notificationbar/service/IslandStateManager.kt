@@ -173,6 +173,19 @@ object IslandStateManager {
     @Volatile private var callUiPackages: Set<String> = emptySet()
     private var foregroundSubstituted = false
 
+    fun isCallUi(packageName: String): Boolean = packageName in callUiPackages
+
+    /** The dialler named a caller that PHONE_STATE left unknown. */
+    fun namePhoneCall(contact: ContactInfo) {
+        synchronized(stateLock) {
+            val call = activeOngoingCall
+                ?.takeIf { it.sourceNotificationId == null && it.contact.name == "Unknown Caller" } ?: return
+            activeOngoingCall = call.copy(contact = contact)
+            val visible = _currentState.value as? IslandState.OngoingCall ?: return
+            if (visible.contact == call.contact) _currentState.value = visible.copy(contact = contact)
+        }
+    }
+
     fun setForegroundApp(packageName: String?, callUi: Set<String>) {
         synchronized(stateLock) {
             if (packageName == foregroundApp && callUi == callUiPackages) return
@@ -265,7 +278,7 @@ object IslandStateManager {
         (surface as? IslandState.LiveActivity)?.activity?.kind == LiveActivityKind.ALARM
 
     private fun syncUserIdleClose(next: IslandState) {
-        val owned = IslandPresentationOwnershipPolicy.isUserOwned(next)
+        val owned = IslandPresentationOwnershipPolicy.closesWhenLeft(next)
         if (owned && !userOwnedVisible) armUserIdleClose()
         if (!owned) {
             userIdleJob?.cancel()
@@ -287,7 +300,7 @@ object IslandStateManager {
             delay(wait)
             synchronized(stateLock) {
                 val current = _currentState.value
-                if (!IslandPresentationOwnershipPolicy.isUserOwned(current)) return@synchronized
+                if (!IslandPresentationOwnershipPolicy.closesWhenLeft(current)) return@synchronized
                 val held = behaviorState.ownership == com.blur.notch.notificationbar.data.notification.IslandInteractionOwnership.REPLY_ACTIVE ||
                     behaviorState.childNotices.any { it.isPaused } || pendingIncomingCall != null ||
                     (current as? IslandState.LiveActivity)?.activity?.kind == LiveActivityKind.ALARM
@@ -311,7 +324,7 @@ object IslandStateManager {
     /** Any touch on the island or a child: restarts the auto-close (D-108, default 8 s) of a user-owned surface. */
     fun noteUserTouch() {
         synchronized(stateLock) {
-            if (IslandPresentationOwnershipPolicy.isUserOwned(_currentState.value)) armUserIdleClose()
+            if (IslandPresentationOwnershipPolicy.closesWhenLeft(_currentState.value)) armUserIdleClose()
         }
     }
 
@@ -657,6 +670,8 @@ object IslandStateManager {
                                 }
                                 if (!hasQueuedCriticalNotification()) {
                                     restoreCriticalInterruptedPresentation()
+                                } else if (alarmPreviewId == null) {
+                                    forgetCriticalInterruption()
                                 }
                             }
                         }
@@ -685,6 +700,15 @@ object IslandStateManager {
         notificationsIdled && notificationQueue.notifications.isNotEmpty()
     }
 
+    /** D-32: a pill that returns from under another surface, a call or the lock screen idles out like a fresh one. */
+    private fun armCompactIdle() {
+        val current = _currentState.value as? IslandState.Notification ?: return
+        if (current.isExpanded || deviceLocked || compactIdleJob?.isActive == true ||
+            notificationQueue.activeNotification?.isOngoing != false
+        ) return
+        scheduleCompactIdle(behaviorState.activeToken, compactIdleMs)
+    }
+
     private fun scheduleCompactIdle(token: Long, durationMs: Long) {
         compactIdleJob?.cancel()
         compactIdleJob = scope.launch {
@@ -705,12 +729,12 @@ object IslandStateManager {
      * D-79: when the posting app retracts a fresh alert itself, it stays readable until
      * [MIN_READABLE_MS] after arrival; the user clearing it removes it at once.
      */
-    fun removeNotificationDebounced(notificationId: String, sourceRetracted: Boolean = false) {
+    fun removeNotificationDebounced(notificationId: String, sourceRetracted: Boolean = false, keepActivity: Boolean = false) {
         synchronized(stateLock) {
             pendingRemovalJobs.remove(notificationId)?.cancel()
             val wait = NotificationRetractionPolicy.removalDelayMs(
                 arrivedAtMs = arrivedAt[notificationId], nowMs = System.nanoTime() / 1_000_000L,
-                sourceRetracted = sourceRetracted, debounceMs = REMOVAL_DEBOUNCE_MS, minReadableMs = MIN_READABLE_MS
+                sourceRetracted = sourceRetracted && notificationId !in activeLiveActivities, debounceMs = REMOVAL_DEBOUNCE_MS, minReadableMs = MIN_READABLE_MS
             )
             pendingRemovalJobs[notificationId] = scope.launch {
                 delay(wait)
@@ -719,9 +743,15 @@ object IslandStateManager {
                     arrivedAt.remove(notificationId)
                     if (sourceRetracted) NotificationActionRegistry.remove(notificationId)
                     onSourceNotificationRemoved(notificationId)
+                    if (!keepActivity) clearLiveActivity(notificationId)
                 }
             }
         }
+    }
+
+    /** The same key was posted again: the source is alive, keep its island and its action buttons. */
+    fun cancelPendingRemoval(notificationId: String) {
+        synchronized(stateLock) { pendingRemovalJobs.remove(notificationId)?.cancel() }
     }
 
     private val arrivedAt = mutableMapOf<String, Long>()
@@ -794,15 +824,7 @@ object IslandStateManager {
         if (IslandPresentationOwnershipPolicy.isUserOwned(previous)) interruptedByCriticalNotification = previous
         alarmPreviewId = activity.id
         _currentState.value = IslandState.LiveActivity(activity.copy(isExpanded = true, expandedByUser = false))
-        alarmPreviewJob = scope.launch {
-            delay(notificationDisplayMs)
-            synchronized(stateLock) {
-                val visible = _currentState.value as? IslandState.LiveActivity
-                if (alarmPreviewId != activity.id) return@synchronized
-                if (visible?.activity?.id == activity.id) finishAlarmPreview()
-                else cancelAlarmPreview()
-            }
-        }
+        // D-85: no timer; it stays open until Stop / Snooze, a swipe up, or its source ends.
     }
     private val activeLiveActivities = linkedMapOf<String, LiveActivityInfo>()
     private var liveActivityExpansionOrigin: RestingActivityContract? = null
@@ -866,6 +888,7 @@ object IslandStateManager {
             pendingIncomingCall = null
             callStartedAtMillis = 0L
             pendingCallSummary = null
+            callSummaryMs = CALL_SUMMARY_DISPLAY_MILLIS
             interruptedByIncomingCall = null
             interruptedOngoingCall = null
             interruptedByCriticalNotification = null
@@ -986,6 +1009,8 @@ object IslandStateManager {
 
     fun postIncomingCall(contact: ContactInfo) {
         synchronized(stateLock) {
+            // The dialler's own card already shows the name and its buttons.
+            if (contact.name == "Unknown Caller" && pendingIncomingCall?.sourceNotificationId != null) return
             rememberPresentationBeforeIncomingCall()
             dispatchBehaviorEvent(com.blur.notch.notificationbar.data.notification.IslandEngineEvent.IncomingCallPreempt)
             cancelDismissTimer()
@@ -1051,7 +1076,8 @@ object IslandStateManager {
         notificationId: String,
         endActionId: String,
         isDialing: Boolean,
-        muteActionId: String? = null
+        muteActionId: String? = null,
+        showDuration: Boolean = true
     ) {
         synchronized(stateLock) {
             val active = activeOngoingCall
@@ -1062,13 +1088,13 @@ object IslandStateManager {
                 val visible = _currentState.value as? IslandState.OngoingCall
                 if (visible?.sourceNotificationId == notificationId) {
                     _currentState.value = visible.copy(contact = contact, endActionId = endActionId, muteActionId = muteActionId)
-                    updateCallDialing(isDialing)
                 }
+                updateCallDialing(isDialing)
                 return
             }
             discardInterruptedPresentation()
             interruptedOngoingCall = null
-            callTimerEnabled = true
+            callTimerEnabled = showDuration
             pendingIncomingCall = null
             callStartedAtMillis = if (isDialing) 0L else System.currentTimeMillis()
             cancelDismissTimer()
@@ -1076,7 +1102,7 @@ object IslandStateManager {
             activeOngoingCall = IslandState.OngoingCall(
                 contact = contact,
                 durationSeconds = 0L,
-                showDuration = true,
+                showDuration = showDuration,
                 isExpanded = false,
                 isDialing = isDialing,
                 sourceNotificationId = notificationId,
@@ -1171,20 +1197,19 @@ object IslandStateManager {
     /** Reconciles call-style notification copy with the telephony state. */
     fun updateCallDialing(isDialing: Boolean) {
         synchronized(stateLock) {
-            val current = _currentState.value as? IslandState.OngoingCall ?: return
-            if (current.isDialing == isDialing) return
-            activeOngoingCall = current.copy(isDialing = isDialing, durationSeconds = 0L, isExpanded = false)
+            // The tracked call, not the visible one: it can connect while something else is on top.
+            val active = activeOngoingCall ?: return
+            if (active.isDialing == isDialing) return
+            activeOngoingCall = active.copy(isDialing = isDialing, durationSeconds = 0L, isExpanded = false)
+            interruptedOngoingCall = interruptedOngoingCall?.copy(isDialing = isDialing, durationSeconds = 0L)
 
             callDurationJob?.cancel()
-            if (isDialing) {
-                callStartedAtMillis = 0L
-                _callDurationSeconds.value = 0L
-                _currentState.value = current.copy(isDialing = true, durationSeconds = 0L)
-            } else {
-                callStartedAtMillis = System.currentTimeMillis()
-                _currentState.value = current.copy(isDialing = false, durationSeconds = 0L)
-                startCallDurationTicker()
+            callStartedAtMillis = if (isDialing) 0L else System.currentTimeMillis()
+            _callDurationSeconds.value = 0L
+            (_currentState.value as? IslandState.OngoingCall)?.let {
+                _currentState.value = it.copy(isDialing = isDialing, durationSeconds = 0L)
             }
+            if (!isDialing) startCallDurationTicker()
         }
     }
 
@@ -1212,6 +1237,13 @@ object IslandStateManager {
             pendingIncomingCall?.let {
                 postOngoingCall(it.contact, durationSeconds = 0L, showDuration = callTimerEnabled)
             }
+        }
+    }
+
+    /** A second phone call stopped ringing; the call it interrupted comes back. No-op once it was accepted here. */
+    fun endWaitingCall() {
+        synchronized(stateLock) {
+            if (pendingIncomingCall?.let { it.sourceNotificationId == null } == true) declineIncomingCall()
         }
     }
 
@@ -1287,6 +1319,13 @@ object IslandStateManager {
             }
             val existing = notificationQueue.notifications.firstOrNull { it.id == notification.id }
             if (notificationReplayGuard.isDuplicate(notification)) {
+                // Same copy, new buttons: the registry already dropped the old ids, so the card must follow.
+                if (existing != null && existing.actions != notification.actions) {
+                    notificationQueue = notificationQueue.copy(notifications = notificationQueue.notifications.map {
+                        if (it.id == notification.id) it.copy(actions = notification.actions) else it
+                    })
+                    updateNotificationArtwork(notification.id, null, null) // republishes the visible card; null keeps the artwork
+                }
                 NotificationDiagnostics.lifecycle("duplicate", notification.id, "no_meaningful_change")
                 return
             }
@@ -1375,7 +1414,12 @@ object IslandStateManager {
                 com.blur.notch.notificationbar.data.notification.IslandDomainAction.ExpandNotification, com.blur.notch.notificationbar.data.notification.IslandDomainAction.ResurfaceMilestone
             )
 
-            if (!restored && presentationDecision == NotificationPresentationDecision.PRESENT &&
+            // D-32: only an arrival presents; an in-place update refreshes what is shown and nothing else.
+            val minorUpdate = presentationDecision == NotificationPresentationDecision.PRESENT && !restored &&
+                existing != null && !isNewChatMessage &&
+                (NotificationInterruptionPolicy.isCriticalInterruption(existing) ||
+                    !NotificationInterruptionPolicy.isCriticalInterruption(notification))
+            if (!minorUpdate && !restored && presentationDecision == NotificationPresentationDecision.PRESENT &&
                 NotificationInterruptionPolicy.isCriticalInterruption(notification) &&
                 IslandPresentationOwnershipPolicy.isUserOwned(currentPresentation) &&
                 interruptedByCriticalNotification == null
@@ -1414,7 +1458,9 @@ object IslandStateManager {
             ) {
                 presentAlarmPreview(alarm, currentPresentation)
             } else {
-                applyNotificationPresentation(presentationDecision)
+                applyNotificationPresentation(
+                    if (minorUpdate) NotificationPresentationDecision.UPDATE_NOTIFICATION_QUEUE else presentationDecision
+                )
             }
             NotificationDiagnostics.lifecycle("queued", notification.id,
                 "kind=${decision.kind} size=${notificationQueue.notifications.size} presentation=${_currentState.value.presentationPhase()}")
@@ -1720,6 +1766,8 @@ object IslandStateManager {
                 }
             }
             val visibleActivity = (_currentState.value as? IslandState.LiveActivity)?.activity
+            // A tick of an activity that was already running never cuts an alert preview short; the preview returns to it.
+            if (existingActivity?.kind == normalizedActivity.kind && autoPreviewVisible()) return
             if (alarmPreviewId != null ||
                 (normalizedActivity.kind == LiveActivityKind.ALARM && normalizedActivity.sourceNotificationId != null &&
                     visibleActivity?.id == normalizedActivity.id && visibleActivity.kind != normalizedActivity.kind)
@@ -1833,19 +1881,7 @@ object IslandStateManager {
             if (behaviorState.focusMode != enabled) {
                 dispatchBehaviorEvent(com.blur.notch.notificationbar.data.notification.IslandEngineEvent.FocusModeChanged(enabled))
             }
-            if (enabled) {
-                postLiveActivity(
-                    LiveActivityInfo(
-                        id = "focus-mode",
-                        kind = com.blur.notch.notificationbar.data.model.LiveActivityKind.FOCUS_MODE,
-                        title = com.blur.notch.notificationbar.ui.localization.AppLocaleContext.string(com.blur.notch.notificationbar.R.string.w4i_s_focus) ?: "Focus",
-                        subtitle = com.blur.notch.notificationbar.ui.localization.AppLocaleContext.string(com.blur.notch.notificationbar.R.string.w4i_s_dnd_on) ?: "Do Not Disturb is on",
-                        isExpanded = false
-                    )
-                )
-            } else {
-                clearLiveActivity("focus-mode")
-            }
+            // DND only changes the engine's rules: an activity here is drawn as idle yet hides music and blocks every HUD.
         }
     }
 
@@ -1876,8 +1912,15 @@ object IslandStateManager {
             }
             val removedActivityWasVisible =
                 (presentationBeforeRemoval as? IslandState.LiveActivity)?.activity?.id == targetId
-            if (IslandPresentationOwnershipPolicy.isUserOwned(presentationBeforeRemoval) &&
-                !removedActivityWasVisible
+            // A HUD or an open preview ends on its own timer; an alert expiring behind it must not cut it short.
+            val endsByItself = presentationBeforeRemoval is IslandState.Charging ||
+                presentationBeforeRemoval is IslandState.BluetoothDevice ||
+                presentationBeforeRemoval is IslandState.RingerMode ||
+                presentationBeforeRemoval is IslandState.RingerVolume ||
+                presentationBeforeRemoval is IslandState.MediaVolume ||
+                (presentationBeforeRemoval is IslandState.Notification && presentationBeforeRemoval.isExpanded)
+            if (!removedActivityWasVisible &&
+                (endsByItself || IslandPresentationOwnershipPolicy.isUserOwned(presentationBeforeRemoval))
             ) return
             if (removedActivityWasVisible && removed?.expandedByUser == true) {
                 dispatchBehaviorEvent(com.blur.notch.notificationbar.data.notification.IslandEngineEvent.ActivityExpandedByUser(false))
@@ -1886,13 +1929,13 @@ object IslandStateManager {
         }
     }
 
-    fun postCharging(batteryPercent: Int, isFastCharging: Boolean = true) {
+    fun postCharging(batteryPercent: Int, isFastCharging: Boolean = true, pluggedIn: Boolean = false) {
         synchronized(stateLock) {
             if (IslandPresentationOwnershipPolicy.blocksTransient(_currentState.value)) {
                 return
             }
             cancelDismissTimer()
-            _currentState.value = IslandState.Charging(batteryPercent, isFastCharging)
+            _currentState.value = IslandState.Charging(batteryPercent, isFastCharging, pluggedIn)
             scheduleTransientDismiss(1700L)
         }
     }
@@ -1970,6 +2013,11 @@ object IslandStateManager {
         synchronized(stateLock) {
             val confirmsLarge = pendingLargeRinger == mode
             pendingLargeRinger = null
+            val open = _currentState.value as? IslandState.RingerMode
+            if (open?.isExpanded == true) {
+                _currentState.value = open.copy(mode = mode)
+                return
+            }
             if (!confirmsLarge && IslandPresentationOwnershipPolicy.blocksTransient(_currentState.value)) return
             cancelDismissTimer()
             _currentState.value = IslandState.RingerMode(mode = mode, isExpanded = false, large = confirmsLarge)
@@ -2017,6 +2065,11 @@ object IslandStateManager {
     ) {
         synchronized(stateLock) {
             val current = _currentState.value
+            // The pending record would bring the same card straight back.
+            if (current is IslandState.CallSummary) {
+                clearCallSummary()
+                return
+            }
             // Compact HUDs run out on their own timer; a collapse must not cut them short.
             if (current is IslandState.Charging || current is IslandState.BluetoothDevice ||
                 (current is IslandState.RingerMode && !current.isExpanded)
@@ -2031,7 +2084,13 @@ object IslandStateManager {
                 is IslandState.Notification -> {
                     if (current.isExpanded) {
                         notificationAutoExpand = false
+                        forgetCriticalInterruption()
                         if (restoreNotificationReturnSurface()) return
+                        // A card shown over running work closes straight back into it.
+                        if (activeLiveActivities.values.any { !it.kind.isTransientAlert }) {
+                            resumeBaseState(keepUserSurface = false)
+                            return
+                        }
                         if (activeMusicTrack != null) {
                             _currentState.value = IslandState.NotificationWithMusic(
                                 notifications = notificationQueue.notifications,
@@ -2114,8 +2173,16 @@ object IslandStateManager {
             previewPausedToken = null
             activityGlanceJob?.cancel()
             userIdleJob?.cancel()
+            // The preview timer is gone, so end the preview here; otherwise every later message opens as a small child.
+            if (behaviorState.ownership == com.blur.notch.notificationbar.data.notification.IslandInteractionOwnership.TRANSIENT_PREVIEW) {
+                dispatchBehaviorEvent(com.blur.notch.notificationbar.data.notification.IslandEngineEvent.PreviewTimeout(behaviorState.activeToken))
+            }
+            if (behaviorState.ownership == com.blur.notch.notificationbar.data.notification.IslandInteractionOwnership.PAGER_ACTIVE) {
+                dispatchBehaviorEvent(com.blur.notch.notificationbar.data.notification.IslandEngineEvent.SwipeUp)
+            }
             dispatchBehaviorEvent(com.blur.notch.notificationbar.data.notification.IslandEngineEvent.ActivityExpandedByUser(false))
             cancelDismissTimer()
+            if (_currentState.value is IslandState.CallSummary) pendingCallSummary = null
             val current = _currentState.value
             when (current) {
                 is IslandState.ActionControl -> {
@@ -2151,9 +2218,10 @@ object IslandStateManager {
                         resumeBaseState(keepUserSurface = false)
                     }
                 }
-                is IslandState.RingerMode -> if (current.isExpanded) {
-                    _currentState.value = current.copy(isExpanded = false)
-                }
+                // Their only timer was cancelled above: end them now, or they stay on the lock screen.
+                is IslandState.RingerMode, is IslandState.RingerVolume, is IslandState.MediaVolume,
+                is IslandState.Charging, is IslandState.BluetoothDevice, is IslandState.CallSummary,
+                is IslandState.Welcome, is IslandState.PremiumExpiry -> resumeBaseState(keepUserSurface = false)
                 else -> Unit
             }
             publishSurface(_currentState.value)
@@ -2165,6 +2233,7 @@ object IslandStateManager {
             if (!deviceLocked) return
             deviceLocked = false
             publishSurface(_currentState.value)
+            armCompactIdle()
         }
     }
 
@@ -2252,6 +2321,10 @@ object IslandStateManager {
         activityGlanceJob = scope.launch {
             delay(delayMs)
             synchronized(stateLock) {
+                // Fold the stored copy even when another surface is up, or a later post reopens the card for good.
+                activeLiveActivities[activityId]?.takeIf { IslandPresentationOwnershipPolicy.canAutoCollapse(it) }?.let {
+                    activeLiveActivities[activityId] = it.copy(isExpanded = false)
+                }
                 val current = _currentState.value as? IslandState.LiveActivity ?: return@synchronized
                 if (current.activity.id != activityId || !IslandPresentationOwnershipPolicy.canAutoCollapse(current.activity)) return@synchronized
                 val collapsed = current.activity.copy(isExpanded = false)
@@ -2311,21 +2384,12 @@ object IslandStateManager {
                     current.copy(isExpanded = !current.isExpanded)
                 }
                 is IslandState.Notification -> {
-                    val willExpand = !current.isExpanded
-                    if (willExpand) {
-                        cancelDismissTimer() // Suspend auto-collapse while reading or replying
-                    } else {
-                    }
-                    current.copy(isExpanded = willExpand, expandedByUser = willExpand)
+                    if (current.isExpanded) collapseExpanded() else openNotifications()
+                    _currentState.value
                 }
                 is IslandState.NotificationWithMusic -> {
-                    cancelDismissTimer()
-                    IslandState.Notification(
-                        notifications = current.notifications,
-                        isExpanded = true,
-                        expandedByUser = true,
-                        activeIndex = current.activeIndex
-                    )
+                    openNotifications()
+                    _currentState.value
                 }
                 is IslandState.LiveActivity -> {
                     if (current.activity.kind.isTransientAlert && current.activity.isExpanded) {
@@ -2423,14 +2487,20 @@ object IslandStateManager {
         }
         _currentState.value = nextState
         if (nextState is IslandState.CallSummary) scheduleCallSummaryExpiry()
+        if (!isMusicPlaying && (nextState is IslandState.Music || nextState is IslandState.NotificationWithMusic)) schedulePausedMusicCollapse()
+        armCompactIdle()
     }
 
 
     private fun rememberPresentationBeforeIncomingCall() {
         if (alarmPreviewId != null) finishAlarmPreview()
         val current = _currentState.value
-        if (current is IslandState.OngoingCall) {
-            interruptedOngoingCall = current.copy(durationSeconds = _callDurationSeconds.value)
+        // The same call posted again (broadcast, then notification) must not overwrite what it interrupted.
+        if (current is IslandState.IncomingCall) return
+        // The call may be live under a stand-in the user opened.
+        val ongoing = current as? IslandState.OngoingCall ?: activeOngoingCall
+        if (ongoing != null) {
+            interruptedOngoingCall = ongoing.copy(durationSeconds = _callDurationSeconds.value)
             return
         }
         interruptedWhileReplying = behaviorState.ownership == com.blur.notch.notificationbar.data.notification.IslandInteractionOwnership.REPLY_ACTIVE
@@ -2446,10 +2516,11 @@ object IslandStateManager {
         interruptedByIncomingCall = null
         activeOngoingCall = interrupted.copy(isExpanded = false)
         callTimerEnabled = interrupted.showDuration
-        callStartedAtMillis = if (interrupted.isDialing) {
-            0L
-        } else {
-            System.currentTimeMillis() - interrupted.durationSeconds.coerceAtLeast(0L) * 1000L
+        callStartedAtMillis = when {
+            interrupted.isDialing -> 0L
+            // The first call went on while the second one rang, and so did its clock.
+            callStartedAtMillis != 0L -> callStartedAtMillis
+            else -> System.currentTimeMillis() - interrupted.durationSeconds.coerceAtLeast(0L) * 1000L
         }
         _currentState.value = interrupted
         if (!interrupted.isDialing) startCallDurationTicker()
@@ -2558,11 +2629,24 @@ object IslandStateManager {
     private fun hasQueuedCriticalNotification(): Boolean =
         notificationQueue.notifications.any(NotificationInterruptionPolicy::isCriticalInterruption)
 
+    @Volatile private var callSummaryMs = CALL_SUMMARY_DISPLAY_MILLIS
+
+    /** Pro choice of 4-30 s; the service sends 6 s for everyone else. Applies from the next summary. */
+    fun setCallSummaryMs(ms: Long) {
+        callSummaryMs = ms.coerceIn(4_000L, 30_000L)
+    }
+
+    @androidx.annotation.VisibleForTesting
+    internal var callSummaryArmedDelayMs = 0L
+        private set
+
     private fun scheduleCallSummaryExpiry() {
         cancelDismissTimer()
+        val wait = callSummaryMs
+        callSummaryArmedDelayMs = wait
         val timerToken = ++dismissTimerGeneration
         dismissTimerJob = scope.launch {
-            delay(CALL_SUMMARY_DISPLAY_MILLIS)
+            delay(wait)
             synchronized(stateLock) {
                 if (dismissTimerGeneration != timerToken) return@synchronized
                 clearCallSummary()
@@ -2572,6 +2656,15 @@ object IslandStateManager {
 
     private fun primaryLiveActivity(): LiveActivityInfo? =
         userPrimaryId?.let(activeLiveActivities::get) ?: LiveActivityPrioritizer.primary(activeLiveActivities.values)
+
+    private fun autoPreviewVisible(): Boolean =
+        (_currentState.value as? IslandState.Notification)?.let { it.isExpanded && !it.expandedByUser } == true
+
+    /** The critical alert is over: what it covered must not reopen by itself later. */
+    private fun forgetCriticalInterruption() {
+        (interruptedByCriticalNotification as? IslandState.LiveActivity)?.let { endLiveActivityExpansion(it.activity.id) }
+        interruptedByCriticalNotification = null
+    }
 
     private fun endLiveActivityExpansion(id: String) {
         activityGlanceJob?.cancel()

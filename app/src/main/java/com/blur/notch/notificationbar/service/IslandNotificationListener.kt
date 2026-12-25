@@ -72,6 +72,7 @@ class IslandNotificationListener : NotificationListenerService() {
         private const val TAG = "IslandNotificationListener"
         private const val POST_COALESCE_MS = 40L
         private const val MAX_TEXT_CHARS = 4000
+        private val BLANK_LINES = Regex("""\n\s*\n""")
         /** W3-CUSTOM-BUTTONS: clickable views probed per layout (labels may dedupe below 3). */
         /** Registry slot base for custom-layout buttons, clear of Notification.actions indexes. */
         private const val CUSTOM_ACTION_INDEX_BASE = 100
@@ -194,6 +195,14 @@ class IslandNotificationListener : NotificationListenerService() {
         preferences = AuroraPreferences(applicationContext)
         artworkRepository = NotificationArtworkRepository(applicationContext)
         MediaPlaybackRegistry.initialize(applicationContext)
+        // The saved list arrives after the first sessions, and it can change while an ignored app plays.
+        scope.launch {
+            ignoredMusicPackages.collect {
+                val manager = mediaSessionManager ?: return@collect
+                val component = ComponentName(this@IslandNotificationListener, IslandNotificationListener::class.java)
+                runCatching { handleActiveSessionsChanged(manager.getActiveSessions(component)) }
+            }
+        }
         scope.launch {
             MediaPlaybackRegistry.snapshot.collectLatest { snapshot ->
                 if (snapshot == null) {
@@ -412,6 +421,9 @@ class IslandNotificationListener : NotificationListenerService() {
             return
         }
 
+        // The shown session was ignored or is gone: it has no claim on the island any more.
+        if (allowed.none { it.packageName == MediaPlaybackRegistry.currentPackage() }) MediaPlaybackRegistry.clear()
+
         val activeAudioController = allowed.firstOrNull { controller ->
             val isPlaying = controller.playbackState?.let {
                 it.state == PlaybackState.STATE_PLAYING || it.state == PlaybackState.STATE_BUFFERING
@@ -434,6 +446,7 @@ class IslandNotificationListener : NotificationListenerService() {
         activeSbnMap[sbn.key] = sbn
         NotificationDebugRecorder.posted(this, sbn, rankingFor(sbn.key))
         pendingRecordingClears.remove(sbn.key)?.cancel()
+        IslandStateManager.cancelPendingRemoval(sbn.key)
         schedule(sbn, restored = false)
     }
 
@@ -539,7 +552,7 @@ class IslandNotificationListener : NotificationListenerService() {
     private fun Bundle.elementColor(): Int = getInt("colorInt", getInt("color", 0))
 
     private fun Bundle.text(key: String): String? =
-        runCatching { getCharSequence(key) }.getOrNull()?.toString()?.take(MAX_TEXT_CHARS)
+        runCatching { getCharSequence(key) }.getOrNull()?.toString()?.take(MAX_TEXT_CHARS)?.replace(BLANK_LINES, "\n\n")
 
     private suspend fun processNotification(sbn: StatusBarNotification?, restored: Boolean) {
         if (sbn == null || !isAcceptedUser(sbn) || activeSbnMap[sbn.key] !== sbn) return
@@ -708,7 +721,7 @@ class IslandNotificationListener : NotificationListenerService() {
         }.getOrDefault(emptyList())
         val isConversationSource = messageBundles.isNotEmpty() ||
             extras.containsKey(Notification.EXTRA_CONVERSATION_TITLE)
-        val conversationMessages = messageBundles.mapNotNull(::messageInfo).takeLast(6)
+        val conversationMessages = messageBundles.mapNotNull(::messageInfo).takeLast(25)
         // D-109: the newest message is the user's own reply (sent from the island or the app): update quietly.
         val selfPerson = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) runCatching {
             @Suppress("DEPRECATION")
@@ -958,7 +971,7 @@ class IslandNotificationListener : NotificationListenerService() {
         // Ignored foreground noise must not decode or write artwork on the UI thread.
         notifInfo = notifInfo.copy(
             imagePath = artworkRepository.getCachedAvatarPath(sbn.key, sbn.postTime),
-            picturePath = artworkRepository.getCachedPicturePath(sbn.key, sbn.postTime) ?: blinkitCopy?.imagePath
+            picturePath = artworkRepository.getCachedPicturePath(sbn.key, sbn.postTime, extras, blockPicture = notification.visibility == Notification.VISIBILITY_SECRET || isOtp || isFinancial) ?: blinkitCopy?.imagePath
         )
 
         // Lock-screen redaction lives in LockScreenPrivacyPolicy; only SECRET / OTP / financial pictures are never stored.
@@ -976,8 +989,18 @@ class IslandNotificationListener : NotificationListenerService() {
         val missed = CallNotificationPolicy.isMissedCall(notifInfo)
         val incomingCallActionIds = CallNotificationPolicy.incomingActionIds(notifInfo, callStyle)
         val acceptActionId = incomingCallActionIds.first
+        // "Incoming call banner" off covers app calls (WhatsApp, Meet) and the dialler's own notification too.
+        val isOngoingCall = !missed && CallNotificationPolicy.isOngoing(notifInfo, callStyle)
+        if (!missed && (acceptActionId != null || isOngoingCall) && !preferences.callBannerEnabled.hot()) {
+            IslandStateManager.resolveNotificationIncomingCall(notifInfo.id)
+            IslandStateManager.resolveNotificationOngoingCall(notifInfo.id)
+            return
+        }
         if (!missed && acceptActionId != null) {
             IslandStateManager.resolveNotificationOngoingCall(notifInfo.id)
+            if (callStyle.callType > 0 && IslandStateManager.isCallUi(sbn.packageName)) {
+                CallSessionCoordinator.onDiallerCaller(notifInfo.title, notifInfo.imagePath)
+            }
             IslandStateManager.postNotificationIncomingCall(
                 contact = ContactInfo(
                     name = notifInfo.title.ifBlank { notifInfo.appName },
@@ -998,14 +1021,14 @@ class IslandNotificationListener : NotificationListenerService() {
         // over.
         IslandStateManager.resolveNotificationIncomingCall(notifInfo.id)
 
-        val isOngoingCall = !missed && CallNotificationPolicy.isOngoing(notifInfo, callStyle)
         val isDialing = CallNotificationPolicy.isDialing(notifInfo, callStyle)
         val ongoingActionId = CallNotificationPolicy.ongoingActionId(notifInfo, callStyle)
         if (isOngoingCall && ongoingActionId != null) {
-            val current = IslandStateManager.currentState.value
-            if (current !is com.blur.notch.notificationbar.data.model.IslandState.OngoingCall ||
-                current.sourceNotificationId != null
-            ) {
+            // Not the published state: that hides the call while the dialler is in front, and the timer restarted at 0:00.
+            if (callStyle.callType > 0 && IslandStateManager.isCallUi(sbn.packageName)) {
+                CallSessionCoordinator.onDiallerCaller(notifInfo.title, notifInfo.imagePath)
+            }
+            if (!IslandStateManager.hasPhoneCall()) {
                 IslandStateManager.postNotificationOngoingCall(
                     contact = ContactInfo(
                         name = notifInfo.title.ifBlank { notifInfo.appName },
@@ -1015,7 +1038,8 @@ class IslandNotificationListener : NotificationListenerService() {
                     notificationId = notifInfo.id,
                     endActionId = ongoingActionId,
                     isDialing = isDialing,
-                    muteActionId = CallNotificationPolicy.muteActionId(notifInfo)
+                    muteActionId = CallNotificationPolicy.muteActionId(notifInfo),
+                    showDuration = preferences.callTimerEnabled.hot()
                 )
             } else {
                 IslandStateManager.updateCallDialing(isDialing)
@@ -1042,7 +1066,7 @@ class IslandNotificationListener : NotificationListenerService() {
                 if (!MediaPlaybackRegistry.canTakeOwnership(sbn.packageName, media.isPlaying)) return@run
                 media.token?.let(MediaPlaybackRegistry::replace)
                 if (media.track != null) {
-                    if (preferences.musicIslandEnabled.hot()) {
+                    if (!MediaPlaybackRegistry.drivesIsland(sbn.packageName) && preferences.musicIslandEnabled.hot()) {
                         if (!sourceEpochs.isCurrent(sbn.key, sourceEpoch)) return@run
                         IslandStateManager.postMusicPlayback(media.track, media.isPlaying)
                     }
@@ -1139,7 +1163,9 @@ class IslandNotificationListener : NotificationListenerService() {
         if (!sourceRetracted) NotificationActionRegistry.remove(sbn.key)
         IslandStateManager.resolveNotificationIncomingCall(sbn.key)
         IslandStateManager.resolveNotificationOngoingCall(sbn.key)
-        if (sbn.notification?.let { isMediaNotification(it, sbn.packageName) } == true) {
+        // Some players drop and re-post their notification between songs; a session that still plays keeps the island.
+        val stillPlaying = MediaPlaybackRegistry.snapshot.value?.let { it.isPlaying && it.packageName == sbn.packageName } == true
+        if (!stillPlaying && sbn.notification?.let { isMediaNotification(it, sbn.packageName) } == true) {
             MediaPlaybackRegistry.stopIfPackage(sbn.packageName)
             IslandStateManager.stopMusic(sbn.packageName)
         }
@@ -1159,10 +1185,9 @@ class IslandNotificationListener : NotificationListenerService() {
                 pendingRecordingClears.remove(key)
                 IslandStateManager.clearLiveActivity(key)
             }
-        } else {
-            IslandStateManager.clearLiveActivity(sbn.key)
         }
-        IslandStateManager.removeNotificationDebounced(sbn.key, sourceRetracted)
+        // The activity leaves together with its queued source, so no notification pill flashes in between.
+        IslandStateManager.removeNotificationDebounced(sbn.key, sourceRetracted, keepActivity = sbn.key in pendingRecordingClears)
     }
 
     private fun suppressLiveActivitySource(notificationId: String) {

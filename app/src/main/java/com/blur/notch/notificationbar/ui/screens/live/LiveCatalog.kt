@@ -158,7 +158,7 @@ internal fun deliverySubtitle(context: Context, progress: Float): String = conte
     when {
         progress >= 1f -> R.string.live_delivery_delivered
         progress >= 0.86f -> R.string.live_delivery_arriving
-        progress >= 0.72f -> R.string.live_delivery_on_the_way
+        progress >= 0.6f -> R.string.live_delivery_on_the_way
         else -> R.string.live_delivery_picked_up
     }
 )

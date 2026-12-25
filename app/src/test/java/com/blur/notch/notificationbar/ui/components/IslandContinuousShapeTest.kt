@@ -5,10 +5,20 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class IslandContinuousShapeTest {
-    @Test fun configuredFamiliesKeepTheirSmoothingRatherThanOneUniversalShape() {
-        assertEquals(0f,IslandFamilyGeometry.cornerSmoothing(IslandDemoState.NotificationImage),0f)
+    @Test fun everyCardHasTheSameCurve() {
+        assertEquals(.6f,IslandFamilyGeometry.cornerSmoothing(IslandDemoState.NotificationImage),0f)
         assertEquals(.6f,IslandFamilyGeometry.cornerSmoothing(IslandDemoState.CallExpanded),0f)
-        assertEquals(0f,IslandFamilyGeometry.cornerSmoothing(IslandDemoState.MusicExpanded),0f)
+        val own = setOf(IslandDemoState.FlashlightExpanded, IslandDemoState.FaceUnlockCompact, IslandDemoState.FingerprintUnlockCompact)
+        IslandDemoState.entries.filterNot { it in own }.forEach { state ->
+            assertEquals(state.name, if (state.contentTier() == 0) 0f else .6f, IslandFamilyGeometry.cornerSmoothing(state), 0f)
+            listOf(38f, 52f, 70f, 90f, 150f, 300f).forEach { height ->
+                val shape = IslandFamilyGeometry.resolve(state, 411f, contentHeight = height)
+                val wanted = minOf(PillIslandSpec.expandedRadius, shape.height / 2f, shape.width / 2f)
+                assertEquals("$state at ${shape.height}", wanted, shape.radius, 0.01f)
+            }
+        }
+        assertEquals(.6f,IslandFamilyGeometry.cornerSmoothing(IslandDemoState.MusicExpanded),0f)
+        assertEquals(0f,IslandFamilyGeometry.cornerSmoothing(IslandDemoState.MusicCompact),0f)
     }
     @Test fun shortCapsulesRetainCircularEnds() {
         for (radius in listOf(16f,18f,18.335f,19f,43f)) {

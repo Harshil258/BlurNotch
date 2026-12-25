@@ -445,5 +445,19 @@ class CallSessionLifecycleAndStressTest {
         assertTrue(NotificationPriorityPolicy.isPriority(missedCallNotification))
         assertTrue(CallNotificationPolicy.isMissedCall(missedCallNotification))
     }
-}
 
+    @Test
+    fun aSecondCallDoesNotEndOrRestartTheFirst() = runBlocking {
+        CallSessionCoordinator.handleStateTransition(testContext, "OFFHOOK", "+911111111111")
+        val first = CallSessionCoordinator.currentSessionSnapshot()!!.sessionId
+        simulatedRealtime += 60_000L
+        CallSessionCoordinator.handleStateTransition(testContext, "RINGING", "+922222222222")
+        CallSessionCoordinator.handleStateTransition(testContext, "OFFHOOK", "+922222222222")
+        assertEquals(first, CallSessionCoordinator.currentSessionSnapshot()?.sessionId)
+        simulatedRealtime += 60_000L
+        CallSessionCoordinator.handleStateTransition(testContext, "IDLE", "+911111111111")
+        val record = CallSessionCoordinator.lastCompletedRecord.value
+        assertEquals("+911111111111", record?.phoneNumber)
+        assertEquals(120L, record?.durationSeconds)
+    }
+}

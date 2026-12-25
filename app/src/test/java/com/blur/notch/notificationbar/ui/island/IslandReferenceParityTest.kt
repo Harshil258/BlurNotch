@@ -69,7 +69,7 @@ class IslandReferenceParityTest {
     fun testPlaygroundCatalogCoversAllCategories() {
         val categories = defaultPlaygroundCatalog.map { it.category }.toSet()
         val expectedCategories = setOf(
-            "Media", "Calls", "Alerts", "System", "Live", "Capture", "Controls", "Standby", "Sports"
+            "Media", "Calls", "Alerts", "System", "Live", "Capture", "Controls", "Sports"
         )
         for (expected in expectedCategories) {
             assertTrue(

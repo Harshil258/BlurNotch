@@ -353,7 +353,7 @@ internal fun ActionControlExpandedContent(
         if (customActions.isNotEmpty()) {
             Spacer(Modifier.height(ActionControlTokens.actionsToShortcutsGap))
             ShortcutRow(customActions) { action ->
-                ShortcutChip(action.label, { onCustomActionClick(action.actionId) }) {
+                ShortcutChip(com.blur.notch.notificationbar.data.model.ActionCustomPreset.entries.firstOrNull { it.actionId == action.actionId }?.let { stringResource(it.titleRes) } ?: action.label, { onCustomActionClick(action.actionId) }) {
                     PillIcon(glyph = action.toGlyph(), tint = IslandAccent.teal, size = 16.dp)
                 }
             }
@@ -557,7 +557,7 @@ internal fun ActionUtilitySlider(
             .border(ActionControlTokens.controlBorderWidth, ActionControlTokens.sliderTrackBorder, shape)
             .pointerInput(Unit) {
                 detectTapGestures(
-                    onPress = { offset ->
+                    onTap = { offset ->
                         val trackH = ActionControlTokens.sliderTrackHeight.toPx()
                         val usable = (size.width - trackH).coerceAtLeast(1f)
                         val mapped = ((offset.x - trackH / 2f) / usable).coerceIn(0f, 1f)
@@ -685,11 +685,7 @@ internal fun QuickControlChip(
             )
         }
         BasicText(
-            text = when (tile.title) {
-                "Mobile data", "Mobile Data" -> stringResource(R.string.w4i_c_data)
-                "Do Not Disturb", "Do not disturb" -> stringResource(R.string.w4i_c_focus)
-                else -> tile.title
-            },
+            text = stringResource(if (tile == com.blur.notch.notificationbar.data.model.ActionSystemTile.MOBILE_DATA) R.string.w4i_c_data else tile.titleRes),
             style = ActionControlTokens.toggleLabelStyle.copy(color = labelColor),
             maxLines = 1,
             softWrap = false,
@@ -769,6 +765,8 @@ internal fun ActionSystemTile.toGlyph(): PillGlyph = when (this) {
 internal fun ActionCustomShortcut.toGlyph(): PillGlyph = when (iconKey) {
     "camera" -> PillGlyph.Camera
     "bell" -> PillGlyph.Bell
+    "torch" -> PillGlyph.Torch
+    "lock" -> PillGlyph.Lock
     "calendar" -> PillGlyph.History
     else -> PillGlyph.Settings
 }

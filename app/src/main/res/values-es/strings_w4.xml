@@ -46,7 +46,7 @@
     <string name="notif_section_troubleshooting">Solución de problemas</string>
     <string name="notif_test_button">Probar una notificación</string>
     <string name="notif_test_running">Simulando alerta…</string>
-    <string name="onb_tap_collapse">Toca la isla para contraerla</string>
+    <string name="onb_tap_collapse">Desliza hacia arriba para cerrar</string>
     <string name="onb_tap_expand">Toca la isla para expandirla</string>
     <string name="onb_eyebrow_alerts">Alertas</string>
     <string name="onb_eyebrow_media">Multimedia</string>
@@ -288,7 +288,7 @@
     <string name="live_flight_terminal">Terminal</string>
     <string name="live_footnote">Las vistas previas usan datos de ejemplo. Los eventos reales del sistema y de las apps aparecen automáticamente cuando están activos.</string>
     <string name="live_hardware_cutout">Recorte de hardware</string>
-    <string name="live_hint_collapse">Toca la isla para contraerla</string>
+    <string name="live_hint_collapse">Desliza hacia arriba para cerrar</string>
     <string name="live_hint_expand">Toca la isla para expandirla</string>
     <string name="live_hint_music">Toca la isla para reproducir o pausar</string>
     <string name="live_interactive_controls">Controles interactivos</string>
@@ -495,8 +495,8 @@
     <string name="w4h_pro_auto_backup_short">Copia automática</string>
     <string name="w4h_pro_calendar_countdown">La cuenta regresiva de reuniones es Pro</string>
     <string name="w4h_pro_calendar_countdown_short">Cuenta regresiva de reuniones</string>
-    <string name="w4h_pro_call_end_customization">Las opciones de la pantalla tras la llamada son Pro</string>
-    <string name="w4h_pro_call_end_customization_short">Opciones tras la llamada</string>
+    <string name="w4h_pro_call_end_customization">El tiempo del resumen de llamada es Pro</string>
+    <string name="w4h_pro_call_end_customization_short">Tiempo del resumen de llamada</string>
     <string name="w4h_pro_compact_music">Los controles de música compactos son Pro</string>
     <string name="w4h_pro_compact_music_short">Controles de música compactos</string>
     <string name="w4h_pro_gesture_rules">Más reglas es Pro</string>
@@ -948,7 +948,7 @@
     <string name="w4m_faq_size_calibration_q">¿Cómo alineo la isla con la cámara?</string>
     <string name="w4m_faq_size_calibration_a">Abre Alineación del notch y usa los controles para ajustar la posición de la isla. El tamaño, la forma y el color están en Style Studio.</string>
     <string name="w4m_faq_pro_passes_q">¿Puedo probar las funciones Pro gratis?</string>
-    <string name="w4m_faq_pro_passes_a">Sí. Mira un video corto para desbloquear Pro durante %1$s.</string>
+    <string name="w4m_faq_pro_passes_a">Sí. Toca una función bloqueada para probar solo esa función gratis durante %1$s.</string>
     <string name="w4m_faq_privacy_assurance_q">¿Se recopilan mis notificaciones o los datos de quienes llaman?</string>
     <string name="w4m_faq_privacy_assurance_a">No. El texto de las notificaciones, los nombres de contactos y los datos de quien llama se quedan en tu dispositivo.</string>
     <string name="w4m_faq_what_we_read_q">¿Qué lee la app y qué sale de mi teléfono?</string>
@@ -968,10 +968,8 @@
     <string name="w4m_help_tap_desc">Abre la app o expande la alerta</string>
     <string name="w4m_help_hold_title">Mantener presionado</string>
     <string name="w4m_help_hold_desc">Muestra controles rápidos como linterna y cámara</string>
-    <string name="w4m_help_double_title">Tocar dos veces</string>
-    <string name="w4m_help_double_desc">Ejecuta el atajo que elijas</string>
     <string name="w4m_help_swipe_side_title">Deslizar a la izquierda o derecha</string>
-    <string name="w4m_help_swipe_side_desc">Descarta una alerta o salta una canción</string>
+    <string name="w4m_help_swipe_side_desc">Cambia entre alertas o actividades en vivo</string>
     <string name="w4m_help_swipe_up_title">Deslizar hacia arriba</string>
     <string name="w4m_help_swipe_up_desc">Contrae una isla expandida</string>
     <string name="w4m_help_title">Guía de gestos</string>
@@ -980,7 +978,7 @@
     <string name="w4m_help_gestures">Gestos</string>
     <string name="w4m_help_customize">Personalizar</string>
     <string name="w4m_help_settings">Ajustes de gestos</string>
-    <string name="w4m_help_settings_sub">Cambia lo que hacen tocar, tocar dos veces y mantener presionado</string>
+    <string name="w4m_help_settings_sub">Cambia lo que hacen tocar y mantener presionado</string>
     <string name="w4m_treat_coffee">Café</string>
     <string name="w4m_treat_coffee_desc">Un pequeño agradecimiento</string>
     <string name="w4m_treat_pizza">Pizza</string>
@@ -1238,7 +1236,7 @@
     <string name="w4m_gest_split_long_press_sub">La mitad izquierda abre los controles y la derecha ajusta el volumen</string>
     <string name="w4m_gest_haptics">Vibración táctil</string>
     <string name="w4m_gest_haptics_sub">Vibración suave al tocar y hacer gestos</string>
-    <string name="w4m_gest_footnote">Tocar abre lo que muestra la isla. Mantener presionado o deslizar hacia abajo la expande; deslizar hacia arriba la contrae. Si eliges Expandir, tocar y mantener presionado se intercambian. Con dos o más actividades en vivo, desliza a la izquierda o a la derecha para cambiar entre ellas; si pasas la última, se ocultan hasta que ocurra algo nuevo.</string>
+    <string name="w4m_gest_footnote">Tocar abre lo que muestra la isla. Deslizar hacia abajo la expande; deslizar hacia arriba la contrae. Mantener presionado abre los controles rápidos. Si eliges Expandir, tocar la expande. Con dos o más actividades en vivo, desliza a la izquierda o a la derecha para cambiar entre ellas; si pasas la última, se ocultan hasta que ocurra algo nuevo.</string>
     <string name="w4m_gest_row_tap_idle">Tocar en reposo</string>
     <string name="w4m_gest_row_long_press_idle">Mantener presionado en reposo</string>
     <string name="w4m_gest_row_swipe_left">Deslizar a la izquierda (sin actividad en vivo)</string>
@@ -1358,8 +1356,8 @@
     <string name="w4s_match_system_light_or_dark_appearance">Según el sistema, claro u oscuro</string>
     <string name="w4s_app_language">Idioma de la app</string>
     <string name="w4s_display_and_behavior">Pantalla y comportamiento</string>
-    <string name="w4s_always_on_top">Siempre visible</string>
-    <string name="w4s_keep_the_blur_notch_notification_bar">Mantén Blur notch notification bar visible sobre otras apps</string>
+    <string name="w4s_always_on_top">Mostrar la isla vacía</string>
+    <string name="w4s_keep_the_blur_notch_notification_bar">Si lo desactivas, la isla aparece solo cuando ocurre algo</string>
     <string name="w4s_show_on_lock_screen">Mostrar en la pantalla de bloqueo</string>
     <string name="w4s_display_live_island_states_while_your">Muestra los estados en vivo de la isla mientras el dispositivo está bloqueado</string>
     <string name="w4s_reduce_motion">Reducir movimiento</string>
@@ -1437,8 +1435,8 @@
     <string name="w4s_shrink_to_a_dot_over_the">Reducir a un punto sobre la cámara</string>
     <string name="w4s_cutout_dot_size">Tamaño del punto del recorte</string>
     <string name="w4s_fullscreen">Pantalla completa</string>
-    <string name="w4s_hide_in_fullscreen">Ocultar en pantalla completa</string>
-    <string name="w4s_hide_during_fullscreen_video_and_games">Ocultar durante videos y juegos a pantalla completa</string>
+    <string name="w4s_hide_in_fullscreen">Ocultar todo en horizontal</string>
+    <string name="w4s_hide_during_fullscreen_video_and_games">También oculta llamadas, navegación y grabaciones</string>
     <string name="w4s_reset_to_defaults">Restablecer valores predeterminados</string>
     <string name="w4s_all_alignment_controls_are_free">Todos los controles de alineación son gratis.</string>
     <string name="w4s_allow_permissions">Permitir permisos</string>
@@ -1596,8 +1594,7 @@
     <string name="w4s_after_call_screen">Pantalla después de la llamada</string>
     <string name="w4s_call_back_reply_remind_or_block">Devolver la llamada, responder, recordar o bloquear justo después de una llamada</string>
     <string name="w4s_call_summary_timeout">Tiempo del resumen de llamada</string>
-    <string name="w4s_closes_after_6_seconds">Se cierra después de 6 segundos</string>
-    <string name="w4s_customize_auto_dismiss_and_quick_actions">Personaliza el cierre automático y las acciones rápidas</string>
+    <string name="call_summary_time_sub">Cuánto tiempo se queda la tarjeta de llamada en la isla</string>
     <string name="w4s_caller_identity">Identidad de quien llama</string>
     <string name="w4s_call_screening_role">Rol de filtrado de llamadas</string>
     <string name="w4s_shows_caller_details_more_reliably">Muestra los datos de quien llama de forma más confiable</string>
@@ -1619,11 +1616,10 @@
     <string name="w4s_icon_only_timer">Temporizador solo con ícono</string>
     <string name="w4s_show_the_timer_icon_while_controls">Mostrar el ícono del temporizador con los controles cerrados</string>
     <string name="w4s_idle_auto_hide">Ocultar en reposo</string>
-    <string name="w4s_shrink_to_a_small_circle_after">Reducir a un círculo pequeño tras inactividad</string>
     <string name="w4s_auto_hide_timing">Tiempo para ocultar</string>
     <string name="w4s_visibility_and_interaction">Visibilidad e interacción</string>
-    <string name="w4s_hide_in_games_and_fullscreen">Ocultar en juegos y pantalla completa</string>
-    <string name="w4s_prevent_accidental_touches_during_gaming">Evita toques accidentales al jugar o ver videos</string>
+    <string name="w4s_hide_in_games_and_fullscreen">Ocultar todo en horizontal</string>
+    <string name="w4s_prevent_accidental_touches_during_gaming">También oculta llamadas, navegación y grabaciones</string>
     <string name="w4s_reset_other_settings_to_defaults">Restablecer otros ajustes</string>
     <string name="w4s_restores_idle_auto_hide_close_timing">Restaura a la configuración de fábrica el ocultado en reposo, el tiempo de cierre, los widgets en reposo y el ocultado en pantalla completa.</string>
     <string name="w4s_reset_other_settings">¿Restablecer otros ajustes?</string>
@@ -1718,13 +1714,10 @@
     <string name="w4s_long_messages_stay_up_to_6">Los mensajes largos se muestran hasta 6 s más.</string>
     <string name="w4s_silent_alerts">Alertas silenciosas</string>
     <string name="w4s_include_low_priority_notifications">Incluir notificaciones de baja prioridad</string>
-    <string name="w4s_show_in_games_and_fullscreen">Mostrar en juegos y pantalla completa</string>
-    <string name="w4s_keep_the_island_over_fullscreen_video">Mantener la isla sobre videos y juegos a pantalla completa</string>
+    <string name="w4s_show_in_games_and_fullscreen">Mostrar sobre apps a pantalla completa</string>
+    <string name="w4s_keep_the_island_over_fullscreen_video">Funciona en vertical. En horizontal solo se ven llamadas, navegación y grabaciones.</string>
     <string name="w4s_also_clear_from_notification_shade">Borrar también del panel de notificaciones</string>
     <string name="w4s_closing_a_notification_on_the_island">Al cerrar una notificación en la isla también se quita del panel</string>
-    <string name="w4s_allowed">Permitidas</string>
-    <string name="w4s_muted">Silenciadas</string>
-    <string name="w4s_allow_all_apps">Permitir todas las apps</string>
     <string name="w4s_maps_navigation">Navegación en mapas</string>
     <string name="w4s_turn_by_turn_directions">Indicaciones paso a paso</string>
     <string name="w4s_alarms">Alarmas</string>
@@ -1739,7 +1732,7 @@
     <string name="w4s_hide_sensitive_content">Ocultar contenido sensible</string>
     <string name="w4s_hide_messages_and_codes_while_locked">Ocultar mensajes y códigos con el teléfono bloqueado</string>
     <string name="w4s_show_during_do_not_disturb">Mostrar en No interrumpir</string>
-    <string name="w4s_allow_urgent_alerts">Permitir alertas urgentes</string>
+    <string name="w4s_allow_urgent_alerts">Las alertas se abren aunque No molestar esté activado</string>
     <string name="w4s_trial_d">Prueba · %1$d d</string>
     <string name="w4s_choose_from_supported_languages">Elige entre %1$d idiomas disponibles</string>
     <string name="w4s_try_blur_notch_notification_bar_a">Prueba Blur notch notification bar: una isla tranquila y local para llamadas, multimedia y notificaciones.</string>
@@ -1758,7 +1751,6 @@
     <string name="w4s_x_dp_y_dp">x %1$s dp · y %2$s dp</string>
     <string name="w4s_background_protection_2">Protección en segundo plano de %1$s</string>
     <string name="w4s_no_match_for_try_the_english">No hay resultados para \"%1$s\". Prueba con el nombre en inglés.</string>
-    <string name="w4s_no_apps_match">Ninguna app coincide con \"%1$s\"</string>
     <plurals name="w4s_trial_days_left">
         <item quantity="one">Te queda %1$d día de prueba</item>
         <item quantity="other">Te quedan %1$d días de prueba</item>

@@ -253,6 +253,27 @@ object CallSessionCoordinator {
         }
     }
 
+    /** Caller from the dialler's own notification, kept briefly because it can arrive before PHONE_STATE. Guarded by [sessionLock]. */
+    private var diallerCaller: ContactInfo? = null
+    private var diallerCallerAt = 0L
+
+    /** PHONE_STATE has no number without the call-log permission; the dialler's CallStyle notification has the name. */
+    fun onDiallerCaller(name: String, avatarUri: String?) {
+        if (name.isBlank()) return
+        val caller = ContactInfo(name = name, phoneNumber = "Unknown Caller", avatarUri = avatarUri)
+        synchronized(sessionLock) {
+            // While a second call rings, the name may be the second caller's.
+            if (callWaiting) return
+            diallerCaller = caller
+            diallerCallerAt = elapsedRealtimeProvider()
+            currentSession?.takeIf { it.contact.name == "Unknown Caller" }?.let { currentSession = it.copy(contact = caller) }
+        }
+        IslandStateManager.namePhoneCall(caller)
+    }
+
+    /** A second call rang while the first one was active; guarded by [sessionLock]. */
+    private var callWaiting = false
+
     private suspend fun handleRinging(context: Context?, phoneNumber: String) {
         com.blur.notch.notificationbar.ui.callend.CallEndActivity.dismissIfShowing()
         val contact = resolveContact(context, phoneNumber)
@@ -273,6 +294,15 @@ object CallSessionCoordinator {
                 return@synchronized
             }
 
+            // Call waiting: the first call goes on, so its session stays. PHONE_STATE never says whether the second
+            // one was answered, so it is shown while it rings and not written to history as answered.
+            if (existing != null && (existing.state == CallSessionState.ACTIVE || existing.state == CallSessionState.DIALING_OR_OUTGOING)) {
+                shouldNotifyIsland = !callWaiting || phoneNumber != "Unknown Caller"
+                callWaiting = true
+                return@synchronized
+            }
+
+            callWaiting = false
             val newSession = ActiveCallSession(
                 sessionId = UUID.randomUUID().toString(),
                 contact = contact,
@@ -310,6 +340,7 @@ object CallSessionCoordinator {
         var postOngoingContact: ContactInfo? = null
         var isDialing = false
         var showDuration = true
+        var waitingEnded = false
 
         synchronized(sessionLock) {
             val existing = currentSession
@@ -328,7 +359,9 @@ object CallSessionCoordinator {
                     isDialing = false
                 }
                 existing != null && (existing.state == CallSessionState.ACTIVE || existing.state == CallSessionState.DIALING_OR_OUTGOING) -> {
-                    // Deduplicate repeated OFFHOOK broadcast
+                    // Deduplicate repeated OFFHOOK broadcast; after call waiting it only says the ringing stopped.
+                    waitingEnded = callWaiting
+                    callWaiting = false
                     return@synchronized
                 }
                 else -> {
@@ -351,6 +384,8 @@ object CallSessionCoordinator {
                 }
             }
         }
+
+        if (waitingEnded) IslandStateManager.endWaitingCall()
 
         postOngoingContact?.let { contact ->
             if (context != null) {
@@ -383,6 +418,8 @@ object CallSessionCoordinator {
         var completedRecord: CallRecord? = null
 
         synchronized(sessionLock) {
+            callWaiting = false
+            diallerCaller = null
             var session = currentSession
             if (session == null) {
                 // Recover from process death if active session was persisted
@@ -490,6 +527,12 @@ object CallSessionCoordinator {
     }
 
     private fun resolveContact(context: Context?, phoneNumber: String): ContactInfo {
+        if (phoneNumber == "Unknown Caller") {
+            synchronized(sessionLock) {
+                diallerCaller?.takeIf { currentSession == null && elapsedRealtimeProvider() - diallerCallerAt < 5_000L }
+                    ?.let { return it }
+            }
+        }
         val fallback = ContactInfo(name = phoneNumber, phoneNumber = phoneNumber)
         if (context == null ||
             phoneNumber == "Unknown Caller" ||

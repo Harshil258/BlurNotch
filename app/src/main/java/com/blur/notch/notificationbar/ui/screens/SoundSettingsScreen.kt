@@ -67,16 +67,21 @@ fun SoundSettingsScreen(
     ) {
         AppStage(
             modifier = Modifier.appReveal(1),
-            caption = if (showVolume) stringResource(R.string.w4s_volume_indicator) else stringResource(R.string.w4s_indicators_off),
+            caption = stringResource(when {
+                showRingerMode -> R.string.w4s_ringer_mode_indicator
+                showVolume -> R.string.w4s_volume_indicator
+                else -> R.string.w4s_indicators_off
+            }),
             targetHeight = stageTargetHeight
         ) {
             UserIslandStyle {
                 BlurNotchPill(
-                    state = if (isExpandedPreview && showRingerMode) IslandDemoState.RingerModeExpanded
-                    else if (showVolume) IslandDemoState.MediaVolumeCompact
-                    else if (showRingerMode) IslandDemoState.SilentModeCompact
-                    else IslandDemoState.Minimal,
-                    onTap = { isExpandedPreview = !isExpandedPreview },
+                    state = when {
+                        showRingerMode -> if (isExpandedPreview) IslandDemoState.RingerModeExpanded else IslandDemoState.SilentModeCompact
+                        showVolume -> IslandDemoState.MediaVolumeCompact
+                        else -> IslandDemoState.Minimal
+                    },
+                    onExpandedChange = { isExpandedPreview = it },
                     mediaVolumeHudLevel = 0.64f,
                     ringerMode = com.blur.notch.notificationbar.data.model.RingerModeType.SILENT
                 )

@@ -33,26 +33,22 @@ class SubscriptionConversionTracker(
     }
 
     fun trackPlanSelected(plan: FormattedPlanDetails) {
-        val parsed = parsePriceAndCurrency(plan.price)
+        val parsed = priceOf(plan)
         analyticsTracker.logEvent(
             AnalyticsEventNames.PLAN_SELECTED,
             mapOf(
-                AnalyticsParamNames.PLAN_ID to plan.id,
-                AnalyticsParamNames.VALUE to parsed.first,
-                AnalyticsParamNames.CURRENCY to parsed.second
-            )
+                AnalyticsParamNames.PLAN_ID to plan.id
+            ) + priceParams(parsed)
         )
     }
 
     fun trackCheckoutStarted(plan: FormattedPlanDetails) {
-        val parsed = parsePriceAndCurrency(plan.price)
+        val parsed = priceOf(plan)
         val params = mapOf(
             AnalyticsParamNames.PLAN_ID to plan.id,
             AnalyticsParamNames.ITEM_ID to plan.id,
-            AnalyticsParamNames.ITEM_NAME to plan.title,
-            AnalyticsParamNames.VALUE to parsed.first,
-            AnalyticsParamNames.CURRENCY to parsed.second
-        )
+            AnalyticsParamNames.ITEM_NAME to plan.title
+        ) + priceParams(parsed)
         // GA4 standard begin_checkout + domain subscription_checkout_started
         analyticsTracker.logEvent(AnalyticsEventNames.BEGIN_CHECKOUT, params)
         analyticsTracker.logEvent(AnalyticsEventNames.SUBSCRIPTION_CHECKOUT_STARTED, params)
@@ -63,22 +59,20 @@ class SubscriptionConversionTracker(
         transactionId: String,
         planId: String,
         formattedPrice: String
-    ): Boolean {
+    ): Boolean = record(transactionId, planId, parsePriceAndCurrency(formattedPrice))
+
+    private fun record(transactionId: String, planId: String, price: Pair<Double, String>?): Boolean {
         if (recordedTransactions.contains(transactionId)) {
             return false // Already recorded in this session or persistent store
         }
         recordedTransactions.add(transactionId)
         onTransactionRecorded?.invoke(transactionId)
 
-        val parsed = parsePriceAndCurrency(formattedPrice)
-
         val params = mapOf(
             AnalyticsParamNames.TRANSACTION_ID to transactionId,
             AnalyticsParamNames.PLAN_ID to planId,
-            AnalyticsParamNames.ITEM_ID to planId,
-            AnalyticsParamNames.VALUE to parsed.first,
-            AnalyticsParamNames.CURRENCY to parsed.second
-        ) + AdAnalytics.attributionParams()
+            AnalyticsParamNames.ITEM_ID to planId
+        ) + priceParams(price) + AdAnalytics.attributionParams()
 
         analyticsTracker.logEvent(AnalyticsEventNames.PURCHASE, params)
         analyticsTracker.logEvent(
@@ -121,8 +115,9 @@ class SubscriptionConversionTracker(
         val transactionId = orderId?.takeIf { it.isNotBlank() } ?: token?.takeLast(16) ?: "unknown_tx"
         val products = runCatching { purchase.products }.getOrNull()
         val planId = plan?.id ?: products?.firstOrNull() ?: "unknown_plan"
-        val price = plan?.price ?: "₹199"
-        return trackVerifiedPurchase(purchase.purchaseState, transactionId, planId, price)
+        if (purchase.purchaseState != Purchase.PurchaseState.PURCHASED) return false
+        // No known price means no value: an invented one corrupts the revenue report.
+        return record(transactionId, planId, plan?.let(::priceOf))
     }
 
     fun trackPurchasePending(planId: String) {
@@ -156,6 +151,14 @@ class SubscriptionConversionTracker(
             mapOf(AnalyticsParamNames.SOURCE to source) + AdAnalytics.attributionParams()
         )
     }
+
+    /** Play's own micros and currency: a formatted price loses both ("1.234,00 €", "A$4.99"). */
+    private fun priceOf(plan: FormattedPlanDetails): Pair<Double, String> =
+        com.blur.notch.notificationbar.data.premium.PaywallPricing.of(plan)?.let { it.priceMicros / 1_000_000.0 to it.currencyCode }
+            ?: parsePriceAndCurrency(plan.price)
+
+    private fun priceParams(price: Pair<Double, String>?): Map<String, Any> =
+        price?.let { mapOf(AnalyticsParamNames.VALUE to it.first, AnalyticsParamNames.CURRENCY to it.second) }.orEmpty()
 
     companion object {
         /**

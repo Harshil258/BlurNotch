@@ -157,13 +157,13 @@ fun IslandColorPicker(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     AppButton(
-                        text = "Cancel",
+                        text = androidx.compose.ui.res.stringResource(com.blur.notch.notificationbar.R.string.colour_cancel),
                         style = AppButtonStyle.Secondary,
                         modifier = Modifier.weight(1f),
                         onClick = { open = false }
                     )
                     AppButton(
-                        text = "Save",
+                        text = androidx.compose.ui.res.stringResource(com.blur.notch.notificationbar.R.string.colour_save),
                         style = AppButtonStyle.Primary,
                         modifier = Modifier.weight(1f),
                         onClick = {

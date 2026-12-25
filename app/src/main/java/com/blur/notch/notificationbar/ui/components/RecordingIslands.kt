@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.components
 
+import androidx.compose.runtime.remember
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -303,14 +304,15 @@ fun VoiceMemoWaveform(
     animate: Boolean = true,
 ) {
     val step = if (animate && !com.blur.notch.notificationbar.ui.motion.LocalReducedMotion.current) {
-        val t by rememberInfiniteTransition(label = "vm_wave").animateFloat(0f, VoiceMemoLevels.size.toFloat(),
+        val t = rememberInfiniteTransition(label = "vm_wave").animateFloat(0f, VoiceMemoLevels.size.toFloat(),
             infiniteRepeatable(tween(VoiceMemoLevels.size * 120, easing = androidx.compose.animation.core.LinearEasing)), label = "vm_step")
-        t.toInt()
-    } else 0
+        remember(t) { androidx.compose.runtime.derivedStateOf { t.value.toInt() } }
+    } else null
     Canvas(modifier.size(width = pitch * (bars + tailDots), height = maxHeight)) {
+        val shift = step?.value ?: 0 // read while drawing: redraws once per step, never recomposes
         val bw = barWidth.toPx(); val p = pitch.toPx(); val cy = size.height / 2f
         for (i in 0 until bars) {
-            val h = (VoiceMemoLevels[(i + step) % VoiceMemoLevels.size] * size.height).coerceAtLeast(bw)
+            val h = (VoiceMemoLevels[(i + shift) % VoiceMemoLevels.size] * size.height).coerceAtLeast(bw)
             drawRoundRect(color, Offset(i * p, cy - h / 2f), Size(bw, h), CornerRadius(bw / 2f))
         }
         for (i in 0 until tailDots) drawCircle(Color.White.copy(alpha = 0.3f), bw * 0.4f, Offset((bars + i) * p + bw / 2f, cy))

@@ -9,7 +9,8 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -54,7 +55,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import com.blur.notch.notificationbar.R
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -95,7 +98,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 private data class NavTab(
-    val label: String,
+    @param:androidx.annotation.StringRes val label: Int,
     val glyph: PillGlyph
 )
 
@@ -182,16 +185,17 @@ fun MainContainerScreen(
         AppAnalytics.configure(releaseConfig.analyticsEnabled, releaseConfig.analyticsEndpoint)
     }
     LaunchedEffect(releaseConfig) {
-        if (!releaseConfig.updateEnabled) return@LaunchedEffect
         val now = System.currentTimeMillis()
-        if (!updateCheckRepository.shouldCheck(now, releaseConfig.updateCheckIntervalHours)) {
-            return@LaunchedEffect
-        }
-        updateCheckRepository.markChecked(now)
         val decision = evaluateUpdate(context, releaseConfig)
-        updateDecision = decision.takeUnless {
-            it.type == UpdateType.SOFT &&
-                updateCheckRepository.dismissedVersionCode() == it.latestVersionCode
+        when {
+            // A required update never waits for the interval; the interval only spaces out the optional one.
+            decision.type == UpdateType.FORCE -> updateDecision = decision
+            updateDecision?.type == UpdateType.FORCE -> updateDecision = null
+            decision.type == UpdateType.SOFT &&
+                updateCheckRepository.shouldCheck(now, releaseConfig.updateCheckIntervalHours) -> {
+                updateCheckRepository.markChecked(now)
+                if (updateCheckRepository.dismissedVersionCode() != decision.latestVersionCode) updateDecision = decision
+            }
         }
     }
     LaunchedEffect(Unit) {
@@ -232,10 +236,13 @@ fun MainContainerScreen(
             val now = System.currentTimeMillis()
             updateCheckRepository.markChecked(now)
             val decision = evaluateUpdate(context, snapshot)
-            updateDecision = decision.takeUnless {
-                it.type == UpdateType.SOFT &&
-                    updateCheckRepository.dismissedVersionCode() == it.latestVersionCode
-            }
+            // The person asked, so "Later" from last week does not count and there is always an answer.
+            if (decision.type != UpdateType.NONE) updateDecision = decision
+            else android.widget.Toast.makeText(
+                context,
+                if (releaseConfigProvider.lastRefreshError.value == null) R.string.update_none else R.string.update_check_failed,
+                android.widget.Toast.LENGTH_SHORT
+            ).show()
         }
     }
 
@@ -253,10 +260,10 @@ fun MainContainerScreen(
 
     val tabs = remember {
         listOf(
-            NavTab("Island", PillGlyph.Notch),
-            NavTab("Features", PillGlyph.Controls),
-            NavTab("Live", PillGlyph.Play),
-            NavTab("Settings", PillGlyph.Settings)
+            NavTab(R.string.home_master_title, PillGlyph.Notch),
+            NavTab(R.string.w4h_features_title, PillGlyph.Controls),
+            NavTab(R.string.w4h_cat_live, PillGlyph.Play),
+            NavTab(R.string.w4s_settings, PillGlyph.Settings)
         )
     }
 
@@ -332,8 +339,6 @@ fun MainContainerScreen(
                                 onNavigateOtherNotch = { onOpen(AppKey.OtherNotchSettings) },
                                 onNavigateFAQ = { onOpen(AppKey.FAQ) },
                                 onNavigateHelpGuide = { onOpen(AppKey.HelpGuide) },
-                                onNavigateGiveUsTreat = { onOpen(AppKey.GiveUsTreat) },
-                                onNavigateReferralProgram = { onOpen(AppKey.ReferralProgram) },
                                 openPremiumOnLaunch = false,
                                 openRewardedPassOnLaunch = openRewardedPass,
                                 onRewardedPassConsumed = onRewardedPassConsumed,
@@ -512,7 +517,7 @@ private fun BottomNavigationDock(
                     .clip(dockShape)
                     .background(AppTheme.colors.accentSoft)
             )
-            Row(modifier = Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+            Row(modifier = Modifier.fillMaxSize().selectableGroup(), verticalAlignment = Alignment.CenterVertically) {
                 tabs.forEachIndexed { index, tab ->
                     val isSelected = selectedTab == index
                     val interaction = remember { MutableInteractionSource() }
@@ -543,7 +548,8 @@ private fun BottomNavigationDock(
                                 scaleY = s
                             }
                             .clip(dockShape)
-                            .clickable(
+                            .selectable(
+                                selected = isSelected,
                                 interactionSource = interaction,
                                 indication = null,
                                 role = androidx.compose.ui.semantics.Role.Tab,
@@ -566,7 +572,7 @@ private fun BottomNavigationDock(
                         )
                         Spacer(modifier = Modifier.height(3.dp))
                         AppText(
-                            text = tab.label,
+                            text = stringResource(tab.label),
                             style = AppTheme.typography.caption.copy(fontSize = AppTheme.typography.badge.fontSize),
                             color = tint,
                             fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,

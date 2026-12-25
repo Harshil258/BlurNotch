@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.callend
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -381,7 +382,7 @@ private fun ColumnScope.RepliesTab(number: String, dialable: Boolean) {
         }
     }
     AppSectionTitle(stringResource(R.string.w4i_e_your_message))
-    var draft by remember { mutableStateOf("") }
+    var draft by rememberSaveable { mutableStateOf("") }
     MessageField(
         value = draft,
         onValueChange = { draft = it },
@@ -399,9 +400,9 @@ private fun ColumnScope.RemindersTab(record: CallRecord, who: String) {
     var reminders by remember { mutableStateOf(CallReminders.all(context).upcoming()) }
     val schedule = rememberReminderScheduler { reminders = CallReminders.all(context).upcoming() }
     val callBackWho = stringResource(R.string.w4i_e_call_back_who, who)
-    var message by remember { mutableStateOf(callBackWho) }
+    var message by rememberSaveable { mutableStateOf(callBackWho) }
     val presets = remember { reminderPresets() }
-    var preset by remember { mutableStateOf(0) }
+    var preset by rememberSaveable { mutableStateOf(0) }
 
     AppCard {
         AppText(stringResource(R.string.w4i_e_remind_me_about), style = AppTheme.typography.body, fontWeight = FontWeight.SemiBold)

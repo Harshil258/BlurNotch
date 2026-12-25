@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.screens.style
 
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.res.stringResource
 import com.blur.notch.notificationbar.R
 import androidx.activity.compose.BackHandler
@@ -206,7 +207,7 @@ fun StyleEditorScreen(
         context.styleToast(if (family == null) res.getString(R.string.style_toast_reset_global) else res.getString(R.string.style_toast_reset_family))
     }
 
-    BackHandler(enabled = dirty) { showDiscard = true }
+    BackHandler(enabled = dirty && !com.blur.notch.notificationbar.ui.navigation.LocalIsKeptWarmBehindChild.current) { showDiscard = true }
 
     val title = family?.label ?: stringResource(R.string.style_global_title)
     val lockedFamily = family != null && !family.isFree && !canUse(Feature.STYLE_PER_FAMILY)
@@ -355,7 +356,7 @@ private fun PreviewPanel(
             state = state,
             sheet = sheet,
             description = stringResource(R.string.style_preview_desc, stringResource(demos[demoIndex.coerceIn(0, demos.lastIndex)].label)),
-            onTap = { if (canExpand) onExpanded(!expanded) },
+            onExpandedChange = { if (canExpand) onExpanded(it) },
         )
     }
     Spacer(Modifier.height(AppTheme.spacing.sm))
@@ -425,7 +426,7 @@ private fun sourceOf(isNull: Boolean, family: StyleFamily?) =
 /** Slider value label from a unit format resource (e.g. "%1$.1f dp"); [value] maps the raw float to the format arg. */
 @Composable
 private fun unitFormat(@androidx.annotation.StringRes id: Int, value: (Float) -> Any = { it }): (Float) -> String {
-    val res = LocalContext.current.resources
+    val res = LocalResources.current
     return { res.getString(id, value(it)) }
 }
 
@@ -797,7 +798,7 @@ private fun MotionCard(preset: MotionPreset, selected: Boolean, pro: Boolean, on
             .clip(shape)
             .background(if (selected) colors.accentSoft else colors.surfaceVariant)
             .then(if (selected) Modifier.border(AppTheme.stroke.focus, colors.accent, shape) else Modifier)
-            .clickable(role = Role.RadioButton, onClick = onClick)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = AppTheme.spacing.lg, vertical = AppTheme.spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {

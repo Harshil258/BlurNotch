@@ -10,7 +10,7 @@ tags: [design, app-ui, rules, components]
 Check every in-app screen against this list on emulator-5556 (Pixel_7a, 1080x2400 @420, same sdp bucket as Pixel 10) before marking it done. Each loop logs rule → violation → fix → evidence below.
 
 ## Design system v2 — Graphite + Indigo (binding, 2026-11-25, D-70)
-- **Colour:** one accent (indigo) for the primary action, selection and on-state only. Gold (`pro`) only for Pro marks. Green/amber/red only for real state. Everything else is neutral.
+- **Colour (D-147):** one accent (cobalt) for the primary action, selection and on-state only. Gold (`pro`) only for Pro marks. Green/amber/red only for real state. Everything else is a tinted neutral.
 - **Icons:** `AppGlyphBadge` is a neutral 30 dp tile with a `textPrimary` glyph. Pass `tint`/`accent` only when the colour carries meaning (status, selection, Pro).
 - **Surfaces:** dark = tone separation (no borders, no shadows); light = soft 1 dp shadow. Cards radius 16, buttons/inputs 12, tiles 10, dialogs and sheets 28 (D-91). Hairlines 0.5 dp.
 - **Buttons:** only `AppButton` — Primary (solid accent), Secondary (fill), Plain (accent text), Destructive, Pro (Primary + sparkle; purchase only). Large 52 / Medium 44 / Small 34 dp. Inline text links use `AppTextButton`.

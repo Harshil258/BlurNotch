@@ -59,7 +59,7 @@ private fun Wings(modifier: Modifier, leading: @Composable () -> Unit, trailing:
 
 /** Active call: green phone + elapsed time | green waveform. */
 @Composable
-fun PillCallCompact(durationSeconds: Long, modifier: Modifier = Modifier) {
+fun PillCallCompact(durationSeconds: Long, modifier: Modifier = Modifier, showDuration: Boolean = true) {
     // D-46: the connected call keeps its 14 dp total inset.
     Wings(modifier, inset = 14.dp, startInset = 14.dp,
         leading = {
@@ -67,7 +67,11 @@ fun PillCallCompact(durationSeconds: Long, modifier: Modifier = Modifier) {
             Spacer(Modifier.width(IslandLayout.compactGap))
             // The tick lives in IslandStateManager.callDurationSeconds; durationSeconds is only the start value.
             val seconds = maxOf(durationSeconds, com.blur.notch.notificationbar.ui.components.rememberCallDurationSeconds())
-            Text("%d:%02d".format(seconds / 60, seconds % 60), color = PillGreen, style = compactText)
+            if (showDuration) Text(
+                if (seconds >= 3600) "%d:%02d:%02d".format(seconds / 3600, seconds / 60 % 60, seconds % 60)
+                else "%d:%02d".format(seconds / 60, seconds % 60),
+                color = PillGreen, style = compactText, maxLines = 1
+            )
         },
         trailing = { ReferenceWaveformView(barCount = 6, activeColor = PillGreen, maxHeight = IslandLayout.compactWaveHeight) },
     )

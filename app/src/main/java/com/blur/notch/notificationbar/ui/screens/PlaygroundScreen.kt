@@ -40,7 +40,6 @@ import com.blur.notch.notificationbar.data.model.IslandActivationPolicy
 import com.blur.notch.notificationbar.data.model.IslandActivationStatus
 import com.blur.notch.notificationbar.data.preferences.AuroraPreferences
 import com.blur.notch.notificationbar.service.IslandNotificationListener
-import com.blur.notch.notificationbar.service.IslandStateManager
 import com.blur.notch.notificationbar.service.PermissionUtils
 import com.blur.notch.notificationbar.service.health.IslandHealth
 import com.blur.notch.notificationbar.service.health.IslandHealthIssue
@@ -110,7 +109,6 @@ fun PlaygroundScreen(
     val isIslandEnabled by preferences.islandEnabled.collectAsState(initial = null)
     val showOnLockScreen by preferences.showOnLockScreen.collectAsState(initial = true)
     val hideSensitiveContent by preferences.hideSensitiveContent.collectAsState(initial = true)
-    val isTimerActive by IslandStateManager.timerRunning.collectAsState(initial = false)
 
     val health by IslandHealth.state.collectAsState()
     val hasAccessibilityGranted = health.accessibilityEnabled
@@ -223,7 +221,13 @@ fun PlaygroundScreen(
         ) {}
         else -> HomeHero(
             stringResource(R.string.home_hero_setup),
-            activationSnapshot.subtitle,
+            stringResource(
+                when {
+                    !hasAccessibilityGranted && !hasNotificationGranted -> R.string.home_setup_both
+                    !hasAccessibilityGranted -> R.string.home_setup_accessibility
+                    else -> R.string.home_setup_notifications
+                }
+            ),
             stringResource(R.string.home_action_set_up)
         ) { onNavigatePermissions() }
     }
@@ -232,18 +236,17 @@ fun PlaygroundScreen(
     AppScreen(bottomInset = rememberDockBottomInset()) {
         AppLargeTitle(title = hero.title, subtitle = hero.subtitle)
 
-        // Live preview stage: the pill as it is on the phone right now.
+        // The real island with sample music: open and close it here exactly as on the phone.
         AppStage(modifier = Modifier.appReveal(0)) {
-            BlurNotchPill(
-                state = when {
-                    live && isTimerActive -> IslandDemoState.TimerCompact
-                    live -> IslandDemoState.Minimal
-                    else -> IslandDemoState.Idle
-                },
-                timerRunning = isTimerActive,
-                mainContentDescription = hero.title,
-                onTap = {}
-            )
+            var heroOpen by remember { mutableStateOf(false) }
+            UserIslandStyle {
+                BlurNotchPill(
+                    state = if (heroOpen) IslandDemoState.MusicExpanded else IslandDemoState.MusicCompact,
+                    musicTrack = previewMusicTrack(androidx.compose.ui.platform.LocalContext.current),
+                    mainContentDescription = hero.title,
+                    onExpandedChange = { heroOpen = it }
+                )
+            }
         }
 
         hero.action?.let { action ->

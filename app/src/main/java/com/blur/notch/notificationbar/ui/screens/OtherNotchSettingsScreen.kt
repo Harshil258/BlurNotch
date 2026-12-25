@@ -23,7 +23,6 @@ import com.blur.notch.notificationbar.ui.components.PillGlyph
 import com.blur.notch.notificationbar.ui.components.BlurNotchPill
 import com.blur.notch.notificationbar.ui.components.IslandDemoState
 import com.blur.notch.notificationbar.ui.dialogs.ResetConfirmationDialog
-import com.blur.notch.notificationbar.ui.kit.AppButton
 import com.blur.notch.notificationbar.ui.kit.AppFootnote
 import com.blur.notch.notificationbar.ui.kit.AppListCard
 import com.blur.notch.notificationbar.ui.kit.AppRowDivider
@@ -90,7 +89,14 @@ fun OtherNotchSettingsScreen(
             caption = stringResource(R.string.w4s_idle_island),
             targetHeight = 116.dp
         ) {
-            UserIslandStyle { BlurNotchPill(state = IslandDemoState.Idle) }
+            UserIslandStyle {
+                BlurNotchPill(
+                    state = IslandDemoState.IdleWidget,
+                    idleWidget = com.blur.notch.notificationbar.ui.island.system.IdleWidgetInfo(
+                        com.blur.notch.notificationbar.ui.island.system.IdleWidgetKind.CLOCK, "9:41"
+                    )
+                )
+            }
         }
 
         AppSectionSpacer()
@@ -112,7 +118,7 @@ fun OtherNotchSettingsScreen(
         AppListCard(modifier = Modifier.appReveal(3)) {
             AppToggleRow(
                 title = stringResource(R.string.w4s_auto_hide_when_idle),
-                subtitle = stringResource(R.string.w4s_shrink_to_a_small_circle_after),
+                subtitle = stringResource(R.string.w4s_hide_when_nothing_is_playing_or),
                 glyph = PillGlyph.Timer,
                 checked = idleAutoHideEnabled,
                 onCheckedChange = { scope.launch { preferences.setIdleAutoHideEnabled(it) } }
@@ -124,7 +130,7 @@ fun OtherNotchSettingsScreen(
                     modifier = sliderPadding,
                     title = stringResource(R.string.w4s_auto_hide_timing),
                     value = idleAutoHideTimeoutSeconds.toFloat(),
-                    valueRange = 3f..30f,
+                    valueRange = 5f..30f,
                     valueFormatter = { "${it.roundToInt()}s" },
                     onValueChange = { scope.launch { preferences.setIdleAutoHideTimeoutSeconds(it.roundToInt()) } }
                 )
@@ -135,27 +141,12 @@ fun OtherNotchSettingsScreen(
 
         AppSectionTitle(stringResource(R.string.settings_close_after_section))
         AppListCard(modifier = Modifier.appReveal(3)) {
-            Column(modifier = sliderPadding, verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.md)) {
-                AppSlider(
-                    title = stringResource(R.string.settings_close_after),
-                    value = closeAfterSeconds.toFloat(),
-                    valueRange = AuroraPreferences.CLOSE_AFTER_RANGE.first.toFloat()..AuroraPreferences.CLOSE_AFTER_RANGE.last.toFloat(),
-                    valueFormatter = { res.getString(R.string.settings_close_after_value, it.roundToInt()) },
-                    onValueChange = { scope.launch { preferences.setCloseAfterSeconds(it.roundToInt()) } }
-                )
-                Row(
-                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)
-                ) {
-                    CLOSE_AFTER_PRESETS.forEach { seconds ->
-                        AppChip(
-                            label = stringResource(R.string.settings_close_after_value, seconds),
-                            selected = closeAfterSeconds == seconds,
-                            onClick = { scope.launch { preferences.setCloseAfterSeconds(seconds) } }
-                        )
-                    }
-                }
-            }
+            CloseTimePicker(
+                title = stringResource(R.string.settings_close_after),
+                seconds = closeAfterSeconds,
+                presets = CLOSE_AFTER_PRESETS,
+                onChange = { scope.launch { preferences.setCloseAfterSeconds(it) } }
+            )
         }
         AppFootnote(stringResource(R.string.settings_close_after_footnote))
 
@@ -195,9 +186,10 @@ fun OtherNotchSettingsScreen(
 
         AppSectionSpacer()
 
-        AppButton(
+        com.blur.notch.notificationbar.ui.kit.AppTextButton(
             text = stringResource(R.string.w4s_reset_other_settings_to_defaults),
-            glyph = PillGlyph.Reset,
+            color = AppTheme.colors.error,
+            modifier = Modifier.fillMaxWidth(),
             onClick = { showResetDialog = true }
         )
         AppFootnote(stringResource(R.string.w4s_restores_idle_auto_hide_close_timing))
@@ -217,6 +209,36 @@ fun OtherNotchSettingsScreen(
                     }
                 }
             )
+        }
+    }
+}
+
+/** Seconds slider plus quick picks, for every "how long does it stay" setting. */
+@Composable
+internal fun CloseTimePicker(title: String, seconds: Int, presets: List<Int>, onChange: (Int) -> Unit) {
+    val res = androidx.compose.ui.platform.LocalResources.current
+    Column(
+        modifier = Modifier.padding(horizontal = AppTheme.layout.cardPadding, vertical = AppTheme.spacing.md),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.md)
+    ) {
+        AppSlider(
+            title = title,
+            value = seconds.toFloat(),
+            valueRange = AuroraPreferences.CLOSE_AFTER_RANGE.first.toFloat()..AuroraPreferences.CLOSE_AFTER_RANGE.last.toFloat(),
+            valueFormatter = { res.getString(R.string.settings_close_after_value, it.roundToInt()) },
+            onValueChange = { onChange(it.roundToInt()) }
+        )
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)
+        ) {
+            presets.forEach { preset ->
+                AppChip(
+                    label = stringResource(R.string.settings_close_after_value, preset),
+                    selected = seconds == preset,
+                    onClick = { onChange(preset) }
+                )
+            }
         }
     }
 }

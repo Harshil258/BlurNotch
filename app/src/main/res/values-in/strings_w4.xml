@@ -46,7 +46,7 @@
     <string name="notif_section_troubleshooting">Pemecahan masalah</string>
     <string name="notif_test_button">Uji notifikasi</string>
     <string name="notif_test_running">Menyimulasikan peringatan…</string>
-    <string name="onb_tap_collapse">Ketuk island untuk menciutkan</string>
+    <string name="onb_tap_collapse">Geser ke atas untuk menutup</string>
     <string name="onb_tap_expand">Ketuk island untuk memperluas</string>
     <string name="onb_eyebrow_alerts">Peringatan</string>
     <string name="onb_eyebrow_media">Media</string>
@@ -288,7 +288,7 @@
     <string name="live_flight_terminal">Terminal</string>
     <string name="live_footnote">Pratinjau memakai data contoh. Peristiwa sistem dan aplikasi langsung muncul otomatis saat aktif.</string>
     <string name="live_hardware_cutout">Potongan perangkat keras</string>
-    <string name="live_hint_collapse">Ketuk island untuk menciutkan</string>
+    <string name="live_hint_collapse">Geser ke atas untuk menutup</string>
     <string name="live_hint_expand">Ketuk island untuk memperluas</string>
     <string name="live_hint_music">Ketuk island untuk memutar atau menjeda</string>
     <string name="live_interactive_controls">Kontrol interaktif</string>
@@ -495,8 +495,8 @@
     <string name="w4h_pro_auto_backup_short">Cadangan otomatis</string>
     <string name="w4h_pro_calendar_countdown">Hitung mundur rapat adalah fitur Pro</string>
     <string name="w4h_pro_calendar_countdown_short">Hitung mundur rapat</string>
-    <string name="w4h_pro_call_end_customization">Opsi layar setelah panggilan adalah fitur Pro</string>
-    <string name="w4h_pro_call_end_customization_short">Opsi layar setelah panggilan</string>
+    <string name="w4h_pro_call_end_customization">Batas waktu ringkasan panggilan adalah fitur Pro</string>
+    <string name="w4h_pro_call_end_customization_short">Batas waktu ringkasan panggilan</string>
     <string name="w4h_pro_compact_music">Kontrol musik ringkas adalah fitur Pro</string>
     <string name="w4h_pro_compact_music_short">Kontrol musik ringkas</string>
     <string name="w4h_pro_gesture_rules">Aturan tambahan adalah fitur Pro</string>
@@ -948,7 +948,7 @@
     <string name="w4m_faq_size_calibration_q">Bagaimana cara menyejajarkan island dengan kamera saya?</string>
     <string name="w4m_faq_size_calibration_a">Buka Penyelarasan notch dan gunakan kontrolnya untuk mengatur posisi island. Ukuran, bentuk, dan warna ada di Style Studio.</string>
     <string name="w4m_faq_pro_passes_q">Bisakah saya mencoba fitur Pro secara gratis?</string>
-    <string name="w4m_faq_pro_passes_a">Ya. Tonton video singkat untuk membuka Pro selama %1$s.</string>
+    <string name="w4m_faq_pro_passes_a">Ya. Ketuk fitur terkunci untuk mencoba satu fitur itu gratis selama %1$s.</string>
     <string name="w4m_faq_privacy_assurance_q">Apakah data notifikasi atau penelepon saya dikumpulkan?</string>
     <string name="w4m_faq_privacy_assurance_a">Tidak. Teks notifikasi, nama kontak, dan detail penelepon tetap di perangkat Anda.</string>
     <string name="w4m_faq_what_we_read_q">Apa yang dibaca aplikasi, dan apa yang keluar dari ponsel saya?</string>
@@ -968,10 +968,8 @@
     <string name="w4m_help_tap_desc">Buka aplikasi atau perluas peringatan</string>
     <string name="w4m_help_hold_title">Sentuh lama</string>
     <string name="w4m_help_hold_desc">Tampilkan kontrol cepat seperti senter dan kamera</string>
-    <string name="w4m_help_double_title">Ketuk dua kali</string>
-    <string name="w4m_help_double_desc">Jalankan pintasan yang Anda pilih</string>
     <string name="w4m_help_swipe_side_title">Geser ke kiri atau kanan</string>
-    <string name="w4m_help_swipe_side_desc">Tutup peringatan atau lewati lagu</string>
+    <string name="w4m_help_swipe_side_desc">Berpindah antar peringatan atau aktivitas langsung</string>
     <string name="w4m_help_swipe_up_title">Geser ke atas</string>
     <string name="w4m_help_swipe_up_desc">Ciutkan island yang diperluas</string>
     <string name="w4m_help_title">Panduan gestur</string>
@@ -980,7 +978,7 @@
     <string name="w4m_help_gestures">Gestur</string>
     <string name="w4m_help_customize">Sesuaikan</string>
     <string name="w4m_help_settings">Setelan gestur</string>
-    <string name="w4m_help_settings_sub">Ubah fungsi ketuk, ketuk dua kali, dan tahan</string>
+    <string name="w4m_help_settings_sub">Ubah fungsi ketuk dan tahan</string>
     <string name="w4m_treat_coffee">Kopi</string>
     <string name="w4m_treat_coffee_desc">Ucapan terima kasih kecil</string>
     <string name="w4m_treat_pizza">Pizza</string>
@@ -1238,7 +1236,7 @@
     <string name="w4m_gest_split_long_press_sub">Separuh kiri membuka kontrol, separuh kanan mengatur volume</string>
     <string name="w4m_gest_haptics">Haptik</string>
     <string name="w4m_gest_haptics_sub">Getaran ringan saat mengetuk dan bergestur</string>
-    <string name="w4m_gest_footnote">Ketuk membuka apa yang ditampilkan island. Tekan lama atau geser ke bawah untuk memperluasnya; geser ke atas untuk menciutkannya. Jika Perluas dipilih, ketuk dan tekan lama bertukar fungsi. Dengan dua aktivitas langsung atau lebih, geser ke kiri atau kanan untuk beralih; geser melewati yang terakhir untuk menyembunyikannya hingga ada hal baru.</string>
+    <string name="w4m_gest_footnote">Ketuk membuka apa yang ditampilkan island. Geser ke bawah untuk memperluasnya; geser ke atas untuk menciutkannya. Tekan lama membuka Kontrol Cepat. Jika Perluas dipilih, ketuk akan memperluasnya. Dengan dua aktivitas langsung atau lebih, geser ke kiri atau kanan untuk beralih; geser melewati yang terakhir untuk menyembunyikannya hingga ada hal baru.</string>
     <string name="w4m_gest_row_tap_idle">Ketuk saat diam</string>
     <string name="w4m_gest_row_long_press_idle">Tekan lama saat diam</string>
     <string name="w4m_gest_row_swipe_left">Geser ke kiri (tanpa aktivitas langsung)</string>
@@ -1358,8 +1356,8 @@
     <string name="w4s_match_system_light_or_dark_appearance">Ikuti sistem, tampilan terang, atau gelap</string>
     <string name="w4s_app_language">Bahasa aplikasi</string>
     <string name="w4s_display_and_behavior">Tampilan dan perilaku</string>
-    <string name="w4s_always_on_top">Selalu di atas</string>
-    <string name="w4s_keep_the_blur_notch_notification_bar">Biarkan Blur notch notification bar terlihat di atas aplikasi lain</string>
+    <string name="w4s_always_on_top">Tampilkan island kosong</string>
+    <string name="w4s_keep_the_blur_notch_notification_bar">Jika nonaktif, island hanya muncul saat ada sesuatu</string>
     <string name="w4s_show_on_lock_screen">Tampilkan di layar kunci</string>
     <string name="w4s_display_live_island_states_while_your">Tampilkan status island langsung saat perangkat Anda terkunci</string>
     <string name="w4s_reduce_motion">Kurangi gerakan</string>
@@ -1437,8 +1435,8 @@
     <string name="w4s_shrink_to_a_dot_over_the">Perkecil menjadi titik di atas kamera</string>
     <string name="w4s_cutout_dot_size">Ukuran titik potongan</string>
     <string name="w4s_fullscreen">Layar penuh</string>
-    <string name="w4s_hide_in_fullscreen">Sembunyikan saat layar penuh</string>
-    <string name="w4s_hide_during_fullscreen_video_and_games">Sembunyikan selama video dan game layar penuh</string>
+    <string name="w4s_hide_in_fullscreen">Sembunyikan semua saat lanskap</string>
+    <string name="w4s_hide_during_fullscreen_video_and_games">Juga menyembunyikan panggilan, navigasi, dan rekaman</string>
     <string name="w4s_reset_to_defaults">Reset ke default</string>
     <string name="w4s_all_alignment_controls_are_free">Semua kontrol penyelarasan gratis.</string>
     <string name="w4s_allow_permissions">Izinkan akses</string>
@@ -1596,8 +1594,7 @@
     <string name="w4s_after_call_screen">Layar setelah panggilan</string>
     <string name="w4s_call_back_reply_remind_or_block">Telepon balik, balas, ingatkan, atau blokir tepat setelah panggilan</string>
     <string name="w4s_call_summary_timeout">Batas waktu ringkasan panggilan</string>
-    <string name="w4s_closes_after_6_seconds">Tertutup setelah 6 detik</string>
-    <string name="w4s_customize_auto_dismiss_and_quick_actions">Sesuaikan tutup otomatis dan tindakan cepat</string>
+    <string name="call_summary_time_sub">Berapa lama kartu panggilan tampil di island</string>
     <string name="w4s_caller_identity">Identitas penelepon</string>
     <string name="w4s_call_screening_role">Peran penyaringan panggilan</string>
     <string name="w4s_shows_caller_details_more_reliably">Menampilkan detail penelepon dengan lebih andal</string>
@@ -1619,11 +1616,10 @@
     <string name="w4s_icon_only_timer">Timer hanya ikon</string>
     <string name="w4s_show_the_timer_icon_while_controls">Tampilkan ikon timer saat kontrol ditutup</string>
     <string name="w4s_idle_auto_hide">Sembunyi otomatis saat diam</string>
-    <string name="w4s_shrink_to_a_small_circle_after">Perkecil menjadi lingkaran kecil setelah tidak aktif</string>
     <string name="w4s_auto_hide_timing">Waktu sembunyi otomatis</string>
     <string name="w4s_visibility_and_interaction">Visibilitas dan interaksi</string>
-    <string name="w4s_hide_in_games_and_fullscreen">Sembunyikan di game dan layar penuh</string>
-    <string name="w4s_prevent_accidental_touches_during_gaming">Cegah sentuhan tidak disengaja saat bermain game dan memutar video</string>
+    <string name="w4s_hide_in_games_and_fullscreen">Sembunyikan semua saat lanskap</string>
+    <string name="w4s_prevent_accidental_touches_during_gaming">Juga menyembunyikan panggilan, navigasi, dan rekaman</string>
     <string name="w4s_reset_other_settings_to_defaults">Reset setelan lainnya ke default</string>
     <string name="w4s_restores_idle_auto_hide_close_timing">Mengembalikan sembunyi otomatis saat diam, waktu tutup, widget saat diam, dan penyembunyian layar penuh ke konfigurasi pabrik.</string>
     <string name="w4s_reset_other_settings">Reset setelan lainnya?</string>
@@ -1718,13 +1714,10 @@
     <string name="w4s_long_messages_stay_up_to_6">Pesan panjang bertahan hingga 6 dtk lebih lama.</string>
     <string name="w4s_silent_alerts">Peringatan senyap</string>
     <string name="w4s_include_low_priority_notifications">Sertakan notifikasi prioritas rendah</string>
-    <string name="w4s_show_in_games_and_fullscreen">Tampilkan di game dan layar penuh</string>
-    <string name="w4s_keep_the_island_over_fullscreen_video">Pertahankan island di atas video dan game layar penuh</string>
+    <string name="w4s_show_in_games_and_fullscreen">Tampilkan di atas aplikasi layar penuh</string>
+    <string name="w4s_keep_the_island_over_fullscreen_video">Berfungsi saat potret. Saat lanskap hanya panggilan, navigasi, dan rekaman yang tampil.</string>
     <string name="w4s_also_clear_from_notification_shade">Hapus juga dari panel notifikasi</string>
     <string name="w4s_closing_a_notification_on_the_island">Menutup notifikasi di island juga menghapusnya dari panel</string>
-    <string name="w4s_allowed">Diizinkan</string>
-    <string name="w4s_muted">Dibisukan</string>
-    <string name="w4s_allow_all_apps">Izinkan semua aplikasi</string>
     <string name="w4s_maps_navigation">Navigasi peta</string>
     <string name="w4s_turn_by_turn_directions">Petunjuk arah belokan demi belokan</string>
     <string name="w4s_alarms">Alarm</string>
@@ -1739,7 +1732,7 @@
     <string name="w4s_hide_sensitive_content">Sembunyikan konten sensitif</string>
     <string name="w4s_hide_messages_and_codes_while_locked">Sembunyikan pesan dan kode saat terkunci</string>
     <string name="w4s_show_during_do_not_disturb">Tampilkan saat Jangan Ganggu</string>
-    <string name="w4s_allow_urgent_alerts">Izinkan peringatan mendesak</string>
+    <string name="w4s_allow_urgent_alerts">Peringatan tetap terbuka saat Jangan Ganggu aktif</string>
     <string name="w4s_trial_d">Uji coba · %1$d h</string>
     <string name="w4s_choose_from_supported_languages">Pilih dari %1$d bahasa yang didukung</string>
     <string name="w4s_try_blur_notch_notification_bar_a">Coba Blur notch notification bar — island yang tenang dan mengutamakan pemrosesan lokal untuk panggilan, media, dan notifikasi.</string>
@@ -1758,7 +1751,6 @@
     <string name="w4s_x_dp_y_dp">x %1$s dp · y %2$s dp</string>
     <string name="w4s_background_protection_2">Perlindungan latar belakang %1$s</string>
     <string name="w4s_no_match_for_try_the_english">Tidak ada yang cocok untuk \"%1$s\". Coba nama dalam bahasa Inggris.</string>
-    <string name="w4s_no_apps_match">Tidak ada aplikasi yang cocok dengan \"%1$s\"</string>
     <plurals name="w4s_trial_days_left">
         <item quantity="one">%1$d hari tersisa dalam uji coba Anda</item>
         <item quantity="other">%1$d hari tersisa dalam uji coba Anda</item>

@@ -46,9 +46,10 @@ class BatteryStateReceiver(private val onBatteryFull: () -> Unit = {}) : Broadca
                         if (intent.action == Intent.ACTION_BATTERY_LOW) lowAlerted = true
                         IslandStateManager.postCharging(
                             batteryPercent = percent,
-                            isFastCharging = isFastCharging
+                            isFastCharging = isFastCharging,
+                            pluggedIn = intent.action == Intent.ACTION_POWER_CONNECTED
                         )
-                    } else {
+                    } else if (intent.action == Intent.ACTION_POWER_CONNECTED) {
                         IslandStateManager.clearChargingState()
                     }
                 }

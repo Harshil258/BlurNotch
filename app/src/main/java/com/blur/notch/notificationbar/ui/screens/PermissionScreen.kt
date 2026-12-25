@@ -446,7 +446,7 @@ internal fun phoneCallsItem(context: Context) = PermissionItemData(
 )
 
 internal fun contactsItem(context: Context) = PermissionItemData(
-    id = "contacts", title = context.getString(R.string.w4s_contacts), glyph = PillGlyph.Phone, isRequired = false,
+    id = "contacts", title = context.getString(R.string.w4s_contacts), glyph = PillGlyph.SharedSession, isRequired = false,
     description = context.getString(R.string.w4s_shows_who_is_calling_instead_of),
     why = context.getString(R.string.w4s_lets_blur_notch_show_the_caller),
     accesses = listOf(context.getString(R.string.w4s_the_name_photo_and_email_address)),

@@ -1,5 +1,10 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import androidx.compose.ui.semantics.selected
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -67,9 +72,10 @@ fun FeedbackScreen(
 ) {
     val context = LocalContext.current
     val res = LocalResources.current
-    var selectedRating by remember { mutableIntStateOf(0) }
-    var selectedCategory by remember { mutableStateOf(FeedbackCategory.FEATURE) }
-    var feedbackText by remember { mutableStateOf("") }
+    var selectedRating by rememberSaveable { mutableIntStateOf(0) }
+    var selectedCategory by rememberSaveable { mutableStateOf(FeedbackCategory.FEATURE) }
+    val messageFocus = remember { FocusRequester() }
+    var feedbackText by rememberSaveable { mutableStateOf("") }
     var submissionStatus by remember { mutableStateOf<Int?>(null) }
     val versionName = remember(context) {
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "unknown"
@@ -101,7 +107,7 @@ fun FeedbackScreen(
                             modifier = Modifier
                                 .size(44.dp)
                                 .clickable(role = Role.Button) { selectedRating = star }
-                                .semantics { contentDescription = starDescription },
+                                .semantics { contentDescription = starDescription; selected = star == selectedRating },
                             contentAlignment = Alignment.Center
                         ) {
                             PillIcon(
@@ -129,11 +135,11 @@ fun FeedbackScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 56.dp)
-                        .clickable(role = Role.RadioButton) { selectedCategory = category }
+                        .selectable(selected = selectedCategory == category, role = Role.RadioButton) { selectedCategory = category }
                         .padding(horizontal = AppTheme.layout.cardPadding, vertical = AppTheme.spacing.md),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    AppGlyphBadge(glyph = category.glyph, tint = AppTheme.colors.accent)
+                    AppGlyphBadge(glyph = category.glyph)
                     Spacer(modifier = Modifier.width(AppTheme.spacing.md))
                     AppText(
                         text = stringResource(category.labelRes),
@@ -161,7 +167,7 @@ fun FeedbackScreen(
                     AppText(
                         text = stringResource(R.string.w4m_feedback_hint),
                         style = AppTheme.typography.body,
-                        color = AppTheme.colors.textTertiary
+                        color = AppTheme.colors.textSecondary
                     )
                 }
                 BasicTextField(
@@ -169,7 +175,7 @@ fun FeedbackScreen(
                     onValueChange = { if (it.length <= 1000) feedbackText = it },
                     textStyle = AppTheme.typography.body.copy(color = AppTheme.colors.textPrimary),
                     cursorBrush = SolidColor(AppTheme.colors.accent),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().focusRequester(messageFocus)
                 )
             }
         }
@@ -180,8 +186,11 @@ fun FeedbackScreen(
             text = stringResource(R.string.w4m_feedback_title),
             glyph = PillGlyph.Forward,
             style = AppButtonStyle.Primary,
-            enabled = feedbackText.isNotBlank(),
             onClick = {
+                if (feedbackText.isBlank()) {
+                    messageFocus.requestFocus()
+                    return@AppButton
+                }
                 val ratingStr = if (selectedRating > 0) "$selectedRating/5" else "Not provided"
                 val deviceInfo = """
 

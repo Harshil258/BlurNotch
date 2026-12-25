@@ -31,6 +31,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.animation.togetherWith
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.addOutline
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -114,12 +117,17 @@ fun IslandWingText(
     }
 }
 
+private val appLabelCache = java.util.concurrent.ConcurrentHashMap<String, String>()
+
 @Composable
 fun rememberAppLabel(packageName: String?): String? {
     val context = androidx.compose.ui.platform.LocalContext.current
     return androidx.compose.runtime.remember(packageName) {
         packageName?.let { pkg ->
-            runCatching { context.packageManager.run { getApplicationLabel(getApplicationInfo(pkg, 0)).toString() } }.getOrNull()
+            val key = "$pkg|${java.util.Locale.getDefault()}"
+            appLabelCache[key]
+                ?: runCatching { context.packageManager.run { getApplicationLabel(getApplicationInfo(pkg, 0)).toString() } }.getOrNull()
+                    ?.also { appLabelCache[key] = it }
                 ?: pkg.substringAfterLast('.').replaceFirstChar { it.uppercase() }
         }
     }
@@ -183,7 +191,21 @@ fun islandContentColor(background: Color, requested: Color): Color {
 
 /** #17 / R-41: the one rim - 1 dp at 25 % of the accent, else white 10 %. Callers apply it to expanded cards and children in dark theme only. */
 fun Modifier.islandRim(shape: androidx.compose.ui.graphics.Shape, accent: Color? = null): Modifier =
-    border(IslandLayout.rimWidth, accent?.copy(alpha = 0.25f) ?: Color.White.copy(alpha = 0.1f), shape)
+    (accent?.copy(alpha = 0.25f) ?: Color.White.copy(alpha = 0.1f)).let { color ->
+        if (shape is RoundedCornerShape) border(IslandLayout.rimWidth, color, shape)
+        else islandPathStroke(IslandLayout.rimWidth, color, shape)
+    }
+
+/** Inner stroke of a path shape. foundation's border() rasterises a shell-sized bitmap on the CPU for every new size. */
+internal fun Modifier.islandPathStroke(width: Dp, color: Color, shape: androidx.compose.ui.graphics.Shape): Modifier = drawWithCache {
+    val outline = shape.createOutline(size, layoutDirection, this)
+    val path = androidx.compose.ui.graphics.Path().apply { addOutline(outline) }
+    val stroke = Stroke(kotlin.math.ceil(width.toPx()).coerceAtLeast(1f) * 2f)
+    onDrawWithContent {
+        drawContent()
+        clipPath(path) { drawPath(path, color, style = stroke) }
+    }
+}
 
 /** The only accent colours allowed inside the island (D-28). */
 object IslandAccent {

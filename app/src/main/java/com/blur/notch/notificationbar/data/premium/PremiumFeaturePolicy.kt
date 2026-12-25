@@ -44,7 +44,11 @@ object PremiumFeaturePolicy {
     fun callSummaryEnabled(isProActive: Boolean, requested: Boolean): Boolean = requested
 
     /**
-     * Pro users can customize call summary timeout and action layouts.
+     * Pro users can choose how long the call summary stays on the island.
      */
     fun callSummaryCustomizationEnabled(isProActive: Boolean): Boolean = !isLocked(CALL_END_CUSTOMIZATION, isProActive)
+
+    /** Without Pro the summary keeps its 6 s; the saved choice stays and applies again when Pro returns. */
+    fun callSummarySeconds(canCustomize: Boolean, requested: Int): Int =
+        if (canCustomize) requested else com.blur.notch.notificationbar.data.preferences.AuroraPreferences.DEFAULT_CALL_SUMMARY_SECONDS
 }

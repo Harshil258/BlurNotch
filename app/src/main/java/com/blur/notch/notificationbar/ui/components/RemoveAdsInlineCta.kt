@@ -44,7 +44,7 @@ fun RemoveAdsInlineCta(
             size = 15.dp
         )
         AppText(
-            text = "Remove ads",
+            text = androidx.compose.ui.res.stringResource(com.blur.notch.notificationbar.R.string.remove_ads_link),
             style = AppTheme.typography.caption,
             color = AppTheme.colors.textSecondary
         )

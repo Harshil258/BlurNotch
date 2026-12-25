@@ -132,8 +132,8 @@
     <string name="w4h_pro_auto_backup_short">Automatic backup</string>
     <string name="w4h_pro_calendar_countdown">Meeting countdown is Pro</string>
     <string name="w4h_pro_calendar_countdown_short">Meeting countdown</string>
-    <string name="w4h_pro_call_end_customization">After-call screen options are Pro</string>
-    <string name="w4h_pro_call_end_customization_short">After-call screen options</string>
+    <string name="w4h_pro_call_end_customization">Call summary timeout is Pro</string>
+    <string name="w4h_pro_call_end_customization_short">Call summary timeout</string>
     <string name="w4h_pro_compact_music">Compact music controls are Pro</string>
     <string name="w4h_pro_compact_music_short">Compact music controls</string>
     <string name="w4h_pro_gesture_rules">More rules are Pro</string>

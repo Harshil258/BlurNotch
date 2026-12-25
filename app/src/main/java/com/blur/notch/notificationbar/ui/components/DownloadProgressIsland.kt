@@ -172,9 +172,8 @@ fun CircularProgressRing(
     trackColor: Color = Color(0x4037A3DE),
     arcColor: Color = Color(0xFF37A3DE)
 ) {
-    val reducedMotion = LocalReducedMotion.current
-    val infiniteTransition = rememberInfiniteTransition(label = "download_spin")
-    val rotation by infiniteTransition.animateFloat(
+    // A ring with a real percentage does not spin, so it must not keep the screen drawing.
+    val rotation = if (isIndeterminate && !LocalReducedMotion.current) rememberInfiniteTransition(label = "download_spin").animateFloat(
         initialValue = 0f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(
@@ -182,7 +181,7 @@ fun CircularProgressRing(
             repeatMode = RepeatMode.Restart
         ),
         label = "rotation"
-    )
+    ) else null
 
     Canvas(modifier = modifier) {
         val stroke = strokeWidth.toPx()
@@ -201,7 +200,7 @@ fun CircularProgressRing(
         )
 
         if (isIndeterminate) {
-            val currentStart = if (reducedMotion) -90f else -90f + rotation
+            val currentStart = -90f + (rotation?.value ?: 0f)
             drawArc(
                 color = arcColor,
                 startAngle = currentStart,

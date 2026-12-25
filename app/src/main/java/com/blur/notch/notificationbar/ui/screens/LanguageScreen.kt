@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.res.stringResource
 import com.blur.notch.notificationbar.R
 import androidx.compose.animation.AnimatedVisibility
@@ -207,7 +208,7 @@ private fun LanguageRow(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .clickable(role = Role.RadioButton, onClick = onClick)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = AppTheme.layout.cardPadding, vertical = AppTheme.spacing.sm),
         verticalAlignment = Alignment.CenterVertically
     ) {

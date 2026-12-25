@@ -52,7 +52,7 @@ private val DeliveryPhase.glyph: PillGlyph get() = when (this) {
 
 // "Arrives in 12 min" -> "12 min"; values without a number (e.g. "Arriving soon") are not an ETA.
 internal fun shortEta(value: String?): String? =
-    value?.takeIf { it.any(Char::isDigit) }?.let { Regex("""<?\d+\s*(?:min|mins|m|h|hr|hrs)\b""", RegexOption.IGNORE_CASE).find(it)?.value ?: it }
+    value?.takeIf { it.any(Char::isDigit) }?.let { Regex("""<?\d+\s*(?:minutes?|mins?|m|hours?|hrs?|h)\b""", RegexOption.IGNORE_CASE).find(it)?.value ?: it }
 
 private val Milestones = listOf("Packed" to 0.01f, "On the way" to 0.4f, "Delivered" to 1f)
 
@@ -87,7 +87,7 @@ fun DeliveryIslandExpanded(
         trailing = if (eta == null) null else {{ IslandLine(eta, IslandType.value.copy(color = accent)) }},
         body = if (progress == null || phase == DeliveryPhase.Canceled) null else {{
             IslandProgressBar(progress, accent)
-            if (phase != DeliveryPhase.Failed) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            if (phase != DeliveryPhase.Failed && info?.kind != com.blur.notch.notificationbar.data.model.LiveActivityKind.RIDE) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Milestones.forEach { (label, at) ->
                     IslandLine(label, if (progress >= at) IslandType.caption.copy(color = accent) else IslandType.caption)
                 }

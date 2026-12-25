@@ -20,7 +20,7 @@
     <string name="w4m_faq_size_calibration_q">How do I line the island up with my camera?</string>
     <string name="w4m_faq_size_calibration_a">Open Notch alignment and use the controls to adjust the island\'s position. Size, shape and colour live in the Style Studio.</string>
     <string name="w4m_faq_pro_passes_q">Can I try Pro features for free?</string>
-    <string name="w4m_faq_pro_passes_a">Yes. Watch a short video to unlock Pro for %1$s.</string>
+    <string name="w4m_faq_pro_passes_a">Yes. Tap a locked feature to try that one feature free for %1$s.</string>
     <string name="w4m_faq_privacy_assurance_q">Is my notification or caller data collected?</string>
     <string name="w4m_faq_privacy_assurance_a">No. Notification text, contact names and caller details stay on your device.</string>
     <string name="w4m_faq_what_we_read_q">What does the app read, and what leaves my phone?</string>
@@ -40,10 +40,8 @@
     <string name="w4m_help_tap_desc">Open the app or expand the alert</string>
     <string name="w4m_help_hold_title">Touch and hold</string>
     <string name="w4m_help_hold_desc">Show quick controls like flashlight and camera</string>
-    <string name="w4m_help_double_title">Double tap</string>
-    <string name="w4m_help_double_desc">Run the shortcut you choose</string>
     <string name="w4m_help_swipe_side_title">Swipe left or right</string>
-    <string name="w4m_help_swipe_side_desc">Dismiss an alert or skip a track</string>
+    <string name="w4m_help_swipe_side_desc">Move between alerts or live activities</string>
     <string name="w4m_help_swipe_up_title">Swipe up</string>
     <string name="w4m_help_swipe_up_desc">Collapse an expanded island</string>
     <string name="w4m_help_title">Gestures guide</string>
@@ -52,7 +50,7 @@
     <string name="w4m_help_gestures">Gestures</string>
     <string name="w4m_help_customize">Customize</string>
     <string name="w4m_help_settings">Gesture settings</string>
-    <string name="w4m_help_settings_sub">Change what tap, double tap and hold do</string>
+    <string name="w4m_help_settings_sub">Change what tap and hold do</string>
     <string name="w4m_treat_coffee">Coffee</string>
     <string name="w4m_treat_coffee_desc">A small thank-you</string>
     <string name="w4m_treat_pizza">Pizza</string>
@@ -318,7 +316,7 @@
     <string name="w4m_gest_split_long_press_sub">Left half opens controls, right half sets volume</string>
     <string name="w4m_gest_haptics">Haptics</string>
     <string name="w4m_gest_haptics_sub">Light vibration on taps and gestures</string>
-    <string name="w4m_gest_footnote">Tap opens what the island shows. Long press or swipe down expands it; swipe up collapses it. With Expand picked, tap and long press swap. With two or more live activities, swiping left or right switches between them; swiping past the last hides them until something new happens.</string>
+    <string name="w4m_gest_footnote">Tap opens what the island shows. Swipe down expands it; swipe up collapses it. Long press opens Quick Controls. With Expand picked, tap expands instead. With two or more live activities, swiping left or right switches between them; swiping past the last hides them until something new happens.</string>
     <string name="w4m_gest_row_tap_idle">Tap when idle</string>
     <string name="w4m_gest_row_long_press_idle">Long press when idle</string>
     <string name="w4m_gest_row_swipe_left">Swipe left (no live activity)</string>

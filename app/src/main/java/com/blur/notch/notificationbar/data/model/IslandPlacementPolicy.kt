@@ -13,14 +13,13 @@ object IslandPlacementPolicy {
     fun resolve(
         screenWidth: Int, screenHeight: Int, bodyWidth: Int, bodyHeight: Int,
         requestedX: Int, requestedY: Int, expanded: Boolean, statusBarBottom: Int,
-        edge: Int, clearance: Int, cutouts: List<IslandCutout>, anchorCenterX: Int? = null, endReserve: Int = 0
+        edge: Int, clearance: Int, cutouts: List<IslandCutout>, anchorCenterX: Int? = null
     ): IslandPlacement {
         val width = bodyWidth.coerceIn(0, screenWidth.coerceAtLeast(0))
         val minLeft = edge.coerceAtMost((screenWidth - width) / 2).coerceAtLeast(0)
         val maxLeft = (screenWidth - width - edge).coerceAtLeast((screenWidth - width) / 2)
         val left = ((anchorCenterX?.minus(width / 2) ?: ((screenWidth - width) / 2)) + requestedX)
             .coerceIn(minLeft, maxLeft)
-            .coerceAtMost((screenWidth - width - endReserve).coerceAtLeast(minLeft))
         var top = maxOf(requestedY, if (expanded) statusBarBottom + clearance else 0)
         cutouts.sortedBy { it.top }.forEach { hole ->
             if (left < hole.right + clearance && left + width > hole.left - clearance &&
@@ -35,10 +34,6 @@ object IslandPlacementPolicy {
     /** #3: the right-side status icons (battery, privacy dot) keep 72 dp of the 393 dp reference, scaled. */
     fun statusIconsReserve(screenWidth: Int): Int = screenWidth * STATUS_ICONS_RESERVE_DP / REFERENCE_WIDTH_DP
 
-    /** D-90: an island placed right of 60% (a right camera) owns that corner, so the status-icon reserve drops. */
-    fun endReserveFor(screenWidth: Int, requestedCenterX: Int): Int =
-        if (requestedCenterX * 5 > screenWidth * 3) 0 else statusIconsReserve(screenWidth)
-
     /** #3: false when the split group (pill + detached circle) centred on [centerX] would reach the status icons. */
     fun companionFits(screenWidth: Int, centerX: Int, splitWidth: Int): Boolean =
         centerX + (splitWidth + 1) / 2 <= screenWidth - statusIconsReserve(screenWidth)
@@ -51,9 +46,13 @@ object IslandPlacementPolicy {
         cutouts.filter { it.top <= 0 && it.bottom <= statusBarBottom.coerceAtLeast(1) && it.right - it.left < screenWidth / 2 }
             .minByOrNull { it.top }
 
-    /** Centre X of the camera hole on the top edge; null (screen centre) when the top edge has none, e.g. landscape. */
-    fun topCutoutCenterX(cutouts: List<IslandCutout>, screenWidth: Int, statusBarBottom: Int): Int? =
+    /**
+     * D-143: automatic centre X. Null = screen centre, also for a left/right camera (outside 40-60% of the width);
+     * a near-centre hole is followed exactly. [followCamera] (the dot over the camera) follows any hole.
+     */
+    fun automaticCenterX(cutouts: List<IslandCutout>, screenWidth: Int, statusBarBottom: Int, followCamera: Boolean = false): Int? =
         topCutout(cutouts, screenWidth, statusBarBottom)?.let { (it.left + it.right) / 2 }
+            ?.takeIf { followCamera || (it * 5 >= screenWidth * 2 && it * 5 <= screenWidth * 3) }
 }
 
 /** D-85: the foreground app is fullscreen when it covers the display and no status bar window is shown. */
@@ -84,7 +83,8 @@ object LandscapeIslandPolicy {
     private val DOT_KINDS = setOf(LiveActivityKind.NAVIGATION, LiveActivityKind.SCREEN_RECORDING, LiveActivityKind.VOICE_MEMO)
 
     fun mode(landscape: Boolean, state: IslandState): Mode = when {
-        !landscape || state is IslandState.IncomingCall -> Mode.NORMAL
+        !landscape || state is IslandState.IncomingCall ||
+            (state as? IslandState.LiveActivity)?.activity?.kind == LiveActivityKind.ALARM -> Mode.NORMAL
         state is IslandState.OngoingCall -> Mode.DOT
         state is IslandState.LiveActivity && state.activity.kind in DOT_KINDS -> Mode.DOT
         else -> Mode.HIDDEN

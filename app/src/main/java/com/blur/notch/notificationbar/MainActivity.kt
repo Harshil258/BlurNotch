@@ -65,6 +65,12 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    // Dialogs and ad views read the font size from the window's own context, not from AppTheme (D-146).
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(newBase)
+        applyOverrideConfiguration(android.content.res.Configuration().apply { fontScale = 1f })
+    }
+
     companion object {
         const val EXTRA_OPEN_NOTCH_SETTINGS = "open_notch_settings"
         const val EXTRA_OPEN_ACTION_ISLAND_EDITOR = "open_action_island_editor"
@@ -176,10 +182,12 @@ class MainActivity : ComponentActivity() {
         AdAnalytics.init(this)
         FullscreenAdCoordinator.init(this)
         if (savedInstanceState == null) FullscreenAdCoordinator.onSessionStart()
-        extractCallSummaryFromIntent(intent)
-        extractExpiryFromIntent(intent)
-        // A recreated activity restores its back stack; only a fresh launch routes the intent.
-        if (savedInstanceState == null) pendingNavIntent = intent
+        // A recreated activity restores its state; only a fresh launch acts on the intent, or a rotation repeats it.
+        if (savedInstanceState == null) {
+            extractCallSummaryFromIntent(intent)
+            extractExpiryFromIntent(intent)
+            pendingNavIntent = intent
+        }
         val initiallyDark = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
         applySystemBars(initiallyDark, if (initiallyDark) android.graphics.Color.BLACK else android.graphics.Color.rgb(248, 249, 251))
 
@@ -257,10 +265,14 @@ class MainActivity : ComponentActivity() {
                 topKey?.screenName()?.let(screenDeduplicator::onScreenVisible)
             }
 
+            // The trial length is stored once, so the first start waits for the fetched config (6 s at most, then the default).
+            var configFetched by remember { mutableStateOf(false) }
             LaunchedEffect(releaseConfigProvider) {
                 releaseConfigProvider.refresh()
+                configFetched = true
             }
-            LaunchedEffect(releaseConfig) {
+            LaunchedEffect(releaseConfig, configFetched) {
+                if (!configFetched) return@LaunchedEffect
                 val entitlementManager = com.blur.notch.notificationbar.data.premium.EntitlementManager.getInstance(context)
                 entitlementManager.trialManager.checkOrStartTrial(releaseConfig)
                 entitlementManager.rewardedAccessManager.cleanupExpiredDays()

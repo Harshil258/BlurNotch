@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -122,7 +123,7 @@ private fun NotificationReplyScreen(
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
     val focusRequester = remember { FocusRequester() }
-    var reply by remember { mutableStateOf("") }
+    var reply by rememberSaveable { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf<Int?>(null) }
 
     LaunchedEffect(Unit) {

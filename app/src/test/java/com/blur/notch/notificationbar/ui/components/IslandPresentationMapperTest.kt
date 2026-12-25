@@ -14,6 +14,7 @@ class IslandPresentationMapperTest {
             LiveActivityKind.ALARM, LiveActivityKind.STOPWATCH, LiveActivityKind.HOTSPOT,
             LiveActivityKind.FLASHLIGHT, LiveActivityKind.FACE_UNLOCK, LiveActivityKind.DOWNLOAD,
             LiveActivityKind.PRIVACY_INDICATOR, // D-38: the dot is its compact form
+            LiveActivityKind.AIR_DROP, LiveActivityKind.TRANSIT_ROUTE_ALERT, // progress ring / arrow + line name
             LiveActivityKind.LIVE_UPDATE // D-86 #4: rides the download recipe with its own compact pill
         )
         LiveActivityKind.entries.filterNot { it in dedicated }.forEach { kind ->

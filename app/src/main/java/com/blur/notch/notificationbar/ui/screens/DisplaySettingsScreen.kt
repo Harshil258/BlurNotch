@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,7 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -30,10 +30,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.blur.notch.notificationbar.data.model.CameraAlignmentPolicy
+import com.blur.notch.notificationbar.data.model.CameraCutoutKind
+import com.blur.notch.notificationbar.data.model.IslandPlacementPolicy
 import com.blur.notch.notificationbar.data.preferences.AuroraPreferences
 import com.blur.notch.notificationbar.ui.components.PillGlyph
 import com.blur.notch.notificationbar.ui.components.BlurNotchPill
 import com.blur.notch.notificationbar.ui.components.IslandDemoState
+import com.blur.notch.notificationbar.ui.components.PillIslandSpec
 import com.blur.notch.notificationbar.ui.components.PrecisePixelControl
 import com.blur.notch.notificationbar.ui.kit.AppButton
 import com.blur.notch.notificationbar.ui.kit.AppButtonStyle
@@ -66,7 +70,8 @@ fun DisplaySettingsScreen(
     val scope = rememberCoroutineScope()
     val preferences = remember { AuroraPreferences(context) }
 
-    val display = rememberDisplayGeometry().key
+    val geometry = rememberDisplayGeometry()
+    val display = geometry.key
     val savedVerticalOffset by remember(display) { preferences.verticalOffsetFor(display) }.collectAsState(
         initial = AuroraPreferences.DEFAULT_VERTICAL_OFFSET_DP
     )
@@ -85,7 +90,28 @@ fun DisplaySettingsScreen(
     var horizontalOffset by remember(savedHorizontalOffset) {
         mutableFloatStateOf(savedHorizontalOffset.toFloat())
     }
-    var selectedCutoutIndex by remember { mutableIntStateOf(1) }
+    val kind = remember(geometry) {
+        CameraAlignmentPolicy.classify(geometry.cutouts, geometry.widthPx, geometry.statusBarBottomPx, geometry.density)
+    }
+    val hole = remember(geometry) { IslandPlacementPolicy.topCutout(geometry.cutouts, geometry.widthPx, geometry.statusBarBottomPx) }
+    val holeX = hole?.let { (it.left + it.right) / 2f / geometry.density }
+    val anchorX = IslandPlacementPolicy.automaticCenterX(geometry.cutouts, geometry.widthPx, geometry.statusBarBottomPx, savedCutoutMode)
+        ?.let { it / geometry.density } ?: (geometry.widthDp / 2)
+    val xRange = CameraAlignmentPolicy.xOffsetRange(geometry.widthDp, anchorX, PillIslandSpec.idleWidth, PillIslandSpec.sideInset)
+    val islandX = anchorX + horizontalOffset.coerceIn(xRange.first.toFloat(), xRange.last.toFloat())
+    val side = when {
+        islandX < geometry.widthDp * 0.4f -> 0
+        islandX > geometry.widthDp * 0.6f -> 2
+        else -> 1
+    }
+    fun place(index: Int) {
+        val target = CameraAlignmentPolicy.preset(
+            listOf(CameraCutoutKind.LEFT_HOLE, CameraCutoutKind.CENTRE_HOLE, CameraCutoutKind.RIGHT_HOLE)[index],
+            kind, geometry.widthDp, anchorX, PillIslandSpec.idleWidth, null, 0, holeX
+        ).x.coerceIn(xRange)
+        horizontalOffset = target.toFloat()
+        scope.launch { preferences.setHorizontalOffset(target, display) }
+    }
 
     AppScreen(
         topBar = {
@@ -99,45 +125,17 @@ fun DisplaySettingsScreen(
 
         AppSectionTitle(stringResource(R.string.settings_preview))
         AppCard(padding = AppTheme.spacing.md) {
-            Box(
+            BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(140.dp)
                     .clip(RoundedCornerShape(AppTheme.radius.lg))
                     .background(AppTheme.colors.background)
-                    .border(
-                        0.5.dp,
-                        AppTheme.colors.border,
-                        RoundedCornerShape(AppTheme.radius.lg)
-                    )
+                    .border(0.5.dp, AppTheme.colors.border, RoundedCornerShape(AppTheme.radius.lg))
             ) {
-                // Simulated camera punch hole
-                Box(
-                    modifier = Modifier
-                        .align(
-                            when (selectedCutoutIndex) {
-                                0 -> Alignment.TopStart
-                                2 -> Alignment.TopEnd
-                                else -> Alignment.TopCenter
-                            }
-                        )
-                        .offset(
-                            x = if (selectedCutoutIndex == 1) 0.dp else 22.dp * (if (selectedCutoutIndex == 0) 1 else -1),
-                            y = 14.dp
-                        )
-                        .size(13.dp)
-                        .clip(CircleShape)
-                        .background(AppTheme.colors.textPrimary.copy(alpha = 0.25f))
-                )
-
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .offset(
-                            x = horizontalOffset.dp,
-                            y = verticalOffset.dp
-                        )
-                ) {
+                // Same proportions as the real screen: x scales with the preview width.
+                fun previewX(x: Float) = maxWidth * (x / geometry.widthDp - 0.5f)
+                Box(Modifier.align(Alignment.TopCenter).offset(x = previewX(islandX), y = verticalOffset.dp)) {
                     UserIslandStyle {
                         BlurNotchPill(
                             state = IslandDemoState.Minimal,
@@ -146,8 +144,18 @@ fun DisplaySettingsScreen(
                         )
                     }
                 }
+                if (hole != null && holeX != null) {
+                    Box(
+                        Modifier
+                            .align(Alignment.TopCenter)
+                            .offset(x = previewX(holeX), y = ((hole.top + hole.bottom) / 2f / geometry.density).dp - 6.dp)
+                            .size(12.dp)
+                            .clip(CircleShape)
+                            .background(AppTheme.colors.surfaceVariant)
+                            .border(1.dp, AppTheme.colors.textTertiary, CircleShape)
+                    )
+                }
             }
-
         }
         AppFootnote(stringResource(R.string.w4s_adjust_the_controls_until_the_island))
 
@@ -158,7 +166,6 @@ fun DisplaySettingsScreen(
                 title = stringResource(R.string.w4s_customize_look),
                 subtitle = stringResource(R.string.w4s_width_shape_colour_and_motion_in),
                 glyph = PillGlyph.Palette,
-                accent = AppTheme.colors.accent,
                 onClick = onCustomizeLook
             )
         }
@@ -170,41 +177,11 @@ fun DisplaySettingsScreen(
             modifier = Modifier.appReveal(1),
             verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)
         ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)
-                ) {
-                    AppButton(
-                        text = stringResource(R.string.w4s_center),
-                        glyph = PillGlyph.Notch,
-                        style = AppButtonStyle.Secondary,
-                        modifier = Modifier.weight(1f),
-                        onClick = {
-                            selectedCutoutIndex = 1
-                            verticalOffset = 12f
-                            horizontalOffset = 0f
-                            scope.launch {
-                                preferences.setVerticalOffset(12, display)
-                                preferences.setHorizontalOffset(0, display)
-                            }
-                        }
-                    )
-                    AppButton(
-                        text = stringResource(R.string.w4s_left),
-                        glyph = PillGlyph.ChevronLeft,
-                        style = AppButtonStyle.Secondary,
-                        modifier = Modifier.weight(1f),
-                        onClick = {
-                            selectedCutoutIndex = 0
-                            verticalOffset = 12f
-                            horizontalOffset = -80f
-                            scope.launch {
-                                preferences.setVerticalOffset(12, display)
-                                preferences.setHorizontalOffset(-80, display)
-                            }
-                        }
-                    )
-                }
+                AppSegmented(
+                    options = listOf(stringResource(R.string.w4s_left), stringResource(R.string.w4s_centre), stringResource(R.string.w4s_right_2)),
+                    selectedIndex = side,
+                    onOptionSelected = ::place
+                )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)
@@ -215,7 +192,6 @@ fun DisplaySettingsScreen(
                         style = AppButtonStyle.Secondary,
                         modifier = Modifier.weight(1f),
                         onClick = {
-                            selectedCutoutIndex = 1
                             verticalOffset = 0f
                             horizontalOffset = 0f
                             scope.launch {
@@ -230,7 +206,6 @@ fun DisplaySettingsScreen(
                         style = AppButtonStyle.Secondary,
                         modifier = Modifier.weight(1f),
                         onClick = {
-                            selectedCutoutIndex = 1
                             verticalOffset = 10f
                             horizontalOffset = 0f
                             scope.launch {
@@ -245,25 +220,12 @@ fun DisplaySettingsScreen(
 
         AppSectionSpacer()
 
-        AppSectionTitle(stringResource(R.string.w4s_camera_position))
-        AppListCard(modifier = Modifier.appReveal(2)) {
-            AppSegmented(
-                modifier = Modifier.padding(horizontal = AppTheme.layout.cardPadding, vertical = AppTheme.spacing.md),
-                options = listOf(stringResource(R.string.w4s_left), stringResource(R.string.w4s_centre), stringResource(R.string.w4s_right_2)),
-                selectedIndex = selectedCutoutIndex,
-                onOptionSelected = { selectedCutoutIndex = it }
-            )
-        }
-
-        AppSectionSpacer()
-
         AppSectionTitle(stringResource(R.string.w4s_position))
         AppListCard(modifier = Modifier.appReveal(3)) {
             AppNavRow(
                 title = stringResource(R.string.w4s_align_with_camera),
                 subtitle = stringResource(R.string.w4s_see_the_camera_through_the_island),
                 glyph = PillGlyph.Camera,
-                accent = AppTheme.colors.accent,
                 onClick = onAlignCamera
             )
             AppRowDivider()
@@ -271,7 +233,7 @@ fun DisplaySettingsScreen(
                 modifier = Modifier.padding(horizontal = AppTheme.layout.cardPadding, vertical = AppTheme.spacing.md),
                 title = stringResource(R.string.w4s_distance_from_top),
                 value = verticalOffset.roundToInt(),
-                range = -20..80,
+                range = CameraAlignmentPolicy.MIN_Y..CameraAlignmentPolicy.MAX_Y,
                 unit = "dp",
                 onChange = { value ->
                     verticalOffset = value.toFloat()
@@ -283,8 +245,8 @@ fun DisplaySettingsScreen(
             PrecisePixelControl(
                 modifier = Modifier.padding(horizontal = AppTheme.layout.cardPadding, vertical = AppTheme.spacing.md),
                 title = stringResource(R.string.w4s_horizontal_offset),
-                value = horizontalOffset.roundToInt(),
-                range = -200..200,
+                value = horizontalOffset.roundToInt().coerceIn(xRange),
+                range = xRange,
                 unit = "dp",
                 onChange = { value ->
                     horizontalOffset = value.toFloat()
@@ -365,14 +327,13 @@ fun DisplaySettingsScreen(
 
         AppSectionSpacer()
 
-        AppButton(
+        com.blur.notch.notificationbar.ui.kit.AppTextButton(
             text = stringResource(R.string.w4s_reset_to_defaults),
-            glyph = PillGlyph.Reset,
-            style = AppButtonStyle.Secondary,
+            color = AppTheme.colors.error,
+            modifier = Modifier.fillMaxWidth(),
             onClick = {
                 verticalOffset = AuroraPreferences.DEFAULT_VERTICAL_OFFSET_DP.toFloat()
                 horizontalOffset = AuroraPreferences.DEFAULT_HORIZONTAL_OFFSET_DP.toFloat()
-                selectedCutoutIndex = 1
                 scope.launch {
                     preferences.resetNotchDisplayToDefaults()
                 }

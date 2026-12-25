@@ -154,7 +154,8 @@ fun AppNavHost(
                         group = appKey.group,
                         onBack = back,
                         onNavigateToPremium = toPremium,
-                        onStyleIsland = { open(AppKey.StyleEditor(StyleFamily.NOTIFICATIONS)) }
+                        onStyleIsland = { open(AppKey.StyleEditor(StyleFamily.NOTIFICATIONS)) },
+                        onOpenApps = { open(AppKey.AppBlacklist(com.blur.notch.notificationbar.ui.screens.BlacklistMode.NOTIFICATIONS)) }
                     )
                     AppKey.MusicSettings -> MusicSettingsScreen(
                         onBack = back,
@@ -196,8 +197,7 @@ fun AppNavHost(
                         onShare = { context.shareAuroraApp() },
                         onNavigateFeedback = { open(AppKey.Feedback) },
                         onNavigateFAQ = { open(AppKey.FAQ) },
-                        onNavigateHelpGuide = { open(AppKey.HelpGuide) },
-                        onNavigateGiveUsTreat = { open(AppKey.GiveUsTreat) }
+                        onNavigateHelpGuide = { open(AppKey.HelpGuide) }
                     )
                     AppKey.Feedback -> FeedbackScreen(onBack = back)
                     AppKey.Gestures -> GesturesConfigScreen(onBack = back, onNavigateToPremium = toPremium)

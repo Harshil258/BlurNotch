@@ -77,7 +77,14 @@ class NotificationArtworkRepository(
             memoryCache.snapshot().entries.firstOrNull { it.key.startsWith(prefix) && it.key.endsWith("_$slot") }?.value
         }
 
-    fun getCachedPicturePath(notificationId: String, postTime: Long): String? = memoryCache.get(entryName(notificationId, postTime, PICTURE))
+    /** A repost that still carries a picture keeps the previous one until the new decode lands, so the card does not shrink and grow back. */
+    fun getCachedPicturePath(notificationId: String, postTime: Long, extras: Bundle, blockPicture: Boolean): String? =
+        if (blockPicture || !carriesPicture(extras)) null else cachedOrPrevious(notificationId, postTime, PICTURE)
+
+    private fun carriesPicture(extras: Bundle): Boolean = runCatching {
+        extras.containsKey(android.app.Notification.EXTRA_PICTURE) || extras.containsKey("android.pictureIcon") ||
+            lastMessage(extras)?.let(::messageImageUri) != null
+    }.getOrDefault(false)
 
     /** Invokes [onArtworkReady] on Main only while this generation is still current for [notificationId]. */
     fun processArtworkAsync(

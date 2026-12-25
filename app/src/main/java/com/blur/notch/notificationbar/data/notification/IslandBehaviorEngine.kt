@@ -419,7 +419,7 @@ class IslandBehaviorEngine(
 
         // Same-source updates are authoritative copy updates, never fresh arrivals.
         if (!event.isRestored && state.queue.notifications.any { it.id == incoming.id }) {
-            return handleUpdate(state, IslandEngineEvent.UpdateNotification(incoming), nowMonotonic, settings, event.host)
+            return handleUpdate(state, IslandEngineEvent.UpdateNotification(incoming), nowMonotonic, settings, event.host, event.autoExpand)
         }
         // 1. Classification check
         val classification = NotificationEventPolicy.evaluate(
@@ -678,7 +678,8 @@ class IslandBehaviorEngine(
         event: IslandEngineEvent.UpdateNotification,
         nowMonotonic: Long,
         settings: IslandBehaviorSettings,
-        host: ChildHost = ChildHost.NONE
+        host: ChildHost = ChildHost.NONE,
+        autoExpand: Boolean = true
     ): IslandBehaviorDecision {
         val incoming = event.notification
         val existingIndex = state.queue.notifications.indexOfFirst { it.id == incoming.id }
@@ -701,7 +702,7 @@ class IslandBehaviorEngine(
                 queue = reducer.reduce(state.queue, NotificationEvent.Removed(incoming.id)),
                 childNotices = state.childNotices.filterNot { it.key == incoming.id }
             )
-            return handleIngest(withoutItem, IslandEngineEvent.IngestNotification(incoming, host = host), nowMonotonic, settings)
+            return handleIngest(withoutItem, IslandEngineEvent.IngestNotification(incoming, autoExpand = autoExpand, host = host), nowMonotonic, settings)
         }
         val mergedCount = if (newMessage) (state.mergedCounts[incoming.id] ?: 1) + 1 else null
 
@@ -1154,7 +1155,7 @@ class IslandBehaviorEngine(
 
     private fun handleCompactIdleTimeout(state: IslandBehaviorState, token: Long): IslandBehaviorDecision {
         if (token != state.activeToken || state.ownership != IslandInteractionOwnership.SYSTEM_IDLE ||
-            state.targetPresentation != IslandPresentationTarget.COMPACT
+            state.targetPresentation !in setOf(IslandPresentationTarget.COMPACT, IslandPresentationTarget.IDLE)
         ) return IslandBehaviorDecision(state, IslandDomainAction.None, reason = "stale_compact_idle_ignored")
         return IslandBehaviorDecision(
             state = state.copy(targetPresentation = IslandPresentationTarget.IDLE),

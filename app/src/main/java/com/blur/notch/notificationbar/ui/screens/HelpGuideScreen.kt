@@ -1,5 +1,10 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -39,7 +44,6 @@ private data class GestureStep(
 private val GESTURE_STEPS = listOf(
     GestureStep(R.string.w4m_help_tap_title, R.string.w4m_help_tap_desc, PillGlyph.Chat),
     GestureStep(R.string.w4m_help_hold_title, R.string.w4m_help_hold_desc, PillGlyph.Controls),
-    GestureStep(R.string.w4m_help_double_title, R.string.w4m_help_double_desc, PillGlyph.Lock),
     GestureStep(R.string.w4m_help_swipe_side_title, R.string.w4m_help_swipe_side_desc, PillGlyph.ChevronRight),
     GestureStep(R.string.w4m_help_swipe_up_title, R.string.w4m_help_swipe_up_desc, PillGlyph.NavigationStraight)
 )
@@ -49,15 +53,17 @@ fun HelpGuideScreen(
     onBack: () -> Unit,
     onNavigateGestures: () -> Unit = {}
 ) {
+    var tried by remember { mutableStateOf(false) }
     AppScreen(
         topBar = { AppTopBar(title = stringResource(R.string.w4m_help_title), onBack = onBack) }
     ) {
         AppSectionTitle(stringResource(R.string.w4m_help_try))
         AppStage(caption = stringResource(R.string.w4m_help_stage)) {
             BlurNotchPill(
-                state = IslandDemoState.Minimal,
-                modifier = Modifier,
-                onTap = {}
+                state = if (tried) IslandDemoState.MusicExpanded else IslandDemoState.MusicCompact,
+                musicTrack = previewMusicTrack(LocalContext.current, PREVIEW_MUSIC_DURATION_MS / 3),
+                musicIsPlaying = true,
+                onExpandedChange = { tried = it }
             )
         }
 
@@ -73,7 +79,7 @@ fun HelpGuideScreen(
                         .padding(horizontal = AppTheme.layout.cardPadding, vertical = AppTheme.spacing.md),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    AppGlyphBadge(glyph = step.glyph, tint = AppTheme.colors.accent)
+                    AppGlyphBadge(glyph = step.glyph)
                     Spacer(modifier = Modifier.width(AppTheme.spacing.md))
                     Column(modifier = Modifier.weight(1f)) {
                         AppText(text = stringResource(step.title), style = AppTheme.typography.body, fontWeight = FontWeight.Medium)

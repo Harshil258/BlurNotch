@@ -154,7 +154,14 @@ fun GesturesConfigScreen(
             caption = stringResource(R.string.gestures_preview_caption),
             targetHeight = 116.dp
         ) {
-            UserIslandStyle { BlurNotchPill(state = IslandDemoState.Idle) }
+            var open by remember { mutableStateOf(false) }
+            UserIslandStyle {
+                BlurNotchPill(
+                    state = if (open) IslandDemoState.MusicExpanded else IslandDemoState.MusicCompact,
+                    musicTrack = previewMusicTrack(androidx.compose.ui.platform.LocalContext.current),
+                    onExpandedChange = { open = it }
+                )
+            }
         }
 
         AppSectionSpacer()

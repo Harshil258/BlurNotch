@@ -308,7 +308,7 @@
     <string name="notif_test_button">Test a notification</string>
     <string name="notif_test_running">Simulating alert…</string>
     <!-- W2-StyleOnboardingStrings -->
-    <string name="onb_tap_collapse">Tap the island to collapse</string>
+    <string name="onb_tap_collapse">Swipe up to close</string>
     <string name="onb_tap_expand">Tap the island to expand</string>
     <string name="onb_eyebrow_alerts">Alerts</string>
     <string name="onb_eyebrow_media">Media</string>
@@ -553,7 +553,7 @@
     <string name="live_flight_terminal">Terminal</string>
     <string name="live_footnote">Previews use sample payloads. Live system and app events appear automatically when active.</string>
     <string name="live_hardware_cutout">Hardware cutout</string>
-    <string name="live_hint_collapse">Tap island to collapse</string>
+    <string name="live_hint_collapse">Swipe up to close</string>
     <string name="live_hint_expand">Tap island to expand</string>
     <string name="live_hint_music">Tap the island to play or pause</string>
     <string name="live_interactive_controls">Interactive controls</string>
@@ -629,4 +629,39 @@
     <string name="live_timer_running">Counting down live</string>
     <string name="live_timer_title">Countdown Timer</string>
     <string name="live_title">Live activities</string>
+    <string name="update_none">You\'re up to date</string>
+    <string name="update_check_failed">Couldn\'t check for updates. Check your connection and try again.</string>
+    <string name="unlock_to_use_action">Unlock to use this action</string>
+    <string name="qc_apps_full">All places are used. Remove an app above to add another.</string>
+    <string name="qc_remove">Remove</string>
+    <string name="qc_move_up">Move up</string>
+    <string name="qc_move_down">Move down</string>
+    <string name="colour_cancel">Cancel</string>
+    <string name="colour_save">Save</string>
+    <string name="tile_island">Island</string>
+    <string name="tile_paused">Paused</string>
+    <string name="home_setup_both">Allow the island to appear above your apps.</string>
+    <string name="home_setup_accessibility">Accessibility access is needed to show the island.</string>
+    <string name="home_setup_notifications">Notification access is needed to show incoming alerts.</string>
+    <string name="qc_tile_wifi" translatable="false">Wi-Fi</string>
+    <string name="qc_tile_bluetooth">Bluetooth</string>
+    <string name="qc_tile_mobile_data">Mobile data</string>
+    <string name="qc_tile_torch">Torch</string>
+    <string name="qc_tile_location">Location</string>
+    <string name="qc_tile_rotation_lock">Rotation lock</string>
+    <string name="qc_tile_airplane_mode">Airplane</string>
+    <string name="qc_tile_do_not_disturb">Focus</string>
+    <string name="qc_tile_hotspot">Hotspot</string>
+    <string name="qc_tile_screenshot">Screenshot</string>
+    <string name="qc_tile_dark_mode">Dark mode</string>
+    <string name="qc_tile_auto_brightness">Auto brightness</string>
+    <string name="qc_tile_power_saver">Power saver</string>
+    <string name="qc_tile_sync">Sync</string>
+    <string name="qc_tile_nfc" translatable="false">NFC</string>
+    <string name="qc_tile_ringer_silent">Silent</string>
+    <string name="qc_tile_ringer_vibrate">Vibrate</string>
+    <string name="qc_open_settings">Settings</string>
+    <string name="qc_open_camera">Camera</string>
+    <string name="qc_open_notifications">Notifications</string>
+    <string name="qc_open_calendar">Calendar</string>
 </resources>

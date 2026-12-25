@@ -3,7 +3,7 @@ package com.blur.notch.notificationbar.ui.components
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.border
+import com.blur.notch.notificationbar.ui.island.kit.islandPathStroke
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
@@ -112,14 +112,14 @@ fun Modifier.islandFill(visuals: IslandStyleVisuals, solidColor: () -> Color, sh
         } else drawRect(solidColor(), alpha = visuals.fillAlpha)
         visuals.highlight?.let { scale(size.width, size.height, pivot = Offset.Zero) { drawRect(it, size = UnitSize) } }
     }
-    return if (visuals.hairline) fill.border(IslandLayout.hairline, Color.White.copy(alpha = 0.16f), shape) else fill
+    return if (visuals.hairline) fill.islandPathStroke(IslandLayout.hairline, Color.White.copy(alpha = 0.16f), shape) else fill
 }
 
 /** User border: static stroke, or a rotating sweep glow whose angle is read in draw only. */
 fun Modifier.islandStyleBorder(spec: IslandBorder?, shape: Shape, angle: (() -> Float)?): Modifier {
     if (spec == null) return this
     val color = Color(spec.argb)
-    if (angle == null) return this.border(spec.widthDp.dp, color, shape)
+    if (angle == null) return this.islandPathStroke(spec.widthDp.dp, color, shape)
     return this.drawWithCache {
         val outline = shape.createOutline(size, layoutDirection, this)
         val strokePx = spec.widthDp.dp.toPx()

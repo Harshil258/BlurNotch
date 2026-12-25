@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <data-extraction-rules>
     <cloud-backup>
+        <exclude domain="sharedpref" path="call_blocklist.xml" />
+        <exclude domain="sharedpref" path="call_end_reminders.xml" />
+        <exclude domain="file" path="datastore/action_island_preferences.preferences_pb" />
         <exclude domain="sharedpref" path="aurora_active_call_session.xml" />
         <exclude domain="file" path="datastore/call_history_preferences.preferences_pb" />
         <exclude domain="root" path="files/datastore/call_history_preferences.preferences_pb" />

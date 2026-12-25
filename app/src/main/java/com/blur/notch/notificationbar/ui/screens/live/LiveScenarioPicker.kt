@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.screens.live
 
+import com.blur.notch.notificationbar.ui.kit.AppTextButton
 import com.blur.notch.notificationbar.data.premium.FullscreenAdCoordinator
 import com.blur.notch.notificationbar.ui.components.NativeAdSize
 import com.blur.notch.notificationbar.ui.components.QuietNativePlacement
@@ -157,7 +158,7 @@ internal fun ScenarioSwitcherCard(
                     style = AppTheme.typography.caption,
                     color = AppTheme.colors.accent,
                     fontWeight = FontWeight.SemiBold,
-                    maxLines = 1
+                    maxLines = 2
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 AppText(
@@ -216,15 +217,7 @@ internal fun PinnedSimulationBanner(onClear: () -> Unit) {
             fontWeight = FontWeight.SemiBold,
             color = AppTheme.colors.success
         )
-        AppText(
-            text = stringResource(R.string.live_clear),
-            style = AppTheme.typography.caption,
-            fontWeight = FontWeight.SemiBold,
-            color = AppTheme.colors.error,
-            modifier = Modifier
-                .clickable(onClick = onClear)
-                .padding(horizontal = AppTheme.spacing.xs, vertical = 4.dp)
-        )
+        AppTextButton(text = stringResource(R.string.live_clear), onClick = onClear, color = AppTheme.colors.error)
     }
 }
 
@@ -234,7 +227,7 @@ internal fun PinnedSimulationBanner(onClear: () -> Unit) {
  */
 @Composable
 internal fun IslandOffBanner(needsPermission: Boolean, onTurnOn: () -> Unit, modifier: Modifier = Modifier) {
-    AppCard(modifier = modifier, padding = AppTheme.spacing.md) {
+    AppCard(modifier = modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             PillIcon(glyph = PillGlyph.Shield, tint = AppTheme.colors.warning, size = 18.dp)
             Spacer(modifier = Modifier.width(AppTheme.spacing.sm))
@@ -255,7 +248,7 @@ internal fun IslandOffBanner(needsPermission: Boolean, onTurnOn: () -> Unit, mod
         Spacer(modifier = Modifier.height(AppTheme.spacing.md))
         AppButton(
             text = stringResource(R.string.live_island_off_turn_on),
-            glyph = PillGlyph.Play,
+            glyph = PillGlyph.Power,
             onClick = onTurnOn
         )
     }
@@ -280,7 +273,7 @@ internal fun ExperiencePickerSheet(
     val inCategory = remember(category, catalog) {
         catalog.filter { category == ALL_CATEGORY || it.experienceCategory() == category }
     }
-    val res = androidx.compose.ui.platform.LocalContext.current.resources
+    val res = androidx.compose.ui.platform.LocalResources.current
     val matchingSpecs = remember(inCategory, query, res) {
         val q = query.trim()
         inCategory.filter { item ->

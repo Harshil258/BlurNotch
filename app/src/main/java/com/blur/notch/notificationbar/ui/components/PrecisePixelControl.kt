@@ -18,8 +18,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,7 +34,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.blur.notch.notificationbar.ui.kit.AppSlider
 import com.blur.notch.notificationbar.ui.theme.AppTheme
+import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
+
+private const val SAVE_SETTLE_MS = 40L
 
 /**
  * Precision pixel control with slider and fine-tune increment / decrement touch steppers.
@@ -53,16 +56,32 @@ fun PrecisePixelControl(
     modifier: Modifier = Modifier
 ) {
     var draft by remember { mutableIntStateOf(value) }
-    var dragging by remember { mutableStateOf(false) }
+    var committed by remember { mutableIntStateOf(value) }
+    val latestOnChange by rememberUpdatedState(onChange)
 
     LaunchedEffect(value) {
-        if (!dragging) draft = value
+        if (value != committed) {
+            committed = value
+            draft = value
+        }
+    }
+    fun step(by: Int) {
+        val next = (draft + by).coerceIn(range)
+        draft = next
+        committed = next
+        onChange(next)
+    }
+    // A drag saves once the finger rests; never on first composition, where value may still be the default.
+    LaunchedEffect(draft) {
+        if (draft == committed) return@LaunchedEffect
+        delay(SAVE_SETTLE_MS)
+        committed = draft
+        latestOnChange(draft)
     }
 
-    val isDark = AppTheme.isDark
-    val btnBg = if (isDark) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.05f)
-    val textPrimary = if (isDark) Color.White else AppTheme.colors.textPrimary
-    val textSecondary = if (isDark) Color(0xFF94A3B8) else AppTheme.colors.textSecondary
+    val btnBg = AppTheme.colors.surfaceVariant
+    val textPrimary = AppTheme.colors.textPrimary
+    val textSecondary = AppTheme.colors.textSecondary
 
     Column(
         modifier = modifier
@@ -127,9 +146,7 @@ fun PrecisePixelControl(
                             onLockedInteraction?.invoke()
                             return@clickable
                         }
-                        val next = (draft - 1).coerceIn(range)
-                        draft = next
-                        onChange(next)
+                        step(-1)
                     },
                 contentAlignment = Alignment.Center
             ) {
@@ -152,17 +169,10 @@ fun PrecisePixelControl(
                 onLockedInteraction = onLockedInteraction,
                 showHeader = false,
                 onValueChange = { newValue ->
-                    dragging = true
                     draft = newValue.roundToInt().coerceIn(range)
                 },
                 modifier = Modifier.weight(1f)
             )
-
-            LaunchedEffect(dragging) {
-                if (!dragging) {
-                    onChange(draft)
-                }
-            }
 
             Spacer(modifier = Modifier.width(8.dp))
 
@@ -181,9 +191,7 @@ fun PrecisePixelControl(
                             onLockedInteraction?.invoke()
                             return@clickable
                         }
-                        val next = (draft + 1).coerceIn(range)
-                        draft = next
-                        onChange(next)
+                        step(1)
                     },
                 contentAlignment = Alignment.Center
             ) {

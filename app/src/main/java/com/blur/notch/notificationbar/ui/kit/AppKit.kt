@@ -314,7 +314,7 @@ fun AppTopBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(top = AppTheme.spacing.sm, bottom = AppTheme.spacing.sm),
+            .padding(top = AppTheme.spacing.sm, bottom = AppTheme.spacing.lg),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (showBack) {
@@ -510,29 +510,32 @@ fun AppNavRow(
             AppGlyphBadge(glyph = glyph, tint = accent)
             Spacer(modifier = Modifier.size(AppTheme.spacing.md))
         }
+        // The value shares the title's line, so the description keeps the full width.
         Column(modifier = Modifier.weight(1f)) {
-            AppText(text = title, style = AppTheme.typography.body, color = AppTheme.colors.textPrimary)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                AppText(text = title, style = AppTheme.typography.body, color = AppTheme.colors.textPrimary, modifier = Modifier.weight(1f))
+                if (pro) {
+                    AppStatusPill(
+                        text = androidx.compose.ui.res.stringResource(com.blur.notch.notificationbar.R.string.pro_mark),
+                        tone = Tone.Pro,
+                        showDot = false,
+                        modifier = Modifier.padding(start = AppTheme.spacing.sm)
+                    )
+                }
+                if (value != null) {
+                    AppText(
+                        text = value,
+                        style = AppTheme.typography.bodySmall,
+                        color = AppTheme.colors.textSecondary,
+                        maxLines = 1,
+                        modifier = Modifier.padding(start = AppTheme.spacing.sm)
+                    )
+                }
+            }
             if (subtitle != null) {
                 Spacer(modifier = Modifier.height(AppTheme.spacing.xxs))
                 AppText(text = subtitle, style = AppTheme.typography.bodySmall, color = AppTheme.colors.textSecondary)
             }
-        }
-        if (pro) {
-            AppStatusPill(
-                text = androidx.compose.ui.res.stringResource(com.blur.notch.notificationbar.R.string.pro_mark),
-                tone = Tone.Pro,
-                showDot = false,
-                modifier = Modifier.padding(start = AppTheme.spacing.sm)
-            )
-        }
-        if (value != null) {
-            AppText(
-                text = value,
-                style = AppTheme.typography.body,
-                color = AppTheme.colors.textSecondary,
-                maxLines = 1,
-                modifier = Modifier.padding(start = AppTheme.spacing.sm)
-            )
         }
         Spacer(modifier = Modifier.size(AppTheme.spacing.sm))
         val rtl = LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
@@ -577,23 +580,26 @@ fun AppToggleRow(
                 .weight(1f)
                 .padding(end = AppTheme.spacing.md)
         ) {
-            AppText(
-                text = title,
-                style = AppTheme.typography.body,
-                color = if (enabled) AppTheme.colors.textPrimary else AppTheme.colors.textTertiary
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                AppText(
+                    text = title,
+                    style = AppTheme.typography.body,
+                    color = if (enabled) AppTheme.colors.textPrimary else AppTheme.colors.textTertiary,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+                if (trailingLabel != null) {
+                    AppStatusPill(
+                        text = trailingLabel,
+                        tone = Tone.Pro,
+                        showDot = false,
+                        modifier = Modifier.padding(start = AppTheme.spacing.sm)
+                    )
+                }
+            }
             if (subtitle != null) {
                 Spacer(modifier = Modifier.height(AppTheme.spacing.xxs))
                 AppText(text = subtitle, style = AppTheme.typography.bodySmall, color = AppTheme.colors.textSecondary)
             }
-        }
-        if (trailingLabel != null) {
-            AppStatusPill(
-                text = trailingLabel,
-                tone = Tone.Pro,
-                showDot = false,
-                modifier = Modifier.padding(end = AppTheme.spacing.sm)
-            )
         }
         if (onInfoClick != null) {
             val aboutLabel = androidx.compose.ui.res.stringResource(com.blur.notch.notificationbar.R.string.w4h_about_fmt, title)
@@ -664,7 +670,7 @@ fun AppStatusPill(
 ) {
     Row(
         modifier = modifier
-            .height(22.dp)
+            .heightIn(min = 22.dp)
             .clip(CircleShape)
             .background(color.copy(alpha = 0.14f))
             .padding(horizontal = AppTheme.spacing.sm + 2.dp),
@@ -734,7 +740,7 @@ fun AppStage(
         }
         if (caption != null) {
             Spacer(modifier = Modifier.height(AppTheme.spacing.sm))
-            AppText(text = caption, style = AppTheme.typography.caption, color = AppTheme.colors.textTertiary)
+            AppText(text = caption, style = AppTheme.typography.caption, color = AppTheme.colors.textSecondary)
         }
     }
 }
@@ -864,10 +870,10 @@ fun AppFootnote(
     AppText(
         text = text,
         style = AppTheme.typography.caption,
-        color = AppTheme.colors.textTertiary,
+        color = AppTheme.colors.textSecondary,
         modifier = modifier.padding(
-            start = AppTheme.spacing.xs,
-            end = AppTheme.spacing.xs,
+            start = AppTheme.layout.cardPadding,
+            end = AppTheme.layout.cardPadding,
             top = AppTheme.spacing.sm
         )
     )

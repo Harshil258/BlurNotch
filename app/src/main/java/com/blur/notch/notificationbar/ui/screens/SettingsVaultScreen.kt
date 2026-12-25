@@ -89,8 +89,6 @@ fun SettingsVaultScreen(
     onNavigateOtherNotch: () -> Unit = {},
     onNavigateFAQ: () -> Unit = {},
     onNavigateHelpGuide: () -> Unit = {},
-    onNavigateGiveUsTreat: () -> Unit = {},
-    onNavigateReferralProgram: () -> Unit = {},
     openPremiumOnLaunch: Boolean = false,
     openRewardedPassOnLaunch: Boolean = false,
     onRewardedPassConsumed: () -> Unit = {},

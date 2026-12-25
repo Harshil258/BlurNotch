@@ -507,6 +507,8 @@ fun LiveActivitiesScreen(
         when (selectedActivityName) {
             "Countdown Timer" -> SystemClock.elapsedRealtime() + 299_000L
             "Active Stopwatch" -> SystemClock.elapsedRealtime() - 14_000L
+            "Voice Recording" -> SystemClock.elapsedRealtime() - 45_000L
+            "Screen Recording" -> SystemClock.elapsedRealtime() - 32_000L
             else -> 0L
         }
     }
@@ -555,13 +557,9 @@ fun LiveActivitiesScreen(
         else multiPreviewNotifications
     }
 
-    val isCompactPresentation = !isExpandedPreviewMode || activeIslandState.isCompactPresentation()
-
-    val stageTargetHeight: Dp = stageHeightFor(activeIslandState, isCompactPresentation)
+    val isCompactPresentation = activeIslandState.isCompactPresentation()
 
     val stageHint = when {
-        selectedActivityName == "Music" || selectedActivityName == "Music (Paused)" ->
-            stringResource(R.string.live_hint_music)
         selectedSpec.supportsExpand ->
             stringResource(if (isExpandedPreviewMode) R.string.live_hint_collapse else R.string.live_hint_expand)
         else -> null
@@ -614,7 +612,7 @@ fun LiveActivitiesScreen(
         // 3. Spatial Glass-and-Titanium Device Viewport
         LiveStageViewport(
             palette = moodPalette,
-            targetHeight = stageTargetHeight,
+            targetHeight = LiveStageHeight,
             showFlankingStatus = isCompactPresentation &&
                 activeIslandState != IslandDemoState.MediaVolumeCompact &&
                 activeIslandState != IslandDemoState.RingerVolumeCompact &&
@@ -645,6 +643,7 @@ fun LiveActivitiesScreen(
                 },
                 callDurationSeconds = 252L,
                 callIsDialing = false,
+                callSourcePackage = if (selectedActivityName == "Incoming Call (WhatsApp)") "com.whatsapp" else null,
                 callSummary = if (selectedActivityName == "Call Summary") {
                     CallRecord(
                         id = "call_summary_demo",
@@ -668,22 +667,12 @@ fun LiveActivitiesScreen(
                         ActionAppShortcut(packageName = "com.whatsapp", appName = "WhatsApp", order = 2)
                     )
                 } else emptyList(),
-                onTap = {
-                    when {
-                        selectedActivityName == "Music" || selectedActivityName == "Music (Paused)" ->
-                            isMusicPlaying = !isMusicPlaying
-                        selectedSpec.supportsExpand ->
-                            isExpandedPreviewMode = !isExpandedPreviewMode
-                    }
-                },
+                onExpandedChange = { if (selectedSpec.supportsExpand) isExpandedPreviewMode = it },
+                onMusicSeek = { musicProgress = it * 100f },
                 onUtilityAction = { utility ->
                     when (utility) {
                         ActionUtilityAction.CALL_HISTORY -> {
                             selectedActivityName = "Call Summary"
-                            isExpandedPreviewMode = true
-                        }
-                        ActionUtilityAction.ASK_AI -> {
-                            selectedActivityName = "Ask AI"
                             isExpandedPreviewMode = true
                         }
                         ActionUtilityAction.SETTINGS,
@@ -694,10 +683,7 @@ fun LiveActivitiesScreen(
                 onControlAction = { action ->
                     when (action) {
                         IslandControlAction.IslandClose -> {
-                            if (selectedActivityName == "Ask AI") {
-                                selectedActivityName = "Quick Controls"
-                                isExpandedPreviewMode = true
-                            }
+                            isExpandedPreviewMode = false
                         }
                         IslandControlAction.TimerToggle -> {
                             if (selectedActivityName == "Active Stopwatch") {
@@ -735,6 +721,7 @@ fun LiveActivitiesScreen(
                                 isExpandedPreviewMode = true
                             }
                         }
+                        IslandControlAction.PremiumDismiss -> isExpandedPreviewMode = false
                         IslandControlAction.CallSummaryDismiss -> {
                             if (catalog.any { it.label == "Minimal / Idle Cutout" }) {
                                 selectedActivityName = "Minimal / Idle Cutout"
@@ -764,10 +751,11 @@ fun LiveActivitiesScreen(
         Spacer(modifier = Modifier.height(AppTheme.spacing.md))
 
         // Capability + Compact/Expanded Strip
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm),
+            itemVerticalAlignment = Alignment.CenterVertically
         ) {
             LiveCapabilityBadge(status = selectedCapability)
 

@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.components
 
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 
 import com.blur.notch.notificationbar.R
@@ -333,6 +335,9 @@ internal fun IslandDemoState.resolvedHeight(tokens: AppIslandTokens): Dp =
  *    - Height: 86dp capsule
  */
 // D-90: the camera hole shows through the idle pill while the user lines it up.
+/** How much narrower a wing may get before the pill follows. */
+private const val WING_SLACK_DP = 6f
+
 private const val CALIBRATION_FILL_ALPHA = 0.55f
 
 /**
@@ -389,14 +394,16 @@ fun actionControlExpandedHeight(
 fun BlurNotchPill(
     state: IslandDemoState,
     modifier: Modifier = Modifier,
-    onTap: () -> Unit = {},
+    /** In-app previews: tap or swipe down opens, swipe up closes. The overlay passes its own gesture lambdas. */
+    onExpandedChange: (Boolean) -> Unit = {},
+    onTap: () -> Unit = { onExpandedChange(true) },
     onCompanionTap: () -> Unit = onTap,
     onLongPress: () -> Unit = {},
     onCompanionLongPress: () -> Unit = onLongPress,
     /** State summary; TalkBack reads "Dynamic island, <summary>". */
     mainContentDescription: String = "",
     companionContentDescription: String = stringResource(R.string.w4i_c_open_companion),
-    onSwipeDismiss: () -> Unit = {},
+    onSwipeDismiss: () -> Unit = { onExpandedChange(false) },
     onControlAction: (IslandControlAction) -> Unit = {},
     onTorchStrengthDrag: (Float) -> Unit = {},
     actionApps: List<ActionAppShortcut> = emptyList(),
@@ -474,7 +481,7 @@ fun BlurNotchPill(
     notificationUserExpanded: Boolean = false,
     clearedNotificationIds: Set<String> = emptySet(),
     onBackgroundActionDone: (NotificationInfo) -> Unit = {},
-    onSwipeDown: () -> Unit = {},
+    onSwipeDown: () -> Unit = { onExpandedChange(true) },
     onSurfaceTouch: (Boolean) -> Unit = {},
     /** Horizontal position of the finger, 0 = leading edge, 1 = trailing (partitions). */
     onTouchFraction: (Float) -> Unit = {},
@@ -499,7 +506,7 @@ fun BlurNotchPill(
     tapEnabled: Boolean = true,
     /** False when pill + circle would not fit: the second activity shows as a small corner badge instead. */
     companionFits: Boolean = true,
-    onCollapse: () -> Unit = {},
+    onCollapse: () -> Unit = { onExpandedChange(false) },
     onCycle: (forward: Boolean) -> Unit = {},
     onHide: () -> Unit = {},
     /** D-90: camera alignment screen is open; the empty pill turns see-through with an outline. */
@@ -729,7 +736,6 @@ fun BlurNotchPill(
         .coerceAtLeast(1.dp).coerceAtMost(renderSettings.maximumHeight ?: maxContentHeight)
 
     val targetCornerRadiusDp = if (isCutoutDot) cutoutDotSizeDp.coerceIn(24.dp, 56.dp) / 2
-        else if ((state == IslandDemoState.NotificationExpanded || state == IslandDemoState.NotificationImage) && targetHeight >= 120.dp) PillIslandSpec.expandedRadius.dp
         else IslandFamilyGeometry.resolve(state, screenWidth.value, contentHeight = targetHeight.value / heightFactor).radius.dp * heightFactor
 
     val effectiveCornerRadiusDp = (renderSettings.corner
@@ -770,11 +776,16 @@ fun BlurNotchPill(
         }
     }
 
-    val latestTargetWidth by androidx.compose.runtime.rememberUpdatedState(targetWidth.value)
-    val latestTargetHeight by androidx.compose.runtime.rememberUpdatedState(targetHeight.value)
-    val latestTargetCornerRadius by androidx.compose.runtime.rememberUpdatedState(effectiveCornerRadiusDp)
-    val latestTargetSmoothing by androidx.compose.runtime.rememberUpdatedState(targetSmoothing)
-    val latestTargetTopOffset by androidx.compose.runtime.rememberUpdatedState(expandedTopOffsetDp.value)
+    val shapeMeasured = when {
+        isCutoutDot || renderSettings.width != null -> true
+        glyphOnly || state.hugsContent -> (state to glyphOnly) in measuredWings
+        state.isIndicatorCapsule -> (state to false) in measuredWings
+        isCompact || state.isPillMeasured() || renderSettings.height != null -> true
+        else -> state in measuredHeights
+    }
+    val latestShape by androidx.compose.runtime.rememberUpdatedState(IslandShape(
+        state, targetWidth.value, targetHeight.value, effectiveCornerRadiusDp, targetSmoothing, shapeMeasured
+    ))
     val latestMotion by androidx.compose.runtime.rememberUpdatedState(styleVisuals.motion)
     LaunchedEffect(expandedTopOffsetDp) {
         val target = expandedTopOffsetDp.value
@@ -785,45 +796,13 @@ fun BlurNotchPill(
         }
     }
 
-    LaunchedEffect(state) {
-        val from = morph.current
-        val kind = planIslandMorph(
-            from, state,
-            fromArea = morph.width.value * morph.height.value,
-            toArea = latestTargetWidth * latestTargetHeight,
-            reduceMotion = reduceMotion
-        )
-        morph.morph(
-            to = state,
-            kind = kind,
-            targetWidth = latestTargetWidth,
-            targetHeight = latestTargetHeight,
-            waistWidth = PillIslandSpec.waistWidth,
-            pillHeight = PillIslandSpec.pillHeight,
-            profile = latestMotion,
-            grow = if (state.isLargeRinger()) IslandMorphSpec.largeAlertGrow else latestMotion.grow,
-            targetCornerRadius = latestTargetCornerRadius,
-            targetCornerSmoothing = latestTargetSmoothing,
-            targetTopOffset = latestTargetTopOffset,
-            measuredHeight = { latestTargetHeight }
-        )
-        androidx.compose.runtime.snapshotFlow {
-            Triple(
-                latestTargetWidth to latestTargetHeight,
-                latestTargetCornerRadius to latestTargetSmoothing,
-                latestTargetTopOffset
-            )
-        }.collect { (sizePair, cornerPair, topOff) ->
-            morph.follow(
-                targetWidth = sizePair.first,
-                targetHeight = sizePair.second,
-                reduceMotion = reduceMotion,
-                targetCornerRadius = cornerPair.first,
-                targetCornerSmoothing = cornerPair.second,
-                targetTopOffset = topOff
-            )
+    // One owner for the shell: state changes and late measurements re-aim the same springs (D-150).
+    LaunchedEffect(morph, reduceMotion) {
+        androidx.compose.runtime.snapshotFlow { latestShape }.collect { shape ->
+            launch { morph.shapeTo(shape, latestMotion, reduceMotion) }
         }
     }
+    LaunchedEffect(state) { morph.showContent(state, latestMotion, reduceMotion) }
 
     // Acknowledge real settled frames; lifetime scheduling remains exclusively in the engine.
     LaunchedEffect(readablePresentationToken, targetWidth, targetHeight) {
@@ -920,9 +899,38 @@ fun BlurNotchPill(
         },
         contentAlignment = Alignment.TopCenter
     ) {
+        val latestIsCompact by androidx.compose.runtime.rememberUpdatedState(isCompact)
+        val latestReplying by androidx.compose.runtime.rememberUpdatedState(isReplyingNotification)
+        val latestHaptic by androidx.compose.runtime.rememberUpdatedState(hapticEnabled)
         // iOS-style swipe-up: the card follows the finger (with resistance) and springs back if released early.
         val swipeLift = remember { androidx.compose.animation.core.Animatable(0f) }
         val swipeScope = androidx.compose.runtime.rememberCoroutineScope()
+        val swipeClose = remember(swipeLift, swipeScope) {
+            IslandSwipeClose(
+                closeDistance = with(density) { 16.dp.toPx() },
+                openDistance = with(density) { 24.dp.toPx() },
+                flingSpeed = with(density) { 400.dp.toPx() },
+                canFollow = { !latestIsCompact && !latestReplying && latestState != IslandDemoState.CallAvatars },
+                onLift = { lift -> swipeScope.launch { swipeLift.snapTo(lift) } },
+                onRelease = { swipeScope.launch { swipeLift.animateTo(0f, spring(dampingRatio = 1f, stiffness = 500f)) } },
+                onTick = { if (latestHaptic) islandView.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK) },
+                onUp = {
+                    if (!latestReplying) {
+                        if (latestHaptic) islandView.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+                        latestSwipeDismiss()
+                    }
+                },
+                onDown = {
+                    val shown = latestState
+                    if (latestIsCompact) {
+                        if (!shown.isEmptyIsland()) latestSwipeDown()
+                    } else if (shown == IslandDemoState.NotificationExpanded && !latestReplying) {
+                        if (latestHaptic) islandView.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+                        latestCardMenuTarget?.let { onNotificationSelect(it.itemId) }
+                    }
+                }
+            )
+        }
         Row(
             modifier = modifier
                 // PD-003: observe (never consume) a finger on the surface so an auto preview can hold while touched.
@@ -952,19 +960,20 @@ fun BlurNotchPill(
                 .pointerInput(isCompact, isRtl) {
                     if (!isCompact) return@pointerInput
                     // R-06: a deliberate sideways flick: |dx| > 2|dy|, <= 24 dp drift, and 48 dp or 1000 dp/s.
-                    var start = Offset.Zero
-                    var last = Offset.Zero
+                    var dx = 0f
+                    var driftY = 0f
                     val tracker = androidx.compose.ui.input.pointer.util.VelocityTracker()
                     detectHorizontalDragGestures(
-                        onDragStart = { start = it; last = it; tracker.resetTracking() },
-                        onHorizontalDrag = { change, _ ->
-                            last = change.position
+                        onDragStart = { dx = 0f; driftY = 0f; tracker.resetTracking() },
+                        onHorizontalDrag = { change, amount ->
+                            dx += amount
+                            driftY += change.position.y - change.previousPosition.y
+                            change.historical.forEach { tracker.addPosition(it.uptimeMillis, it.position) }
                             tracker.addPosition(change.uptimeMillis, change.position)
                             change.consume()
                         },
                         onDragEnd = {
-                            val dx = last.x - start.x
-                            val dy = kotlin.math.abs(last.y - start.y)
+                            val dy = kotlin.math.abs(driftY)
                             val vx = tracker.calculateVelocity().x
                             val deliberate = kotlin.math.abs(dx) > 2 * dy && dy <= 24.dp.toPx() &&
                                 (kotlin.math.abs(dx) >= 48.dp.toPx() || kotlin.math.abs(vx) >= 1000.dp.toPx())
@@ -976,60 +985,30 @@ fun BlurNotchPill(
                         }
                     )
                 }
-                .pointerInput(isNotificationExpanded, state, isReplyingNotification) {
-                    // Pager pages horizontally; a vertical swipe still collapses (UX §8 routing).
-                    if (state == IslandDemoState.NotificationExpanded && isReplyingNotification) return@pointerInput
-                    // R-05: thresholds in dp (2x touch slop, at least 24 dp), mostly vertical, or a 600 dp/s fling.
-                    var start = Offset.Zero
-                    var last = Offset.Zero
-                    var crossed = false
+                .nestedScroll(swipeClose)
+                // One detector for the island's whole life: a state change must not cut a finger that is already moving.
+                .pointerInput(Unit) {
+                    // Sum the moves: a fast flick can arrive as one batched event, and onDragStart reports where that event ended.
+                    var dx = 0f
+                    var dy = 0f
                     val tracker = androidx.compose.ui.input.pointer.util.VelocityTracker()
-                    val distance = maxOf(viewConfiguration.touchSlop * 2, 24.dp.toPx())
-                    val springBack = { swipeScope.launch { swipeLift.animateTo(0f, spring(dampingRatio = 0.8f, stiffness = 500f)) } }
                     detectVerticalDragGestures(
-                        onDragStart = { start = it; last = it; crossed = false; tracker.resetTracking() },
-                        onVerticalDrag = { change, _ ->
-                            last = change.position
+                        onDragStart = { dx = 0f; dy = 0f; tracker.resetTracking() },
+                        onVerticalDrag = { change, amount ->
+                            dx += change.position.x - change.previousPosition.x
+                            dy += amount
+                            change.historical.forEach { tracker.addPosition(it.uptimeMillis, it.position) }
                             tracker.addPosition(change.uptimeMillis, change.position)
                             change.consume()
-                            if (!isCompact) {
-                                val lift = (start.y - last.y).coerceAtLeast(0f)
-                                swipeScope.launch { swipeLift.snapTo(lift) }
-                                if (!crossed && lift >= distance) {
-                                    crossed = true
-                                    if (hapticEnabled) islandView.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
-                                }
-                            }
+                            swipeClose.follow(-dy)
                         },
-                        onDragCancel = { springBack() },
+                        onDragCancel = { swipeClose.release() },
                         onDragEnd = {
-                            springBack()
-                            val dy = last.y - start.y
-                            val vertical = kotlin.math.abs(dy) > 2 * kotlin.math.abs(last.x - start.x)
-                            val vy = tracker.calculateVelocity().y
-                            val fling = 600.dp.toPx()
-                            val down = vertical && (dy > distance || vy > fling)
-                            val up = vertical && (dy < -distance || vy < -fling)
-                            if (down && isCompact && state != IslandDemoState.Idle && state != IslandDemoState.Minimal) {
-                                latestSwipeDown()
-                            } else if (down && state == IslandDemoState.NotificationExpanded && !isNotificationExpanded) {
-                                if (hapticEnabled) {
-                                    islandView.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
-                                }
-                                isNotificationCardExpanded = true
-                            } else if (up && state == IslandDemoState.NotificationExpanded && isNotificationExpanded && !isReplyingNotification) {
-                                if (hapticEnabled) {
-                                    islandView.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
-                                }
-                                isNotificationCardExpanded = false
-                            } else if (up) {
-                                if (hapticEnabled) {
-                                    islandView.performHapticFeedback(
-                                        android.view.HapticFeedbackConstants.KEYBOARD_TAP
-                                    )
-                                }
-                                latestSwipeDismiss()
-                            }
+                            val mostlyVertical = kotlin.math.abs(dy) > kotlin.math.abs(dx)
+                            swipeClose.release()
+                            // The detector swallows the first touch slop; a short flick needs it back to count.
+                            val travelled = if (dy == 0f) 0f else dy + kotlin.math.sign(dy) * viewConfiguration.touchSlop
+                            if (mostlyVertical) swipeClose.finish(travelled, tracker.calculateVelocity().y)
                         }
                     )
                 },
@@ -1078,7 +1057,10 @@ fun BlurNotchPill(
                                 val event = awaitPointerEvent(pass)
                                 val change = event.changes.firstOrNull { it.id == down.id } ?: break
                                 if (!change.pressed) {
-                                    if (startedDuringMorph || latestState != stateAtDown || latestActivityId != sourceAtDown ||
+                                    // Content moved under the finger: drop a tap, it could hit the wrong button.
+                                    // A swipe is meant for the whole island, so a flick on a card still opening counts.
+                                    val swiped = (change.position - down.position).getDistance() > viewConfiguration.touchSlop
+                                    if (!swiped && (startedDuringMorph || latestState != stateAtDown || latestActivityId != sourceAtDown) ||
                                         event.changes.any { it.id != down.id && it.pressed }
                                     ) change.consume()
                                     break
@@ -1191,8 +1173,10 @@ fun BlurNotchPill(
                             val leading = leadingPx / density.density
                             val trailing = trailingPx / density.density
                             val old = measuredWings[wingKey]
-                            if (old == null || kotlin.math.abs(old.first - leading) > 0.5f ||
-                                kotlin.math.abs(old.second - trailing) > 0.5f) measuredWings[wingKey] = leading to trailing
+                            // Grow at once, shrink only for a real change: "1:11" after "1:00" must not move the island every second.
+                            fun steady(before: Float?, now: Float) = if (before != null && now <= before + 0.5f && before - now < WING_SLACK_DP) before else now
+                            val next = steady(old?.first, leading) to steady(old?.second, trailing)
+                            if (next != old) measuredWings[wingKey] = next
                         }
                     }
                     CompositionLocalProvider(com.blur.notch.notificationbar.ui.island.compact.LocalCompactWingsReporter provides
@@ -1208,6 +1192,9 @@ fun BlurNotchPill(
                             if (measuredHeights[renderTarget] != height) measuredHeights[renderTarget] = height
                         }
                     ) {
+                    // `state` and its data change together, one frame before this layer starts to leave.
+                    val isCurrent = renderTarget == state
+                    val picture = androidx.compose.ui.graphics.rememberGraphicsLayer()
                     Box(Modifier.graphicsLayer {
                         val c = alphaOf()
                         alpha = c
@@ -1219,10 +1206,18 @@ fun BlurNotchPill(
                         val s = if (reveal) {
                             IslandMorphSpec.CONTENT_START_SCALE + (1f - IslandMorphSpec.CONTENT_START_SCALE) * c
                         } else 1f
-                        scaleX = s
-                        scaleY = s
+                        // The content grows and shrinks with the shell, so its edges are never cut off on the way.
+                        val full = viewportWidth.value
+                        val fit = if (reduceMotion || full <= 0f) 1f else (morph.width.value / full).coerceIn(0.5f, 1f)
+                        scaleX = s * fit
+                        scaleY = s * fit
                         translationY = if (reveal) (1f - c) * IslandMorphSpec.CONTENT_START_SLIDE_DP * this.density else 0f
-                        transformOrigin = AppMotion.TopCenterTransform
+                        transformOrigin = if (renderIsCompact) androidx.compose.ui.graphics.TransformOrigin.Center else AppMotion.TopCenterTransform
+                    }.drawWithContent {
+                        // Content on its way out keeps its last picture: its data already belongs to the next state
+                        // ("Call ended" without a name, "Charging 10%").
+                        if (isCurrent || picture.size == androidx.compose.ui.unit.IntSize.Zero) picture.record { this@drawWithContent.drawContent() }
+                        drawLayer(picture)
                     }) {
                     val targetState = renderTarget
                     IslandStyledTextScale(renderIsCompact || targetState.isFixedHeightPill(), islandStyle.textScale) {
@@ -1256,12 +1251,14 @@ fun BlurNotchPill(
                             onSeek = onMusicSeek
                         )
                         IslandDemoState.CallCompact -> if (!callIsDialing) {
-                            com.blur.notch.notificationbar.ui.island.compact.PillCallCompact(durationSeconds = callDurationSeconds)
+                            com.blur.notch.notificationbar.ui.island.compact.PillCallCompact(durationSeconds = callDurationSeconds, showDuration = showCallDuration)
                         } else CompactDialingCallPill(
                             onEndCall = { onControlAction(IslandControlAction.CallEnd) }
                         )
                         // Expanded ongoing call = layout_notch_big_ongoing_system_call / _other_call.
                         IslandDemoState.CallExpanded -> ExpandedOngoingCallCard(
+                            isDialing = callIsDialing,
+                            showDuration = showCallDuration,
                             contact = callContact,
                             durationSeconds = callDurationSeconds,
                             sourcePackage = callSourcePackage,
@@ -1644,11 +1641,13 @@ fun BlurNotchPill(
                     }
                     }
                     }
-                    val outgoing = morph.underState
-                    if (outgoing != null && outgoing != morph.renderState) {
-                        MorphLayer(outgoing, { morph.underAlpha.value }, reveal = false)
+                    // Keyed, so content that starts to leave keeps its loaded picture and running animation.
+                    listOfNotNull(morph.underState?.takeIf { it != morph.renderState }, morph.renderState).forEach { layer ->
+                        androidx.compose.runtime.key(layer) {
+                            MorphLayer(layer, { if (layer == morph.renderState) morph.content.value else morph.underAlpha.value },
+                                reveal = layer == morph.renderState)
+                        }
                     }
-                    MorphLayer(morph.renderState, { morph.content.value }, reveal = true)
             }
         }
 

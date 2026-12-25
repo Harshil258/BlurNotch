@@ -71,4 +71,11 @@ class SetupBackupCodecTest {
         val values = (SetupBackupCodec.decode(json) as SetupBackupCodec.Result.Ok).values
         assertEquals(mapOf("auto_expand" to false), values)
     }
+
+    @org.junit.Test
+    fun quickControlKeysTravelInTheBackup() {
+        val text = SetupBackupCodec.encode(mapOf("qc/apps" to "a", "qc/enabled" to false), 1L)
+        val back = SetupBackupCodec.decode(text) as SetupBackupCodec.Result.Ok
+        org.junit.Assert.assertEquals(mapOf("qc/apps" to "a", "qc/enabled" to false), back.values)
+    }
 }

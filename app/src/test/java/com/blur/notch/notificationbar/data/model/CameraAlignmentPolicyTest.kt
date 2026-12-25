@@ -31,7 +31,7 @@ class CameraAlignmentPolicyTest {
         val left = CameraAlignmentPolicy.preset(CameraCutoutKind.LEFT_HOLE, CameraCutoutKind.NONE, 393f, 196.5f, 125.33f, null, 11)
         assertEquals(-153, left.x) // 0.11 x 393 = 43.2 dp centre
         assertEquals(11, left.y)
-        assertEquals(0, CameraAlignmentPolicy.preset(CameraCutoutKind.LEFT_HOLE, CameraCutoutKind.LEFT_HOLE, 393f, 43f, 125.33f, 9f, 11).x)
+        assertEquals(-146, CameraAlignmentPolicy.preset(CameraCutoutKind.LEFT_HOLE, CameraCutoutKind.LEFT_HOLE, 393f, 196.5f, 125.33f, 9f, 11, 50.5f).x) // the real hole
         assertEquals(153, CameraAlignmentPolicy.preset(CameraCutoutKind.RIGHT_HOLE, CameraCutoutKind.NONE, 393f, 196.5f, 125.33f, null, 11).x)
         val notch = CameraAlignmentPolicy.preset(CameraCutoutKind.WIDE_NOTCH, CameraCutoutKind.WIDE_NOTCH, 393f, 196.5f, 125.33f, 140f, 11)
         assertEquals(0, notch.y)
@@ -46,12 +46,28 @@ class CameraAlignmentPolicyTest {
         assertFalse(CameraAlignmentPolicy.showTip(day, day + 3 * day))
     }
 
-    @Test fun rightCameraDropsTheStatusIconReserve() {
-        assertEquals(72, IslandPlacementPolicy.endReserveFor(393, 196))
-        assertEquals(0, IslandPlacementPolicy.endReserveFor(393, 338))
+    @Test fun sideCamerasKeepTheIslandCentredByDefault() {
+        fun auto(left: Int, right: Int, follow: Boolean = false) =
+            IslandPlacementPolicy.automaticCenterX(listOf(IslandCutout(left, 0, right, 100)), 1080, 136, follow)
+        assertEquals(null, auto(900, 1062))
+        assertEquals(null, auto(80, 140))
+        assertEquals(538, auto(490, 587)) // Pixel 6 Pro: a near-centre hole is followed exactly
+        assertEquals(981, auto(900, 1062, follow = true)) // dot over the camera
+        val placed = IslandPlacementPolicy.resolve(1080, 2340, 344, 117, 0, 28, false, 136, 28, 10, emptyList(), auto(900, 1062))
+        assertEquals(0, placed.centerOffsetX)
+    }
+
+    @Test fun aWideIslandStaysOnTheCentre() {
+        // Charging is 776 px wide on a 1080 px screen; it used to sit 45 px left to avoid the status icons.
+        listOf(344, 608, 776, 1039).forEach { width ->
+            val placed = IslandPlacementPolicy.resolve(1080, 2340, width, 117, 0, 18, false, 136, 28, 10, emptyList(), 540)
+            assertTrue("width $width", placed.centerOffsetX in -1..1) // an odd width rounds by one pixel
+        }
+    }
+
+    @Test fun aRightCameraIslandStopsAtTheEdge() {
         // A right hole at 338 of 393 with a 125 pill: clamped to the 12 edge, it still covers the hole (256..381).
-        val placed = IslandPlacementPolicy.resolve(393, 850, 125, 37, 0, 11, false, 28, 12, 4, emptyList(), 338,
-            IslandPlacementPolicy.endReserveFor(393, 338))
+        val placed = IslandPlacementPolicy.resolve(393, 850, 125, 37, 0, 11, false, 28, 12, 4, emptyList(), 338)
         assertEquals(256 + 62 - 196, placed.centerOffsetX)
     }
 

@@ -109,7 +109,10 @@ fun CameraAlignmentScreen(source: String, onDone: () -> Unit) {
         CameraAlignmentPolicy.classify(display.cutouts, display.widthPx, display.statusBarBottomPx, display.density)
     }
     val hole = remember(display) { IslandPlacementPolicy.topCutout(display.cutouts, display.widthPx, display.statusBarBottomPx) }
-    val anchorX = hole?.let { (it.left + it.right) / 2f / display.density } ?: (display.widthDp / 2)
+    val followCamera by preferences.cameraCutoutMode.collectAsState(initial = false)
+    val anchorX = IslandPlacementPolicy.automaticCenterX(display.cutouts, display.widthPx, display.statusBarBottomPx, followCamera)
+        ?.let { it / display.density } ?: (display.widthDp / 2)
+    val sideCamera = kind == CameraCutoutKind.LEFT_HOLE || kind == CameraCutoutKind.RIGHT_HOLE
 
     CalibrateIslandWhileVisible()
     LaunchedEffect(Unit) { tracker.logEvent(AnalyticsEvent.CameraAlignmentShown(source)) }
@@ -198,13 +201,15 @@ fun CameraAlignmentScreen(source: String, onDone: () -> Unit) {
         AppText(text = stringResource(R.string.w4s_is_the_island_on_your_camera), style = AppTheme.typography.h1, color = AppTheme.colors.textPrimary)
         Spacer(Modifier.height(AppTheme.spacing.sm))
         AppText(
-            text = stringResource(R.string.w4s_the_island_is_see_through_with),
+            text = stringResource(if (sideCamera) R.string.w4s_the_island_stays_centred_use_adjust else R.string.w4s_the_island_is_see_through_with),
             style = AppTheme.typography.body,
             color = AppTheme.colors.textSecondary
         )
         Spacer(Modifier.height(AppTheme.spacing.xl))
-        AlignmentDiagram(Modifier.fillMaxWidth())
-        Spacer(Modifier.height(AppTheme.spacing.xl))
+        if (!sideCamera) {
+            AlignmentDiagram(Modifier.fillMaxWidth())
+            Spacer(Modifier.height(AppTheme.spacing.xl))
+        }
         if (kind == CameraCutoutKind.NONE) {
             AppStatusPill(text = stringResource(R.string.w4s_no_camera_cutout_detected), color = AppTheme.colors.warning)
             AppFootnote(stringResource(R.string.w4s_the_island_stays_centred_use_adjust))
@@ -236,7 +241,8 @@ fun CameraAlignmentScreen(source: String, onDone: () -> Unit) {
                         selectedPreset = preset
                         val p = CameraAlignmentPolicy.preset(
                             preset, kind, display.widthDp, anchorX, PillIslandSpec.idleWidth,
-                            hole?.let { (it.right - it.left) / display.density }, defaultY
+                            hole?.let { (it.right - it.left) / display.density }, defaultY,
+                            hole?.let { (it.left + it.right) / 2f / display.density }
                         )
                         fit = IdleFit(p.widthScale, p.heightScale)
                         val range = CameraAlignmentPolicy.xOffsetRange(

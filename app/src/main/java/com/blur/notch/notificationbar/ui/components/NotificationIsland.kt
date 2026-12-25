@@ -296,6 +296,13 @@ fun resolveNotificationTemplate(notification: NotificationInfo): NotificationTem
 internal fun estimateNotificationPageHeight(item: NotificationInfo, isReplying: Boolean = false): androidx.compose.ui.unit.Dp =
     NotificationLayoutPolicy.estimatePageHeight(item, isReplying)
 
+/** Sizes from the last time a card was open, so it opens at its real height instead of growing, shrinking and growing. */
+private object PagerMeasurements {
+    val pages = android.util.LruCache<String, androidx.compose.ui.unit.Dp>(64)
+    var lastPage: androidx.compose.ui.unit.Dp? = null
+    var indicator: androidx.compose.ui.unit.Dp = 0.dp
+}
+
 /**
  * Horizontal notification pager — the approved v7.1 interaction contract:
  * stable per-source keys, settled-page selection commit, non-collapsing drag
@@ -378,7 +385,13 @@ fun NotificationIslandExpandedPager(
     val settledId = notifications.getOrNull(pagerState.settledPage)?.id
     LaunchedEffect(settledId) { if (settledId != null && settledId !in seenIds) seenIds = seenIds + settledId }
 
-    val pageHeights = remember { mutableStateMapOf<String, androidx.compose.ui.unit.Dp>() }
+    val pageHeights = remember {
+        mutableStateMapOf<String, androidx.compose.ui.unit.Dp>().apply {
+            notificationIds.forEach { id -> PagerMeasurements.pages.get(id)?.let { put(id, it) } }
+        }
+    }
+    // An unmeasured page borrows the last real height; the 86 estimate clipped the text and dipped the shell.
+    var lastMeasured by remember { mutableStateOf(PagerMeasurements.lastPage) }
     LaunchedEffect(notificationIds) {
         pageHeights.keys.toList().filterNot { it in notificationIds }.forEach { pageHeights.remove(it) }
     }
@@ -386,7 +399,7 @@ fun NotificationIslandExpandedPager(
     val currentPage = pagerState.currentPage.coerceIn(notifications.indices)
     val currentItem = notifications.getOrNull(currentPage)
     val currentMeasured = currentItem?.let {
-        (pageHeights[it.id] ?: estimateNotificationPageHeight(it, replyingNotificationId == it.id)).coerceAtLeast(86.dp)
+        (pageHeights[it.id] ?: lastMeasured ?: estimateNotificationPageHeight(it, replyingNotificationId == it.id)).coerceAtLeast(86.dp)
     } ?: 86.dp
 
     val activeHeight = if (pagerState.isScrollInProgress && notifications.size > 1) {
@@ -400,7 +413,7 @@ fun NotificationIslandExpandedPager(
         val settledIdx = pagerState.settledPage.coerceIn(notifications.indices)
         val settledItem = notifications.getOrNull(settledIdx)
         settledItem?.let {
-            (pageHeights[it.id] ?: estimateNotificationPageHeight(it, replyingNotificationId == it.id)).coerceAtLeast(86.dp)
+            (pageHeights[it.id] ?: lastMeasured ?: estimateNotificationPageHeight(it, replyingNotificationId == it.id)).coerceAtLeast(86.dp)
         } ?: currentMeasured
     }
 
@@ -408,11 +421,13 @@ fun NotificationIslandExpandedPager(
 
     val editing = replyingNotificationId != null
     val showIndicator = notifications.size > 1 && !editing
-    var indicatorHeight by remember { mutableStateOf(0.dp) }
+    var indicatorHeight by remember { mutableStateOf(PagerMeasurements.indicator) }
     val density = LocalDensity.current
     val totalHeight = viewportHeight + if (showIndicator) indicatorHeight else 0.dp
     LaunchedEffect(totalHeight) { onHeightChange?.invoke(totalHeight) }
     val scope = rememberCoroutineScope()
+    var neighbours by remember { mutableStateOf(0) }
+    LaunchedEffect(Unit) { kotlinx.coroutines.delay(600L); neighbours = 1 }
 
     Column(
         modifier = modifier
@@ -426,7 +441,8 @@ fun NotificationIslandExpandedPager(
             userScrollEnabled = notifications.size > 1 && !editing,
             modifier = Modifier.fillMaxWidth().height(viewportHeight),
             key = { page -> notifications.getOrNull(page)?.id ?: page.toString() },
-            beyondViewportPageCount = 1
+            // The neighbours are built after the card has opened; three cards at once made the first frame long.
+            beyondViewportPageCount = neighbours
         ) { page ->
             val item = notifications.getOrNull(page) ?: return@HorizontalPager
             val isReplying = replyingNotificationId == item.id
@@ -455,6 +471,11 @@ fun NotificationIslandExpandedPager(
                         onBackgroundActionDone = { onBackgroundActionDone(item) },
                         onHeightChange = { h ->
                             val clamped = h.coerceAtLeast(86.dp)
+                            PagerMeasurements.pages.put(item.id, clamped)
+                            if (page == pagerState.settledPage) {
+                                lastMeasured = clamped
+                                PagerMeasurements.lastPage = clamped
+                            }
                             val existing = pageHeights[item.id]
                             if (existing == null || kotlin.math.abs(existing.value - clamped.value) > 0.5f) {
                                 pageHeights[item.id] = clamped
@@ -471,7 +492,7 @@ fun NotificationIslandExpandedPager(
                 count = notifications.size,
                 active = active,
                 modifier = Modifier
-                    .onSizeChanged { indicatorHeight = with(density) { it.height.toDp() } }
+                    .onSizeChanged { indicatorHeight = with(density) { it.height.toDp() }; PagerMeasurements.indicator = indicatorHeight }
                     .semantics {
                         contentDescription = "${notifications.size} notifications"
                         stateDescription = "${currentPage + 1} of ${notifications.size}"

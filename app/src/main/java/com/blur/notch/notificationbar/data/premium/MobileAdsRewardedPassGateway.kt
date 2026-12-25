@@ -19,7 +19,6 @@ import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAdEventCallb
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -145,9 +144,8 @@ class MobileAdsRewardedPassGateway(
         return RewardedPassResult.Started("Preparing a rewarded pass…")
     }
 
-    override fun close() {
-        scope.cancel()
-    }
+    // The sheet closes before its ad opens. Cancelling here lost the reward of an ad already watched.
+    override fun close() = Unit
 
     private fun showLoadedAd(
         activity: Activity,

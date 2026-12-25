@@ -48,6 +48,9 @@ internal object IslandBitmapLoader {
 
     fun cached(key: String?): Bitmap? = key?.let { cache.get(it) }
 
+    /** A cover the player handed over as a bitmap: there is no file to decode, so the cache is its source. */
+    fun keep(key: String, bitmap: Bitmap) { if (cache.get(key) == null) cache.put(key, bitmap) }
+
     suspend fun load(key: String, decode: () -> Bitmap?): Bitmap? = cache.get(key)
         ?: withContext(Dispatchers.IO) { runCatching { decode() }.getOrNull() }?.also { cache.put(key, it) }
 

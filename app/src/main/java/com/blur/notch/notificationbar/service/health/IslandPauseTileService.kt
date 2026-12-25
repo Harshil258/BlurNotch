@@ -23,10 +23,11 @@ class IslandPauseTileService : TileService() {
         val tile = qsTile ?: return
         val paused = IslandPause.isPaused(applicationContext)
         tile.state = if (paused) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE
-        tile.label = "Island"
+        val text = com.blur.notch.notificationbar.ui.localization.AppLocaleContext.wrap(this)
+        tile.label = text.getString(R.string.tile_island)
         tile.icon = Icon.createWithResource(this, R.drawable.ic_tile_island)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) tile.subtitle = if (paused) "Paused" else "On"
-        tile.contentDescription = if (paused) "Island paused" else "Island on"
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) tile.subtitle = text.getString(if (paused) R.string.tile_paused else R.string.feature_value_on)
+        tile.contentDescription = "${tile.label}, " + text.getString(if (paused) R.string.tile_paused else R.string.feature_value_on)
         tile.updateTile()
     }
 }

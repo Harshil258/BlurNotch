@@ -26,7 +26,6 @@ import com.blur.notch.notificationbar.ui.components.IslandDemoState
 import com.blur.notch.notificationbar.ui.components.PillGlyph
 import com.blur.notch.notificationbar.ui.components.QuietBannerPlacement
 import com.blur.notch.notificationbar.ui.dialogs.ResetConfirmationDialog
-import com.blur.notch.notificationbar.ui.kit.AppButton
 import com.blur.notch.notificationbar.ui.kit.AppFootnote
 import com.blur.notch.notificationbar.ui.kit.AppListCard
 import com.blur.notch.notificationbar.ui.kit.AppNavRow
@@ -40,7 +39,6 @@ import com.blur.notch.notificationbar.ui.motion.appReveal
 import com.blur.notch.notificationbar.ui.screens.notifications.LOCK_SCREEN_ISLAND_OPTIONS
 import com.blur.notch.notificationbar.ui.screens.notifications.NotificationGroup
 import com.blur.notch.notificationbar.ui.theme.AppTheme
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** W2: Notifications summary. Preview + four cards with their current value; each opens a focused sub-screen. */
@@ -63,11 +61,10 @@ fun NotificationSettingsScreen(
     val hideSensitive by preferences.hideSensitiveContent.collectAsState(initial = true)
     val lockScreenIsland by preferences.lockScreenIsland.collectAsState(initial = LockScreenPrivacyPolicy.LOCK_COMPACT)
 
-    var isSimulating by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
     var showNotificationDisclosure by remember { mutableStateOf(false) }
 
-    val isExpandedPreview = autoExpand || isSimulating
+    var isExpandedPreview by remember(autoExpand) { mutableStateOf(autoExpand) }
     val previewNotifications = remember(context.packageName) {
         listOf(
             NotificationInfo(
@@ -113,21 +110,22 @@ fun NotificationSettingsScreen(
     ) {
         AppStage(
             modifier = Modifier.appReveal(1),
-            caption = styleLabel,
             targetHeight = if (isExpandedPreview) 156.dp else 116.dp
         ) {
             UserIslandStyle {
                 BlurNotchPill(
                     state = if (isExpandedPreview) IslandDemoState.NotificationExpanded else IslandDemoState.NotificationCompact,
-                    notifications = previewNotifications
+                    notifications = previewNotifications,
+                    onExpandedChange = { isExpandedPreview = it }
                 )
             }
         }
+        PreviewSizeSwitch(isExpandedPreview) { isExpandedPreview = it }
         AppSectionSpacer()
 
-        NotificationGroup.entries.forEachIndexed { index, group ->
-            if (index > 0) AppSectionSpacer()
-            AppListCard(modifier = Modifier.appReveal(2 + index)) {
+        AppListCard(modifier = Modifier.appReveal(2)) {
+            NotificationGroup.entries.forEachIndexed { index, group ->
+                if (index > 0) AppRowDivider()
                 AppNavRow(
                     title = stringResource(group.title),
                     subtitle = stringResource(group.subtitle),
@@ -154,21 +152,6 @@ fun NotificationSettingsScreen(
             )
         }
         AppFootnote(stringResource(R.string.w4s_notifications_stopped_battery_saver_may))
-        AppSectionSpacer()
-
-        AppButton(
-            text = stringResource(if (isSimulating) R.string.notif_test_running else R.string.notif_test_button),
-            glyph = PillGlyph.Play,
-            enabled = !isSimulating,
-            onClick = {
-                scope.launch {
-                    isSimulating = true
-                    delay(3500)
-                    isSimulating = false
-                }
-            }
-        )
-        AppFootnote(stringResource(R.string.w4s_requires_notification_access))
         QuietBannerPlacement(
             placement = AdPlacements.NOTIFICATION_SETTINGS_BANNER,
             modifier = Modifier.padding(top = AppTheme.spacing.lg)

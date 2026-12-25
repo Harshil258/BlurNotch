@@ -27,7 +27,7 @@ fun resolveOverlayDemoState(state: IslandState, unseenCount: Int = 0): IslandDem
                 else -> IslandDemoState.Idle
             }
             is IslandState.NotificationWithMusic -> IslandDemoState.NotificationWithMusicCompact
-            is IslandState.Charging -> if (state.batteryPercent <= LowBatteryThreshold.percent) IslandDemoState.LowBatteryCompact else IslandDemoState.ChargingCompact
+            is IslandState.Charging -> if (!state.pluggedIn && state.batteryPercent <= LowBatteryThreshold.percent) IslandDemoState.LowBatteryCompact else IslandDemoState.ChargingCompact
             // System ringer change = system normal-size alert pill; user toggle (isExpanded) = large alert.
             is IslandState.RingerMode -> if (state.isExpanded) IslandDemoState.RingerModeExpanded else if (state.large) when (state.mode) {
                 com.blur.notch.notificationbar.data.model.RingerModeType.SILENT -> IslandDemoState.SilentModeLarge
@@ -73,7 +73,7 @@ private fun com.blur.notch.notificationbar.data.model.LiveActivityInfo.toDemoSta
                 else if (isExpanded) IslandDemoState.ScreenRecordingExpanded else IslandDemoState.ScreenRecordingCompact
             com.blur.notch.notificationbar.data.model.LiveActivityKind.SHORTCUT -> if (isExpanded) IslandDemoState.ShortcutExpanded else IslandDemoState.Idle
             com.blur.notch.notificationbar.data.model.LiveActivityKind.FOCUS_MODE -> if (isExpanded) IslandDemoState.FocusModeExpanded else IslandDemoState.Idle
-            com.blur.notch.notificationbar.data.model.LiveActivityKind.AIR_DROP -> if (isExpanded) IslandDemoState.NearbyShareActivity else IslandDemoState.Idle
+            com.blur.notch.notificationbar.data.model.LiveActivityKind.AIR_DROP -> if (isExpanded) IslandDemoState.NearbyShareActivity else IslandDemoState.DownloadCompact
             com.blur.notch.notificationbar.data.model.LiveActivityKind.EARBUDS -> if (isExpanded) IslandDemoState.EarbudsConnected else IslandDemoState.Idle
             com.blur.notch.notificationbar.data.model.LiveActivityKind.SATELLITE -> if (isExpanded) IslandDemoState.SatelliteConnected else IslandDemoState.Idle
             com.blur.notch.notificationbar.data.model.LiveActivityKind.FIND_MY -> if (isExpanded) IslandDemoState.LocatorAlert else IslandDemoState.Idle
@@ -81,7 +81,7 @@ private fun com.blur.notch.notificationbar.data.model.LiveActivityInfo.toDemoSta
             com.blur.notch.notificationbar.data.model.LiveActivityKind.AIRPLANE_ALERT -> if (isExpanded) IslandDemoState.AirplaneAlert else IslandDemoState.Idle
             com.blur.notch.notificationbar.data.model.LiveActivityKind.SCREEN_MIRRORING_ALERT -> if (isExpanded) IslandDemoState.ScreenMirroringAlert else IslandDemoState.Idle
             com.blur.notch.notificationbar.data.model.LiveActivityKind.MOBILE_DATA_ALERT -> if (isExpanded) IslandDemoState.MobileDataAlert else IslandDemoState.Idle
-            com.blur.notch.notificationbar.data.model.LiveActivityKind.TRANSIT_ROUTE_ALERT -> if (isExpanded) IslandDemoState.TransitRouteAlert else IslandDemoState.Idle
+            com.blur.notch.notificationbar.data.model.LiveActivityKind.TRANSIT_ROUTE_ALERT -> if (isExpanded) IslandDemoState.TransitRouteAlert else IslandDemoState.NavigationCompact
             com.blur.notch.notificationbar.data.model.LiveActivityKind.DOWNLOAD -> if (!isExpanded) IslandDemoState.DownloadCompact
                 else if (com.blur.notch.notificationbar.ui.island.system.isTransferStyle(sourceStyle)) IslandDemoState.TransferExpanded
                 else IslandDemoState.DownloadExpanded

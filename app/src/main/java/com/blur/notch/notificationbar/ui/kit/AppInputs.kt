@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.kit
 
+import androidx.compose.foundation.selection.toggleable
 import com.blur.notch.notificationbar.ui.components.AppText
 import com.blur.notch.notificationbar.ui.components.PillGlyph
 import com.blur.notch.notificationbar.ui.components.PillIcon
@@ -48,11 +49,11 @@ fun AppSearchField(
             .graphicsLayer { alpha = if (enabled) 1f else 0.4f },
         verticalAlignment = Alignment.CenterVertically
     ) {
-        PillIcon(glyph = PillGlyph.Search, tint = colors.textTertiary, size = 16.dp)
+        PillIcon(glyph = PillGlyph.Search, tint = colors.textSecondary, size = 16.dp)
         Spacer(Modifier.width(AppTheme.spacing.sm))
         Box(Modifier.weight(1f)) {
             if (query.isEmpty()) {
-                AppText(placeholder, style = AppTheme.typography.body, color = colors.textTertiary, maxLines = 1)
+                AppText(placeholder, style = AppTheme.typography.body, color = colors.textSecondary, maxLines = 1)
             }
             BasicTextField(
                 value = query,
@@ -68,10 +69,10 @@ fun AppSearchField(
             Box(
                 modifier = Modifier
                     .size(44.dp)
-                    .clickable(role = Role.Button) { onQueryChange("") },
+                    .clickable(role = Role.Button, onClickLabel = androidx.compose.ui.res.stringResource(com.blur.notch.notificationbar.R.string.live_clear)) { onQueryChange("") },
                 contentAlignment = Alignment.Center
             ) {
-                PillIcon(glyph = PillGlyph.Close, tint = colors.textTertiary, size = 14.dp)
+                PillIcon(glyph = PillGlyph.Close, tint = colors.textSecondary, size = 14.dp)
             }
         }
     }
@@ -92,6 +93,7 @@ fun AppInstalledAppRow(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
+            .toggleable(value = checked, enabled = enabled, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = onCheckedChange)
             .padding(horizontal = AppTheme.layout.cardPadding, vertical = AppTheme.spacing.sm),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -105,6 +107,6 @@ fun AppInstalledAppRow(
             AppText(name, style = AppTheme.typography.body, fontWeight = FontWeight.Medium, maxLines = 1)
             AppText(packageName, style = AppTheme.typography.caption, color = AppTheme.colors.textTertiary, maxLines = 1)
         }
-        AppSwitch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
+        AppSwitch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
 }

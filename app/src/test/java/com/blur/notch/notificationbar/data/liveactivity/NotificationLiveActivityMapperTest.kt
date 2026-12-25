@@ -410,4 +410,20 @@ class NotificationLiveActivityMapperTest {
             com.blur.notch.notificationbar.data.notification.NotificationEventPolicy.evaluate(running, recognizedActivity = true).kind
         )
     }
+
+    private fun mapped(pkg: String, title: String, text: String, category: String = "general") = NotificationLiveActivityMapper.map(
+        NotificationInfo(id = "t", packageName = pkg, appName = "App", title = title, text = text, category = category, isOngoing = true)
+    )
+
+    @Test
+    fun streetNamesAreNotTransit() {
+        listOf("Turn left onto Columbus Ave", "Continue on Business Loop").forEach {
+            assertEquals(it, LiveActivityKind.NAVIGATION, mapped("com.google.android.apps.maps", it, "400 m", "navigation")?.kind)
+        }
+    }
+
+    @Test
+    fun aFlightWithoutAStatusClaimsNone() {
+        assertNull(mapped("com.flightradar24free", "Flight AI 101", "Gate B14, free cancellation")?.takeIf { it.kind == LiveActivityKind.FLIGHT }?.statusBadgeText)
+    }
 }

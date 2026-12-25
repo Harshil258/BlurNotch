@@ -125,6 +125,30 @@ import androidx.compose.ui.res.stringResource
 // MUSIC
 // =============================================================================
 
+/** Moves only while music plays and motion is allowed; drawn, so a frame never recomposes the card. */
+@Composable
+private fun Equaliser(isPlaying: Boolean, modifier: Modifier = Modifier) {
+    val color = if (isPlaying) AppTheme.colors.accent else AppTheme.colors.textTertiary
+    val transition = if (isPlaying && !com.blur.notch.notificationbar.ui.motion.LocalReducedMotion.current) {
+        rememberInfiniteTransition(label = "eq")
+    } else null
+    val bars = listOf(Triple(0.35f, 1f, 420), Triple(0.55f, 0.9f, 520), Triple(0.30f, 0.95f, 380)).map { (low, high, ms) ->
+        low to transition?.animateFloat(low, high, infiniteRepeatable(tween(ms, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "eq$ms")
+    }
+    Canvas(modifier.size(width = 15.dp, height = 20.dp)) {
+        val width = 3.dp.toPx()
+        bars.forEachIndexed { index, (still, level) ->
+            val height = size.height * (level?.value ?: still)
+            drawRoundRect(
+                color = color,
+                topLeft = androidx.compose.ui.geometry.Offset(index * width * 2, size.height - height),
+                size = androidx.compose.ui.geometry.Size(width, height),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(width / 2f)
+            )
+        }
+    }
+}
+
 @Composable
 internal fun MusicActivityCard(
     isPlaying: Boolean,
@@ -132,26 +156,6 @@ internal fun MusicActivityCard(
     onTogglePlay: () -> Unit,
     onSeek: (Float) -> Unit
 ) {
-    val transition = rememberInfiniteTransition(label = "eq")
-    val eqBar1 = transition.animateFloat(
-        initialValue = 0.35f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(420, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "eq1"
-    )
-    val eqBar2 = transition.animateFloat(
-        initialValue = 0.9f,
-        targetValue = 0.3f,
-        animationSpec = infiniteRepeatable(tween(520, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "eq2"
-    )
-    val eqBar3 = transition.animateFloat(
-        initialValue = 0.45f,
-        targetValue = 0.95f,
-        animationSpec = infiniteRepeatable(tween(380, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "eq3"
-    )
-
     AppCard {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -183,27 +187,7 @@ internal fun MusicActivityCard(
                 )
             }
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(3.dp),
-                verticalAlignment = Alignment.Bottom,
-                modifier = Modifier
-                    .height(20.dp)
-                    .padding(start = AppTheme.spacing.sm)
-            ) {
-                listOf(
-                    if (isPlaying) eqBar1.value else 0.35f,
-                    if (isPlaying) eqBar2.value else 0.55f,
-                    if (isPlaying) eqBar3.value else 0.30f
-                ).forEach { fraction ->
-                    Box(
-                        modifier = Modifier
-                            .width(3.dp)
-                            .height((20f * fraction).dp)
-                            .clip(RoundedCornerShape(AppTheme.radius.pill))
-                            .background(if (isPlaying) AppTheme.colors.accent else AppTheme.colors.textTertiary)
-                    )
-                }
-            }
+            Equaliser(isPlaying, Modifier.padding(start = AppTheme.spacing.sm))
         }
 
         Spacer(modifier = Modifier.height(AppTheme.spacing.lg))
@@ -215,7 +199,7 @@ internal fun MusicActivityCard(
             onValueChange = onSeek,
             valueFormatter = { value ->
                 val current = (value * 2.41f).toInt()
-                val remaining = (241 - current).coerceAtLeast(0)
+                val remaining = ((100f - value) * 2.41f).toInt()
                 "${current / 60}:${(current % 60).toString().padStart(2, '0')} · -${remaining / 60}:${(remaining % 60).toString().padStart(2, '0')}"
             }
         )
@@ -229,6 +213,7 @@ internal fun MusicActivityCard(
         ) {
             TransportButton(
                 glyph = PillGlyph.Backward,
+                label = stringResource(R.string.w4i_c_previous_track),
                 onClick = { onSeek((progress - 12f).coerceAtLeast(0f)) }
             )
             Box(
@@ -239,6 +224,8 @@ internal fun MusicActivityCard(
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
+                        onClickLabel = stringResource(if (isPlaying) R.string.live_pause else R.string.w4i_i_play),
+                        role = androidx.compose.ui.semantics.Role.Button,
                         onClick = onTogglePlay
                     ),
                 contentAlignment = Alignment.Center
@@ -251,6 +238,7 @@ internal fun MusicActivityCard(
             }
             TransportButton(
                 glyph = PillGlyph.Forward,
+                label = stringResource(R.string.w4i_c_next_track),
                 onClick = { onSeek((progress + 12f).coerceAtMost(100f)) }
             )
         }
@@ -258,7 +246,7 @@ internal fun MusicActivityCard(
 }
 
 @Composable
-internal fun TransportButton(glyph: PillGlyph, onClick: () -> Unit) {
+internal fun TransportButton(glyph: PillGlyph, label: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .size(48.dp)
@@ -267,6 +255,8 @@ internal fun TransportButton(glyph: PillGlyph, onClick: () -> Unit) {
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
+                onClickLabel = label,
+                role = androidx.compose.ui.semantics.Role.Button,
                 onClick = onClick
             ),
         contentAlignment = Alignment.Center

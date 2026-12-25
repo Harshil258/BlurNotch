@@ -46,7 +46,7 @@
     <string name="notif_section_troubleshooting">समस्या हल करें</string>
     <string name="notif_test_button">नोटिफ़िकेशन टेस्ट करें</string>
     <string name="notif_test_running">अलर्ट सिम्युलेट हो रहा है…</string>
-    <string name="onb_tap_collapse">छोटा करने के लिए आइलैंड पर टैप करें</string>
+    <string name="onb_tap_collapse">बंद करने के लिए ऊपर स्वाइप करें</string>
     <string name="onb_tap_expand">बड़ा करने के लिए आइलैंड पर टैप करें</string>
     <string name="onb_eyebrow_alerts">अलर्ट</string>
     <string name="onb_eyebrow_media">मीडिया</string>
@@ -288,7 +288,7 @@
     <string name="live_flight_terminal">टर्मिनल</string>
     <string name="live_footnote">प्रीव्यू सैंपल डेटा इस्तेमाल करते हैं। चालू होने पर असली सिस्टम और ऐप इवेंट अपने-आप दिखते हैं।</string>
     <string name="live_hardware_cutout">हार्डवेयर कटआउट</string>
-    <string name="live_hint_collapse">छोटा करने के लिए आइलैंड पर टैप करें</string>
+    <string name="live_hint_collapse">बंद करने के लिए ऊपर स्वाइप करें</string>
     <string name="live_hint_expand">बड़ा करने के लिए आइलैंड पर टैप करें</string>
     <string name="live_hint_music">चलाने या रोकने के लिए आइलैंड पर टैप करें</string>
     <string name="live_interactive_controls">इंटरैक्टिव कंट्रोल</string>
@@ -495,8 +495,8 @@
     <string name="w4h_pro_auto_backup_short">ऑटोमैटिक बैकअप</string>
     <string name="w4h_pro_calendar_countdown">मीटिंग काउंटडाउन Pro है</string>
     <string name="w4h_pro_calendar_countdown_short">मीटिंग काउंटडाउन</string>
-    <string name="w4h_pro_call_end_customization">कॉल के बाद की स्क्रीन के विकल्प Pro हैं</string>
-    <string name="w4h_pro_call_end_customization_short">कॉल के बाद की स्क्रीन के विकल्प</string>
+    <string name="w4h_pro_call_end_customization">कॉल सारांश टाइमआउट Pro है</string>
+    <string name="w4h_pro_call_end_customization_short">कॉल सारांश टाइमआउट</string>
     <string name="w4h_pro_compact_music">छोटे म्यूज़िक कंट्रोल Pro हैं</string>
     <string name="w4h_pro_compact_music_short">छोटे म्यूज़िक कंट्रोल</string>
     <string name="w4h_pro_gesture_rules">और नियम Pro हैं</string>
@@ -948,7 +948,7 @@
     <string name="w4m_faq_size_calibration_q">आइलैंड को अपने कैमरे की सीध में कैसे करूँ?</string>
     <string name="w4m_faq_size_calibration_a">नॉच अलाइनमेंट खोलें और कंट्रोल से आइलैंड की पोज़िशन ठीक करें। साइज़, आकार और रंग स्टाइल स्टूडियो में हैं।</string>
     <string name="w4m_faq_pro_passes_q">क्या मैं Pro फ़ीचर मुफ़्त में आज़मा सकता हूँ?</string>
-    <string name="w4m_faq_pro_passes_a">हाँ। %1$s के लिए Pro अनलॉक करने को एक छोटा वीडियो देखें।</string>
+    <string name="w4m_faq_pro_passes_a">हाँ। किसी लॉक फ़ीचर पर टैप करें और सिर्फ़ वह फ़ीचर %1$s के लिए मुफ़्त आज़माएँ।</string>
     <string name="w4m_faq_privacy_assurance_q">क्या मेरा नोटिफ़िकेशन या कॉलर डेटा इकट्ठा किया जाता है?</string>
     <string name="w4m_faq_privacy_assurance_a">नहीं। नोटिफ़िकेशन टेक्स्ट, संपर्कों के नाम और कॉलर की जानकारी आपके डिवाइस पर ही रहती है।</string>
     <string name="w4m_faq_what_we_read_q">ऐप क्या पढ़ता है, और मेरे फ़ोन से क्या बाहर जाता है?</string>
@@ -968,10 +968,8 @@
     <string name="w4m_help_tap_desc">ऐप खोलें या अलर्ट बड़ा करें</string>
     <string name="w4m_help_hold_title">छूकर रखें</string>
     <string name="w4m_help_hold_desc">फ़्लैशलाइट और कैमरा जैसे क्विक कंट्रोल दिखाएँ</string>
-    <string name="w4m_help_double_title">डबल टैप</string>
-    <string name="w4m_help_double_desc">अपना चुना शॉर्टकट चलाएँ</string>
     <string name="w4m_help_swipe_side_title">बाएँ या दाएँ स्वाइप</string>
-    <string name="w4m_help_swipe_side_desc">अलर्ट हटाएँ या ट्रैक छोड़ें</string>
+    <string name="w4m_help_swipe_side_desc">अलर्ट या लाइव ऐक्टिविटी के बीच जाएँ</string>
     <string name="w4m_help_swipe_up_title">ऊपर स्वाइप</string>
     <string name="w4m_help_swipe_up_desc">बड़े आइलैंड को छोटा करें</string>
     <string name="w4m_help_title">जेस्चर गाइड</string>
@@ -980,7 +978,7 @@
     <string name="w4m_help_gestures">जेस्चर</string>
     <string name="w4m_help_customize">कस्टमाइज़ करें</string>
     <string name="w4m_help_settings">जेस्चर सेटिंग्स</string>
-    <string name="w4m_help_settings_sub">बदलें कि टैप, डबल टैप और दबाकर रखने से क्या हो</string>
+    <string name="w4m_help_settings_sub">बदलें कि टैप और दबाकर रखने से क्या हो</string>
     <string name="w4m_treat_coffee">कॉफ़ी</string>
     <string name="w4m_treat_coffee_desc">एक छोटा-सा धन्यवाद</string>
     <string name="w4m_treat_pizza">पिज़्ज़ा</string>
@@ -1238,7 +1236,7 @@
     <string name="w4m_gest_split_long_press_sub">बायाँ हिस्सा कंट्रोल खोलता है, दायाँ हिस्सा वॉल्यूम सेट करता है</string>
     <string name="w4m_gest_haptics">हैप्टिक्स</string>
     <string name="w4m_gest_haptics_sub">टैप और जेस्चर पर हल्का वाइब्रेशन</string>
-    <string name="w4m_gest_footnote">टैप करने से वह खुलता है जो आइलैंड दिखा रहा है। देर तक दबाने या नीचे स्वाइप करने से यह बड़ा होता है; ऊपर स्वाइप करने से छोटा होता है। बड़ा करें चुनने पर टैप और देर तक दबाना आपस में बदल जाते हैं। दो या ज़्यादा लाइव ऐक्टिविटी होने पर बाएँ या दाएँ स्वाइप करके उनके बीच बदलें; आखिरी के बाद स्वाइप करने पर वे तब तक छिपी रहती हैं जब तक कुछ नया न हो।</string>
+    <string name="w4m_gest_footnote">टैप करने से वह खुलता है जो आइलैंड दिखा रहा है। नीचे स्वाइप करने से यह बड़ा होता है; ऊपर स्वाइप करने से छोटा होता है। देर तक दबाने से क्विक कंट्रोल खुलते हैं। \"बड़ा करें\" चुनने पर टैप इसे बड़ा करता है। दो या ज़्यादा लाइव ऐक्टिविटी होने पर बाएँ या दाएँ स्वाइप से बदलें; आख़िरी के आगे स्वाइप करने पर वे कुछ नया होने तक छिप जाती हैं।</string>
     <string name="w4m_gest_row_tap_idle">निष्क्रिय होने पर टैप</string>
     <string name="w4m_gest_row_long_press_idle">निष्क्रिय होने पर देर तक दबाएँ</string>
     <string name="w4m_gest_row_swipe_left">बाएँ स्वाइप (कोई लाइव ऐक्टिविटी नहीं)</string>
@@ -1358,8 +1356,8 @@
     <string name="w4s_match_system_light_or_dark_appearance">सिस्टम, लाइट या डार्क दिखावट</string>
     <string name="w4s_app_language">ऐप की भाषा</string>
     <string name="w4s_display_and_behavior">डिस्प्ले और व्यवहार</string>
-    <string name="w4s_always_on_top">हमेशा सबसे ऊपर</string>
-    <string name="w4s_keep_the_blur_notch_notification_bar">Blur Notch नोटिफ़िकेशन बार को दूसरे ऐप्स के ऊपर दिखाते रहें</string>
+    <string name="w4s_always_on_top">खाली आइलैंड दिखाएँ</string>
+    <string name="w4s_keep_the_blur_notch_notification_bar">बंद होने पर आइलैंड तभी दिखता है जब कुछ होता है</string>
     <string name="w4s_show_on_lock_screen">लॉक स्क्रीन पर दिखाएँ</string>
     <string name="w4s_display_live_island_states_while_your">डिवाइस लॉक होने पर भी लाइव आइलैंड दिखाएँ</string>
     <string name="w4s_reduce_motion">मोशन कम करें</string>
@@ -1437,8 +1435,8 @@
     <string name="w4s_shrink_to_a_dot_over_the">कैमरे के ऊपर एक बिंदु तक छोटा करें</string>
     <string name="w4s_cutout_dot_size">कटआउट बिंदु का साइज़</string>
     <string name="w4s_fullscreen">फ़ुलस्क्रीन</string>
-    <string name="w4s_hide_in_fullscreen">फ़ुलस्क्रीन में छिपाएँ</string>
-    <string name="w4s_hide_during_fullscreen_video_and_games">फ़ुलस्क्रीन वीडियो और गेम के दौरान छिपाएँ</string>
+    <string name="w4s_hide_in_fullscreen">लैंडस्केप में सब कुछ छिपाएँ</string>
+    <string name="w4s_hide_during_fullscreen_video_and_games">कॉल, नेविगेशन और रिकॉर्डिंग भी छिपाता है</string>
     <string name="w4s_reset_to_defaults">डिफ़ॉल्ट पर रीसेट करें</string>
     <string name="w4s_all_alignment_controls_are_free">सभी अलाइनमेंट कंट्रोल फ़्री हैं।</string>
     <string name="w4s_allow_permissions">अनुमतियाँ दें</string>
@@ -1596,8 +1594,7 @@
     <string name="w4s_after_call_screen">कॉल के बाद की स्क्रीन</string>
     <string name="w4s_call_back_reply_remind_or_block">कॉल के तुरंत बाद वापस कॉल, जवाब, रिमाइंडर या ब्लॉक</string>
     <string name="w4s_call_summary_timeout">कॉल सारांश टाइमआउट</string>
-    <string name="w4s_closes_after_6_seconds">6 सेकंड बाद बंद होता है</string>
-    <string name="w4s_customize_auto_dismiss_and_quick_actions">ऑटो-हटाना और क्विक ऐक्शन कस्टमाइज़ करें</string>
+    <string name="call_summary_time_sub">कॉल कार्ड आइलैंड पर कितनी देर रहे</string>
     <string name="w4s_caller_identity">कॉलर की पहचान</string>
     <string name="w4s_call_screening_role">कॉल स्क्रीनिंग भूमिका</string>
     <string name="w4s_shows_caller_details_more_reliably">कॉलर की जानकारी ज़्यादा भरोसेमंद तरीके से दिखाता है</string>
@@ -1619,11 +1616,10 @@
     <string name="w4s_icon_only_timer">सिर्फ़ आइकन वाला टाइमर</string>
     <string name="w4s_show_the_timer_icon_while_controls">कंट्रोल बंद होने पर टाइमर आइकन दिखाएँ</string>
     <string name="w4s_idle_auto_hide">निष्क्रिय ऑटो-हाइड</string>
-    <string name="w4s_shrink_to_a_small_circle_after">निष्क्रियता के बाद छोटे गोले में सिकोड़ें</string>
     <string name="w4s_auto_hide_timing">ऑटो-हाइड का समय</string>
     <string name="w4s_visibility_and_interaction">दिखना और इंटरैक्शन</string>
-    <string name="w4s_hide_in_games_and_fullscreen">गेम और फ़ुलस्क्रीन में छिपाएँ</string>
-    <string name="w4s_prevent_accidental_touches_during_gaming">गेमिंग और वीडियो प्लेबैक के दौरान गलती से छूने से बचाएँ</string>
+    <string name="w4s_hide_in_games_and_fullscreen">लैंडस्केप में सब कुछ छिपाएँ</string>
+    <string name="w4s_prevent_accidental_touches_during_gaming">कॉल, नेविगेशन और रिकॉर्डिंग भी छिपाता है</string>
     <string name="w4s_reset_other_settings_to_defaults">दूसरी सेटिंग्स डिफ़ॉल्ट पर रीसेट करें</string>
     <string name="w4s_restores_idle_auto_hide_close_timing">निष्क्रिय ऑटो-हाइड, बंद होने का समय, निष्क्रिय विजेट और फ़ुलस्क्रीन छिपाना फ़ैक्टरी कॉन्फ़िगरेशन पर लौटाता है।</string>
     <string name="w4s_reset_other_settings">दूसरी सेटिंग्स रीसेट करें?</string>
@@ -1718,13 +1714,10 @@
     <string name="w4s_long_messages_stay_up_to_6">लंबे मैसेज 6 सेकंड तक ज़्यादा रहते हैं।</string>
     <string name="w4s_silent_alerts">साइलेंट अलर्ट</string>
     <string name="w4s_include_low_priority_notifications">कम प्राथमिकता वाले नोटिफ़िकेशन शामिल करें</string>
-    <string name="w4s_show_in_games_and_fullscreen">गेम और फ़ुलस्क्रीन में दिखाएँ</string>
-    <string name="w4s_keep_the_island_over_fullscreen_video">फ़ुलस्क्रीन वीडियो और गेम के ऊपर आइलैंड रखें</string>
+    <string name="w4s_show_in_games_and_fullscreen">फ़ुलस्क्रीन ऐप्स के ऊपर दिखाएँ</string>
+    <string name="w4s_keep_the_island_over_fullscreen_video">पोर्ट्रेट में काम करता है। लैंडस्केप में सिर्फ़ कॉल, नेविगेशन और रिकॉर्डिंग दिखती हैं।</string>
     <string name="w4s_also_clear_from_notification_shade">नोटिफ़िकेशन शेड से भी हटाएँ</string>
     <string name="w4s_closing_a_notification_on_the_island">आइलैंड पर नोटिफ़िकेशन बंद करने से वह शेड से भी हट जाता है</string>
-    <string name="w4s_allowed">अनुमति है</string>
-    <string name="w4s_muted">म्यूट</string>
-    <string name="w4s_allow_all_apps">सभी ऐप्स की अनुमति दें</string>
     <string name="w4s_maps_navigation">मैप नेविगेशन</string>
     <string name="w4s_turn_by_turn_directions">टर्न-बाय-टर्न दिशा-निर्देश</string>
     <string name="w4s_alarms">अलार्म</string>
@@ -1739,7 +1732,7 @@
     <string name="w4s_hide_sensitive_content">संवेदनशील कंटेंट छिपाएँ</string>
     <string name="w4s_hide_messages_and_codes_while_locked">लॉक होने पर मैसेज और कोड छिपाएँ</string>
     <string name="w4s_show_during_do_not_disturb">परेशान न करें के दौरान दिखाएँ</string>
-    <string name="w4s_allow_urgent_alerts">ज़रूरी अलर्ट की अनुमति दें</string>
+    <string name="w4s_allow_urgent_alerts">डू नॉट डिस्टर्ब चालू होने पर भी अलर्ट खुलें</string>
     <string name="w4s_trial_d">ट्रायल · %1$d दिन</string>
     <string name="w4s_choose_from_supported_languages">%1$d सपोर्टेड भाषाओं में से चुनें</string>
     <string name="w4s_try_blur_notch_notification_bar_a">Blur Notch नोटिफ़िकेशन बार आज़माएँ — कॉल, मीडिया और नोटिफ़िकेशन के लिए एक शांत, लोकल-फ़र्स्ट आइलैंड।</string>
@@ -1758,7 +1751,6 @@
     <string name="w4s_x_dp_y_dp">x %1$s dp · y %2$s dp</string>
     <string name="w4s_background_protection_2">%1$s बैकग्राउंड सुरक्षा</string>
     <string name="w4s_no_match_for_try_the_english">\"%1$s\" के लिए कुछ नहीं मिला। अंग्रेज़ी नाम आज़माएँ।</string>
-    <string name="w4s_no_apps_match">\"%1$s\" से कोई ऐप मेल नहीं खाता</string>
     <plurals name="w4s_trial_days_left">
         <item quantity="one">आपके ट्रायल में %1$d दिन बाकी</item>
         <item quantity="other">आपके ट्रायल में %1$d दिन बाकी</item>

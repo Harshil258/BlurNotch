@@ -1,5 +1,8 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.ui.res.stringResource
 import com.blur.notch.notificationbar.R
 import com.blur.notch.notificationbar.ui.kit.AppRowPlaceholders
@@ -126,8 +129,10 @@ fun AppBlacklistScreen(
     }
 
     AppScreen(
+        scrollable = false,
         topBar = { AppTopBar(title = screenTitle, onBack = onBack) }
     ) {
+      Column(modifier = Modifier.fillMaxSize().padding(vertical = AppTheme.spacing.sm)) {
         AppSearchField(
             query = searchQuery,
             onQueryChange = { searchQuery = it },
@@ -139,14 +144,15 @@ fun AppBlacklistScreen(
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             AppSectionTitle(text = stringResource(R.string.w4s_installed_apps), modifier = Modifier.weight(1f))
             if (saved.isNotEmpty()) {
-                AppChip(label = stringResource(R.string.w4s_clear_all), selected = false, onClick = { clearAll() })
+                com.blur.notch.notificationbar.ui.kit.AppTextButton(text = stringResource(R.string.w4s_clear_all), color = AppTheme.colors.error, onClick = { clearAll() })
             }
         }
         when {
             isLoading -> AppListCard { AppRowPlaceholders() }
             filteredApps.isEmpty() -> AppFootnote(stringResource(R.string.gesture_no_apps))
-            else -> AppListCard {
-                filteredApps.forEachIndexed { index, app ->
+            // Lazy: a phone with 300 apps composed them all at once and stuttered on open.
+            else -> AppListCard(modifier = Modifier.weight(1f, fill = false)) { LazyColumn {
+                itemsIndexed(filteredApps, key = { _, app -> app.packageName }) { index, app ->
                     if (index > 0) AppRowDivider()
                     AppInstalledAppRow(
                         name = app.appName,
@@ -156,9 +162,9 @@ fun AppBlacklistScreen(
                         onCheckedChange = { setBlocked(app.packageName, it) }
                     )
                 }
-            }
+            } }
         }
-        AppSectionSpacer()
+      }
     }
 }
 

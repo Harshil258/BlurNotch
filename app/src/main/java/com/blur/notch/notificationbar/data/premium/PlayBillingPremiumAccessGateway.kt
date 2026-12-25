@@ -330,7 +330,8 @@ class PlayBillingPremiumAccessGateway private constructor(
     }
 
     private fun connect() {
-        if (billingClient?.isReady == true) return
+        // A second startConnection while connecting is an error in Billing 8; the first callback serves both.
+        if (billingClient?.isReady == true || billingClient?.connectionState == BillingClient.ConnectionState.CONNECTING) return
         val client = billingClient ?: BillingClient.newBuilder(appContext)
             .setListener(purchasesUpdatedListener)
             .enablePendingPurchases(
@@ -352,6 +353,10 @@ class PlayBillingPremiumAccessGateway private constructor(
                         purchaseFlowActive = pendingPlanId != null
                     )
                     reportStatus(result.debugMessage.ifBlank { "Google Play Billing is unavailable." })
+                    // The tap is over: a later silent reconnect must not open the purchase sheet by itself.
+                    pendingPlanId = null
+                    pendingActivity = null
+                    pendingOfferToken = null
                     return
                 }
 
@@ -617,7 +622,7 @@ class PlayBillingPremiumAccessGateway private constructor(
         .firstNotNullOfOrNull { offer -> PaywallPricing.introPhase(phasesOf(offer))?.let { offer to it } }
 
     private fun queryOwnedPurchases(client: BillingClient, silent: Boolean = false) {
-        var foundAny = false
+        val owned = java.util.Collections.synchronizedList(mutableListOf<Purchase>())
         val types = listOf(BillingClient.ProductType.SUBS, BillingClient.ProductType.INAPP)
         var completedQueries = 0
         var allSuccess = true
@@ -628,22 +633,22 @@ class PlayBillingPremiumAccessGateway private constructor(
             ) { result, purchases ->
                 completedQueries++
                 if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                    val activePurchases = purchases.filter { it.purchaseState == Purchase.PurchaseState.PURCHASED }
-                    if (activePurchases.isNotEmpty()) {
-                        foundAny = true
-                        activePurchases.forEach { handlePurchase(it, silent) }
-                    }
+                    owned += purchases.filter { it.purchaseState == Purchase.PurchaseState.PURCHASED }
                 } else {
                     allSuccess = false
                 }
 
                 if (completedQueries == types.size) {
-                    if (!foundAny && allSuccess) {
+                    // One record is kept, so one purchase writes it: Lifetime wins over a subscription still running.
+                    val primary = owned.firstOrNull(::isLifetime) ?: owned.firstOrNull()
+                    owned.forEach { if (it !== primary) acknowledge(it) }
+                    primary?.let { handlePurchase(it, silent, keepLifetime = !allSuccess) }
+                    if (primary == null && allSuccess) {
                         scope.launch {
                             preferences.revokeProEntitlement()
                         }
                         if (!silent) reportStatus("No active purchases found for this Google Play account.")
-                    } else if (foundAny && !silent) {
+                    } else if (primary != null && !silent) {
                         reportStatus("Purchases restored successfully.")
                     }
                 }
@@ -651,7 +656,24 @@ class PlayBillingPremiumAccessGateway private constructor(
         }
     }
 
-    private fun handlePurchase(purchase: Purchase, silent: Boolean = false, newPurchase: Boolean = false) {
+    private fun isLifetime(purchase: Purchase): Boolean {
+        val productId = purchase.products.firstOrNull().orEmpty()
+        return catalog.planByProductId(productId)?.productType == BillingClient.ProductType.INAPP || productId.contains("lifetime")
+    }
+
+    /** Failure needs no message: the next reconcile finds the purchase unacknowledged and tries again. */
+    private fun acknowledge(purchase: Purchase) {
+        if (purchase.isAcknowledged) return
+        billingClient?.acknowledgePurchase(
+            AcknowledgePurchaseParams.newBuilder().setPurchaseToken(purchase.purchaseToken).build()
+        ) { result ->
+            if (result.responseCode != BillingClient.BillingResponseCode.OK) {
+                android.util.Log.w("PlayBilling", "acknowledge failed code=${result.responseCode}")
+            }
+        }
+    }
+
+    private fun handlePurchase(purchase: Purchase, silent: Boolean = false, newPurchase: Boolean = false, keepLifetime: Boolean = true) {
         when (purchase.purchaseState) {
             Purchase.PurchaseState.PENDING -> {
                 val productId = purchase.products.firstOrNull() ?: ""
@@ -662,28 +684,15 @@ class PlayBillingPremiumAccessGateway private constructor(
                 return
             }
             Purchase.PurchaseState.PURCHASED -> {
-                val client = billingClient ?: return
-                if (!purchase.isAcknowledged) {
-                    client.acknowledgePurchase(
-                        AcknowledgePurchaseParams.newBuilder()
-                            .setPurchaseToken(purchase.purchaseToken)
-                            .build()
-                    ) { result ->
-                        if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                            persistEntitlement(purchase, silent, newPurchase)
-                        } else {
-                            reportStatus(result.debugMessage.ifBlank { "Purchase acknowledgement failed." })
-                        }
-                    }
-                } else {
-                    persistEntitlement(purchase, silent, newPurchase)
-                }
+                // Paid means Pro now; a dropped connection may delay only the acknowledgement.
+                persistEntitlement(purchase, silent, newPurchase, keepLifetime)
+                acknowledge(purchase)
             }
             else -> Unit
         }
     }
 
-    private fun persistEntitlement(purchase: Purchase, silent: Boolean, newPurchase: Boolean) {
+    private fun persistEntitlement(purchase: Purchase, silent: Boolean, newPurchase: Boolean, keepLifetime: Boolean) {
         scope.launch {
             val styleTrial = if (newPurchase) IslandStyleRepository.getInstance(appContext).trial.first() else null
             val productId = purchase.products.firstOrNull() ?: ""
@@ -702,7 +711,8 @@ class PlayBillingPremiumAccessGateway private constructor(
                 orderId = orderId,
                 isAutoRenewing = isAutoRenewing,
                 expiresAt = null,
-                lastVerifiedAt = System.currentTimeMillis()
+                lastVerifiedAt = System.currentTimeMillis(),
+                keepLifetime = keepLifetime
             )
 
             val formattedPlan = _plans.value.firstOrNull { it.id == planId }

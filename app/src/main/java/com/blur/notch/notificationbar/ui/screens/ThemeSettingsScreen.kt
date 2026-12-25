@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.res.stringResource
 import com.blur.notch.notificationbar.R
 import com.blur.notch.notificationbar.ui.components.QuietBannerPlacement
@@ -66,7 +67,14 @@ fun ThemeSettingsScreen(
     ) {
         AppSectionTitle(stringResource(R.string.settings_preview))
         AppStage(modifier = Modifier.appReveal(1)) {
-            BlurNotchPill(state = IslandDemoState.MusicCompact)
+            val open = remember { androidx.compose.runtime.mutableStateOf(false) }
+            UserIslandStyle {
+                BlurNotchPill(
+                    state = if (open.value) IslandDemoState.MusicExpanded else IslandDemoState.MusicCompact,
+                    musicTrack = previewMusicTrack(androidx.compose.ui.platform.LocalContext.current),
+                    onExpandedChange = { open.value = it }
+                )
+            }
         }
 
         AppSectionSpacer()
@@ -103,23 +111,23 @@ private fun ThemeOptionRow(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .clickable(role = Role.RadioButton, onClick = onClick)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = AppTheme.layout.cardPadding, vertical = AppTheme.spacing.md),
         verticalAlignment = Alignment.CenterVertically
     ) {
         val glyph = when (mode) {
             AppThemeMode.System -> PillGlyph.Settings
-            AppThemeMode.Light -> PillGlyph.Sparkles
+            AppThemeMode.Light -> PillGlyph.SunMax
             AppThemeMode.Dark -> PillGlyph.Moon
         }
-        AppGlyphBadge(glyph = glyph, tint = AppTheme.colors.accent)
+        AppGlyphBadge(glyph = glyph)
         Spacer(modifier = Modifier.width(AppTheme.spacing.md))
         Column(modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 AppText(text = mode.label, style = AppTheme.typography.body, fontWeight = FontWeight.Medium)
                 if (locked) {
                     AppStatusPill(
-                        text = "Pro",
+                        text = stringResource(R.string.pro_mark),
                         color = AppTheme.colors.pro,
                         showDot = false,
                         modifier = Modifier.padding(start = AppTheme.spacing.sm)

@@ -70,49 +70,30 @@ fun OrderTrackingSettingsScreen(
         stringResource(R.string.w4s_on_way) to stringResource(R.string.w4s_arriving_in_11_min),
         stringResource(R.string.w4s_done) to stringResource(R.string.live_delivery_delivered)
     )
-    val brand = SUPPORTED_DELIVERY_APPS.first().brandColor
 
     AppScreen(
         topBar = { AppTopBar(title = stringResource(R.string.w4s_order_tracking), onBack = onBack) }
     ) {
         AppSectionTitle(stringResource(R.string.settings_preview))
         AppStage {
-            Row(
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .padding(horizontal = AppTheme.spacing.xl)
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(AppTheme.radius.pill))
-                    .background(Color.Black)
-                    .padding(horizontal = AppTheme.spacing.lg, vertical = AppTheme.spacing.sm),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                    Box(
-                        modifier = Modifier.size(28.dp).clip(CircleShape).background(brand),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        PillIcon(glyph = PillGlyph.Controls, tint = Color.White, size = 14.dp)
-                    }
-                    Spacer(Modifier.width(AppTheme.spacing.sm))
-                    Column {
-                        AppText("Swiggy", style = AppTheme.typography.islandTitle, color = Color.White, maxLines = 1)
-                        AppText(stages[activeStageIndex].second, style = AppTheme.typography.islandSubtitle, color = brand, maxLines = 1)
-                    }
-                }
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(AppTheme.radius.pill))
-                        .background(Color.White.copy(alpha = 0.15f))
-                        .padding(horizontal = AppTheme.spacing.sm, vertical = AppTheme.spacing.xs)
-                ) {
-                    AppText(
-                        if (activeStageIndex == 3) stringResource(R.string.w4s_done) else "11m",
-                        style = AppTheme.typography.islandBadge,
-                        color = Color.White
-                    )
-                }
+            val open = remember { androidx.compose.runtime.mutableStateOf(false) }
+            val delivered = activeStageIndex == 3
+            UserIslandStyle {
+                com.blur.notch.notificationbar.ui.components.BlurNotchPill(
+                    state = if (open.value) com.blur.notch.notificationbar.ui.components.IslandDemoState.DeliveryExpanded else com.blur.notch.notificationbar.ui.components.IslandDemoState.DeliveryCompact,
+                    liveActivityInfo = com.blur.notch.notificationbar.data.model.LiveActivityInfo(
+                        id = "order_settings_preview",
+                        kind = com.blur.notch.notificationbar.data.model.LiveActivityKind.DELIVERY,
+                        title = "Swiggy",
+                        entityName = "Swiggy",
+                        subtitle = stages[activeStageIndex].second,
+                        progress = listOf(0.05f, 0.25f, 0.6f, 1f)[activeStageIndex],
+                        statusBadgeText = if (delivered) stringResource(R.string.live_payload_badge_delivered) else null,
+                        primaryMetric = if (delivered) null else stringResource(R.string.live_payload_arrives_in, 11),
+                        isExpanded = open.value
+                    ),
+                    onExpandedChange = { open.value = it }
+                )
             }
         }
         Spacer(Modifier.height(AppTheme.spacing.md))

@@ -16,7 +16,6 @@ import com.blur.notch.notificationbar.data.preferences.AuroraPreferences
 import com.blur.notch.notificationbar.ui.components.PillGlyph
 import com.blur.notch.notificationbar.ui.components.BlurNotchPill
 import com.blur.notch.notificationbar.ui.components.IslandDemoState
-import com.blur.notch.notificationbar.ui.kit.AppButton
 import com.blur.notch.notificationbar.ui.kit.AppFootnote
 import com.blur.notch.notificationbar.ui.kit.AppListCard
 import com.blur.notch.notificationbar.ui.kit.AppScreen
@@ -26,7 +25,6 @@ import com.blur.notch.notificationbar.ui.kit.AppStage
 import com.blur.notch.notificationbar.ui.kit.AppToggleRow
 import com.blur.notch.notificationbar.ui.kit.AppTopBar
 import com.blur.notch.notificationbar.ui.motion.appReveal
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
@@ -41,9 +39,8 @@ fun WeatherSettingsScreen(
     val weatherEnabled by preferences.weatherEnabled.collectAsState(initial = true)
 
     var isExpandedPreview by remember { mutableStateOf(true) }
-    var isSimulating by remember { mutableStateOf(false) }
 
-    val stageTargetHeight = if (isExpandedPreview) 156.dp else 116.dp
+    val stageTargetHeight = if (weatherEnabled && isExpandedPreview) 156.dp else 116.dp
 
     AppScreen(
         topBar = {
@@ -56,18 +53,18 @@ fun WeatherSettingsScreen(
     ) {
         AppStage(
             modifier = Modifier.appReveal(1),
-            caption = if (isExpandedPreview) stringResource(R.string.w4s_expanded_tap_to_toggle) else stringResource(R.string.w4s_compact_tap_to_toggle),
             targetHeight = stageTargetHeight
         ) {
             UserIslandStyle {
                 BlurNotchPill(
-                    state = if (isExpandedPreview) IslandDemoState.WeatherExpanded
+                    state = if (weatherEnabled && isExpandedPreview) IslandDemoState.WeatherExpanded
                     else IslandDemoState.Minimal,
-                    onTap = { isExpandedPreview = !isExpandedPreview }
+                    onExpandedChange = { isExpandedPreview = it }
                 )
             }
         }
 
+        if (weatherEnabled) PreviewSizeSwitch(isExpandedPreview) { isExpandedPreview = it }
         AppSectionSpacer()
         StyleThisIslandCard(onClick = onStyleIsland, modifier = Modifier.appReveal(2))
         AppSectionSpacer()
@@ -77,26 +74,12 @@ fun WeatherSettingsScreen(
             AppToggleRow(
                 title = stringResource(R.string.w4s_show_weather),
                 subtitle = stringResource(R.string.w4s_temperature_and_conditions),
-                glyph = PillGlyph.Sparkles,
+                glyph = PillGlyph.SunMax,
                 checked = weatherEnabled,
                 onCheckedChange = { scope.launch { preferences.setWeatherEnabled(it) } }
             )
         }
 
-        AppSectionSpacer()
-
-        AppButton(
-            text = if (isSimulating) stringResource(R.string.w4s_updating_weather) else stringResource(R.string.w4s_refresh_weather_preview),
-            glyph = PillGlyph.Reset,
-            enabled = !isSimulating,
-            onClick = {
-                scope.launch {
-                    isSimulating = true
-                    delay(2000)
-                    isSimulating = false
-                }
-            }
-        )
         AppFootnote(stringResource(R.string.w4s_your_location_is_only_used_to))
     }
 }

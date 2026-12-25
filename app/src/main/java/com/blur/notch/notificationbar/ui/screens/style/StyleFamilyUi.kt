@@ -51,14 +51,14 @@ internal val StyleFamily.glyph: PillGlyph
 
 internal val StyleFamily.demos: List<StyleDemo>
     get() = when (this) {
-        StyleFamily.IDLE -> listOf(StyleDemo(R.string.w4h_demo_idle, IslandDemoState.Idle, IslandDemoState.Idle))
+        StyleFamily.IDLE -> listOf(StyleDemo(R.string.idle_widget_clock, IslandDemoState.IdleWidget, IslandDemoState.IdleWidget), StyleDemo(R.string.w4h_demo_idle, IslandDemoState.Idle, IslandDemoState.Idle))
         StyleFamily.MUSIC -> listOf(StyleDemo(R.string.w4h_demo_now_playing, IslandDemoState.MusicCompact, IslandDemoState.MusicExpanded))
         StyleFamily.CALLS -> listOf(StyleDemo(R.string.w4h_demo_call, IslandDemoState.CallCompact, IslandDemoState.CallExpanded))
         StyleFamily.NOTIFICATIONS -> listOf(
             StyleDemo(R.string.w4h_demo_message, IslandDemoState.NotificationCompact, IslandDemoState.NotificationExpanded)
         )
         StyleFamily.POWER -> listOf(
-            StyleDemo(R.string.w4h_demo_charging, IslandDemoState.ChargingCompact, IslandDemoState.ChargingExpanded),
+            StyleDemo(R.string.w4h_demo_charging, IslandDemoState.ChargingCompact, IslandDemoState.ChargingCompact),
             StyleDemo(R.string.w4h_demo_low_battery, IslandDemoState.LowBatteryCompact, IslandDemoState.LowBatteryExpanded),
         )
         StyleFamily.CONNECTIVITY -> listOf(

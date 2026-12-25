@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.screens.notifications
 
+import com.blur.notch.notificationbar.ui.kit.AppNavRow
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -62,7 +63,8 @@ fun NotificationGroupScreen(
     group: NotificationGroup,
     onBack: () -> Unit,
     onNavigateToPremium: () -> Unit = {},
-    onStyleIsland: () -> Unit = {}
+    onStyleIsland: () -> Unit = {},
+    onOpenApps: () -> Unit = {}
 ) {
     AppScreen(
         topBar = {
@@ -72,7 +74,7 @@ fun NotificationGroupScreen(
         val context = LocalContext.current
         val preferences = remember(context) { AuroraPreferences(context) }
         when (group) {
-            NotificationGroup.MESSAGES -> MessagesContent(preferences, onStyleIsland)
+            NotificationGroup.MESSAGES -> MessagesContent(preferences, onStyleIsland, onOpenApps)
             NotificationGroup.LIVE -> LiveContent(preferences, onNavigateToPremium)
             NotificationGroup.SYSTEM -> SystemAlertsContent(preferences)
             NotificationGroup.PRIVACY -> PrivacyContent(preferences, onNavigateToPremium)
@@ -81,7 +83,7 @@ fun NotificationGroupScreen(
 }
 
 @Composable
-private fun MessagesContent(preferences: AuroraPreferences, onStyleIsland: () -> Unit) {
+private fun MessagesContent(preferences: AuroraPreferences, onStyleIsland: () -> Unit, onOpenApps: () -> Unit) {
     val scope = rememberCoroutineScope()
     val autoExpand by preferences.autoExpand.collectAsState(initial = true)
     val previewMs by preferences.notifPreviewMs.collectAsState(initial = AuroraPreferences.DEFAULT_PREVIEW_MS)
@@ -153,49 +155,21 @@ private fun MessagesContent(preferences: AuroraPreferences, onStyleIsland: () ->
         )
     }
     AppSectionSpacer()
-    AppsSection(preferences)
+    AppsSection(preferences, onOpenApps)
 }
 
+/** One list for muting apps: the real installed ones, not ten guesses with their own "allow all". */
 @Composable
-private fun AppsSection(preferences: AuroraPreferences) {
-    val scope = rememberCoroutineScope()
-    val blockedPackages by preferences.blockedNotificationPackages.collectAsState(initial = emptySet())
-    var searchQuery by remember { mutableStateOf("") }
-
+private fun AppsSection(preferences: AuroraPreferences, onOpenApps: () -> Unit) {
+    val muted by preferences.blockedNotificationPackages.collectAsState(initial = emptySet())
     AppSectionTitle(stringResource(R.string.notif_section_apps))
-    AppSearchField(query = searchQuery, onQueryChange = { searchQuery = it }, placeholder = stringResource(R.string.gesture_search_apps))
-    Spacer(modifier = Modifier.height(AppTheme.spacing.sm))
-    val filteredApps = popularApps.filter {
-        it.name.contains(searchQuery, ignoreCase = true) || it.packageName.contains(searchQuery, ignoreCase = true)
-    }
     AppListCard(modifier = Modifier.appReveal(4)) {
-        if (filteredApps.isEmpty()) {
-            AppText(
-                text = stringResource(R.string.w4s_no_apps_match, searchQuery),
-                style = AppTheme.typography.bodySmall,
-                color = AppTheme.colors.textTertiary,
-                modifier = Modifier.padding(horizontal = AppTheme.layout.cardPadding, vertical = AppTheme.spacing.md)
-            )
-        }
-        filteredApps.forEachIndexed { index, app ->
-            if (index > 0) AppRowDivider()
-            val isAllowed = app.packageName !in blockedPackages
-            AppToggleRow(
-                title = app.name,
-                subtitle = if (isAllowed) stringResource(R.string.w4s_allowed) else stringResource(R.string.w4s_muted),
-                glyph = app.glyph,
-                checked = isAllowed,
-                onCheckedChange = { allowed -> scope.launch { preferences.setNotificationPackageBlocked(app.packageName, !allowed) } }
-            )
-        }
-    }
-    if (blockedPackages.isNotEmpty()) {
-        Spacer(modifier = Modifier.height(AppTheme.spacing.md))
-        AppButton(
-            text = stringResource(R.string.w4s_allow_all_apps),
-            glyph = PillGlyph.Reset,
-            style = AppButtonStyle.Secondary,
-            onClick = { scope.launch { preferences.clearAllBlockedNotificationPackages() } }
+        AppNavRow(
+            title = stringResource(R.string.w4s_muted_notification_apps),
+            subtitle = stringResource(R.string.w4s_selected_apps_never_show_alerts_in),
+            value = muted.size.takeIf { it > 0 }?.let { androidx.compose.ui.res.pluralStringResource(R.plurals.feature_value_apps, it, it) },
+            glyph = PillGlyph.BellSlash,
+            onClick = onOpenApps
         )
     }
 }
@@ -404,19 +378,4 @@ private class SystemAlertRow(
     val checked: Boolean,
     val set: suspend (Boolean) -> Unit,
     val type: SystemEventType?
-)
-
-private data class AppNotificationItem(val name: String, val packageName: String, val glyph: PillGlyph)
-
-private val popularApps = listOf(
-    AppNotificationItem("WhatsApp", "com.whatsapp", PillGlyph.Chat),
-    AppNotificationItem("Instagram", "com.instagram.android", PillGlyph.Sparkles),
-    AppNotificationItem("Telegram", "org.telegram.messenger", PillGlyph.Chat),
-    AppNotificationItem("Google Messages", "com.google.android.apps.messaging", PillGlyph.Chat),
-    AppNotificationItem("Gmail", "com.google.android.gm", PillGlyph.Bell),
-    AppNotificationItem("Google Pay", "com.google.android.apps.nbu.paisa.user", PillGlyph.Shield),
-    AppNotificationItem("PhonePe", "com.phonepe.app", PillGlyph.Shield),
-    AppNotificationItem("Paytm", "net.one97.paytm", PillGlyph.Shield),
-    AppNotificationItem("Spotify", "com.spotify.music", PillGlyph.Music),
-    AppNotificationItem("YouTube", "com.google.android.youtube", PillGlyph.Play)
 )

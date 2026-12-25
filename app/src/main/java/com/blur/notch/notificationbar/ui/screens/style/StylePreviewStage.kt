@@ -44,7 +44,8 @@ internal fun StyleIslandPreview(
     sheet: IslandStyleSheet,
     modifier: Modifier = Modifier,
     description: String = "",
-    onTap: () -> Unit = {},
+    onExpandedChange: (Boolean) -> Unit = {},
+    onTap: () -> Unit = { onExpandedChange(true) },
 ) {
     val context = LocalContext.current
     val track = remember(context) { previewMusicTrack(context) }
@@ -52,7 +53,11 @@ internal fun StyleIslandPreview(
         BlurNotchPill(
             state = state,
             modifier = modifier,
+            onExpandedChange = onExpandedChange,
             onTap = onTap,
+            idleWidget = com.blur.notch.notificationbar.ui.island.system.IdleWidgetInfo(
+                com.blur.notch.notificationbar.ui.island.system.IdleWidgetKind.CLOCK, "9:41"
+            ),
             mainContentDescription = description,
             musicTrack = track,
             notifications = DummyData.sampleNotifications.take(1),

@@ -145,11 +145,8 @@ internal fun previewInfoFor(
         id = "preview-timer",
         kind = LiveActivityKind.TIMER,
         title = context.getString(R.string.live_payload_timer),
-        showChronometer = true,
-        chronometerBaseElapsedRealtime = clockChronometerBase,
-        chronometerCountDown = true,
         isExpanded = isExpandedPreviewMode,
-        isRunning = if (isTimerRunning) timerRunningByCoordinator else true
+        isRunning = isTimerRunning && timerRunningByCoordinator
     )
     "Active Stopwatch" -> LiveActivityInfo(
         id = "preview-stopwatch",
@@ -193,7 +190,7 @@ internal fun previewInfoFor(
         ),
         primaryMetric = if (deliveryProgress >= 1f) context.getString(R.string.live_payload_delivered_just_now)
         else context.getString(R.string.live_payload_arrives_in, 10),
-        secondaryMetric = context.getString(R.string.live_payload_driver_on_the_way),
+        secondaryMetric = "Marco",
         actionPhoneNumber = "18005550199",
         isLiveSource = false
     )
@@ -262,14 +259,13 @@ internal fun previewInfoFor(
         id = "preview-navigation",
         kind = LiveActivityKind.NAVIGATION,
         title = "Google Maps",
-        subtitle = navigationSubtitle(context, navigationProgress),
         progress = navigationProgress,
         isExpanded = isExpandedPreviewMode,
-        entityName = "Market St & 4th",
+        entityName = "Grand Ave",
         secondaryText = "Downtown · San Francisco",
-        statusBadgeText = context.getString(R.string.w4h_payload_in_distance_badge, "200 FT"),
-        primaryMetric = if (navigationProgress >= 1f) context.getString(R.string.live_nav_arrived) else "200 ft",
-        secondaryMetric = "I-280 North",
+        statusBadgeText = context.getString(R.string.w4h_payload_in_distance_badge, "200 M"),
+        primaryMetric = if (navigationProgress >= 1f) context.getString(R.string.live_nav_arrived) else "200 m",
+        secondaryMetric = "12:45 PM",
         maneuverType = "right",
         isLiveSource = false
     )
@@ -278,6 +274,7 @@ internal fun previewInfoFor(
         kind = LiveActivityKind.VOICE_MEMO,
         title = context.getString(R.string.live_payload_voice_memos),
         subtitle = context.getString(R.string.live_payload_recording_elapsed, "00:45"),
+        chronometerBaseElapsedRealtime = clockChronometerBase,
         isExpanded = isExpandedPreviewMode
     )
     "Screen Recording" -> LiveActivityInfo(
@@ -285,6 +282,7 @@ internal fun previewInfoFor(
         kind = LiveActivityKind.SCREEN_RECORDING,
         title = context.getString(R.string.live_payload_screen_recording),
         subtitle = "00:32",
+        chronometerBaseElapsedRealtime = clockChronometerBase,
         isExpanded = isExpandedPreviewMode
     )
     "Live Weather" -> LiveActivityInfo(
@@ -305,5 +303,6 @@ internal fun previewInfoFor(
         isExpanded = isExpandedPreviewMode,
         isRunning = true
     )
+    "NearbyShare Activity" -> catalogActivityFor(context, name, isExpandedPreviewMode)
     else -> null
 }

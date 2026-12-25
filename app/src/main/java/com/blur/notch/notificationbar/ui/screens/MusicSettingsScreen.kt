@@ -20,7 +20,6 @@ import com.blur.notch.notificationbar.data.premium.Feature
 import com.blur.notch.notificationbar.ui.components.PillGlyph
 import com.blur.notch.notificationbar.ui.components.BlurNotchPill
 import com.blur.notch.notificationbar.ui.components.IslandDemoState
-import com.blur.notch.notificationbar.ui.kit.AppButton
 import com.blur.notch.notificationbar.ui.kit.AppFootnote
 import com.blur.notch.notificationbar.ui.kit.AppListCard
 import com.blur.notch.notificationbar.ui.kit.AppRowDivider
@@ -60,7 +59,7 @@ fun MusicSettingsScreen(
 
     var isExpandedPreview by remember { mutableStateOf(true) }
 
-    val stageTargetHeight = if (isExpandedPreview && !compactMusicControlsEnabled) 238.dp else 116.dp
+    val stageTargetHeight = if (musicIslandEnabled && isExpandedPreview && !compactMusicControlsEnabled) 196.dp else 116.dp
 
     AppScreen(
         topBar = {
@@ -73,24 +72,24 @@ fun MusicSettingsScreen(
     ) {
         AppStage(
             modifier = Modifier.appReveal(1),
-            caption = if (compactMusicControlsEnabled) stringResource(R.string.w4s_compact_controls_enabled)
-            else if (isExpandedPreview) stringResource(R.string.onb_tap_collapse) else stringResource(R.string.onb_tap_expand),
+            caption = if (musicIslandEnabled && compactMusicControlsEnabled) stringResource(R.string.w4s_compact_controls_enabled) else null,
             targetHeight = stageTargetHeight
         ) {
             UserIslandStyle {
                 BlurNotchPill(
-                    state = if (isExpandedPreview && !compactMusicControlsEnabled) IslandDemoState.MusicExpanded
-                    else IslandDemoState.MusicCompact,
-                    musicTrack = com.blur.notch.notificationbar.data.model.MusicTrack(
-                        "Starboy", "The Weeknd", durationMs = 230_000L, positionMs = 96_000L
-                    ),
+                    state = when {
+                        !musicIslandEnabled -> IslandDemoState.Minimal
+                        isExpandedPreview && !compactMusicControlsEnabled -> IslandDemoState.MusicExpanded
+                        else -> IslandDemoState.MusicCompact
+                    },
+                    musicTrack = previewMusicTrack(androidx.compose.ui.platform.LocalContext.current),
                     musicIsPlaying = true,
-                    onTap = {
-                        if (!compactMusicControlsEnabled) isExpandedPreview = !isExpandedPreview
-                    }
+                    onExpandedChange = { if (!compactMusicControlsEnabled) isExpandedPreview = it }
                 )
             }
         }
+
+        if (musicIslandEnabled && !compactMusicControlsEnabled) PreviewSizeSwitch(isExpandedPreview) { isExpandedPreview = it }
 
         AppSectionSpacer()
         StyleThisIslandCard(onClick = onStyleIsland, modifier = Modifier.appReveal(2))
@@ -108,11 +107,7 @@ fun MusicSettingsScreen(
             AppRowDivider()
             AppToggleRow(
                 title = stringResource(R.string.w4s_compact_music_controls),
-                subtitle = if (canUseCompactMusic) {
-                    stringResource(R.string.w4s_keep_playback_in_the_smaller_island)
-                } else {
-                    stringResource(R.string.w4s_pro_keep_playback_in_the_smaller)
-                },
+                subtitle = stringResource(R.string.w4s_keep_playback_in_the_smaller_island),
                 glyph = PillGlyph.Expand,
                 checked = compactMusicControlsEnabled,
                 enabled = musicIslandEnabled,
@@ -138,10 +133,7 @@ fun MusicSettingsScreen(
             // D-141: the only setting that sends song data off the phone, so the disclosure sits on the row itself.
             AppToggleRow(
                 title = androidx.compose.ui.res.stringResource(com.blur.notch.notificationbar.R.string.online_lyrics_title),
-                subtitle = androidx.compose.ui.res.stringResource(
-                    if (canUseOnlineLyrics) com.blur.notch.notificationbar.R.string.online_lyrics_subtitle
-                    else com.blur.notch.notificationbar.R.string.online_lyrics_subtitle_pro
-                ),
+                subtitle = stringResource(R.string.online_lyrics_subtitle),
                 glyph = PillGlyph.Music,
                 checked = onlineLyrics && canUseOnlineLyrics,
                 enabled = musicIslandEnabled,
@@ -152,13 +144,6 @@ fun MusicSettingsScreen(
             )
         }
 
-        AppSectionSpacer()
-
-        AppButton(
-            text = stringResource(R.string.w4s_preview_media_playback),
-            glyph = PillGlyph.Play,
-            onClick = { isExpandedPreview = true }
-        )
         AppFootnote(stringResource(R.string.w4s_media_info_comes_from_the_app))
         QuietBannerPlacement(
             placement = AdPlacements.MUSIC_SETTINGS_BANNER,

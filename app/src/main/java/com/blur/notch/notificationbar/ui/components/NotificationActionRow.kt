@@ -89,6 +89,7 @@ fun RowScope.NotificationActionRow(
     var doneId by remember(sourceId) { mutableStateOf<String?>(null) }
     val reducedMotion = LocalReducedMotion.current
     val doneLabel = appString("Done")
+    val context = androidx.compose.ui.platform.LocalContext.current
     val latestDone by rememberUpdatedState(onBackgroundActionDone)
     LaunchedEffect(doneId) {
         if (doneId == null) return@LaunchedEffect
@@ -123,7 +124,8 @@ fun RowScope.NotificationActionRow(
                         onClick = {
                             if (!enabled || doneId != null) return@IslandButton
                             onActionSelected(action)
-                            if (NotificationActionRowPolicy.outcome(action) == NotificationActionOutcome.Background) doneId = action.id
+                            val refused = action.requiresUnlock && (context.getSystemService(android.content.Context.KEYGUARD_SERVICE) as? android.app.KeyguardManager)?.isKeyguardLocked == true
+                            if (!refused && NotificationActionRowPolicy.outcome(action) == NotificationActionOutcome.Background) doneId = action.id
                         },
                         style = when (kind) {
                             NotificationActionKind.REPLY -> IslandButtonStyle.Primary

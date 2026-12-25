@@ -53,8 +53,11 @@ class BluetoothAccessoryMonitor(
         val snapshot = withContext(Dispatchers.IO) {
             readSnapshot()
         }
-        if (snapshot == lastSnapshot) return
+        val previous = lastSnapshot
+        if (snapshot == previous) return
         lastSnapshot = snapshot
+        // A new level on earbuds already announced with their battery is not a new connection.
+        if (snapshot != null && previous?.batteryPercent != null && previous.deviceAddress == snapshot.deviceAddress) return
 
         if (snapshot == null) {
             IslandStateManager.clearLiveActivity(EARBUDS_ACTIVITY_ID)

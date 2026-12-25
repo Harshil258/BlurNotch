@@ -112,7 +112,7 @@ fun PlaygroundIsland(snapshot: PlaygroundSnapshot, controller: PlaygroundControl
                     companionKind = (source as? IslandState.LiveActivity)?.companion?.kind,
                     iconOnlyActivity = (source as? IslandState.LiveActivity)?.iconOnly == true,
                     onMusicSeek = { controller.message("Mock seek: ${(it * 100).toInt()}%") },
-                    onSystemTileClick = { controller.message("Mock tile: ${it.title} · system setting unchanged") },
+                    onSystemTileClick = { controller.message("Mock tile: ${it.name} · system setting unchanged") },
                     onUtilityAction = { controller.message("Mock utility: ${it.name} · no external action") },
                     onOpenNotifications = { controller.openNotifications() }
                 )

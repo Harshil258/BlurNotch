@@ -23,8 +23,7 @@ class LargeRingerGeometryTest {
         assertEquals(1.53f, silent.height / PillIslandSpec.pillHeight, 0.02f)
     }
 
-    @Test fun largeRingerSwapsThroughWaistAndUsesBouncySpring() {
-        assertEquals(IslandMorphKind.ViaWaist, planIslandMorph(IslandDemoState.SilentModeLarge, IslandDemoState.NormalModeLarge, 1f, 2f, false))
+    @Test fun largeRingerFlagCoversOnlyLargeStates() {
         assertEquals(true, IslandDemoState.SilentModeLarge.isLargeRinger())
         assertEquals(false, IslandDemoState.SilentModeCompact.isLargeRinger())
     }

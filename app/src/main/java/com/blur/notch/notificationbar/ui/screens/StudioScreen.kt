@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import kotlinx.coroutines.flow.map
 import com.blur.notch.notificationbar.ui.components.NativeAdSize
 import com.blur.notch.notificationbar.ui.components.QuietNativePlacement
 import com.blur.notch.notificationbar.data.premium.AdPlacements
@@ -131,11 +132,11 @@ fun StudioScreen(
 
     val callsOn by preferences.callBannerEnabled.collectAsState(initial = true)
     val musicOn by preferences.musicIslandEnabled.collectAsState(initial = true)
-    val weatherOn by preferences.weatherEnabled.collectAsState(initial = true)
     val batteryOn by preferences.showBatteryNotifications.collectAsState(initial = true)
     val ringerOn by preferences.showRingerModeIndicator.collectAsState(initial = true)
     val volumeOn by preferences.showVolumeIndicator.collectAsState(initial = true)
-    val quickControlsOn by preferences.quickControlsEnabled.collectAsState(initial = true)
+    val quickControlsOn by remember { com.blur.notch.notificationbar.data.repository.ActionIslandRepository(context).storedConfig.map { it.isEnabled } }
+        .collectAsState(initial = true)
     val hiddenApps by preferences.appHideIslandPackages.collectAsState(initial = emptySet())
     val mutedApps by preferences.blockedNotificationPackages.collectAsState(initial = emptySet())
     val ignoredMusicApps by preferences.ignoredMusicPackages.collectAsState(initial = emptySet())
@@ -146,7 +147,7 @@ fun StudioScreen(
     val on = stringResource(R.string.feature_value_on)
     val off = stringResource(R.string.feature_value_off)
     fun onOff(value: Boolean) = if (value) on else off
-    val res = context.resources
+    val res = androidx.compose.ui.platform.LocalResources.current
     fun apps(set: Set<String>) = set.size.takeIf { it > 0 }?.let { res.getQuantityString(R.plurals.feature_value_apps, it, it) }
     // P1 IA: "n of m on" so each row answers "what is on?" before it is opened.
     fun countValue(counts: Pair<Int, Int>) = res.getString(R.string.feature_value_count, counts.first, counts.second)
@@ -170,7 +171,7 @@ fun StudioScreen(
     val callsValue = overlayActionStatus ?: onOff(callsOn)
     val musicValue = notifActionStatus ?: onOff(musicOn)
     val sections = remember(
-        colors, notifActionStatus, overlayActionStatus, callsValue, musicValue, weatherOn, batteryOn,
+        colors, notifActionStatus, overlayActionStatus, callsValue, musicValue, batteryOn,
         ringerOn, volumeOn, quickControlsOn, hiddenApps, mutedApps, ignoredMusicApps, alertsCount,
         soundPro, on, off
     ) {
@@ -210,15 +211,8 @@ fun StudioScreen(
                     title = res.getString(R.string.w4h_feat_orders),
                     description = res.getString(R.string.w4h_feat_orders_desc),
                     statusText = notifActionStatus,
-                    glyph = PillGlyph.Controls,
+                    glyph = PillGlyph.Archive,
                     onClick = onNavigateOrderTracking
-                ),
-                FeatureEntry(
-                    title = res.getString(R.string.w4h_feat_weather),
-                    description = res.getString(R.string.w4h_feat_weather_desc),
-                    statusText = onOff(weatherOn),
-                    glyph = PillGlyph.Sparkles,
-                    onClick = onNavigateWeather
                 )
             ),
             res.getString(R.string.w4h_feat_section_power) to listOf(
@@ -250,14 +244,14 @@ fun StudioScreen(
                     title = res.getString(R.string.w4h_feat_more_notch),
                     description = res.getString(R.string.w4h_feat_more_notch_desc),
                     statusText = null,
-                    glyph = PillGlyph.Sparkles,
+                    glyph = PillGlyph.Timer,
                     onClick = onNavigateOtherNotch
                 ),
                 FeatureEntry(
                     title = res.getString(R.string.w4h_feat_gestures),
                     description = res.getString(R.string.w4h_feat_gestures_desc),
                     statusText = null,
-                    glyph = PillGlyph.Controls,
+                    glyph = PillGlyph.Expand,
                     onClick = onNavigateGestures
                 ),
                 FeatureEntry(
@@ -280,14 +274,14 @@ fun StudioScreen(
                     title = res.getString(R.string.w4h_feat_muted_apps),
                     description = res.getString(R.string.w4h_feat_muted_apps_desc),
                     statusText = apps(mutedApps),
-                    glyph = PillGlyph.Shield,
+                    glyph = PillGlyph.BellSlash,
                     onClick = onNavigateBlockedNotificationApps
                 ),
                 FeatureEntry(
                     title = res.getString(R.string.w4h_feat_ignored_music),
                     description = res.getString(R.string.w4h_feat_ignored_music_desc),
                     statusText = apps(ignoredMusicApps),
-                    glyph = PillGlyph.Shield,
+                    glyph = PillGlyph.Mute,
                     onClick = onNavigateBlockedMusicApps
                 )
             )

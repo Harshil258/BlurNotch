@@ -67,8 +67,7 @@ fun BatteryOptimizationScreen(
             }
         }
         AppFootnote(
-            text = stringResource(R.string.w4s_some_phones_stop_background_apps_when),
-            modifier = Modifier.padding(horizontal = AppTheme.spacing.xs, vertical = AppTheme.spacing.sm)
+            text = stringResource(R.string.w4s_some_phones_stop_background_apps_when)
         )
 
         Spacer(modifier = Modifier.height(AppTheme.spacing.xxl))

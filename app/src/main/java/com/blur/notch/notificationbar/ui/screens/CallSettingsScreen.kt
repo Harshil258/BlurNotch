@@ -1,19 +1,17 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import com.blur.notch.notificationbar.data.model.DummyData
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.Lifecycle
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.res.stringResource
 import com.blur.notch.notificationbar.R
 import com.blur.notch.notificationbar.ui.components.QuietBannerPlacement
 import com.blur.notch.notificationbar.data.premium.AdPlacements
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,8 +34,6 @@ import com.blur.notch.notificationbar.service.AutoStartSettings
 import com.blur.notch.notificationbar.service.CallActionLauncher
 import com.blur.notch.notificationbar.service.CallScreeningRole
 import com.blur.notch.notificationbar.service.PermissionUtils
-import com.blur.notch.notificationbar.ui.kit.AppButton
-import com.blur.notch.notificationbar.ui.kit.AppButtonStyle
 import com.blur.notch.notificationbar.ui.kit.AppFootnote
 import com.blur.notch.notificationbar.ui.kit.AppListCard
 import com.blur.notch.notificationbar.ui.kit.AppNavRow
@@ -56,6 +52,8 @@ import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.launch
 
+private val CALL_SUMMARY_PRESETS = listOf(4, 6, 12, 20, 30)
+
 @Composable
 fun CallSettingsScreen(
     onBack: () -> Unit,
@@ -72,6 +70,7 @@ fun CallSettingsScreen(
     val entitlements = remember { Entitlements.getInstance(context) }
     val callCustomizationPro by remember { entitlements.canUseFlow(Feature.CALL_END_CUSTOMIZATION) }
         .collectAsState(initial = entitlements.canUse(Feature.CALL_END_CUSTOMIZATION))
+    val callSummarySeconds by preferences.callSummarySeconds.collectAsState(initial = AuroraPreferences.DEFAULT_CALL_SUMMARY_SECONDS)
     val effectiveCallSummaryEnabled = callSummaryEnabled
     val scope = rememberCoroutineScope()
     var showLock by remember { mutableStateOf(false) }
@@ -84,13 +83,14 @@ fun CallSettingsScreen(
     }
     // Phone and contacts are optional at setup (D-85); asked here in context, each behind its own disclosure (D-94).
     var callDisclosure by remember { mutableStateOf<PermissionItemData?>(null) }
-    var callDisclosuresSeen by remember { mutableStateOf(emptySet<String>()) }
-    fun nextCallDisclosure() = listOf(phoneCallsItem(context), contactsItem(context))
-        .firstOrNull { !it.isGranted && it.id !in callDisclosuresSeen }
+    // Opened from a visible row, never on arrival (D-144).
+    var permissionTick by remember { mutableIntStateOf(0) }
+    val missingAccess = remember(permissionTick) { listOf(phoneCallsItem(context), contactsItem(context)).filterNot { it.isGranted } }
+    val askedAccess = remember { mutableSetOf<String>() }
     val callPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) { callDisclosure = nextCallDisclosure() }
-    LaunchedEffect(Unit) { callDisclosure = nextCallDisclosure() }
+    ) { permissionTick++ }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { permissionTick++ }
     var isExpandedCall by remember { mutableStateOf(true) }
 
     var showCallHistorySheet by remember { mutableStateOf(false) }
@@ -108,14 +108,34 @@ fun CallSettingsScreen(
     ) {
         AppStage(
             modifier = Modifier.appReveal(1),
-            caption = if (isExpandedCall) stringResource(R.string.onb_tap_collapse) else stringResource(R.string.onb_tap_expand),
             targetHeight = stageTargetHeight
         ) {
             UserIslandStyle {
                 BlurNotchPill(
                     state = if (isExpandedCall) IslandDemoState.CallExpanded else IslandDemoState.CallCompact,
-                    onTap = { isExpandedCall = !isExpandedCall }
+                    callContact = DummyData.sampleContacts.first(),
+                    callDurationSeconds = 84L,
+                    onExpandedChange = { isExpandedCall = it }
                 )
+            }
+        }
+
+        PreviewSizeSwitch(isExpandedCall) { isExpandedCall = it }
+
+        if (missingAccess.isNotEmpty()) {
+            AppSectionSpacer()
+            AppSectionTitle(stringResource(R.string.w4s_allow_permissions))
+            AppListCard {
+                missingAccess.forEachIndexed { index, item ->
+                    if (index > 0) AppRowDivider()
+                    AppNavRow(
+                        title = item.title,
+                        subtitle = item.description,
+                        value = stringResource(R.string.w4s_allow),
+                        glyph = item.glyph,
+                        onClick = { callDisclosure = item }
+                    )
+                }
             }
         }
 
@@ -152,41 +172,46 @@ fun CallSettingsScreen(
             )
             if (effectiveCallSummaryEnabled) {
                 AppRowDivider()
-                AppNavRow(
-                    title = stringResource(R.string.w4s_call_summary_timeout),
-                    subtitle = if (callCustomizationPro) stringResource(R.string.w4s_closes_after_6_seconds) else stringResource(R.string.w4s_customize_auto_dismiss_and_quick_actions),
-                    glyph = PillGlyph.Timer,
-                    value = if (callCustomizationPro) "6s" else stringResource(R.string.pro_mark),
-                    accent = if (callCustomizationPro) AppTheme.colors.accent else AppTheme.colors.textTertiary,
-                    onClick = {
-                        if (!callCustomizationPro) showLock = true
-                    }
-                )
+                if (callCustomizationPro) {
+                    CloseTimePicker(
+                        title = stringResource(R.string.w4s_call_summary_timeout),
+                        seconds = callSummarySeconds,
+                        presets = CALL_SUMMARY_PRESETS,
+                        onChange = { scope.launch { preferences.setCallSummarySeconds(it) } }
+                    )
+                } else {
+                    AppNavRow(
+                        title = stringResource(R.string.w4s_call_summary_timeout),
+                        subtitle = stringResource(R.string.call_summary_time_sub),
+                        value = stringResource(R.string.settings_close_after_value, AuroraPreferences.DEFAULT_CALL_SUMMARY_SECONDS),
+                        glyph = PillGlyph.Timer,
+                        pro = true,
+                        onClick = { showLock = true }
+                    )
+                }
             }
         }
 
-        AppSectionSpacer()
+        if (effectiveCallSummaryEnabled && callCustomizationPro) AppFootnote(stringResource(R.string.call_summary_time_sub))
 
-        AppSectionTitle(stringResource(R.string.w4s_caller_identity))
-        AppListCard(modifier = Modifier.appReveal(3)) {
-            AppNavRow(
-                title = stringResource(R.string.w4s_call_screening_role),
-                subtitle = when {
-                    screeningHeld -> stringResource(R.string.w4s_shows_caller_details_more_reliably)
-                    screeningAvailable -> stringResource(R.string.w4s_show_caller_details_more_reliably)
-                    else -> stringResource(R.string.w4s_not_available_on_this_device)
-                },
-                value = when {
-                    screeningHeld -> stringResource(R.string.w4s_enabled)
-                    screeningAvailable -> stringResource(R.string.w4s_optional)
-                    else -> stringResource(R.string.w4s_unavailable)
-                },
-                glyph = PillGlyph.Shield,
-                accent = if (screeningHeld) AppTheme.colors.success else AppTheme.colors.accent,
-                onClick = {
-                    CallScreeningRole.requestIntent(context)?.let(screeningLauncher::launch)
-                }
-            )
+        if (screeningAvailable || screeningHeld) {
+            AppSectionSpacer()
+
+            AppSectionTitle(stringResource(R.string.w4s_caller_identity))
+            AppListCard(modifier = Modifier.appReveal(3)) {
+                AppNavRow(
+                    title = stringResource(R.string.w4s_call_screening_role),
+                    subtitle = stringResource(
+                        if (screeningHeld) R.string.w4s_shows_caller_details_more_reliably else R.string.w4s_show_caller_details_more_reliably
+                    ),
+                    value = stringResource(if (screeningHeld) R.string.w4s_enabled else R.string.w4s_optional),
+                    glyph = PillGlyph.Shield,
+                    accent = if (screeningHeld) AppTheme.colors.success else null,
+                    onClick = {
+                        CallScreeningRole.requestIntent(context)?.let(screeningLauncher::launch)
+                    }
+                )
+            }
         }
 
         val oem = remember { AutoStartSettings.oemForDevice() }
@@ -207,41 +232,26 @@ fun CallSettingsScreen(
 
         AppSectionSpacer()
 
-        AppSectionTitle(stringResource(R.string.settings_preview))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)
-        ) {
-            AppButton(
-                text = stringResource(R.string.w4s_after_call_screen),
-                glyph = PillGlyph.Phone,
-                style = AppButtonStyle.Secondary,
-                fillMaxWidth = false,
-                modifier = Modifier.weight(1f),
-                enabled = callRecords.isNotEmpty(),
-                onClick = {
-                    callRecords.firstOrNull()?.let {
-                        context.startActivity(com.blur.notch.notificationbar.ui.callend.CallEndActivity.intent(context, it))
-                    }
-                }
-            )
-            AppButton(
-                text = stringResource(R.string.w4s_call_history),
+        AppListCard {
+            AppNavRow(
+                title = stringResource(R.string.w4s_call_history),
+                value = callRecords.size.toString(),
                 glyph = PillGlyph.History,
-                style = AppButtonStyle.Secondary,
-                fillMaxWidth = false,
-                modifier = Modifier.weight(1f),
                 onClick = { showCallHistorySheet = true }
             )
+            // Needs a real call to show; no row until there is one.
+            callRecords.firstOrNull()?.let { latest ->
+                AppRowDivider()
+                AppNavRow(
+                    title = stringResource(R.string.w4s_after_call_screen),
+                    value = stringResource(R.string.settings_preview),
+                    glyph = PillGlyph.Phone,
+                    onClick = {
+                        context.startActivity(com.blur.notch.notificationbar.ui.callend.CallEndActivity.intent(context, latest))
+                    }
+                )
+            }
         }
-
-        Spacer(modifier = Modifier.height(AppTheme.spacing.sm))
-
-        AppButton(
-            text = stringResource(R.string.w4s_test_an_incoming_call),
-            glyph = PillGlyph.Phone,
-            onClick = { isExpandedCall = true }
-        )
         AppFootnote(stringResource(R.string.w4s_call_records_stay_on_this_device))
         QuietBannerPlacement(
             placement = AdPlacements.CALL_SETTINGS_BANNER,
@@ -261,15 +271,18 @@ fun CallSettingsScreen(
     callDisclosure?.let { item ->
         com.blur.notch.notificationbar.ui.dialogs.PermissionExplanationSheet(
             permission = item,
-            onDismiss = {
-                callDisclosuresSeen = callDisclosuresSeen + item.id
-                callDisclosure = nextCallDisclosure()
-            },
+            onDismiss = { callDisclosure = null },
             onGrantClick = {
-                callDisclosuresSeen = callDisclosuresSeen + item.id
                 callDisclosure = null
                 val perms = if (item.id == "contacts") listOf(android.Manifest.permission.READ_CONTACTS) else PermissionUtils.phonePermissions
-                callPermissionLauncher.launch(perms.toTypedArray())
+                val activity = context as? android.app.Activity
+                // Android shows no dialog after a permanent "Don't allow"; its settings page is the only way left.
+                val blocked = item.id in askedAccess && activity != null && perms.any {
+                    !PermissionUtils.hasRuntime(context, it) &&
+                        !androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(activity, it)
+                }
+                askedAccess += item.id
+                if (blocked) PermissionUtils.openAppDetails(context) else callPermissionLauncher.launch(perms.toTypedArray())
             }
         )
     }

@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.kit
 
+import androidx.compose.ui.semantics.selected
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -50,7 +51,13 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -110,8 +117,12 @@ fun AppSwitch(
                 .size(thumbSize)
                 .shadow(2.dp, CircleShape)
                 .clip(CircleShape)
-                .background(if (checked) AppTheme.colors.onAccent else AppTheme.colors.controlThumb)
-        )
+                .background(if (checked) AppTheme.colors.onAccent else AppTheme.colors.controlThumb),
+            contentAlignment = Alignment.Center
+        ) {
+            // The state also reads without colour.
+            if (checked) PillIcon(glyph = PillGlyph.Check, tint = AppTheme.colors.accent, size = 16.dp)
+        }
     }
 }
 
@@ -164,7 +175,7 @@ fun AppButton(
             .then(if (fillMaxWidth) Modifier.fillMaxWidth() else Modifier.wrapContentWidth())
             .graphicsLayer { scaleX = scale; scaleY = scale }
             .alpha(if (enabled) 1f else 0.38f)
-            .height(height)
+            .heightIn(min = height)
             .clip(shape)
             .background(container)
             .then(if (pressed) Modifier.background(pressOverlay) else Modifier)
@@ -175,7 +186,7 @@ fun AppButton(
                 indication = null,
                 onClick = onClick
             )
-            .padding(horizontal = appButtonContentPadding(size)),
+            .padding(horizontal = appButtonContentPadding(size), vertical = AppTheme.spacing.xs),
         contentAlignment = Alignment.Center
     ) {
         if (loading) {
@@ -187,7 +198,7 @@ fun AppButton(
                     PillIcon(glyph = lead, tint = content, size = AppTheme.size.iconSmall)
                     Spacer(modifier = Modifier.size(AppTheme.spacing.sm))
                 }
-                AppText(text = text, style = textStyle, color = content, maxLines = 1, textAlign = TextAlign.Center)
+                AppText(text = text, style = textStyle, color = content, maxLines = if (size == AppButtonSize.Dialog) 1 else 2, textAlign = TextAlign.Center)
             }
         }
     }
@@ -342,6 +353,8 @@ fun AppSlider(
     var trackWidthPx by remember { mutableFloatStateOf(0f) }
     val span = (valueRange.endInclusive - valueRange.start).takeIf { it != 0f } ?: 1f
     val fraction = ((value - valueRange.start) / span).coerceIn(0f, 1f)
+    // A range that crosses zero fills from zero, so "0" reads as the middle and not as half full.
+    val origin = if (valueRange.start < 0f && valueRange.endInclusive > 0f) -valueRange.start / span else 0f
     val thumb = 24.dp
 
     fun emitFromX(x: Float) {
@@ -352,6 +365,8 @@ fun AppSlider(
         if (trackWidthPx <= 0f) return
         onValueChange(valueRange.start + (x / trackWidthPx).coerceIn(0f, 1f) * span)
     }
+    // The gesture block starts once; it must reach the current callback and lock state, not the first ones.
+    val emit by androidx.compose.runtime.rememberUpdatedState<(Float) -> Unit> { emitFromX(it) }
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.xs)) {
         if (showHeader) Row(
@@ -382,14 +397,30 @@ fun AppSlider(
                 .fillMaxWidth()
                 .height(AppTheme.size.touchTarget)
                 .alpha(if (enabled) 1f else 0.38f)
-                .pointerInput(valueRange) { detectTapGestures { emitFromX(it.x) } }
-                .pointerInput(valueRange) { detectHorizontalDragGestures { change, _ -> emitFromX(change.position.x) } },
+                .semantics {
+                    contentDescription = title
+                    stateDescription = valueFormatter(value)
+                    progressBarRangeInfo = ProgressBarRangeInfo(value.coerceIn(valueRange), valueRange)
+                    if (enabled) setProgress { target ->
+                        onValueChange(target.coerceIn(valueRange))
+                        true
+                    }
+                }
+                .pointerInput(valueRange) { detectTapGestures { emit(it.x) } }
+                .pointerInput(valueRange) { detectHorizontalDragGestures { change, _ -> emit(change.position.x) } },
             contentAlignment = Alignment.CenterStart
         ) {
             Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(AppTheme.colors.controlTrack))
-            Box(Modifier.fillMaxWidth(fraction).height(4.dp).clip(CircleShape).background(AppTheme.colors.accent))
             Box(Modifier.fillMaxSize().onSizeChanged { trackWidthPx = it.width.toFloat() })
             val trackWidthDp = with(density) { trackWidthPx.toDp() }
+            Box(
+                Modifier
+                    .offset(x = trackWidthDp * minOf(fraction, origin))
+                    .width(trackWidthDp * kotlin.math.abs(fraction - origin))
+                    .height(4.dp)
+                    .clip(CircleShape)
+                    .background(AppTheme.colors.accent)
+            )
             val thumbOffset = (trackWidthDp * fraction - thumb / 2).coerceIn(0.dp, (trackWidthDp - thumb).coerceAtLeast(0.dp))
             Box(
                 modifier = Modifier
@@ -424,6 +455,7 @@ fun AppTile(
             .background(if (selected) colors.accentSoft else colors.surfaceVariant)
             .border(AppTheme.stroke.focus, if (selected) colors.accent else Color.Transparent, shape)
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
+            .semantics { this.selected = selected }
             .padding(vertical = AppTheme.spacing.lg, horizontal = AppTheme.spacing.sm),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)
@@ -449,7 +481,7 @@ fun AppChip(
     val colors = AppTheme.colors
     Box(
         modifier = modifier
-            .height(AppTheme.size.chip)
+            .heightIn(min = AppTheme.size.chip)
             .clip(CircleShape)
             .background(if (selected) colors.accentSoft else colors.surfaceVariant)
             .selectable(
@@ -506,7 +538,13 @@ fun AppPageIndicator(
     modifier: Modifier = Modifier,
     onSelect: ((Int) -> Unit)? = null
 ) {
-    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        modifier = modifier.semantics {
+            progressBarRangeInfo = ProgressBarRangeInfo(selectedIndex + 1f, 1f..count.coerceAtLeast(2).toFloat())
+        },
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
         repeat(count) { index ->
             val selected = index == selectedIndex
             val width by animateDpAsState(if (selected) 20.dp else 6.dp, AppMotion.toggleSpring(), label = "dot_width")

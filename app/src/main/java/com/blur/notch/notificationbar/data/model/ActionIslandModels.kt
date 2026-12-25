@@ -1,29 +1,31 @@
 package com.blur.notch.notificationbar.data.model
 
+import com.blur.notch.notificationbar.R
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 
 /** Persisted system actions that can appear in the expanded Action Island. */
 enum class ActionSystemTile(
     val storageKey: String,
-    val title: String
+    @StringRes val titleRes: Int
 ) {
-    WIFI("wifi", "Wi-Fi"),
-    BLUETOOTH("bluetooth", "Bluetooth"),
-    MOBILE_DATA("mobile_data", "Mobile data"),
-    TORCH("torch", "Torch"),
-    LOCATION("location", "Location"),
-    ROTATION_LOCK("rotation_lock", "Rotation lock"),
-    AIRPLANE_MODE("airplane_mode", "Airplane"),
-    DO_NOT_DISTURB("do_not_disturb", "Focus"),
-    HOTSPOT("hotspot", "Hotspot"),
-    SCREENSHOT("screenshot", "Screenshot"),
-    DARK_MODE("dark_mode", "Dark mode"),
-    AUTO_BRIGHTNESS("auto_brightness", "Auto brightness"),
-    POWER_SAVER("power_saver", "Power saver"),
-    SYNC("sync", "Sync"),
-    NFC("nfc", "NFC"),
-    RINGER_SILENT("ringer_silent", "Silent"),
-    RINGER_VIBRATE("ringer_vibrate", "Vibrate")
+    WIFI("wifi", R.string.qc_tile_wifi),
+    BLUETOOTH("bluetooth", R.string.qc_tile_bluetooth),
+    MOBILE_DATA("mobile_data", R.string.qc_tile_mobile_data),
+    TORCH("torch", R.string.qc_tile_torch),
+    LOCATION("location", R.string.qc_tile_location),
+    ROTATION_LOCK("rotation_lock", R.string.qc_tile_rotation_lock),
+    AIRPLANE_MODE("airplane_mode", R.string.qc_tile_airplane_mode),
+    DO_NOT_DISTURB("do_not_disturb", R.string.qc_tile_do_not_disturb),
+    HOTSPOT("hotspot", R.string.qc_tile_hotspot),
+    SCREENSHOT("screenshot", R.string.qc_tile_screenshot),
+    DARK_MODE("dark_mode", R.string.qc_tile_dark_mode),
+    AUTO_BRIGHTNESS("auto_brightness", R.string.qc_tile_auto_brightness),
+    POWER_SAVER("power_saver", R.string.qc_tile_power_saver),
+    SYNC("sync", R.string.qc_tile_sync),
+    NFC("nfc", R.string.qc_tile_nfc),
+    RINGER_SILENT("ringer_silent", R.string.qc_tile_ringer_silent),
+    RINGER_VIBRATE("ringer_vibrate", R.string.qc_tile_ringer_vibrate)
 }
 
 /**
@@ -68,12 +70,13 @@ enum class ActionUtilityAction {
 enum class ActionCustomPreset(
     val actionId: String,
     val title: String,
+    @StringRes val titleRes: Int,
     val iconKey: String
 ) {
-    OPEN_SETTINGS("open_settings", "Settings", "settings"),
-    OPEN_CAMERA("open_camera", "Camera", "camera"),
-    OPEN_NOTIFICATIONS("open_notifications", "Notifications", "bell"),
-    OPEN_CALENDAR("open_calendar", "Calendar", "calendar")
+    OPEN_SETTINGS("open_settings", "Settings", R.string.qc_open_settings, "settings"),
+    OPEN_CAMERA("open_camera", "Camera", R.string.qc_open_camera, "camera"),
+    OPEN_NOTIFICATIONS("open_notifications", "Notifications", R.string.qc_open_notifications, "bell"),
+    OPEN_CALENDAR("open_calendar", "Calendar", R.string.qc_open_calendar, "calendar")
 }
 
 @Immutable

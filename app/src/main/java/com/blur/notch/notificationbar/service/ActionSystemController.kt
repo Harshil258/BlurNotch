@@ -60,6 +60,11 @@ class ActionSystemController(private val context: Context) {
             refresh()
             if (changed) onTorchChanged?.invoke(enabled)
         }
+
+        // Opening the camera turns the torch off and reports only this.
+        override fun onTorchModeUnavailable(cameraId: String) {
+            if (torchEnabled && cameraId == torchCameraId) onTorchModeChanged(cameraId, false)
+        }
     }
 
     init {

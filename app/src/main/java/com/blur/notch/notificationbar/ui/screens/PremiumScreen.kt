@@ -158,11 +158,11 @@ private val TouchTarget = 48.dp
 private val TopBarHeight = 56.dp
 
 private val HeroStates = listOf(
-    IslandDemoState.MusicExpanded to R.string.w4m_paykit_seg_music,
-    IslandDemoState.CallExpanded to R.string.w4m_premium_hero_call,
-    IslandDemoState.ChargingExpanded to R.string.w4m_premium_hero_charging,
-    IslandDemoState.TimerExpanded to R.string.w4m_premium_hero_timer,
-    IslandDemoState.NotificationExpanded to R.string.w4m_premium_hero_notification
+    Triple(IslandDemoState.MusicExpanded, R.string.w4m_paykit_seg_music, IslandDemoState.MusicCompact),
+    Triple(IslandDemoState.CallExpanded, R.string.w4m_premium_hero_call, IslandDemoState.CallCompact),
+    Triple(IslandDemoState.ChargingCompact, R.string.w4m_premium_hero_charging, IslandDemoState.ChargingCompact),
+    Triple(IslandDemoState.TimerExpanded, R.string.w4m_premium_hero_timer, IslandDemoState.TimerCompact),
+    Triple(IslandDemoState.NotificationExpanded, R.string.w4m_premium_hero_notification, IslandDemoState.NotificationCompact)
 )
 
 
@@ -546,6 +546,7 @@ private fun TopBar(collapsed: Boolean, onClose: () -> Unit, onRestore: () -> Uni
 @Composable
 private fun PaywallHero(height: Dp, contentTop: Dp, reduceMotion: Boolean) {
     var index by remember { mutableIntStateOf(0) }
+    var open by remember(index) { mutableStateOf(true) }
     if (!reduceMotion) {
         LaunchedEffect(index) {
             delay(2500)
@@ -612,10 +613,16 @@ private fun PaywallHero(height: Dp, contentTop: Dp, reduceMotion: Boolean) {
                 contentAlignment = Alignment.TopCenter
             ) {
                 BlurNotchPill(
-                    state = HeroStates[index].first,
+                    state = if (open) HeroStates[index].first else HeroStates[index].third,
                     musicTrack = track,
                     musicIsPlaying = true,
-                    onTap = { index = (index + 1) % HeroStates.size },
+                    onExpandedChange = { open = it },
+                    onHorizontalSwipe = { forward -> index = (index + if (forward) 1 else HeroStates.size - 1) % HeroStates.size },
+                    notifications = com.blur.notch.notificationbar.data.model.DummyData.sampleNotifications.take(1),
+                    callContact = com.blur.notch.notificationbar.data.model.DummyData.sampleContacts.first(),
+                    callDurationSeconds = 252L,
+                    timerLabel = "04:32",
+                    timerProgress = 0.6f,
                     mainContentDescription = stringResource(R.string.w4m_premium_preview)
                 )
             }

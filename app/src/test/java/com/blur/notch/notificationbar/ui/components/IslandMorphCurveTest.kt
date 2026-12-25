@@ -14,7 +14,7 @@ import org.junit.Test
 
 /**
  * Verifies the global IslandMorphController curves:
- * fluid waist pinch without dead stalls, smooth elastic bounce (2%–10%), and clean settle.
+ * one movement per change, no squeeze or bounce back, and content that is never blank.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class IslandMorphCurveTest {
@@ -28,46 +28,71 @@ class IslandMorphCurveTest {
         }
     }
 
-    @Test
-    fun silentSwapPassesWaistThenSettlesWithElasticBounce() = runTest {
-        val c = IslandMorphController(IslandDemoState.ScreenRecordingCompact, 0.453f * screen, pill)
-        val samples = mutableListOf<Pair<Long, Float>>()
-        val start = currentTime
+    private fun shape(state: IslandDemoState, width: Float, height: Float = pill, measured: Boolean = true) =
+        IslandShape(state, width, height, height / 2f, 0f, measured)
+
+    private suspend fun TestScope.record(c: IslandMorphController, action: suspend kotlinx.coroutines.CoroutineScope.() -> Unit): List<Float> {
+        val samples = mutableListOf<Float>()
         withContext(clock()) {
-            val sampler = launch { while (true) { samples += (currentTime - start) to c.width.value / screen; delay(16) } }
-            c.morph(
-                IslandDemoState.SilentModeCompact,
-                IslandMorphKind.ViaWaist,
-                targetWidth = 0.635f * screen,
-                targetHeight = pill,
-                waistWidth = PillIslandSpec.waistWidth,
-                pillHeight = pill
-            )
-            delay(500)
+            val sampler = launch { while (true) { samples += c.width.value; delay(16) } }
+            action()
+            delay(900)
             sampler.cancel()
         }
-        val minW = samples.minOf { it.second }
-        val tMin = samples.first { it.second == minW }.first
-        assertTrue("waist dips below initial width", minW < 0.453f)
-        assertTrue("waist lands like the reference (~170 ms)", tMin in 120L..240L)
-        val peak = samples.maxOf { it.second }
-        assertTrue("near-critical width, <= 1% overshoot (D-34)", peak <= 0.635f * 1.01f)
-        assertEquals("final", 0.635f, samples.last().second, 0.635f * 0.02f)
-        assertEquals(IslandDemoState.SilentModeCompact, c.renderState)
+        return samples
+    }
+
+    /** The width may only move towards its target; [slack] dp covers the last soft settle. */
+    private fun assertOneWay(samples: List<Float>, slack: Float = 1.5f) {
+        val up = samples.last() >= samples.first()
+        samples.zipWithNext().forEach { (a, b) ->
+            assertTrue("went back from $a to $b", if (up) b >= a - slack else b <= a + slack)
+        }
+        assertTrue("overshoot", samples.all { it in minOf(samples.first(), samples.last()) - slack..maxOf(samples.first(), samples.last()) + slack })
     }
 
     @Test
-    fun collapseDipsBelowTargetThenRegrows() = runTest {
-        val idle = 0.453f * screen
-        val c = IslandMorphController(IslandDemoState.SilentModeCompact, 0.635f * screen, pill)
-        val samples = mutableListOf<Float>()
+    fun onePillReplacingAnotherNeverSqueezesFirst() = runTest {
+        val c = IslandMorphController(IslandDemoState.ScreenRecordingCompact, 180f, pill)
+        assertOneWay(record(c) { launch { c.shapeTo(shape(IslandDemoState.SilentModeCompact, 250f), IslandMotionProfile.Smooth, false) } })
+        assertEquals(250f, c.width.value, 0.5f)
+    }
+
+    @Test
+    fun samesizeSwapDoesNotMoveTheShell() = runTest {
+        val c = IslandMorphController(IslandDemoState.MusicCompact, 200f, pill)
+        val samples = record(c) { launch { c.shapeTo(shape(IslandDemoState.TimerCompact, 200f), IslandMotionProfile.Smooth, false) } }
+        assertTrue(samples.all { kotlin.math.abs(it - 200f) < 0.01f })
+    }
+
+    @Test
+    fun collapseToIdleGoesStraightHome() = runTest {
+        val c = IslandMorphController(IslandDemoState.MusicExpanded, 380f, 170f)
+        assertOneWay(record(c) { launch { c.shapeTo(shape(IslandDemoState.Minimal, 130f), IslandMotionProfile.Smooth, false) } })
+    }
+
+    @Test
+    fun aLateMeasurementBendsTheSameMovement() = runTest {
+        val c = IslandMorphController(IslandDemoState.Minimal, 250f, pill)
+        val samples = record(c) {
+            launch { c.shapeTo(shape(IslandDemoState.TimerCompact, 150f, measured = false), IslandMotionProfile.Smooth, false) }
+            delay(20)
+            launch { c.shapeTo(shape(IslandDemoState.TimerCompact, 300f), IslandMotionProfile.Smooth, false) }
+        }
+        assertOneWay(samples)
+        assertEquals(300f, samples.last(), 0.5f)
+    }
+
+    @Test
+    fun contentIsNeverBlankDuringASwap() = runTest {
+        val c = IslandMorphController(IslandDemoState.MusicCompact, 200f, pill)
         withContext(clock()) {
-            val sampler = launch { while (true) { samples += c.width.value / screen; delay(16) } }
-            c.morph(IslandDemoState.Minimal, IslandMorphKind.Collapse, idle, pill, PillIslandSpec.waistWidth, pill)
-            delay(500)
+            val sampler = launch { while (true) { assertTrue(c.content.value + c.underAlpha.value > 0.3f); delay(8) } }
+            c.showContent(IslandDemoState.TimerCompact, IslandMotionProfile.Smooth, false)
             sampler.cancel()
         }
-        assertTrue("dip below idle width", samples.min() < idle / screen)
-        assertEquals("regrow to idle", 0.453f, samples.last(), 0.453f * 0.02f)
+        assertEquals(IslandDemoState.TimerCompact, c.renderState)
+        assertEquals(null, c.underState)
+        assertEquals(1f, c.content.value, 0.001f)
     }
 }

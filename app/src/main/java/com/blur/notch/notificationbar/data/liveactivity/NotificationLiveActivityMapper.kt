@@ -100,7 +100,7 @@ object NotificationLiveActivityMapper {
                 navigationWords.any(searchableText::contains))
 
         val isTransit = transitPackages.any(packageName::contains) &&
-            transitWords.any(searchableText::contains)
+            transitRegex.containsMatchIn(searchableText) && !drivingRegex.containsMatchIn(searchableText)
         val isFlight = flightPackages.any(packageName::contains) &&
             flightWords.any(searchableText::contains)
         val cricketContext = listOf("cricket", "cricbuzz", "ipl", "bcci").any(searchableText::contains) ||
@@ -166,7 +166,7 @@ object NotificationLiveActivityMapper {
         if (ReferenceRecordingNotificationCatalog.isScreenRecordingSource(
                 notification.packageName,
                 notification.channelId
-            ) || (recordingPackages.any(packageName::contains) &&
+            ) || (packageName in recordingPackages &&
                 recordingWords.any(searchableText::contains))
         ) {
             // The recorder's follow-up "saved" notification: a short banner with its image as the thumbnail.
@@ -194,11 +194,7 @@ object NotificationLiveActivityMapper {
                 title = notification.title.ifBlank { "Screen Recording" },
                 subtitle = notification.text.ifBlank { "Recording in progress" },
                 showChronometer = notification.showChronometer || notification.timestamp > 0L,
-                chronometerBaseElapsedRealtime = notification.chronometerBaseElapsedRealtime.takeIf { it > 0L }
-                    ?: notification.timestamp.takeIf { it > 0L }?.let { postedAt ->
-                        android.os.SystemClock.elapsedRealtime() -
-                            (System.currentTimeMillis() - postedAt).coerceAtLeast(0L)
-                    } ?: 0L,
+                chronometerBaseElapsedRealtime = recordingBase(notification),
                 isExpanded = false,
                 isLiveSource = true
             )
@@ -216,11 +212,7 @@ object NotificationLiveActivityMapper {
                 title = notification.title.ifBlank { "Voice Memo" },
                 subtitle = notification.text.ifBlank { "Recording in progress" },
                 showChronometer = notification.showChronometer || notification.timestamp > 0L,
-                chronometerBaseElapsedRealtime = notification.chronometerBaseElapsedRealtime.takeIf { it > 0L }
-                    ?: notification.timestamp.takeIf { it > 0L }?.let { postedAt ->
-                        android.os.SystemClock.elapsedRealtime() -
-                            (System.currentTimeMillis() - postedAt).coerceAtLeast(0L)
-                    } ?: 0L,
+                chronometerBaseElapsedRealtime = recordingBase(notification),
                 isExpanded = false,
                 isLiveSource = true
             )
@@ -256,12 +248,14 @@ object NotificationLiveActivityMapper {
             val statusText = when {
                 "landed" in searchableText -> "LANDED"
                 "boarding" in searchableText -> "BOARDING"
+                "cancelled" in searchableText || "canceled" in searchableText -> "CANCELLED"
                 "delayed" in searchableText -> "DELAYED"
-                else -> "ON TIME"
+                "on time" in searchableText -> "ON TIME"
+                else -> null // never claim a status the airline did not send
             }
-            val flightNumber = Regex("""\b([A-Z]{2}|[A-Z]\d|\d[A-Z])\s*\d{2,4}\b""", RegexOption.IGNORE_CASE)
+            val flightNumber = Regex("""\b([A-Z]{2}|[A-Z]\d|\d[A-Z])\s*\d{2,4}\b""")
                 .find(notification.title)?.value?.uppercase()
-                ?: notification.title.substringBefore("to").removePrefix("Flight").trim().takeIf { it.isNotBlank() }
+                ?: notification.title.substringBefore(" to ").removePrefix("Flight").trim().takeIf { it.isNotBlank() }
                 ?: notification.title.ifBlank { "Flight" }
 
             return LiveActivityInfo(
@@ -392,7 +386,7 @@ object NotificationLiveActivityMapper {
             notification.channelId.equals("live_order_updates", ignoreCase = true)
         if (isDelivery || isBlinkitDelivery) {
             val status = extractDeliveryStatus(searchableText)
-            val eta = extractDeliveryEta(searchableText) ?: "Arriving soon"
+            val eta = extractDeliveryEta(searchableText)
             val phoneAction = if (isBlinkitDelivery) null else {
                 notification.actions.firstOrNull { it.label.contains("call", ignoreCase = true) }?.id
             }
@@ -402,8 +396,9 @@ object NotificationLiveActivityMapper {
                 } else 1f
             } else if (status == "DELIVERED") 1.0f else notification.progressFraction()
             val restaurantName = if (isBlinkitDelivery) notification.title.ifBlank { notification.appName }
-                else notification.title.substringBefore("order").trim().takeIf { it.isNotBlank() }
-                    ?: notification.appName
+                else notification.title.substringBefore(" order", "").trim()
+                    .takeUnless { it.isBlank() || it.substringAfterLast(' ').lowercase() in setOf("your", "the", "my", "an", "new", "this") }
+                    ?: notification.title.ifBlank { notification.appName }
 
             return LiveActivityInfo(
                 id = notification.id,
@@ -576,6 +571,14 @@ object NotificationLiveActivityMapper {
         "platform",
         "departure",
         "arrives"
+    )
+
+    // Whole words: "Columbus Ave" and "Business Loop" are streets, not buses.
+    private val transitRegex = Regex(transitWords.joinToString("|", """\b(?:""", """)s?\b"""))
+
+    // A manoeuvre is road guidance even when the street is called "Metro Rd" or "Bus Stand Rd".
+    private val drivingRegex = Regex(
+        """\b(?:turn (?:left|right)|(?:keep|bear) (?:left|right)|merge|roundabout|u-turn|onto|(?:take (?:the )?)?exit|head (?:north|south|east|west)\w*|continue (?:on|straight))\b"""
     )
 
     private val flightPackages = setOf(
@@ -785,8 +788,20 @@ object NotificationLiveActivityMapper {
         }
     }
 
+    private val elapsedText = Regex("""(?<![\d:])(?:(\d{1,2}):)?(\d{1,2}):(\d{2})(?![\d:]|\s*[AaPp][Mm])""")
+
+    // Every re-post has a new postTime, so the elapsed time written in the copy wins over it.
+    private fun recordingBase(n: NotificationInfo): Long {
+        if (n.chronometerBaseElapsedRealtime > 0L) return n.chronometerBaseElapsedRealtime
+        val now = android.os.SystemClock.elapsedRealtime()
+        elapsedText.find("${n.title} ${n.text}")?.destructured?.let { (h, m, s) ->
+            return (now - ((h.toLongOrNull() ?: 0L) * 3600L + m.toLong() * 60L + s.toLong()) * 1000L).coerceAtLeast(1L)
+        }
+        return if (n.timestamp > 0L) now - (System.currentTimeMillis() - n.timestamp).coerceAtLeast(0L) else 0L
+    }
+
     private fun extractDistance(text: String): String? {
-        val match = Regex("""\b(\d+(?:\.\d+)?)\s*(m|km|ft|mi|miles|meters|feet)\b""", RegexOption.IGNORE_CASE).find(text)
+        val match = Regex("""(?<![\d.,])\d+(?:[.,]\d+)*\s*(m|km|ft|mi|miles|meters|feet)\b""", RegexOption.IGNORE_CASE).find(text)
         return match?.value
     }
 
@@ -797,15 +812,17 @@ object NotificationLiveActivityMapper {
 
     private val futureDelivery = Regex("""(will|to) be delivered|delivered (in|by)""")
 
-    private fun extractDeliveryStatus(text: String): String {
+    private fun extractDeliveryStatus(text: String): String? {
         val lower = text.lowercase()
         return when {
-            "delivered" in lower -> "DELIVERED"
+            "cancelled" in lower || "canceled" in lower -> "CANCELLED"
+            "delivered" in lower && !futureDelivery.containsMatchIn(lower) -> "DELIVERED"
             "out for delivery" in lower -> "OUT FOR DELIVERY"
             "almost there" in lower || "arriving soon" in lower || "arriving" in lower -> "ARRIVING"
             "picked up" in lower -> "PICKED UP"
             "preparing" in lower || "kitchen" in lower -> "PREPARING"
-            else -> "ON THE WAY"
+            "on the way" in lower || "on its way" in lower || "en route" in lower -> "ON THE WAY"
+            else -> null // never claim a status the shop did not send
         }
     }
 }

@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.data.repository
 
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import android.content.Context
 import android.util.Base64
 import androidx.datastore.core.DataStore
@@ -13,7 +15,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 private val Context.callHistoryDataStore: DataStore<Preferences> by preferencesDataStore(
-    name = "call_history_preferences"
+    name = "call_history_preferences",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }
 )
 
 /** Device-local call history owned by the app, independent of the reference app. */

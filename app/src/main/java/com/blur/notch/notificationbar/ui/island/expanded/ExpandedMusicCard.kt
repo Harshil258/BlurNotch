@@ -1,5 +1,8 @@
 package com.blur.notch.notificationbar.ui.island.expanded
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.semantics.contentDescription
@@ -134,6 +137,16 @@ fun ExpandedMusicCard(
     val lyricLine = tickerLyric ?: if (syncedLyrics.isEmpty()) null
         else com.blur.notch.notificationbar.data.media.LrcParser.lineAt(syncedLyrics, ownSession?.positionMs ?: 0L)
     val like = ownSession?.likeAction
+    // A live stream has no length, and some players cannot seek or skip: those controls are dimmed, not dead.
+    val canSeek = totalMs > 0L &&
+        (ownSession == null || ownSession.supportedActions and android.media.session.PlaybackState.ACTION_SEEK_TO != 0L)
+    val canPrevious = com.blur.notch.notificationbar.ui.components.canRenderIslandControl(
+        com.blur.notch.notificationbar.ui.components.IslandControlAction.MusicPrevious)
+    val canNext = com.blur.notch.notificationbar.ui.components.canRenderIslandControl(
+        com.blur.notch.notificationbar.ui.components.IslandControlAction.MusicNext)
+    // While the finger is on the bar the labels follow it; the player gets one seek, on release.
+    var dragProgress by remember(canSeek) { mutableStateOf<Float?>(null) }
+    val shownProgress = dragProgress ?: seekProgress
     // P1-10: music players with shuffle / repeat swap them in for the 15 s skips (podcasts keep the skips).
     val shuffleMode = ownSession?.shuffleMode
     val repeatMode = ownSession?.repeatMode
@@ -224,13 +237,15 @@ fun ExpandedMusicCard(
             Spacer(Modifier.height(L.blockGap))
             Row(Modifier.fillMaxWidth().padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 // R-18: min widths, not fixed, so "-12:34" and "1:02:33" never ellipsize; tabular digits keep the bar still.
-                IslandLine(formatDuration((seekProgress * totalMs).toLong()), T.caption.copy(fontFeatureSettings = "tnum"), Modifier.widthIn(min = 36.dp))
+                IslandLine(formatDuration(if (totalMs > 0) (shownProgress * totalMs).toLong() else track?.positionMs ?: 0L), T.caption.copy(fontFeatureSettings = "tnum"), Modifier.widthIn(min = 36.dp))
                 MusicScrubber(
-                    progress = seekProgress,
+                    progress = shownProgress,
+                    enabled = canSeek,
+                    onDrag = { dragProgress = it },
                     onProgressChange = { seekProgress = it; onSeek(it) },
                     modifier = Modifier.weight(1f).height(20.dp).padding(horizontal = 6.dp)
                 )
-                IslandLine("-" + formatDuration(((1f - seekProgress) * totalMs).toLong()),
+                IslandLine(if (totalMs > 0) "-" + formatDuration(((1f - shownProgress) * totalMs).toLong()) else "--:--",
                     T.caption.copy(textAlign = TextAlign.End, fontFeatureSettings = "tnum"), Modifier.widthIn(min = 40.dp))
             }
             Spacer(Modifier.height(L.rowGap))
@@ -243,16 +258,16 @@ fun ExpandedMusicCard(
                     TransportCell(weight = 0.2f, label = if (on) stringResource(R.string.w4i_i_shuffle_on) else stringResource(R.string.w4i_i_shuffle_off),
                         onClick = com.blur.notch.notificationbar.service.MediaPlaybackRegistry::toggleShuffle
                     ) { ModeGlyph(PillGlyph.Shuffle, on) }
-                } else TransportCell(weight = 0.2f, label = stringResource(R.string.w4i_i_back_15), onClick = {
+                } else TransportCell(weight = 0.2f, enabled = canSeek, label = stringResource(R.string.w4i_i_back_15), onClick = {
                     val next = (seekProgress - SKIP_MS / totalMs.coerceAtLeast(1L)).coerceAtLeast(0f)
                     seekProgress = next
                     onSeek(next)
                 }) { TransportGlyph(PillGlyph.SkipBack15) }
-                TransportCell(weight = 0.2f, label = stringResource(R.string.w4i_i_previous), onClick = onPrevious) { TransportGlyph(PillGlyph.Backward) }
+                TransportCell(weight = 0.2f, enabled = canPrevious, label = stringResource(R.string.w4i_i_previous), onClick = onPrevious) { TransportGlyph(PillGlyph.Backward) }
                 TransportCell(weight = 0.2f, label = if (isPlaying) stringResource(R.string.live_pause) else stringResource(R.string.w4i_i_play), onClick = onPlayPause) {
                     TransportGlyph(if (isPlaying) PillGlyph.Pause else PillGlyph.Play)
                 }
-                TransportCell(weight = 0.2f, label = stringResource(R.string.w4i_i_next), onClick = onNext) { TransportGlyph(PillGlyph.Forward) }
+                TransportCell(weight = 0.2f, enabled = canNext, label = stringResource(R.string.w4i_i_next), onClick = onNext) { TransportGlyph(PillGlyph.Forward) }
                 if (repeatMode != null) {
                     val label = when (repeatMode) {
                         MusicCardPolicy.MODE_NONE -> stringResource(R.string.w4i_i_repeat_off)
@@ -265,7 +280,7 @@ fun ExpandedMusicCard(
                         ModeGlyph(if (repeatMode == MusicCardPolicy.REPEAT_ONE) PillGlyph.RepeatOne else PillGlyph.Repeat,
                             repeatMode != MusicCardPolicy.MODE_NONE)
                     }
-                } else TransportCell(weight = 0.2f, label = stringResource(R.string.w4i_i_forward_15), onClick = {
+                } else TransportCell(weight = 0.2f, enabled = canSeek, label = stringResource(R.string.w4i_i_forward_15), onClick = {
                     val next = (seekProgress + SKIP_MS / totalMs.coerceAtLeast(1L)).coerceAtMost(1f)
                     seekProgress = next
                     onSeek(next)
@@ -290,6 +305,7 @@ private fun ModeGlyph(glyph: PillGlyph, on: Boolean) =
 private fun androidx.compose.foundation.layout.RowScope.TransportCell(
     weight: Float,
     label: String,
+    enabled: Boolean = true,
     onClick: () -> Unit,
     content: @Composable () -> Unit
 ) {
@@ -297,7 +313,8 @@ private fun androidx.compose.foundation.layout.RowScope.TransportCell(
         modifier = Modifier
             .weight(weight)
             .fillMaxHeight()
-            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = label) { onClick() }
+            .alpha(if (enabled) 1f else 0.3f)
+            .clickable(enabled = enabled, role = androidx.compose.ui.semantics.Role.Button, onClickLabel = label) { onClick() }
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center
     ) {
@@ -322,22 +339,37 @@ private fun DurationLabel(text: String, modifier: Modifier = Modifier, align: Te
 @Composable
 private fun MusicScrubber(
     progress: Float,
+    enabled: Boolean,
+    onDrag: (Float?) -> Unit,
     onProgressChange: (Float) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var widthPx by remember { mutableFloatStateOf(0f) }
-    val latestProgress by androidx.compose.runtime.rememberUpdatedState(progress)
+    // The bar follows the finger; playback ticks move it again once the drag ends.
+    var dragged by remember(enabled) { mutableStateOf<Float?>(null) }
+    val latestProgress by androidx.compose.runtime.rememberUpdatedState(dragged ?: progress)
+    val seek by androidx.compose.runtime.rememberUpdatedState(onProgressChange)
+    val drag by androidx.compose.runtime.rememberUpdatedState(onDrag)
+    val label = stringResource(R.string.live_playback)
     Box(
         modifier = modifier
+            .semantics {
+                contentDescription = label
+                progressBarRangeInfo = androidx.compose.ui.semantics.ProgressBarRangeInfo(progress.coerceIn(0f, 1f), 0f..1f)
+                if (enabled) setProgress { target -> seek(target.coerceIn(0f, 1f)); true }
+            }
             .onSizeChanged { widthPx = it.width.toFloat() }
-            .pointerInput(Unit) {
-                detectTapGestures { offset ->
-                    if (widthPx > 0f) onProgressChange((offset.x / widthPx).coerceIn(0f, 1f))
+            .pointerInput(enabled) {
+                if (enabled) detectTapGestures { offset ->
+                    if (widthPx > 0f) seek((offset.x / widthPx).coerceIn(0f, 1f))
                 }
             }
-            .pointerInput(Unit) {
-                detectHorizontalDragGestures { change, _ ->
-                    if (widthPx > 0f) onProgressChange((change.position.x / widthPx).coerceIn(0f, 1f))
+            .pointerInput(enabled) {
+                if (enabled) detectHorizontalDragGestures(
+                    onDragEnd = { dragged?.let { seek(it) }; dragged = null; drag(null) },
+                    onDragCancel = { dragged = null; drag(null) }
+                ) { change, _ ->
+                    if (widthPx > 0f) (change.position.x / widthPx).coerceIn(0f, 1f).let { dragged = it; drag(it) }
                 }
             }
     ) {
@@ -366,9 +398,10 @@ private fun MusicScrubber(
 
 private fun formatDuration(ms: Long): String {
     val totalSeconds = (ms / 1000).coerceAtLeast(0)
-    val minutes = totalSeconds / 60
+    val hours = totalSeconds / 3600
+    val minutes = totalSeconds / 60 % 60
     val seconds = totalSeconds % 60
-    return "%d:%02d".format(minutes, seconds)
+    return if (hours > 0) "%d:%02d:%02d".format(hours, minutes, seconds) else "%d:%02d".format(minutes, seconds)
 }
 
 /** 8x8 sample of the cover; hardware bitmaps are copied first because software scaling cannot read them. */

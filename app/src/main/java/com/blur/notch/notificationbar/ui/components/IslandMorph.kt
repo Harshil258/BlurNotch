@@ -1,6 +1,10 @@
 package com.blur.notch.notificationbar.ui.components
 
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.SpringSpec
@@ -12,15 +16,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.blur.notch.notificationbar.data.style.MotionPreset
-
-/**
- * Shape choreography tuned for authentic system Blur notch notification bar fluidity:
- * continuous momentum, slight height lag for organic bloom, and calm gentle bounce.
- */
-enum class IslandMorphKind { Snap, Direct, ViaWaist, Collapse }
 
 /** Compact/expanded variants of one activity share a domain; e.g. TimerCompact ↔ TimerExpanded. */
 internal fun IslandDemoState.morphDomain(): String =
@@ -42,29 +39,13 @@ internal fun IslandDemoState.isEmptyIsland(): Boolean =
 internal fun IslandDemoState.contentTier(): Int =
     if (isEmptyIsland() || isCompactPresentation() || isFixedHeightPill()) 0 else 1
 
-fun planIslandMorph(
-    from: IslandDemoState,
-    to: IslandDemoState,
-    fromArea: Float,
-    toArea: Float,
-    reduceMotion: Boolean
-): IslandMorphKind = when {
-    reduceMotion -> IslandMorphKind.Snap
-    from == to -> IslandMorphKind.Direct
-    from.isEmptyIsland() -> IslandMorphKind.Direct
-    to.isEmptyIsland() -> IslandMorphKind.Collapse
-    // Expanded activity settling back into its own compact form shrinks monotonically (v2 8.23–8.97s).
-    from.morphDomain() == to.morphDomain() && toArea < fromArea -> IslandMorphKind.Direct
-    else -> IslandMorphKind.ViaWaist
-}
-
 /**
  * One shell spring per direction, no waist. Content fades are placed on the shell spring's own progress
  * so they always line up with the growth, whatever the travel.
  */
 object IslandMorphSpec {
     // T-table (ISLAND_ANIMATION_SPECIFICATIONS): T2 k195 ζ0.80, T3 k247 ζ0.90, T4 k247 ζ0.85.
-    // D-86 #13 / R-04: pill -> card is <= 450 ms (110 waist + ~305 ms to 98 % at k300), collapse ~370 ms.
+    // D-150: no squeeze before a grow or a swap; pill -> card ~305 ms to 98 % at k300, collapse ~370 ms.
     const val GROW_STIFFNESS = 300f
     const val GROW_DAMPING = 0.95f
     const val GROW_HEIGHT_DAMPING = 0.85f
@@ -72,13 +53,13 @@ object IslandMorphSpec {
     /** Width only: about 4 % dip below the target before it settles. */
     const val SHRINK_WIDTH_DAMPING = 0.9f
 
-    /** Old content is gone when the shell is a quarter of the way. */
-    const val CONTENT_OUT_AT = 0.25f
+    /** Old content is gone when the shell is 40 % of the way; the new content is already coming in by then. */
+    const val CONTENT_OUT_AT = 0.4f
     /** New content starts at 10 % of the growth and is sharp by 75 %, so the shell never grows empty (D-80). */
     const val CONTENT_IN_FROM = 0.1f
     const val CONTENT_IN_TO = 0.75f
-    /** After a shrink, the smaller content waits until the width is almost home. */
-    const val SHRINK_CONTENT_HOLD_AT = 0.5f
+    /** On a shrink the smaller content starts at a quarter of the way, while the old one is still fading. */
+    const val SHRINK_CONTENT_HOLD_AT = 0.25f
     const val SHRINK_CONTENT_OUT_MS = 132
     const val SHRINK_CONTENT_IN_MS = 132
     const val MIN_FADE_MS = 50
@@ -86,24 +67,18 @@ object IslandMorphSpec {
     const val CONTENT_START_SCALE = 0.95f
     const val CONTENT_START_SLIDE_DP = -6f
 
-    // Width near-critical (ζ0.95, <=1% overshoot), height leads (k400 ζ0.72).
+    // Near-critical on both axes: the shell travels once and stops, it does not bounce past the card.
     val grow = spring<Float>(dampingRatio = GROW_DAMPING, stiffness = GROW_STIFFNESS)
-    val growHeight = spring<Float>(dampingRatio = 0.72f, stiffness = 400f) // ref 439310: ~4 % height overshoot
-    /** Anticipation: width squeezes to 0.78x before a grow out of a pill (ref 168 -> 132pt in ~170 ms). */
-    const val WAIST_RATIO = 0.78f
-    const val WAIST_MS = 110
-    /** Collapse to idle: width dives to the waist (160 ms) then reflates k320 ζ0.8. */
-    const val COLLAPSE_DIVE_MS = 160
+    val growHeight = spring<Float>(dampingRatio = GROW_HEIGHT_DAMPING, stiffness = 400f)
+    /** One pill replacing another: a small width change, no overshoot. */
+    val swap = spring<Float>(dampingRatio = 1f, stiffness = 300f)
+    const val SWAP_CONTENT_OUT_MS = 90
+    const val SWAP_CONTENT_DELAY_MS = 40
+    const val SWAP_CONTENT_IN_MS = 160
+    const val OPEN_CONTENT_DELAY_MS = 150
+    const val OPEN_CONTENT_IN_MS = 130
     /** Reduced motion / battery saver: sizes snap, content crossfades. */
     const val REDUCED_FADE_MS = 150
-    /** Ref: outgoing content is gone in the first waist frame; incoming sharpens from blur at 65-85 % of the width grow. */
-    const val WAIST_CONTENT_OUT_MS = 40
-    const val WAIST_CONTENT_IN_FROM = 0.35f
-    const val WAIST_CONTENT_IN_TO = 0.85f
-    /** Pill -> card (ref timer 439310): card content is already there, blurred, at ~45 % and sharp by ~92 %. */
-    const val CARD_CONTENT_IN_FROM = 0.3f
-    const val CARD_CONTENT_IN_TO = 0.92f
-    val reflate = spring<Float>(dampingRatio = 0.8f, stiffness = 320f)
     val collapse = spring<Float>(dampingRatio = SHRINK_WIDTH_DAMPING, stiffness = SHRINK_STIFFNESS)
     val collapseHeight = spring<Float>(dampingRatio = 1f, stiffness = SHRINK_STIFFNESS)
     val corner = spring<Float>(dampingRatio = GROW_DAMPING, stiffness = GROW_STIFFNESS)
@@ -152,23 +127,18 @@ class IslandMotionProfile private constructor(
 ) {
     fun timeToMs(fraction: Float): Int = IslandMorphSpec.springTimeToProgressMs(growStiffness, growDamping, fraction)
 
-    /** Waist + 95 % of the width grow: the D-86 #13 compact -> expanded time. */
-    val growMs: Int get() = IslandMorphSpec.WAIST_MS + timeToMs(0.95f)
-
     private class Base(
         val k: Float, val z: Float, val hk: Float, val hz: Float,
         val ck: Float, val cz: Float, val chz: Float, val cornerZ: Float,
     )
 
     companion object {
-        const val MIN_GROW_MS = 350
-        const val MAX_GROW_MS = 450
-        // One spring frame of margin on each side so integer-ms rounding never leaves the band.
-        private const val MIN_SPRING_MS = MIN_GROW_MS - IslandMorphSpec.WAIST_MS + 2
-        private const val MAX_SPRING_MS = MAX_GROW_MS - IslandMorphSpec.WAIST_MS - 2
+        /** Time to 95 % of the width grow, whatever preset and speed the person picked. */
+        private const val MIN_SPRING_MS = 242
+        private const val MAX_SPRING_MS = 338
 
         private fun base(preset: MotionPreset): Base = when (preset) {
-            MotionPreset.SMOOTH -> Base(IslandMorphSpec.GROW_STIFFNESS, IslandMorphSpec.GROW_DAMPING, 400f, 0.72f,
+            MotionPreset.SMOOTH -> Base(IslandMorphSpec.GROW_STIFFNESS, IslandMorphSpec.GROW_DAMPING, 400f, IslandMorphSpec.GROW_HEIGHT_DAMPING,
                 IslandMorphSpec.SHRINK_STIFFNESS, IslandMorphSpec.SHRINK_WIDTH_DAMPING, 1f, IslandMorphSpec.GROW_DAMPING)
             MotionPreset.SNAPPY -> Base(270f, 0.9f, 460f, 0.85f, 320f, 0.95f, 1f, 0.95f)
             MotionPreset.CALM -> Base(210f, 1f, 260f, 1f, 180f, 1f, 1f, 1f)
@@ -178,7 +148,7 @@ class IslandMotionProfile private constructor(
 
         val Smooth: IslandMotionProfile = of(MotionPreset.SMOOTH, 1f)
 
-        /** [speed] scales stiffness by speed^2 (time by 1/speed), clamped so the grow stays in 350-450 ms. */
+        /** [speed] scales stiffness by speed^2 (time by 1/speed), clamped so the grow stays in 242-338 ms. */
         fun of(preset: MotionPreset, speed: Float): IslandMotionProfile {
             val b = base(preset)
             val t0 = IslandMorphSpec.springTimeToProgressMs(b.k, b.z, 0.95f).coerceAtLeast(1).toFloat()
@@ -198,6 +168,18 @@ class IslandMotionProfile private constructor(
         }
     }
 }
+
+/** Where the shell should be. [measured] is false while the size is still a guess for content not laid out yet. */
+data class IslandShape(
+    val state: IslandDemoState,
+    val width: Float,
+    val height: Float,
+    val corner: Float,
+    val smoothing: Float,
+    val measured: Boolean = true
+)
+
+private const val SHELL_START_LIMIT_MS = 1200L
 
 @Stable
 class IslandMorphController(
@@ -222,178 +204,98 @@ class IslandMorphController(
     /** Incoming content. On a pill/card change it is composed immediately and faded in over the outgoing layer. */
     var renderState by mutableStateOf(initialState)
         private set
-    var current = initialState
-        private set
 
-    suspend fun morph(
-        to: IslandDemoState,
-        kind: IslandMorphKind,
-        targetWidth: Float,
-        targetHeight: Float,
-        waistWidth: Float,
-        pillHeight: Float,
-        profile: IslandMotionProfile = IslandMotionProfile.Smooth,
-        grow: androidx.compose.animation.core.AnimationSpec<Float> = profile.grow,
-        targetCornerRadius: Float = targetHeight / 2f,
-        targetCornerSmoothing: Float = IslandFamilyGeometry.cornerSmoothing(to),
-        targetTopOffset: Float = 0f,
-        // Read after the incoming layer is composed, so the shell grows straight to the measured height.
-        measuredHeight: () -> Float = { targetHeight }
-    ) = try {
-        morphInternal(to, kind, targetWidth, targetHeight, waistWidth, profile, grow, targetCornerRadius, targetCornerSmoothing, targetTopOffset, measuredHeight)
-    } catch (e: kotlinx.coroutines.CancellationException) {
-        // A morph cancelled while content was hidden (waist / fade-in) must not leave a blank shell.
-        kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
-            if (kind == IslandMorphKind.Snap) {
-                underState = null
-                underAlpha.snapTo(0f)
-            }
-            if (underState == null && content.value < 1f) content.snapTo(1f)
+    /** The state the shell is moving to (or standing at); the content waits for it. */
+    private var shapeState by mutableStateOf(initialState)
+    private var latestShape: IslandShape? = null
+    private var specs = ShapeSpecs(IslandMorphSpec.settle, IslandMorphSpec.settle, IslandMorphSpec.settle)
+
+    private class ShapeSpecs(val width: AnimationSpec<Float>, val height: AnimationSpec<Float>, val corner: AnimationSpec<Float>)
+
+    /**
+     * Moves the shell to [shape]. Call it in its own coroutine for every new target and never cancel the previous
+     * call first: the running spring is then re-aimed with its speed, so a late measurement or a quick second
+     * change bends one movement instead of starting another.
+     */
+    suspend fun shapeTo(shape: IslandShape, profile: IslandMotionProfile, reduceMotion: Boolean) {
+        latestShape = shape
+        // Building a new card can block one long frame. A spring started before it would find its time already used up
+        // and pop to the end, so the shell moves only once the card stands (and has reported its real size).
+        if (shape.state != shapeState) {
+            repeat(if (shape.measured) 2 else 3) { withFrameNanos { } }
+            if (latestShape !== shape) return
         }
-        throw e
-    }
-
-    private suspend fun morphInternal(
-        to: IslandDemoState,
-        kind: IslandMorphKind,
-        targetWidth: Float,
-        targetHeight: Float,
-        waistWidth: Float,
-        profile: IslandMotionProfile,
-        grow: androidx.compose.animation.core.AnimationSpec<Float>,
-        targetCornerRadius: Float,
-        targetCornerSmoothing: Float,
-        targetTopOffset: Float,
-        measuredHeight: () -> Float
-    ) {
-        current = to
-        if (kind == IslandMorphKind.Snap) {
-            val previous = renderState
-            width.snapTo(targetWidth)
-            height.snapTo(targetHeight)
-            cornerRadius.snapTo(targetCornerRadius)
-            cornerSmoothing.snapTo(targetCornerSmoothing)
-            topOffset.snapTo(targetTopOffset)
-            if (previous == to) {
-                underState = null
-                underAlpha.snapTo(0f)
-                content.snapTo(1f)
-                return
-            }
-            underState = previous
-            underAlpha.snapTo(1f)
-            renderState = to
-            content.snapTo(0f)
-            coroutineScope {
-                launch { underAlpha.animateTo(0f, tween(IslandMorphSpec.REDUCED_FADE_MS)) }
-                content.animateTo(1f, tween(IslandMorphSpec.REDUCED_FADE_MS))
-            }
-            underState = null
+        specs = when {
+            shape.state != shapeState -> specsFor(shape, profile)
+            width.isRunning || height.isRunning -> specs
+            else -> ShapeSpecs(IslandMorphSpec.settle, IslandMorphSpec.settle, IslandMorphSpec.settle)
+        }
+        shapeState = shape.state
+        if (reduceMotion) {
+            width.snapTo(shape.width)
+            height.snapTo(shape.height)
+            cornerRadius.snapTo(shape.corner)
+            cornerSmoothing.snapTo(shape.smoothing)
             return
         }
-        // A pill/card change keeps both layers. The incoming layer is composed while the shell is still the
-        // old size, then the shell springs. Incoming content is never held at alpha 0: that empty black shell is the blink.
-        val from = renderState
-        val shrinking = kind == IslandMorphKind.Collapse ||
-            targetWidth * targetHeight < width.value * height.value
-        val crossTier = from != to && from.contentTier() != to.contentTier()
-        val waisted = !shrinking && from != to && from.contentTier() == 0 && grow !== IslandMorphSpec.largeAlertGrow
-        if (crossTier && !shrinking) {
-            if (waisted) content.snapTo(0f)
-            underState = from
-            underAlpha.snapTo(1f)
-            renderState = to
-            if (!waisted) content.snapTo(1f)
-            withFrameNanos { }
-            withFrameNanos { }
-            withFrameNanos { }
-        }
-        val targetHeight = if (crossTier && !shrinking) measuredHeight() else targetHeight
-        if (waisted) {
-            coroutineScope {
-                launch { content.animateTo(0f, tween(IslandMorphSpec.WAIST_CONTENT_OUT_MS)) }
-                launch { underAlpha.animateTo(0f, tween(IslandMorphSpec.WAIST_CONTENT_OUT_MS)) }
-                width.animateTo(width.value * IslandMorphSpec.WAIST_RATIO, tween(IslandMorphSpec.WAIST_MS, easing = FastOutSlowInEasing))
-            }
-            underState = null
-            renderState = to
-        }
+        val now = specs
         coroutineScope {
-            if (shrinking && to.isEmptyIsland()) {
-                launch {
-                    width.animateTo(minOf(waistWidth, targetWidth * 0.85f), tween(IslandMorphSpec.COLLAPSE_DIVE_MS, easing = FastOutSlowInEasing))
-                    width.animateTo(targetWidth, IslandMorphSpec.reflate)
-                }
-                launch { height.animateTo(targetHeight, profile.collapseHeight) }
-                launch { cornerRadius.animateTo(targetCornerRadius, profile.collapseHeight) }
-                launch { cornerSmoothing.animateTo(targetCornerSmoothing, profile.collapseHeight) }
-            } else if (shrinking) {
-                launch { width.animateTo(targetWidth, profile.collapse) }
-                launch { height.animateTo(targetHeight, profile.collapseHeight) }
-                launch { cornerRadius.animateTo(targetCornerRadius, profile.collapseHeight) }
-                launch { cornerSmoothing.animateTo(targetCornerSmoothing, profile.collapseHeight) }
-            } else {
-                val heightGrow = if (grow === profile.grow) profile.growHeight else grow
-                launch { width.animateTo(targetWidth, grow) }
-                launch { height.animateTo(targetHeight, heightGrow) }
-                launch { cornerRadius.animateTo(targetCornerRadius, profile.corner) }
-                launch { cornerSmoothing.animateTo(targetCornerSmoothing, profile.corner) }
-            }
-            if (waisted) {
-                val inFrom = profile.timeToMs(if (crossTier) IslandMorphSpec.CARD_CONTENT_IN_FROM else IslandMorphSpec.WAIST_CONTENT_IN_FROM)
-                val inTo = profile.timeToMs(if (crossTier) IslandMorphSpec.CARD_CONTENT_IN_TO else IslandMorphSpec.WAIST_CONTENT_IN_TO)
-                delay(inFrom.toLong())
-                content.animateTo(1f, tween((inTo - inFrom).coerceAtLeast(IslandMorphSpec.MIN_FADE_MS), easing = LinearOutSlowInEasing))
-                return@coroutineScope
-            }
-            if (!crossTier) {
-                underState = null
-                underAlpha.snapTo(0f)
-                if (from != to) renderState = to
-                if (content.value < 1f) content.snapTo(1f)
-                return@coroutineScope
-            }
-            if (!shrinking) {
-                launch {
-                    underAlpha.animateTo(0f, tween(profile.timeToMs(IslandMorphSpec.CONTENT_OUT_AT).coerceAtLeast(IslandMorphSpec.MIN_FADE_MS),
-                        easing = FastOutSlowInEasing))
-                    if (underState == from) underState = null
-                }
-                return@coroutineScope
-            }
-            underState = from
-            underAlpha.snapTo(1f)
-            renderState = to
-            content.snapTo(0f)
-            launch {
-                underAlpha.animateTo(0f, tween(IslandMorphSpec.SHRINK_CONTENT_OUT_MS, easing = FastOutSlowInEasing))
-                if (underState == from) underState = null
-            }
-            val inAtMs = IslandMorphSpec.shrinkContentDelayMs
-            if (inAtMs > 0) delay(inAtMs.toLong())
-            content.animateTo(1f, tween(IslandMorphSpec.SHRINK_CONTENT_IN_MS, easing = LinearOutSlowInEasing))
+            launch { width.animateTo(shape.width, now.width) }
+            launch { height.animateTo(shape.height, now.height) }
+            launch { cornerRadius.animateTo(shape.corner, now.corner) }
+            launch { cornerSmoothing.animateTo(shape.smoothing, now.corner) }
         }
     }
 
-    /** Follows late size changes of the same state (measured content height, text width). */
-    suspend fun follow(
-        targetWidth: Float,
-        targetHeight: Float,
-        reduceMotion: Boolean,
-        targetCornerRadius: Float = targetHeight / 2f,
-        targetCornerSmoothing: Float = IslandFamilyGeometry.cornerSmoothing(current),
-        targetTopOffset: Float = topOffset.targetValue
-    ) = coroutineScope {
-        if (reduceMotion) {
-            width.snapTo(targetWidth)
-            height.snapTo(targetHeight)
-            cornerRadius.snapTo(targetCornerRadius)
-            cornerSmoothing.snapTo(targetCornerSmoothing)
-        } else {
-            launch { width.animateTo(targetWidth, IslandMorphSpec.settle) }
-            launch { height.animateTo(targetHeight, IslandMorphSpec.settle) }
-            launch { cornerRadius.animateTo(targetCornerRadius, IslandMorphSpec.settle) }
-            launch { cornerSmoothing.animateTo(targetCornerSmoothing, IslandMorphSpec.settle) }
+    private fun specsFor(shape: IslandShape, profile: IslandMotionProfile): ShapeSpecs = when {
+        shape.state.isLargeRinger() -> ShapeSpecs(IslandMorphSpec.largeAlertGrow, IslandMorphSpec.largeAlertGrow, profile.corner)
+        shape.state.contentTier() == 0 && shapeState.contentTier() == 0 ->
+            ShapeSpecs(IslandMorphSpec.swap, IslandMorphSpec.swap, IslandMorphSpec.swap)
+        shape.width * shape.height > width.value * height.value -> ShapeSpecs(profile.grow, profile.growHeight, profile.corner)
+        else -> ShapeSpecs(profile.collapse, profile.collapseHeight, profile.collapseHeight)
+    }
+
+    /**
+     * Cross-fades to the content of [to]; both layers overlap, so the shell is never empty. A new call takes over
+     * from whatever is visible at that moment.
+     */
+    suspend fun showContent(to: IslandDemoState, profile: IslandMotionProfile, reduceMotion: Boolean) {
+        val from = renderState
+        if (from != to) {
+            // Going back to content that is still leaving: it goes on from the alpha it has now.
+            val visible = if (underState == to) underAlpha.value else 0f
+            underAlpha.snapTo(content.value)
+            underState = from
+            renderState = to
+            content.snapTo(visible)
+            // The content starts with the shell, never before it: on a slow first opening a small card showed inside the
+            // still closed pill. The limit only covers a shell that has nothing to do.
+            withTimeoutOrNull(SHELL_START_LIMIT_MS) { snapshotFlow { shapeState }.first { it == to } }
+        }
+        val swap = from.contentTier() == 0 && to.contentTier() == 0
+        val shrinking = from.contentTier() > to.contentTier()
+        val outMs: Int
+        val inDelayMs: Int
+        val inMs: Int
+        when {
+            reduceMotion -> { outMs = IslandMorphSpec.REDUCED_FADE_MS; inDelayMs = 0; inMs = IslandMorphSpec.REDUCED_FADE_MS }
+            // Out of the empty island nothing is covered up: let the pill open first, or the text shows cut off at its edge.
+            swap && from.isEmptyIsland() -> { outMs = IslandMorphSpec.SWAP_CONTENT_OUT_MS; inDelayMs = IslandMorphSpec.OPEN_CONTENT_DELAY_MS; inMs = IslandMorphSpec.OPEN_CONTENT_IN_MS }
+            swap -> { outMs = IslandMorphSpec.SWAP_CONTENT_OUT_MS; inDelayMs = IslandMorphSpec.SWAP_CONTENT_DELAY_MS; inMs = IslandMorphSpec.SWAP_CONTENT_IN_MS }
+            shrinking -> { outMs = IslandMorphSpec.SHRINK_CONTENT_OUT_MS; inDelayMs = IslandMorphSpec.shrinkContentDelayMs; inMs = IslandMorphSpec.SHRINK_CONTENT_IN_MS }
+            else -> {
+                outMs = profile.timeToMs(IslandMorphSpec.CONTENT_OUT_AT).coerceAtLeast(IslandMorphSpec.MIN_FADE_MS)
+                inDelayMs = profile.timeToMs(IslandMorphSpec.CONTENT_IN_FROM)
+                inMs = (profile.timeToMs(IslandMorphSpec.CONTENT_IN_TO) - inDelayMs).coerceAtLeast(IslandMorphSpec.MIN_FADE_MS)
+            }
+        }
+        coroutineScope {
+            launch {
+                underAlpha.animateTo(0f, tween(outMs, easing = FastOutSlowInEasing))
+                underState = null
+            }
+            // The wait is part of the tween, so both fades start on the same frame.
+            content.animateTo(1f, tween(inMs, delayMillis = if (from != to) inDelayMs else 0, easing = LinearOutSlowInEasing))
         }
     }
 }

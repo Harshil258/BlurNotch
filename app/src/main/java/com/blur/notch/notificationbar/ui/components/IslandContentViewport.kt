@@ -42,7 +42,8 @@ internal fun IslandContentViewport(
         layout(constraints.maxWidth, constraints.maxHeight) {
             // Place at the final width throughout the morph: text never rewraps per frame.
             // Content shorter than its shell is centred (no forehead/empty band); taller content scrolls from the top.
-            val yOffset = ((constraints.maxHeight - child.height) / 2).coerceAtLeast(0)
+            // A pill row stays at the camera while the shell is still taller; centring it made it slide up on every collapse.
+            val yOffset = if (compact) 0 else ((constraints.maxHeight - child.height) / 2).coerceAtLeast(0)
             child.placeRelative((constraints.maxWidth - width) / 2, yOffset)
         }
     }

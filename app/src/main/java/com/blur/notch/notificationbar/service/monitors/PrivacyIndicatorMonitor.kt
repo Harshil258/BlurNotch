@@ -70,7 +70,13 @@ class PrivacyIndicatorMonitor(
     }
 
     private val torchCallback = object : CameraManager.TorchCallback() {
-        override fun onTorchModeChanged(cameraId: String, enabled: Boolean) { torchOn = enabled; reconcile() }
+        private var torchCamera: String? = null
+        override fun onTorchModeChanged(cameraId: String, enabled: Boolean) {
+            if (enabled) torchCamera = cameraId
+            torchOn = enabled
+            reconcile()
+        }
+        override fun onTorchModeUnavailable(cameraId: String) { if (torchOn && cameraId == torchCamera) onTorchModeChanged(cameraId, false) }
     }
 
     private val recordingCallback = object : AudioManager.AudioRecordingCallback() {

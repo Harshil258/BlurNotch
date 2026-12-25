@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.kit
 
+import com.blur.notch.notificationbar.data.style.BuiltInPresets
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -176,134 +177,15 @@ fun AuroraProHeroCard(
                     isDarkBackground = true
                 )
 
-                // Blur notch notification bar Capsule (Interactive Demo)
-                Box(
-                    modifier = Modifier
-                        .height(36.dp)
-                        .clip(CircleShape)
-                        .background(Color.Black)
-                        .border(0.5.dp, Color(0x33FFFFFF), CircleShape)
-                        .padding(horizontal = 10.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    AnimatedContent(
-                        targetState = previewMode,
-                        transitionSpec = {
-                            fadeIn(tween(220)) togetherWith fadeOut(tween(180))
-                        },
-                        label = "island_preview"
-                    ) { mode ->
-                        when (mode) {
-                            0 -> { // Music Mode
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    AlbumArtThumb(seed = "AuroraProTrack", size = 22.dp)
-                                    Column {
-                                        AppText(
-                                            text = "Heat Waves",
-                                            style = AppTheme.typography.caption.copy(fontSize = 11.sp),
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = Color.White,
-                                            maxLines = 1
-                                        )
-                                        AppText(
-                                            text = "Glass Animals",
-                                            style = AppTheme.typography.caption.copy(fontSize = 9.5.sp),
-                                            color = Color(0xAAFFFFFF),
-                                            maxLines = 1
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    WaveformAnimation(
-                                        gradient = listOf(AppTheme.colors.accent, AppTheme.colors.accent),
-                                        modifier = Modifier.size(width = 16.dp, height = 12.dp)
-                                    )
-                                }
-                            }
-                            1 -> { // Call Mode
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(20.dp)
-                                            .clip(CircleShape)
-                                            .background(Color(0xFF30D158)),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        PillIcon(glyph = PillGlyph.Phone, tint = Color.White, size = 11.dp)
-                                    }
-                                    Column {
-                                        AppText(
-                                            text = "Sarah Jenkins",
-                                            style = AppTheme.typography.caption.copy(fontSize = 11.sp),
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = Color.White,
-                                            maxLines = 1
-                                        )
-                                        AppText(
-                                            text = stringResource(R.string.w4m_paykit_demo_active_call, "02:41"),
-                                            style = AppTheme.typography.caption.copy(fontSize = 9.5.sp),
-                                            color = Color(0xAAFFFFFF),
-                                            maxLines = 1
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    WaveformAnimation(
-                                        gradient = listOf(Color(0xFF30D158), AppTheme.colors.accent),
-                                        modifier = Modifier.size(width = 16.dp, height = 12.dp)
-                                    )
-                                }
-                            }
-                            else -> { // Action Island Mode
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(20.dp)
-                                            .clip(CircleShape)
-                                            .background(Color.White),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        PillIcon(glyph = PillGlyph.Sparkles, tint = Color.Black, size = 11.dp)
-                                    }
-                                    AppText(
-                                        text = stringResource(R.string.w4m_paykit_demo_action_island),
-                                        style = AppTheme.typography.caption.copy(fontSize = 11.sp),
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = Color.White,
-                                        maxLines = 1
-                                    )
-                                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(16.dp)
-                                                .clip(CircleShape)
-                                                .background(Color(0x28FFFFFF)),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            PillIcon(glyph = PillGlyph.Torch, tint = Color.White, size = 9.dp)
-                                        }
-                                        Box(
-                                            modifier = Modifier
-                                                .size(16.dp)
-                                                .clip(CircleShape)
-                                                .background(Color(0x28FFFFFF)),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            PillIcon(glyph = PillGlyph.Camera, tint = Color.White, size = 9.dp)
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+                // The production pill with sample data, not a drawing of it.
+                com.blur.notch.notificationbar.ui.screens.style.StyleIslandPreview(
+                    state = when (previewMode) {
+                        0 -> com.blur.notch.notificationbar.ui.components.IslandDemoState.MusicCompact
+                        1 -> com.blur.notch.notificationbar.ui.components.IslandDemoState.CallCompact
+                        else -> com.blur.notch.notificationbar.ui.components.IslandDemoState.ActionControlCompact
+                    },
+                    sheet = com.blur.notch.notificationbar.data.style.IslandStyleSheet.Default
+                )
 
             }
         }
@@ -463,7 +345,7 @@ fun AppFreeVsProComparisonCard(
         ComparisonFeatureRow(stringResource(R.string.w4m_paykit_cmp_style_each), stringResource(R.string.w4m_paykit_seg_music), true, stringResource(R.string.w4m_paykit_cmp_all_10), true),
         ComparisonFeatureRow(stringResource(R.string.w4m_paykit_cmp_gradient), null, false, null, true),
         ComparisonFeatureRow(stringResource(R.string.w4m_paykit_cmp_motion), "3", true, "5", true),
-        ComparisonFeatureRow(stringResource(R.string.w4m_paykit_cmp_presets), "4", true, "12", true),
+        ComparisonFeatureRow(stringResource(R.string.w4m_paykit_cmp_presets), BuiltInPresets.all.count { !it.pro }.toString(), true, BuiltInPresets.all.size.toString(), true),
         ComparisonFeatureRow(stringResource(R.string.w4m_paykit_cmp_saved), com.blur.notch.notificationbar.data.premium.StyleGate.FREE_USER_PRESETS.toString(), true, "50", true),
         ComparisonFeatureRow(stringResource(R.string.w4m_paykit_cmp_qc_apps), com.blur.notch.notificationbar.data.premium.QuickControlSlots.FREE_SLOTS.toString(), true, "8", true),
         ComparisonFeatureRow(stringResource(R.string.w4m_paykit_cmp_music_controls), null, false, null, true),

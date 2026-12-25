@@ -82,10 +82,16 @@ internal fun UnlockAnimationRows(onNavigateToPremium: () -> Unit) {
         ) {
             AppText(text = stringResource(R.string.unlock_scan_style_title), style = AppTheme.typography.body)
             AppStage(caption = stringResource(R.string.unlock_scan_style_caption, stringResource(scanStyleLabel(scanStyle))), targetHeight = 104.dp) {
-                Box(
-                    Modifier.size(width = 120.dp, height = 82.dp).clip(RoundedCornerShape(AppTheme.radius.dialog)).background(Color.Black),
-                    contentAlignment = Alignment.Center
-                ) { FaceScanCard(style = scanStyle) }
+                com.blur.notch.notificationbar.ui.components.BlurNotchPill(
+                    state = com.blur.notch.notificationbar.ui.components.IslandDemoState.FaceUnlockCompact,
+                    liveActivityInfo = com.blur.notch.notificationbar.data.model.LiveActivityInfo(
+                        id = "unlock_scan_preview",
+                        kind = com.blur.notch.notificationbar.data.model.LiveActivityKind.FACE_UNLOCK,
+                        title = "",
+                        subtitle = scanStyle,
+                        sourceStyle = com.blur.notch.notificationbar.ui.island.system.FACE_SCAN_STYLE
+                    )
+                )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)) {
                 FaceScanStyles.ALL.forEach { style ->

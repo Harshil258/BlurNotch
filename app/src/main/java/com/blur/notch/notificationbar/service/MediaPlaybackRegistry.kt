@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.service
 
+import kotlinx.coroutines.flow.first
 import android.media.session.MediaController
 import android.media.session.MediaSession
 import android.media.MediaMetadata
@@ -51,6 +52,22 @@ object MediaPlaybackRegistry {
 
     fun currentPackage(): String? = controller?.packageName
 
+    /** True after a paused song has left the island: only playing again (or another session) brings it back. */
+    private var pausedOut = false
+    private var blankSinceMs = 0L
+
+    /** The session already feeds the island for [packageName], so its media notification must not post the song again. */
+    fun drivesIsland(packageName: String): Boolean =
+        controller?.packageName == packageName && (pausedOut || _snapshot.value != null)
+
+    /** Buffering and skipping still count as playing: the icon, the wave and the paused timer must not react to them. */
+    private fun isActivelyPlaying(state: PlaybackState?): Boolean = when (state?.state) {
+        PlaybackState.STATE_PLAYING, PlaybackState.STATE_BUFFERING, PlaybackState.STATE_FAST_FORWARDING,
+        PlaybackState.STATE_REWINDING, PlaybackState.STATE_SKIPPING_TO_NEXT, PlaybackState.STATE_SKIPPING_TO_PREVIOUS,
+        PlaybackState.STATE_SKIPPING_TO_QUEUE_ITEM -> true
+        else -> false
+    }
+
     fun setLyricLine(line: String?) { _lyricLine.value = line }
 
     const val PAUSE_AUTO_COLLAPSE_DELAY_MS = 3500L
@@ -91,12 +108,13 @@ object MediaPlaybackRegistry {
         val currentPkg = current.packageName
         if (currentPkg.equals(candidatePackage, ignoreCase = true)) return true
 
-        val currentPlaying = current.playbackState?.state == PlaybackState.STATE_PLAYING
+        val currentPlaying = isActivelyPlaying(current.playbackState)
         val isCurrentAudio = isAudioFirstApp(currentPkg)
         val isCandidateVideo = isVideoStreamingApp(candidatePackage)
 
         // AUR-P2-018: Audio-first stream has primary ownership lock over video sessions
-        if (isCurrentAudio && currentPlaying && isCandidateVideo && !candidatePlaying) {
+        // A paused player that only refreshes its notification never takes the island from the one that plays.
+        if (currentPlaying && !candidatePlaying) {
             return false
         }
         if (isCurrentAudio && currentPlaying && isCandidateVideo) {
@@ -120,7 +138,7 @@ object MediaPlaybackRegistry {
         }
 
         val nextPkg = next.packageName
-        val nextPlaying = next.playbackState?.state == PlaybackState.STATE_PLAYING
+        val nextPlaying = isActivelyPlaying(next.playbackState)
         if (!canTakeOwnership(nextPkg, nextPlaying)) {
             return
         }
@@ -159,7 +177,7 @@ object MediaPlaybackRegistry {
     fun playPause() {
         val active = controller ?: return
         runCatching {
-            if (active.playbackState?.state == android.media.session.PlaybackState.STATE_PLAYING) {
+            if (isActivelyPlaying(active.playbackState)) {
                 active.transportControls.pause()
             } else {
                 active.transportControls.play()
@@ -237,6 +255,15 @@ object MediaPlaybackRegistry {
         }
         val metadata = active.metadata
         val title = metadata?.getString(MediaMetadata.METADATA_KEY_TITLE).orEmpty()
+            .ifBlank { metadata?.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE).orEmpty() }
+        if (title.isNotBlank()) blankSinceMs = 0L
+        else if (_snapshot.value != null) {
+            // Players clear the metadata between two songs: keep the last one a moment instead of closing the island.
+            // The 1 s ticker (playing) or the paused timer comes back here or clears it, so nothing can stick.
+            val now = android.os.SystemClock.elapsedRealtime()
+            if (blankSinceMs == 0L) blankSinceMs = now
+            if (now - blankSinceMs < 1500L) return
+        }
         if (title.isBlank()) {
             pauseTimeoutJob?.cancel()
             pauseTimeoutJob = null
@@ -245,18 +272,23 @@ object MediaPlaybackRegistry {
             return
         }
         val playbackState = active.playbackState
-        val isPlaying = playbackState?.state == PlaybackState.STATE_PLAYING
+        val isPlaying = isActivelyPlaying(playbackState)
 
         if (isPlaying) {
             pauseTimeoutJob?.cancel()
             pauseTimeoutJob = null
+            pausedOut = false
         } else {
+            if (pausedOut) return
             // AUR-P2-017: Auto-collapse paused media after 3.5s of paused state
-            if (pauseTimeoutJob == null && _snapshot.value != null) {
+            if (pauseTimeoutJob == null) {
                 val currentController = controller
                 pauseTimeoutJob = refreshScope.launch {
                     delay(PAUSE_AUTO_COLLAPSE_DELAY_MS)
+                    // An open card stays while the person looks at it, or Play would vanish under the finger.
+                    IslandStateManager.currentState.first { !(it is com.blur.notch.notificationbar.data.model.IslandState.Music && it.isExpanded) }
                     if (controller === currentController) {
+                        pausedOut = true
                         _snapshot.value = null
                         updateTicker(false)
                     }
@@ -272,13 +304,13 @@ object MediaPlaybackRegistry {
             positionMs = MediaPlaybackPositionPolicy.position(
                 playbackState?.position ?: 0L,
                 metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L,
-                isPlaying,
+                playbackState?.state == PlaybackState.STATE_PLAYING,
                 playbackState?.playbackSpeed ?: 0f,
                 playbackState?.lastPositionUpdateTime ?: 0L,
                 android.os.SystemClock.elapsedRealtime()
             ),
             isPlaying = isPlaying,
-            albumArtUri = metadata?.getString(MediaMetadata.METADATA_KEY_ART_URI),
+            albumArtUri = coverSource(metadata),
             supportedActions = playbackState?.actions ?: 0L,
             likeAction = com.blur.notch.notificationbar.data.media.MusicCardPolicy.likeAction(
                 playbackState?.customActions.orEmpty().map { it.action to it.name.toString() }
@@ -299,8 +331,35 @@ object MediaPlaybackRegistry {
         updateTicker(isPlaying)
     }
 
+    private var cover: android.graphics.Bitmap? = null
+    private var coverKey: String? = null
+    private var coverSerial = 0
+
+    /** Players publish the cover as a bitmap (their art link is usually https, which the island cannot open). */
+    private fun coverSource(metadata: MediaMetadata?): String? {
+        val bitmap = metadata?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
+            ?: metadata?.getBitmap(MediaMetadata.METADATA_KEY_ART)
+            ?: metadata?.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
+            ?: return metadata?.getString(MediaMetadata.METADATA_KEY_ART_URI)
+                ?: metadata?.getString(MediaMetadata.METADATA_KEY_ALBUM_ART_URI)
+        // Every read returns a new Bitmap: the key changes only when the picture does, so ticks never reload it.
+        val key = coverKey?.takeIf { cover?.sameAs(bitmap) == true } ?: "media-cover:${++coverSerial}"
+        if (key != coverKey) { cover = bitmap; coverKey = key }
+        com.blur.notch.notificationbar.ui.components.IslandBitmapLoader.keep(key, bitmap)
+        return key
+    }
+
+    private var tickingAllowed = true
+
+    /** Nobody sees the progress with the screen off; the session callbacks still bring real changes. */
+    fun setTicking(allowed: Boolean) {
+        if (tickingAllowed == allowed) return
+        tickingAllowed = allowed
+        if (allowed) publishSnapshot() else updateTicker(false)
+    }
+
     private fun updateTicker(isPlaying: Boolean) {
-        if (!isPlaying) {
+        if (!isPlaying || !tickingAllowed) {
             tickerJob?.cancel()
             tickerJob = null
             return
@@ -330,6 +389,8 @@ object MediaPlaybackRegistry {
         }
         compat = null
         compatCallback = null
+        pausedOut = false
+        blankSinceMs = 0L
         controller = null
         callback = null
         tickerJob?.cancel()

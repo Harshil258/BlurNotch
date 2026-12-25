@@ -216,8 +216,8 @@ private fun ColumnScope.NotificationBody(n: NotificationInfo, recipe: Notificati
             }
         }
         NotificationLayoutRecipe.INBOX_DIGEST -> {
-            val lines = n.inboxLines.take(5)
-            lines.forEach { IslandLine(it, IslandType.body, TextPad) }
+            val lines = if (expanded) n.inboxLines else n.inboxLines.take(5)
+            lines.forEach { IslandLine(it, IslandType.body, TextPad, maxLines = if (expanded) Int.MAX_VALUE else 1) }
             val remaining = n.inboxLines.size - lines.size
             if (remaining > 0) IslandLine(appString("+%d more").format(remaining), IslandType.caption, TextPad)
         }

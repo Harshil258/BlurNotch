@@ -105,6 +105,7 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
     private val scope = CoroutineScope(Dispatchers.Main + Job())
     private var calibrationYdp = AuroraPreferences.DEFAULT_VERTICAL_OFFSET_DP
     private var calibrationXdp = AuroraPreferences.DEFAULT_HORIZONTAL_OFFSET_DP
+    private var followCamera = false
     private var hardwareCutouts = emptyList<com.blur.notch.notificationbar.data.model.IslandCutout>()
     private var statusBarBottomPx = 0
     private val expandedCutoutClearanceDp = MutableStateFlow(0f)
@@ -130,6 +131,17 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
     private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private val settleTouchWindow = Runnable { syncTouchWindow() }
 
+    /** Island state without the once-a-second playback position while no scrubber shows it. */
+    private val renderedIslandState = IslandStateManager.currentState.distinctUntilChanged { old, new ->
+        when {
+            old is IslandState.Music && new is IslandState.Music ->
+                !new.isExpanded && old.copy(track = old.track.copy(positionMs = new.track.positionMs)) == new
+            old is IslandState.NotificationWithMusic && new is IslandState.NotificationWithMusic ->
+                old.copy(track = old.track.copy(positionMs = new.track.positionMs)) == new
+            else -> old == new
+        }
+    }
+
     private fun onIslandBodySize(size: androidx.compose.ui.unit.IntSize) {
         if (size.width <= 0 || size.height <= 0) return
         if (size.width == islandBodyWidthPx && size.height == islandBodyHeightPx) return
@@ -137,6 +149,11 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
         islandBodyHeightPx = size.height
         mainHandler.removeCallbacks(settleTouchWindow)
         mainHandler.postDelayed(settleTouchWindow, TOUCH_SETTLE_MS)
+        // While it grows, the touch area follows in a few steps, so an early tap or swipe on the card is not lost.
+        val touch = touchLayoutParams
+        if (touch != null && (size.width > touch.width * TOUCH_GROW_STEP || size.height > touch.height * TOUCH_GROW_STEP)) syncTouchWindow()
+        // A fixed-height window gets no layout callback while the body shrinks, so follow its width here.
+        if (compactPlacement && (windowLayoutParams?.height ?: 0) > 0) applyMeasuredWindowPlacement(syncTouch = false)
     }
 
     private fun syncTouchWindow() {
@@ -179,19 +196,22 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
 
     // Only a user-opened card closes on an outside tap; HUDs, previews and the reply editor ignore app touches.
     private fun onOutsideTouch() {
+        // Until the touch window has grown over the island, a tap on the card itself is also reported as outside.
+        val touch = touchLayoutParams
+        if (touch != null && (touch.width < islandBodyWidthPx || touch.height < islandBodyHeightPx)) return
         if (com.blur.notch.notificationbar.ui.island.kit.IslandCardMenuState.dismiss()) return
         val current = IslandStateManager.currentState.value
         if (replyingNotificationId != null || current.presentationMode != IslandPresentationMode.EXPANDED ||
-            !com.blur.notch.notificationbar.data.model.IslandPresentationOwnershipPolicy.isUserOwned(current)) return
+            !com.blur.notch.notificationbar.data.model.IslandPresentationOwnershipPolicy.closesWhenLeft(current)) return
         IslandStateManager.collapseExpandedState()
     }
 
     private fun forwardPillTouch(event: android.view.MotionEvent, hover: Boolean = false): Boolean {
         val target = composeView ?: return false
-        val from = IntArray(2).also { touchView?.getLocationOnScreen(it) }
         val to = IntArray(2).also { target.getLocationOnScreen(it) }
         val forwarded = android.view.MotionEvent.obtain(event)
-        forwarded.offsetLocation((from[0] - to[0]).toFloat(), (from[1] - to[1]).toFloat())
+        // Raw position: the touch window may move or resize while the finger is down.
+        forwarded.setLocation(event.rawX - to[0], event.rawY - to[1])
         // Hover carries TalkBack explore-by-touch to the island's semantics.
         val handled = if (hover) target.dispatchGenericMotionEvent(forwarded) else target.dispatchTouchEvent(forwarded)
         forwarded.recycle()
@@ -208,7 +228,7 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
         }
     }
 
-    private fun applyMeasuredWindowPlacement() {
+    private fun applyMeasuredWindowPlacement(syncTouch: Boolean = true) {
         val view = composeView ?: return
         val params = windowLayoutParams ?: return
         if (view.width <= 0 || view.height <= 0 || params.height == 0) return
@@ -228,7 +248,7 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
         val reqX = if (land) 0 else (calibrationXdp * density).toInt()
         val reqY = (calibrationYdp * density).toInt()
         val edgePx = (com.blur.notch.notificationbar.ui.components.PillIslandSpec.sideInset * density).toInt()
-        val anchorX = if (land) null else com.blur.notch.notificationbar.data.model.IslandPlacementPolicy.topCutoutCenterX(hardwareCutouts, screenW, statusBarBottomPx)
+        val anchorX = if (land) null else com.blur.notch.notificationbar.data.model.IslandPlacementPolicy.automaticCenterX(hardwareCutouts, screenW, statusBarBottomPx, followCamera)
         val spec = com.blur.notch.notificationbar.ui.components.PillIslandSpec
         companionFits = com.blur.notch.notificationbar.data.model.IslandPlacementPolicy.companionFits(
             screenW, (anchorX ?: (screenW / 2)) + reqX, ((spec.splitMainWidth + spec.splitGap + spec.pillHeight) * density).toInt()
@@ -247,8 +267,7 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
             edge = edgePx,
             clearance = clearancePx,
             cutouts = emptyList(),
-            anchorCenterX = anchorX,
-            endReserve = com.blur.notch.notificationbar.data.model.IslandPlacementPolicy.endReserveFor(screenW, (anchorX ?: (screenW / 2)) + reqX)
+            anchorCenterX = anchorX
         )
         // The black shape stays on the camera. Height grows downward from this top.
         // Sliding the whole island below the cutout is what made a tap appear in a new place.
@@ -278,7 +297,12 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
             params.y = restingPlacement.top
             if (view.isAttachedToWindow) runCatching { windowManager.updateViewLayout(view, params) }
         }
-        syncTouchWindow()
+        // Runs on every layout pass of a morphing pill: the touch window follows once, after it settles.
+        if (syncTouch) syncTouchWindow()
+        else {
+            mainHandler.removeCallbacks(settleTouchWindow)
+            mainHandler.postDelayed(settleTouchWindow, TOUCH_SETTLE_MS)
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -410,6 +434,8 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
     private val landscapeHideAll = MutableStateFlow(false)
     private val lockScreenIslandMode = MutableStateFlow(com.blur.notch.notificationbar.data.model.LockScreenPrivacyPolicy.LOCK_COMPACT)
     private var companionFits by mutableStateOf(true)
+    /** AudioManager is not observable: bumped after a toggle so the call buttons are read again. */
+    private var callAudioRevision by mutableIntStateOf(0)
     private val isIdleAutoHideActive = kotlinx.coroutines.flow.MutableStateFlow(false)
     private var replyingAction by mutableStateOf<com.blur.notch.notificationbar.data.model.NotificationActionInfo?>(null)
 
@@ -762,6 +788,12 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
         overlayServiceBound.value = false
         removeWindow()
         com.blur.notch.notificationbar.data.notification.ReplyDraftMemory.store.retainSources(emptySet())
+        // The state manager outlives this service: hand back what only this instance can end.
+        mainHandler.removeCallbacks(sleepTimerRunnable)
+        sleepTimerArmed = false
+        IslandStateManager.clearLiveActivity(SLEEP_TIMER_ID)
+        IslandStateManager.postFlashlight(false)
+        IslandStateManager.setForegroundFullscreen(false)
         IslandStateManager.onDeviceLocked()
         PermissionUtils.sendPermissionsChangedBroadcast(this)
         return super.onUnbind(intent)
@@ -821,6 +853,7 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
     private fun onScreenInteractive(on: Boolean) {
         if (lifecycleRegistry.currentState == Lifecycle.State.DESTROYED) return
         lifecycleRegistry.currentState = if (on) Lifecycle.State.RESUMED else Lifecycle.State.CREATED
+        MediaPlaybackRegistry.setTicking(on)
         if (!::idleWidgetMonitor.isInitialized) return
         if (on) idleWidgetMonitor.start() else idleWidgetMonitor.close()
     }
@@ -877,6 +910,7 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
         private const val EARBUD_BATTERY_WINDOW_MS = 10_000L
         private const val PRIVACY_ACTIVITY_ID = "system-privacy-indicator"
         private const val TOUCH_SETTLE_MS = 80L
+        private const val TOUCH_GROW_STEP = 1.3f
         private const val WINDOW_CHECK_INTERVAL_MS = 250L
         private const val SHADE_FADE_MS = 150L
         private const val SHADE_RESTORE_MS = 300L
@@ -1048,10 +1082,14 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
                 val styleSheet by remember {
                     com.blur.notch.notificationbar.data.style.IslandStyleRepository.getInstance(applicationContext).effectiveSheet
                 }.collectAsState(initial = com.blur.notch.notificationbar.data.style.IslandStyleSheet.Default)
-                val islandState by IslandStateManager.currentState.collectAsState()
+                val islandState by renderedIslandState.collectAsState(initial = IslandStateManager.currentState.value)
                 val childBehavior by IslandStateManager.behaviorPresentation.collectAsState()
                 val clearedNotificationIds by IslandStateManager.clearedNotificationIds.collectAsState()
-                val mediaCapabilitySnapshot by MediaPlaybackRegistry.snapshot.collectAsState()
+                val mediaCapabilitySnapshot by remember {
+                    MediaPlaybackRegistry.snapshot.distinctUntilChanged { old, new ->
+                        old?.packageName == new?.packageName && old?.supportedActions == new?.supportedActions
+                    }
+                }.collectAsState(initial = MediaPlaybackRegistry.snapshot.value)
                 val unseenNotificationCount by IslandStateManager.unseenNotificationCount.collectAsState()
                 val idleWidget by idleWidgetMonitor.widget.collectAsState()
                 // PD-038 / P15: the system "Remove animations" (animator scale 0) also means reduced motion.
@@ -1105,6 +1143,12 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
                 val hideAllInLandscape by landscapeHideAll.collectAsState()
                 val lockMode by lockScreenIslandMode.collectAsState()
                 val lockCompactOnly = com.blur.notch.notificationbar.data.model.LockScreenPrivacyPolicy.compactOnly(lockMode, isDeviceLocked)
+                // Keeping clear of the status icons shifts a wide pill; glide there instead of jumping after it settled.
+                val contentShift = androidx.compose.animation.core.animateIntAsState(
+                    islandContentShiftPx,
+                    if (reduceMotion) androidx.compose.animation.core.snap() else androidx.compose.animation.core.spring(1f, 400f),
+                    label = "island_shift"
+                )
                 // System controls always win; source state continues independently.
                 androidx.compose.animation.AnimatedVisibility(
                     visible = shouldRenderIsland(
@@ -1117,7 +1161,7 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
                         val fixedWidth = constraints.hasBoundedWidth && constraints.minWidth == constraints.maxWidth
                         val w = if (fixedWidth) constraints.maxWidth else placeable.width
                         layout(w, placeable.height.coerceAtLeast(constraints.minHeight)) {
-                            val shift = if (fixedWidth) islandContentShiftPx else 0
+                            val shift = if (fixedWidth) contentShift.value else 0
                             placeable.place(((w - placeable.width) / 2 + shift).coerceIn(0, (w - placeable.width).coerceAtLeast(0)), 0)
                         }
                     },
@@ -1178,7 +1222,7 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
                             val showCallDuration = (renderedState as? IslandState.OngoingCall)?.showDuration ?: true
                             val callIsDialing = (renderedState as? IslandState.OngoingCall)?.isDialing == true
                             val callCanDecline = (renderedState as? IslandState.IncomingCall)?.let { incoming ->
-                                incoming.sourceNotificationId == null || incoming.declineActionId != null
+                                (incoming.sourceNotificationId == null && callSystemController.canEndCalls()) || incoming.declineActionId != null
                             } ?: true
                             val musicState = renderedState as? IslandState.Music
                             val playbackMask = if (musicState?.track?.packageName == mediaCapabilitySnapshot?.packageName)
@@ -1198,8 +1242,8 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
                                     val ongoing = renderedState as? IslandState.OngoingCall
                                     val liveActivity = (renderedState as? IslandState.LiveActivity)?.activity
                                     if (incoming == null || (incoming.acceptActionId == null && !callSystemController.canControlCalls())) remove(IslandControlAction.CallAccept)
-                                    if (incoming == null || (incoming.declineActionId == null && !callSystemController.canControlCalls())) remove(IslandControlAction.CallDecline)
-                                    if (ongoing == null || (ongoing.endActionId == null && !callSystemController.canControlCalls())) remove(IslandControlAction.CallEnd)
+                                    if (incoming == null || (incoming.declineActionId == null && !callSystemController.canEndCalls())) remove(IslandControlAction.CallDecline)
+                                    if (ongoing == null || (ongoing.endActionId == null && !callSystemController.canEndCalls())) remove(IslandControlAction.CallEnd)
                                     // The paywall offers "Watch ad" only when this build can actually serve a rewarded pass.
                                     AppReleaseRuntimeConfig.provider(applicationContext,
                                         (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0).config.value.let { cfg ->
@@ -1501,7 +1545,7 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
                                     if (action !in permitted.actions) return@dispatch
                                     if (action.requiresUnlock && isKeyguardLocked()) {
                                         android.widget.Toast.makeText(
-                                            this@IslandOverlayService, "Unlock to use this action.", android.widget.Toast.LENGTH_SHORT
+                                            this@IslandOverlayService, com.blur.notch.notificationbar.ui.localization.AppLocaleContext.wrap(this@IslandOverlayService).getString(com.blur.notch.notificationbar.R.string.unlock_to_use_action), android.widget.Toast.LENGTH_SHORT
                                         ).show()
                                         return@dispatch
                                     }
@@ -1582,7 +1626,7 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
                                     (renderedState as? IslandState.OngoingCall)?.muteActionId,
                                     runCatching { callSystemController.isMicrophoneMute }.getOrNull()
                                 ),
-                                callIsSpeaker = runCatching { callSystemController.isSpeakerphoneOn }.getOrNull(),
+                                callIsSpeaker = callAudioRevision.let { runCatching { callSystemController.isSpeakerphoneOn }.getOrNull() },
                                 musicTrack = musicState?.track,
                                 musicIsPlaying = musicState?.isPlaying ?: true,
                                 // The style's haptic switch (migrated from haptic_feedback) is ANDed inside the pill.
@@ -1816,18 +1860,20 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
         if (replyingNotificationId != null) closeInlineReply()
         touchView?.let { touch ->
             touch.setOnTouchListener(null)
-            if (touch.isAttachedToWindow) runCatching { windowManager.removeViewImmediate(touch) }
+            runCatching { windowManager.removeViewImmediate(touch) }
         }
         touchView = null
         touchLayoutParams = null
         touchWindowActive = false
+        islandBodyWidthPx = 0
+        islandBodyHeightPx = 0
         mainHandler.removeCallbacks(settleTouchWindow)
         val view = composeView ?: return
         composeView = null
         windowLayoutParams = null
         view.setOnTouchListener(null)
         try {
-            if (view.isAttachedToWindow) windowManager.removeViewImmediate(view)
+            windowManager.removeViewImmediate(view) // also before the first layout, when it is not attached yet
         } catch (_: Exception) {
             android.util.Log.w(NotificationDiagnostics.TAG, "event=window_remove outcome=failed")
         } finally {
@@ -1913,9 +1959,15 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
                 val ongoing = IslandStateManager.currentState.value as? IslandState.OngoingCall
                 val sentToApp = ongoing?.sourceNotificationId != null && ongoing.muteActionId != null &&
                     NotificationActionRegistry.send(ongoing.sourceNotificationId, ongoing.muteActionId)
-                if (!sentToApp) callSystemController.toggleMute()
+                if (!sentToApp) {
+                    callSystemController.toggleMute()
+                    callAudioRevision++
+                }
             }
-            IslandControlAction.CallToggleSpeaker -> callSystemController.toggleSpeaker()
+            IslandControlAction.CallToggleSpeaker -> {
+                callSystemController.toggleSpeaker()
+                callAudioRevision++
+            }
             IslandControlAction.SilentToggle -> {
                 val dndGranted = runCatching {
                     (getSystemService(NOTIFICATION_SERVICE) as android.app.NotificationManager).isNotificationPolicyAccessGranted
@@ -1976,7 +2028,8 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
             IslandControlAction.LiveActivityPrimary -> {
                 val activity = currentLiveActivity() ?: return
                 val sourceId = activity.sourceNotificationId ?: return
-                val actionId = activity.sourceActionId ?: return
+                // The Call button must press the source's own call action, never its first "cancel" / "view" one.
+                val actionId = activity.actionPhoneNumber ?: activity.sourceActionId ?: return
                 NotificationActionRegistry.send(sourceId, actionId)
             }
             IslandControlAction.EarbudsOpen -> {
@@ -2508,6 +2561,14 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
                 .collectLatest { islandActive = it }
         }
         scope.launch { preferences.notifCompactDisappearSeconds.collectLatest { IslandStateManager.setCompactDelayMs(it * 1_000L) } }
+        scope.launch {
+            combine(
+                preferences.callSummarySeconds,
+                com.blur.notch.notificationbar.data.premium.Entitlements.getInstance(applicationContext)
+                    .canUseFlow(com.blur.notch.notificationbar.data.premium.Feature.CALL_END_CUSTOMIZATION)
+            ) { seconds, canCustomize -> PremiumFeaturePolicy.callSummarySeconds(canCustomize, seconds) }
+                .collectLatest { IslandStateManager.setCallSummaryMs(it * 1_000L) }
+        }
         scope.launch { preferences.closeAfterSeconds.distinctUntilChanged().collectLatest { IslandStateManager.setUserIdleCloseMs(it * 1_000L) } }
         scope.launch {
             preferences.notifGameModeAllow.collectLatest {
@@ -2563,6 +2624,14 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
             }
         }
 
+        // The dot over the camera is the one look that follows a side camera on its own (D-143).
+        scope.launch {
+            preferences.cameraCutoutMode.distinctUntilChanged().collectLatest {
+                followCamera = it
+                applyMeasuredWindowPlacement()
+            }
+        }
+
         // Live horizontal offset
         scope.launch {
             displayKey.filter { it.isNotEmpty() }.flatMapLatest { preferences.horizontalOffsetFor(it) }
@@ -2602,7 +2671,7 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
         scope.launch {
             kotlinx.coroutines.flow.combine(
                 kotlinx.coroutines.flow.combine(
-                    IslandStateManager.currentState,
+                    renderedIslandState,
                     kotlinx.coroutines.flow.combine(systemSurfaceSuppressed, shadeOpen, landscape, landscapeHideAll) { a, b, c, d -> OverlaySurface(a, b, c, d) },
                     kotlinx.coroutines.flow.combine(
                         IslandStateManager.isPaywallActive,
@@ -2644,15 +2713,16 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
                     }
 
                     // Relayout mid-spring hitches the collapse; shrink only once the T3 shrink has settled.
-                    if (!isHidden && ((!expanded && !compactPlacement) || (!tall && params.height > 0))) {
+                    // Placement follows the state at once, so a sideways shift is part of the collapse; only the relayout waits.
+                    touchWindowActive = !isHidden
+                    compactPlacement = !expanded
+                    if (!isHidden && !tall && params.height > 0) {
                         kotlinx.coroutines.delay(
                             com.blur.notch.notificationbar.ui.components.IslandMorphSpec.springTimeToProgressMs(
                                 com.blur.notch.notificationbar.ui.components.IslandMorphSpec.SHRINK_STIFFNESS, 1f, 0.995f
                             ).toLong() + 32L
                         )
                     }
-                    touchWindowActive = !isHidden
-                    compactPlacement = !expanded
 
                     // Width never changes: a moving left edge makes the system slide the old frame. Expanded cards
                     // and children get a fixed display-tall window so the morph never resizes it per frame.
@@ -2712,15 +2782,8 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
         val audio = getSystemService(AudioManager::class.java) ?: return
         val max = audio.getStreamMaxVolume(stream).coerceAtLeast(1)
         val level = value.coerceIn(0, max).toFloat() / max.toFloat()
-        val allowed = when (kind) {
-            VolumeStreamPolicy.Kind.MEDIA ->
-                com.blur.notch.notificationbar.data.premium.PremiumFeaturePolicy.soundSettingEnabled(volumeProActive, showVolumeHud)
-            VolumeStreamPolicy.Kind.RINGER ->
-                com.blur.notch.notificationbar.data.premium.PremiumFeaturePolicy.soundSettingEnabled(volumeProActive, showRingerHud)
-            // P2-10: call / alarm follow the media HUD switch; the call surface itself is never replaced (blocksTransient).
-            VolumeStreamPolicy.Kind.CALL, VolumeStreamPolicy.Kind.ALARM ->
-                com.blur.notch.notificationbar.data.premium.PremiumFeaturePolicy.soundSettingEnabled(volumeProActive, showVolumeHud)
-        }
+        // One switch, every volume; "Ringer mode" is only about silent / vibrate / ring.
+        val allowed = com.blur.notch.notificationbar.data.premium.PremiumFeaturePolicy.soundSettingEnabled(volumeProActive, showVolumeHud)
         android.util.Log.d(TAG, "volume stream=$stream value=$value/$max level=$level kind=$kind shown=$allowed")
         if (allowed) IslandStateManager.postVolumeLevel(
             level, isRinger = kind == VolumeStreamPolicy.Kind.RINGER, tracksSlider = kind == VolumeStreamPolicy.Kind.MEDIA || kind == VolumeStreamPolicy.Kind.RINGER

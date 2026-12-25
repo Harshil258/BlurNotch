@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.data.premium
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -39,5 +40,7 @@ class PremiumFeaturePolicyTest {
     fun callSummaryCustomizationRequiresActivePro() {
         assertFalse(PremiumFeaturePolicy.callSummaryCustomizationEnabled(isProActive = false))
         assertTrue(PremiumFeaturePolicy.callSummaryCustomizationEnabled(isProActive = true))
+        assertEquals(20, PremiumFeaturePolicy.callSummarySeconds(canCustomize = true, requested = 20))
+        assertEquals(6, PremiumFeaturePolicy.callSummarySeconds(canCustomize = false, requested = 20))
     }
 }

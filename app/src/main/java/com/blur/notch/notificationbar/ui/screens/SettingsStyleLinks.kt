@@ -1,5 +1,8 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import com.blur.notch.notificationbar.ui.theme.AppTheme
+import androidx.compose.foundation.layout.padding
+import com.blur.notch.notificationbar.ui.kit.AppSegmented
 import androidx.compose.ui.res.stringResource
 import com.blur.notch.notificationbar.R
 import androidx.compose.runtime.Composable
@@ -35,4 +38,15 @@ internal fun StyleThisIslandCard(onClick: () -> Unit, modifier: Modifier = Modif
             onClick = onClick
         )
     }
+}
+
+/** Compact / Expanded switch under a settings preview, the same control as on Live. */
+@Composable
+internal fun PreviewSizeSwitch(expanded: Boolean, onExpandedChange: (Boolean) -> Unit) {
+    AppSegmented(
+        options = listOf(stringResource(R.string.live_compact), stringResource(R.string.live_expanded)),
+        selectedIndex = if (expanded) 1 else 0,
+        onOptionSelected = { onExpandedChange(it == 1) },
+        modifier = Modifier.padding(top = AppTheme.spacing.md)
+    )
 }

@@ -185,7 +185,9 @@ sealed class IslandState {
 
     data class Charging(
         val batteryPercent: Int,
-        val isFastCharging: Boolean = true
+        val isFastCharging: Boolean = true,
+        /** Just plugged in: "Charging" at any level, never "Low Battery". */
+        val pluggedIn: Boolean = false
     ) : IslandState()
 
     data class RingerMode(

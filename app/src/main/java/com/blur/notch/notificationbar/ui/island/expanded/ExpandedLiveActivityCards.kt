@@ -49,7 +49,13 @@ fun ExpandedEarbudsCard(
         title = name,
         subtitle = subtitle,
         leading = { com.blur.notch.notificationbar.ui.island.kit.IslandGlyphTile(PillGlyph.Earbuds, Color.White) },
-        body = if (batteries.isEmpty()) null else {{
+        // One overall value sits in the header; a tall card for a single ring was mostly empty.
+        trailing = if (batteries.singleOrNull()?.first != "Battery") null else {{
+            val percent = batteries.first().second
+            com.blur.notch.notificationbar.ui.island.kit.IslandBatteryValue(percent,
+                if (percent <= 20) com.blur.notch.notificationbar.ui.island.kit.IslandAccent.red else com.blur.notch.notificationbar.ui.island.kit.IslandAccent.green)
+        }},
+        body = if (batteries.isEmpty() || batteries.singleOrNull()?.first == "Battery") null else {{
             Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceEvenly) {
                 batteries.forEach { (label, percent) ->
                     val accent = if (percent <= 20) com.blur.notch.notificationbar.ui.island.kit.IslandAccent.red else com.blur.notch.notificationbar.ui.island.kit.IslandAccent.green
@@ -148,7 +154,7 @@ fun ExpandedRecordingCard(
     onStop: () -> Unit = {}
 ) {
     val time = "%02d:%02d".format(durationSeconds / 60, durationSeconds % 60)
-    if (isScreen) PillRecordingBanner(time, stringResource(R.string.live_payload_screen_recording), modifier, dimStatus = true) {
+    if (isScreen) PillRecordingBanner(time, stringResource(R.string.live_payload_screen_recording), modifier) {
         IslandStopButton(onStop, stringResource(R.string.w4i_i_stop_screen_recording))
     } else PillVoiceMemoBanner(durationSeconds, modifier, onStop)
 }

@@ -48,17 +48,17 @@ object CameraAlignmentPolicy {
         return minOf(low, 0)..maxOf(high, 0)
     }
 
-    /** One tap per cutout shape; a detected cutout of the same kind keeps the automatic anchor (x 0). */
+    /** One tap per cutout shape; a detected cutout of the same kind targets its real centre, [holeCenterX]. */
     fun preset(
         kind: CameraCutoutKind, detected: CameraCutoutKind, screenWidth: Float, anchorX: Float,
-        idleWidth: Float, detectedWidth: Float?, defaultY: Int,
+        idleWidth: Float, detectedWidth: Float?, defaultY: Int, holeCenterX: Float? = null,
     ): CameraAlignmentPreset {
-        val target = when (kind) {
+        val target = holeCenterX?.takeIf { kind == detected } ?: when (kind) {
             CameraCutoutKind.LEFT_HOLE -> screenWidth * SIDE_HOLE_FRACTION
             CameraCutoutKind.RIGHT_HOLE -> screenWidth * (1 - SIDE_HOLE_FRACTION)
             else -> screenWidth / 2
         }
-        val x = if (kind == detected) 0 else (target - anchorX).roundToInt()
+        val x = (target - anchorX).roundToInt()
         if (kind != CameraCutoutKind.WIDE_NOTCH) return CameraAlignmentPreset(x, defaultY, null, null)
         // A notch starts at the top edge: the pill hugs it and covers its width plus 4 dp each side.
         val width = detectedWidth?.takeIf { detected == CameraCutoutKind.WIDE_NOTCH }

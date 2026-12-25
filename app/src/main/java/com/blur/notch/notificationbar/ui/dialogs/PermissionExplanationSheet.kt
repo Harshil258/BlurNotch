@@ -78,7 +78,7 @@ fun PermissionExplanationSheet(
             AppText(
                 stringResource(R.string.w4m_perm_turn_off),
                 style = AppTheme.typography.caption,
-                color = AppTheme.colors.textTertiary
+                color = AppTheme.colors.textSecondary
             )
         }
     }

@@ -163,8 +163,12 @@ class SystemLiveActivityMonitor(
         }
     }
 
+    // Some Android 11 builds throw SecurityException from these reads.
+    private fun readCurrentNetworkState(): NetworkConnectivityState =
+        runCatching { readNetworkState() }.getOrDefault(NetworkConnectivityState())
+
     @Suppress("DEPRECATION")
-    private fun readCurrentNetworkState(): NetworkConnectivityState {
+    private fun readNetworkState(): NetworkConnectivityState {
         val cm = connectivityManager ?: return NetworkConnectivityState()
         val activeNetwork = cm.activeNetwork
         val caps = cm.getNetworkCapabilities(activeNetwork)

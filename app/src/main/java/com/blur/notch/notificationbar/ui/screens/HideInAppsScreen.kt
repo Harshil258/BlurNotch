@@ -114,11 +114,7 @@ fun HideInAppsScreen(
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 AppSectionTitle(text = stringResource(R.string.w4s_installed_apps), modifier = Modifier.weight(1f))
                 if (hiddenPackages.isNotEmpty()) {
-                    AppChip(
-                        label = stringResource(R.string.w4s_clear_all),
-                        selected = false,
-                        onClick = { scope.launch { preferences.clearAllAppHideIslandPackages() } }
-                    )
+                    com.blur.notch.notificationbar.ui.kit.AppTextButton(text = stringResource(R.string.w4s_clear_all), color = AppTheme.colors.error, onClick = { scope.launch { preferences.clearAllAppHideIslandPackages() } })
                 }
             }
             Spacer(Modifier.height(AppTheme.spacing.sm))

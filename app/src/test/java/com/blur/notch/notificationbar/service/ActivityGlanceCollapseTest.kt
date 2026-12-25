@@ -92,6 +92,21 @@ class ActivityGlanceCollapseTest {
         }
     }
 
+    @Test fun callSummaryUsesTheChosenTimeAndSixSecondsByDefault() {
+        val record = com.blur.notch.notificationbar.data.model.CallRecord(
+            id = "c", contactName = "A", phoneNumber = "1", startedAtMillis = 0L, durationSeconds = 5L,
+            direction = com.blur.notch.notificationbar.data.model.CallDirection.INCOMING
+        )
+        IslandStateManager.postCallSummary(record)
+        assertEquals(6_000L, IslandStateManager.callSummaryArmedDelayMs)
+        IslandStateManager.setCallSummaryMs(20_000L)
+        IslandStateManager.postCallSummary(record)
+        assertEquals(20_000L, IslandStateManager.callSummaryArmedDelayMs)
+        IslandStateManager.setCallSummaryMs(6_000L) // Pro ended
+        IslandStateManager.postCallSummary(record)
+        assertEquals(6_000L, IslandStateManager.callSummaryArmedDelayMs)
+    }
+
     @Test fun formatsMatchIos() {
         assertEquals("00:05.56", formatStopwatch(5_567))
         assertEquals("1:00:00.00", formatStopwatch(3_600_000))
@@ -113,5 +128,12 @@ class ActivityGlanceCollapseTest {
         } finally {
             IslandStateManager.setUserIdleCloseMs(8_000L)
         }
+    }
+
+    @Test fun lockingEndsAPassingAlertInsteadOfFreezingIt() {
+        IslandStateManager.postCharging(80)
+        assertTrue(IslandStateManager.currentState.value is IslandState.Charging)
+        IslandStateManager.onDeviceLocked()
+        assertTrue(IslandStateManager.currentState.value !is IslandState.Charging)
     }
 }

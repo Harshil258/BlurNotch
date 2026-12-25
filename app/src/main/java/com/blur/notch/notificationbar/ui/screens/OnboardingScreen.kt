@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import com.blur.notch.notificationbar.ui.kit.AppCheckList
 import androidx.compose.ui.res.stringResource
 import com.blur.notch.notificationbar.R
 import com.blur.notch.notificationbar.data.analytics.AnalyticsEventNames
@@ -81,22 +82,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 
-private data class SlideFeature(
-    val glyph: PillGlyph,
-    val title: String,
-    val description: String
-)
-
 private data class OnboardingSlide(
-    val eyebrow: String,
     val stepName: String,
-    val badgeColor: Color,
     val title: String,
     val subtitle: String,
     val compactState: IslandDemoState,
     val expandedState: IslandDemoState,
     val expandedHeight: Dp,
-    val features: List<SlideFeature>
+    val features: List<String>
 )
 
 @Composable
@@ -111,57 +104,21 @@ private fun OnboardingHeroStage(
         AppStage(
             targetHeight = targetHeight,
             modifier = Modifier
-                .widthIn(max = 390.dp)
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = onToggleExpand
-                ),
+                .widthIn(max = 390.dp),
             content = content
         )
         Spacer(modifier = Modifier.height(AppTheme.spacing.sm))
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(modifier = Modifier.clickable(onClick = onToggleExpand), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             PillIcon(
                 glyph = if (isExpanded) PillGlyph.Reset else PillGlyph.Expand,
-                tint = AppTheme.colors.textTertiary,
+                tint = AppTheme.colors.textSecondary,
                 size = AppTheme.size.chevron
             )
             AppText(
                 text = if (isExpanded) stringResource(R.string.onb_tap_collapse) else stringResource(R.string.onb_tap_expand),
                 style = AppTheme.typography.caption,
-                color = AppTheme.colors.textTertiary
+                color = AppTheme.colors.textSecondary
             )
-        }
-    }
-}
-
-@Composable
-private fun SlideFeatureChips(
-    features: List<SlideFeature>,
-    modifier: Modifier = Modifier
-) {
-    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)) {
-        features.forEach { feature ->
-            AppCard(modifier = Modifier.weight(1f), padding = AppTheme.spacing.md) {
-                AppGlyphBadge(glyph = feature.glyph)
-                Spacer(modifier = Modifier.height(AppTheme.spacing.sm))
-                AppText(
-                    text = feature.title,
-                    style = AppTheme.typography.caption,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.colors.textPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Spacer(modifier = Modifier.height(AppTheme.spacing.xxs))
-                AppText(
-                    text = feature.description,
-                    style = AppTheme.typography.caption,
-                    color = AppTheme.colors.textSecondary,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
         }
     }
 }
@@ -172,52 +129,45 @@ fun OnboardingScreen(
     onSkip: () -> Unit = {},
     analyticsTracker: AnalyticsTracker = FirebaseAnalyticsTracker(LocalContext.current)
 ) {
-    val colors = AppTheme.colors
-    val slides = run { // ponytail: was remember(colors); stringResource needs composable scope, list is cheap
+    val slides = run { // stringResource needs composable scope; the list is cheap
         listOf(
             OnboardingSlide(
-                eyebrow = stringResource(R.string.onb_eyebrow_alerts),
                 stepName = "✦ SMART ALERTS",
-                badgeColor = colors.accent,
                 title = stringResource(R.string.onb_s1_title),
                 subtitle = stringResource(R.string.onb_s1_subtitle),
                 compactState = IslandDemoState.NotificationCompact,
                 expandedState = IslandDemoState.NotificationExpanded,
-                expandedHeight = 156.dp,
+                expandedHeight = 132.dp,
                 features = listOf(
-                    SlideFeature(PillGlyph.Bell, stringResource(R.string.onb_feat_heads_up_title), stringResource(R.string.onb_feat_heads_up_desc)),
-                    SlideFeature(PillGlyph.Lock, stringResource(R.string.onb_feat_privacy_title), stringResource(R.string.onb_feat_privacy_desc)),
-                    SlideFeature(PillGlyph.Chat, stringResource(R.string.onb_feat_quick_actions_title), stringResource(R.string.onb_feat_quick_actions_desc))
+                    stringResource(R.string.onb_feat_heads_up_desc),
+                    stringResource(R.string.onb_feat_privacy_desc),
+                    stringResource(R.string.onb_feat_quick_actions_desc)
                 )
             ),
             OnboardingSlide(
-                eyebrow = stringResource(R.string.onb_eyebrow_media),
                 stepName = "✦ LIVE MEDIA",
-                badgeColor = colors.accent,
                 title = stringResource(R.string.onb_s2_title),
                 subtitle = stringResource(R.string.onb_s2_subtitle),
                 compactState = IslandDemoState.MusicCompact,
                 expandedState = IslandDemoState.MusicExpanded,
-                expandedHeight = 238.dp,
+                expandedHeight = 196.dp,
                 features = listOf(
-                    SlideFeature(PillGlyph.Music, stringResource(R.string.onb_feat_all_audio_title), stringResource(R.string.onb_feat_all_audio_desc)),
-                    SlideFeature(PillGlyph.Waveform, stringResource(R.string.onb_feat_waveform_title), stringResource(R.string.onb_feat_waveform_desc)),
-                    SlideFeature(PillGlyph.Satellite, stringResource(R.string.onb_feat_companion_title), stringResource(R.string.onb_feat_companion_desc))
+                    stringResource(R.string.onb_feat_all_audio_desc),
+                    stringResource(R.string.onb_feat_waveform_desc),
+                    stringResource(R.string.onb_feat_companion_desc)
                 )
             ),
             OnboardingSlide(
-                eyebrow = stringResource(R.string.onb_eyebrow_controls),
                 stepName = "✦ QUICK CONTROLS",
-                badgeColor = colors.accent,
                 title = stringResource(R.string.onb_s3_title),
                 subtitle = stringResource(R.string.onb_s3_subtitle),
-                compactState = IslandDemoState.Minimal,
+                compactState = IslandDemoState.ActionControlCompact,
                 expandedState = IslandDemoState.ActionControlExpanded,
                 expandedHeight = 244.dp,
                 features = listOf(
-                    SlideFeature(PillGlyph.Torch, stringResource(R.string.onb_feat_utilities_title), stringResource(R.string.onb_feat_utilities_desc)),
-                    SlideFeature(PillGlyph.Controls, stringResource(R.string.onb_feat_sliders_title), stringResource(R.string.onb_feat_sliders_desc)),
-                    SlideFeature(PillGlyph.Shortcut, stringResource(R.string.onb_feat_launcher_title), stringResource(R.string.onb_feat_launcher_desc))
+                    stringResource(R.string.onb_feat_utilities_desc),
+                    stringResource(R.string.onb_feat_sliders_desc),
+                    stringResource(R.string.onb_feat_launcher_desc)
                 )
             )
         )
@@ -225,8 +175,6 @@ fun OnboardingScreen(
 
     // Realistic demonstration models
     val sampleMessage = stringResource(R.string.w4h_onb_sample_message)
-    val flashlightLabel = stringResource(R.string.live_fixture_flashlight)
-    val lockScreenLabel = stringResource(R.string.live_fixture_lock_screen)
     val sampleNotifications = remember {
         listOf(
             NotificationInfo(
@@ -250,19 +198,14 @@ fun OnboardingScreen(
         )
     }
 
-    val sampleCustomActions = remember {
-        listOf(
-            ActionCustomShortcut(actionId = "torch", label = flashlightLabel, iconKey = "torch", order = 0),
-            ActionCustomShortcut(actionId = "lock", label = lockScreenLabel, iconKey = "lock", order = 1)
-        )
-    }
-
+    // Only apps that are really on this phone: a missing one has no icon to show.
+    val context = LocalContext.current
     val sampleApps = remember {
         listOf(
             ActionAppShortcut(packageName = "com.whatsapp", appName = "WhatsApp", order = 0),
             ActionAppShortcut(packageName = "com.spotify.music", appName = "Spotify", order = 1),
             ActionAppShortcut(packageName = "com.google.android.apps.maps", appName = "Maps", order = 2)
-        )
+        ).filter { context.packageManager.getLaunchIntentForPackage(it.packageName) != null }
     }
 
     // Per-slide expansion state: default to expanded for impressive presentation
@@ -342,7 +285,6 @@ fun OnboardingScreen(
                 count = slides.size,
                 selectedIndex = pagerState.currentPage,
                 modifier = Modifier.align(Alignment.CenterHorizontally),
-                onSelect = { index -> coroutineScope.launch { pagerState.animateScrollToPage(index) } }
             )
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -412,29 +354,24 @@ fun OnboardingScreen(
                             notifications = sampleNotifications,
                             notificationActiveIndex = 0,
                             unseenNotificationCount = 1,
-                            onTap = { expandedStates[page] = !isExpanded }
+                            onExpandedChange = { expandedStates[page] = it }
                         )
                         1 -> BlurNotchPill(
                             state = activeState,
                             musicTrack = sampleTrack,
                             musicIsPlaying = true,
-                            onTap = { expandedStates[page] = !isExpanded }
+                            onExpandedChange = { expandedStates[page] = it }
                         )
                         2 -> BlurNotchPill(
                             state = activeState,
                             actionSystemTiles = defaultActionSystemTiles,
                             actionApps = sampleApps,
-                            actionCustomActions = sampleCustomActions,
                             brightnessLevel = 0.75f,
                             mediaVolumeLevel = 0.6f,
-                            onTap = { expandedStates[page] = !isExpanded }
+                            onExpandedChange = { expandedStates[page] = it }
                         )
                     }
                 }
-
-                Spacer(modifier = Modifier.height(2.dp))
-
-                AppStatusPill(text = slide.eyebrow, color = slide.badgeColor, showDot = false)
 
                 AppText(
                     text = slide.title,
@@ -451,7 +388,7 @@ fun OnboardingScreen(
                     modifier = Modifier.padding(horizontal = AppTheme.spacing.md)
                 )
 
-                SlideFeatureChips(features = slide.features)
+                AppCheckList(slide.features)
             }
         }
     }

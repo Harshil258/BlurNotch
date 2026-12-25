@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.data.preferences
 
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -36,7 +38,11 @@ data class BillingEntitlementRecord(
     val reconciliationState: String = "verified"
 )
 
-private val Context.auroraDataStore: DataStore<Preferences> by preferencesDataStore(name = "aurora_island_preferences")
+private val Context.auroraDataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "aurora_island_preferences",
+    // A damaged file starts fresh instead of crashing every launch; Pro returns with the Play reconcile.
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }
+)
 
 /**
  * Reactive DataStore Preferences repository for Blur notch notification bar Island settings.
@@ -128,6 +134,8 @@ class AuroraPreferences(private val context: Context) {
         private val KEY_USER_CLOSE_AFTER_SECONDS = intPreferencesKey("user_close_after_seconds")
         const val DEFAULT_CLOSE_AFTER_SECONDS = 8
         val CLOSE_AFTER_RANGE = 4..30
+        private val KEY_CALL_SUMMARY_SECONDS = intPreferencesKey("call_summary_seconds")
+        const val DEFAULT_CALL_SUMMARY_SECONDS = 6
         private val KEY_CAMERA_CUTOUT_MODE = booleanPreferencesKey("camera_cutout_mode")
         private val KEY_CUTOUT_SIZE_PX = intPreferencesKey("cutout_size_px")
         private val KEY_NOTCH_FLAT_TOP = booleanPreferencesKey("notch_flat_top")
@@ -392,6 +400,10 @@ class AuroraPreferences(private val context: Context) {
     val idleAutoHideEnabled: Flow<Boolean> = context.auroraDataStore.data.map { it[KEY_IDLE_AUTO_HIDE_ENABLED] ?: false }
     val idleAutoHideTimeoutSeconds: Flow<Int> = context.auroraDataStore.data.map { it[KEY_IDLE_AUTO_HIDE_TIMEOUT_SECONDS] ?: 10 }
     // D-108: how long an opened card stays after the last touch.
+    /** The saved choice; [com.blur.notch.notificationbar.data.premium.PremiumFeaturePolicy.callSummarySeconds] decides what applies. */
+    val callSummarySeconds: Flow<Int> = context.auroraDataStore.data.map {
+        (it[KEY_CALL_SUMMARY_SECONDS] ?: DEFAULT_CALL_SUMMARY_SECONDS).coerceIn(CLOSE_AFTER_RANGE)
+    }.distinctUntilChanged()
     val closeAfterSeconds: Flow<Int> = context.auroraDataStore.data.map {
         (it[KEY_USER_CLOSE_AFTER_SECONDS] ?: DEFAULT_CLOSE_AFTER_SECONDS).coerceIn(CLOSE_AFTER_RANGE)
     }
@@ -583,10 +595,12 @@ class AuroraPreferences(private val context: Context) {
 
     /** D-122: every stored setting by name; [SetupBackupCodec] drops the non-portable ones. */
     suspend fun exportSetup(): Map<String, Any?> =
-        context.auroraDataStore.data.first().asMap().mapKeys { it.key.name }
+        context.auroraDataStore.data.first().asMap().mapKeys { it.key.name } +
+            com.blur.notch.notificationbar.data.repository.exportQuickControls(context)
 
     /** D-122: replaces every portable setting with the backup's; purchase, trial and setup state are untouched. */
     suspend fun restoreSetup(values: Map<String, Any>) {
+        com.blur.notch.notificationbar.data.repository.restoreQuickControls(context, values)
         context.auroraDataStore.edit { prefs ->
             val stored = prefs.asMap().entries.associate { (k, v) -> k.name to (if (v is Set<*>) Set::class else v::class) }
             // Declared type first, then the type already on disk, then the base of a per-display "name@display" key.
@@ -632,6 +646,7 @@ class AuroraPreferences(private val context: Context) {
             it.remove(KEY_NOTIF_PREVIEW_MS)
             it[KEY_NOTIF_SWIPE_TO_DISMISS] = false
             it[KEY_LOCK_SCREEN_ISLAND] = LockScreenPrivacyPolicy.LOCK_COMPACT
+            it[KEY_SHOW_ON_LOCK_SCREEN] = true // Off is stored here and wins on read
             it.remove(LEGACY_KEY_NOTIF_LOCK_SHOW_EXPANDED)
             it[KEY_NOTIF_GAME_MODE_ALLOW] = false
             it[KEY_NOTIF_EXPAND_SILENT] = false
@@ -812,9 +827,12 @@ class AuroraPreferences(private val context: Context) {
         orderId: String?,
         isAutoRenewing: Boolean,
         expiresAt: Long? = null,
-        lastVerifiedAt: Long = System.currentTimeMillis()
+        lastVerifiedAt: Long = System.currentTimeMillis(),
+        keepLifetime: Boolean = false
     ) {
         context.auroraDataStore.edit {
+            // Play answered only half the question: never downgrade a stored Lifetime on that.
+            if (keepLifetime && !isLifetime && it[KEY_PRO_ACTIVE] == true && it[KEY_PRO_IS_LIFETIME] == true) return@edit
             it[KEY_PRO_ACTIVE] = true
             it[KEY_PRO_SOURCE] = if (isLifetime) "play_billing_lifetime" else "play_billing_$planId"
             it[KEY_PRO_PLAN_ID] = planId
@@ -967,6 +985,10 @@ class AuroraPreferences(private val context: Context) {
 
     suspend fun setIdleAutoHideTimeoutSeconds(seconds: Int) {
         context.auroraDataStore.edit { it[KEY_IDLE_AUTO_HIDE_TIMEOUT_SECONDS] = seconds }
+    }
+
+    suspend fun setCallSummarySeconds(seconds: Int) {
+        context.auroraDataStore.edit { it[KEY_CALL_SUMMARY_SECONDS] = seconds.coerceIn(CLOSE_AFTER_RANGE) }
     }
 
     suspend fun setCloseAfterSeconds(seconds: Int) {

@@ -1,5 +1,10 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.blur.notch.notificationbar.R
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -108,11 +113,11 @@ fun QuickControlScreen(
     }
 
     val selectedPackages = remember(config.apps) { config.apps.map { it.packageName }.toSet() }
-    val visibleApps = remember(installedApps, searchQuery, selectedPackages, effectiveMaxApps) {
+    val visibleApps = remember(installedApps, searchQuery, selectedPackages, config.apps.size, effectiveMaxApps) {
         installedApps
             .filter { it.packageName !in selectedPackages }
             .filter { searchQuery.isBlank() || it.appName.contains(searchQuery, ignoreCase = true) }
-            .take(12)
+            .take(if (config.apps.size < effectiveMaxApps) 12 else 0) // full: the note says so, instead of rows that ignore a tap
     }
     val availableCustomActions = remember(config.customActions) {
         ActionCustomPreset.entries.filterNot { preset ->
@@ -148,13 +153,15 @@ fun QuickControlScreen(
                     .padding(horizontal = AppTheme.spacing.xs, vertical = AppTheme.spacing.md),
                 contentAlignment = Alignment.TopCenter
             ) {
-                BlurNotchPill(
-                    state = IslandDemoState.ActionControlExpanded,
+                var open by remember { mutableStateOf(true) }
+                UserIslandStyle { BlurNotchPill(
+                    state = if (open) IslandDemoState.ActionControlExpanded else IslandDemoState.ActionControlCompact,
+                    onExpandedChange = { open = it },
                     actionApps = islandConfig.apps.filter { it.isEnabled },
                     actionSystemTiles = islandConfig.systemTiles,
                     actionContacts = config.contacts.filter { it.isEnabled },
                     actionCustomActions = config.customActions
-                )
+                ) }
             }
         }
 
@@ -174,7 +181,7 @@ fun QuickControlScreen(
                         val lockedExtra = selected && QuickControlSlots.isLocked(config.systemTiles.indexOf(tile), quickControlPro)
                         Box(modifier = Modifier.weight(1f)) {
                             AppTile(
-                                label = tile.title,
+                                label = stringResource(tile.titleRes),
                                 glyph = tile.toGlyph(),
                                 selected = selected,
                                 modifier = Modifier.fillMaxWidth(),
@@ -314,6 +321,7 @@ fun QuickControlScreen(
                 when {
                     installedApps.isEmpty() -> stringResource(R.string.w4m_qc_loading_apps)
                     !quickControlPro && config.apps.size >= effectiveMaxApps -> pluralStringResource(R.plurals.w4m_qc_free_pinned_apps, QuickControlSlots.FREE_SLOTS, QuickControlSlots.FREE_SLOTS)
+                    config.apps.size >= effectiveMaxApps -> stringResource(R.string.qc_apps_full)
                     else -> stringResource(R.string.w4m_qc_no_matching_apps)
                 }
             )
@@ -440,11 +448,11 @@ private fun PinnedCustomActionRow(
         }
         Spacer(modifier = Modifier.size(AppTheme.spacing.md))
         Column(modifier = Modifier.weight(1f)) {
-            AppText(action.label, style = AppTheme.typography.body, fontWeight = FontWeight.SemiBold, color = AppTheme.colors.textPrimary)
+            AppText(ActionCustomPreset.entries.firstOrNull { it.actionId == action.actionId }?.let { stringResource(it.titleRes) } ?: action.label, style = AppTheme.typography.body, fontWeight = FontWeight.SemiBold, color = AppTheme.colors.textPrimary)
             AppText(stringResource(R.string.w4m_qc_custom_action_n, order), style = AppTheme.typography.caption, color = AppTheme.colors.textSecondary)
         }
         ReorderButtons(canMoveUp, canMoveDown, onMoveUp, onMoveDown)
-        AppIconButton(glyph = PillGlyph.Close, onClick = onRemove, tint = AppTheme.colors.textSecondary)
+        AppIconButton(glyph = PillGlyph.Close, onClick = onRemove, contentDescription = stringResource(R.string.qc_remove), tint = AppTheme.colors.textSecondary)
     }
 }
 
@@ -476,7 +484,7 @@ private fun CustomActionOptionRow(
         }
         Spacer(modifier = Modifier.size(AppTheme.spacing.md))
         AppText(
-            text = preset.title,
+            text = stringResource(preset.titleRes),
             style = AppTheme.typography.body,
             color = if (enabled) AppTheme.colors.textPrimary else AppTheme.colors.textTertiary,
             modifier = Modifier.weight(1f)
@@ -551,7 +559,7 @@ private fun PinnedAppRow(
             onMoveDown = onMoveDown
         )
         AppSwitch(checked = enabled, onCheckedChange = onEnabledChange)
-        AppIconButton(glyph = PillGlyph.Close, onClick = onRemove, tint = AppTheme.colors.textSecondary)
+        AppIconButton(glyph = PillGlyph.Close, onClick = onRemove, contentDescription = stringResource(R.string.qc_remove), tint = AppTheme.colors.textSecondary)
     }
 }
 
@@ -626,7 +634,7 @@ private fun PinnedContactRow(
             onMoveDown = onMoveDown
         )
         AppSwitch(checked = enabled, onCheckedChange = onEnabledChange)
-        AppIconButton(glyph = PillGlyph.Close, onClick = onRemove, tint = AppTheme.colors.textSecondary)
+        AppIconButton(glyph = PillGlyph.Close, onClick = onRemove, contentDescription = stringResource(R.string.qc_remove), tint = AppTheme.colors.textSecondary)
     }
 }
 
@@ -637,25 +645,27 @@ private fun ReorderButtons(
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-        AppText(
-            text = "↑",
-            style = AppTheme.typography.body,
-            color = if (canMoveUp) AppTheme.colors.textPrimary else AppTheme.colors.textTertiary,
-            modifier = Modifier
-                .clip(CircleShape)
-                .clickable(enabled = canMoveUp, onClick = onMoveUp)
-                .padding(horizontal = 5.dp, vertical = 2.dp)
-        )
-        AppText(
-            text = "↓",
-            style = AppTheme.typography.body,
-            color = if (canMoveDown) AppTheme.colors.textPrimary else AppTheme.colors.textTertiary,
-            modifier = Modifier
-                .clip(CircleShape)
-                .clickable(enabled = canMoveDown, onClick = onMoveDown)
-                .padding(horizontal = 5.dp, vertical = 2.dp)
-        )
+    Row {
+        MoveButton("↑", stringResource(R.string.qc_move_up), canMoveUp, onMoveUp)
+        MoveButton("↓", stringResource(R.string.qc_move_down), canMoveDown, onMoveDown)
+    }
+}
+
+@Composable
+private fun MoveButton(arrow: String, label: String, enabled: Boolean, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(width = 32.dp, height = 44.dp)
+            .clip(CircleShape)
+            .clickable(enabled = enabled, onClickLabel = label, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .clearAndSetSemantics {
+                contentDescription = label
+                role = androidx.compose.ui.semantics.Role.Button
+                if (enabled) onClick { onClick(); true } else disabled()
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        AppText(arrow, style = AppTheme.typography.body, color = if (enabled) AppTheme.colors.textPrimary else AppTheme.colors.textTertiary)
     }
 }
 

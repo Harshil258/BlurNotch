@@ -94,7 +94,6 @@ import com.blur.notch.notificationbar.ui.components.PillIcon
 import com.blur.notch.notificationbar.ui.components.BlurNotchPill
 import com.blur.notch.notificationbar.ui.components.IslandControlAction
 import com.blur.notch.notificationbar.ui.components.IslandDemoState
-import com.blur.notch.notificationbar.ui.components.actionControlExpandedHeight
 import com.blur.notch.notificationbar.ui.components.isCompactPresentation
 import com.blur.notch.notificationbar.ui.components.usesCompanionBubble
 import com.blur.notch.notificationbar.ui.kit.AppButton
@@ -214,7 +213,7 @@ internal fun LiveStageViewport(
                 val h = size.height
 
                 // Primary ambient wash (upper-left)
-                drawCircle(
+                drawRect(
                     brush = Brush.radialGradient(
                         colors = listOf(primaryGlow.copy(alpha = 0.48f), Color.Transparent),
                         center = Offset(w * 0.18f, h * 0.22f),
@@ -222,7 +221,7 @@ internal fun LiveStageViewport(
                     )
                 )
                 // Secondary counter-wash (lower-right)
-                drawCircle(
+                drawRect(
                     brush = Brush.radialGradient(
                         colors = listOf(secondaryGlow.copy(alpha = 0.36f), Color.Transparent),
                         center = Offset(w * 0.84f, h * 0.88f),
@@ -298,69 +297,38 @@ internal fun LiveStageViewport(
                 }
             }
 
-            // Blur notch notification bar Pill + Optional subtle bottom hint inside the glass display
-            Column(
+            // The hint sits on the stage's bottom edge, so it does not hop when the island changes size.
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 11.dp, bottom = 14.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
+                    .padding(top = 11.dp, bottom = if (hintText != null) 50.dp else 14.dp),
+                contentAlignment = Alignment.TopCenter,
+                content = content
+            )
+            if (hintText != null) {
                 Box(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentAlignment = Alignment.TopCenter,
-                    content = content
-                )
-                if (hintText != null) {
-                    Spacer(modifier = Modifier.height(if (showFlankingStatus) 34.dp else 10.dp))
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(AppTheme.radius.pill))
-                            .background(Color.White.copy(alpha = 0.08f))
-                            .padding(horizontal = AppTheme.spacing.md, vertical = 4.dp)
-                    ) {
-                        AppText(
-                            text = hintText,
-                            style = AppTheme.typography.caption,
-                            color = Color.White.copy(alpha = 0.72f),
-                            maxLines = 1
-                        )
-                    }
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(start = 14.dp, end = 14.dp, bottom = 14.dp)
+                        .clip(RoundedCornerShape(AppTheme.radius.pill))
+                        .background(Color.White.copy(alpha = 0.08f))
+                        .padding(horizontal = AppTheme.spacing.md, vertical = 4.dp)
+                ) {
+                    AppText(
+                        text = hintText,
+                        style = AppTheme.typography.caption,
+                        color = Color.White.copy(alpha = 0.72f),
+                        maxLines = 2,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    )
                 }
             }
         }
     }
 }
 
-internal fun stageHeightFor(activeIslandState: IslandDemoState, isCompactPresentation: Boolean): Dp =
-    if (isCompactPresentation) 124.dp else when (activeIslandState) {
-        IslandDemoState.MusicExpanded -> 196.dp
-        IslandDemoState.ShortcutExpanded -> 180.dp
-        IslandDemoState.ActionControlExpanded -> actionControlExpandedHeight(
-            systemTilesCount = defaultActionSystemTiles.size,
-            hasCustomActions = true,
-            hasApps = true,
-            hasContacts = false
-        ) + 46.dp
-        IslandDemoState.DeliveryExpanded -> 252.dp
-        IslandDemoState.NotificationImage -> 260.dp
-        IslandDemoState.SportsExpanded,
-        IslandDemoState.CricketExpanded -> 224.dp
-        IslandDemoState.FlightExpanded,
-        IslandDemoState.AirplaneAlert,
-        IslandDemoState.TransportActivity,
-        IslandDemoState.ScreenMirroringAlert,
-        IslandDemoState.FlightTrackerExpanded,
-        IslandDemoState.MobileDataAlert,
-        IslandDemoState.SubscriptionPricing,
-        IslandDemoState.TransitRouteAlert,
-        IslandDemoState.CallExpanded -> 232.dp
-        IslandDemoState.VideoCallCallExpanded,
-        IslandDemoState.SharedMediaCallExpanded -> 236.dp
-        IslandDemoState.CallSummaryExpanded -> 182.dp
-        IslandDemoState.WeatherExpanded -> 190.dp
-        IslandDemoState.StandByClockExpanded -> 196.dp
-        IslandDemoState.BasketballExpanded -> 234.dp
-        IslandDemoState.NavigationExpanded -> 186.dp
-        IslandDemoState.DownloadExpanded -> 124.dp
-        else -> 168.dp
-    }
+/**
+ * One height for every preview: most cards fit, so stepping through them does not move the page. A taller island
+ * pushes the stage open itself, in the same movement (a second spring to a table value made the page move twice).
+ */
+internal val LiveStageHeight = 168.dp

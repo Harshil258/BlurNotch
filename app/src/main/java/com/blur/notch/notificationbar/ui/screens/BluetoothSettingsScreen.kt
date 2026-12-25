@@ -13,16 +13,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.blur.notch.notificationbar.ui.components.PillGlyph
 import com.blur.notch.notificationbar.ui.components.AppText
 import com.blur.notch.notificationbar.ui.components.BlurNotchPill
 import com.blur.notch.notificationbar.ui.components.IslandDemoState
-import com.blur.notch.notificationbar.ui.kit.AppButton
 import com.blur.notch.notificationbar.ui.kit.AppFootnote
 import com.blur.notch.notificationbar.ui.kit.AppListCard
 import com.blur.notch.notificationbar.ui.kit.AppScreen
@@ -33,8 +30,6 @@ import com.blur.notch.notificationbar.ui.kit.AppStatusPill
 import com.blur.notch.notificationbar.ui.kit.AppTopBar
 import com.blur.notch.notificationbar.ui.motion.appReveal
 import com.blur.notch.notificationbar.ui.theme.AppTheme
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.padding
 
 @Composable
@@ -43,10 +38,8 @@ fun BluetoothSettingsScreen(
     onStyleIsland: () -> Unit = {}
 ) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
 
     var isExpandedPreview by remember { mutableStateOf(true) }
-    var isSimulating by remember { mutableStateOf(false) }
 
     val bluetoothManager = remember {
         context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
@@ -67,18 +60,20 @@ fun BluetoothSettingsScreen(
     ) {
         AppStage(
             modifier = Modifier.appReveal(1),
-            caption = if (isExpandedPreview) stringResource(R.string.w4s_expanded_tap_to_toggle) else stringResource(R.string.w4s_compact_tap_to_toggle),
             targetHeight = stageTargetHeight
         ) {
             UserIslandStyle {
                 BlurNotchPill(
                     state = if (isExpandedPreview) IslandDemoState.EarbudsConnected
                     else IslandDemoState.BluetoothConnected,
-                    onTap = { isExpandedPreview = !isExpandedPreview }
+                    onExpandedChange = { isExpandedPreview = it },
+                    bluetoothDeviceName = stringResource(R.string.live_fixture_earbuds),
+                    bluetoothBatteryPercent = 85
                 )
             }
         }
 
+        PreviewSizeSwitch(isExpandedPreview) { isExpandedPreview = it }
         AppSectionSpacer()
         StyleThisIslandCard(onClick = onStyleIsland, modifier = Modifier.appReveal(2))
         AppSectionSpacer()
@@ -99,26 +94,11 @@ fun BluetoothSettingsScreen(
                 )
                 AppStatusPill(
                     text = if (isBtEnabled) stringResource(R.string.island_value_on) else stringResource(R.string.island_value_off),
-                    color = if (isBtEnabled) AppTheme.colors.success else AppTheme.colors.textTertiary
+                    color = if (isBtEnabled) AppTheme.colors.success else AppTheme.colors.textSecondary
                 )
             }
         }
 
-        AppSectionSpacer()
-
-        AppButton(
-            text = if (isSimulating) stringResource(R.string.w4s_connecting_earbuds) else stringResource(R.string.w4s_test_earbuds_connection),
-            glyph = PillGlyph.Earbuds,
-            enabled = !isSimulating,
-            onClick = {
-                scope.launch {
-                    isSimulating = true
-                    isExpandedPreview = true
-                    delay(3000)
-                    isSimulating = false
-                }
-            }
-        )
         AppFootnote(stringResource(R.string.w4s_detects_bluetooth_headphones_and_headset))
     }
 }

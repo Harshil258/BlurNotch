@@ -360,73 +360,74 @@ data class AppIslandTokens(
 // 3. COLOR PALETTES (DARK OBSIDIAN LUXURY AS DEFAULT)
 // =============================================================================
 
-// Monochrome ink: the primary is the text colour itself. Gold (pro) is the only hue in the chrome.
-private val InkDark = Color.White
-private val InkLight = Color.Black
+// D-147 Cloud, Cobalt and Gold: tinted neutrals (about 60 / 30), cobalt only for action, selection and on-state,
+// gold only for Pro. Every text pair is at least 4.5:1, also on its own 14% tint.
+private val CobaltDark = Color(0xFF9DB4FF)
+private val CobaltLight = Color(0xFF1F3FBF)
 
 val DarkColorTokens = AppColorTokens(
-    background = Color(0xFF000000),
-    surface = Color(0xFF1C1C1E),
-    surfaceVariant = Color(0xFF2C2C2E),
-    surfaceElevated = Color(0xFF2C2C2E),
-    fillPressed = Color(0xFF3A3A3C),
-    accent = InkDark,
-    accentSoft = InkDark.copy(alpha = 0.12f),
-    onAccent = Color.Black,
+    background = Color(0xFF0E1116),
+    surface = Color(0xFF1A1E26),
+    surfaceVariant = Color(0xFF272C36),
+    surfaceElevated = Color(0xFF272C36),
+    fillPressed = Color(0xFF343A46),
+    accent = CobaltDark,
+    accentSoft = CobaltDark.copy(alpha = 0.16f),
+    onAccent = Color(0xFF0B1642),
     pro = Color(0xFFE5B75A),
-    textPrimary = Color.White,
-    textSecondary = Color(0x99EBEBF5),
-    textTertiary = Color(0x4DEBEBF5),
-    border = Color(0xFF38383A),
-    borderSubtle = Color(0xFF2C2C2E),
-    success = Color(0xFF30D158),
-    warning = Color(0xFFFF9F0A),
-    error = Color(0xFFFF453A),
-    disabled = Color(0xFF3A3A3C),
-    controlTrack = Color(0xFF39393D),
+    textPrimary = Color(0xFFF2F4F7),
+    textSecondary = Color(0xFFA0A6B2),
+    textTertiary = Color(0xFF737B8C),
+    border = Color(0xFF343A46),
+    borderSubtle = Color(0xFF272C36),
+    success = Color(0xFF4ADE80),
+    warning = Color(0xFFFFB454),
+    error = Color(0xFFFF7A85),
+    disabled = Color(0xFF343A46),
+    controlTrack = Color(0xFF3A414E),
     controlThumb = Color.White,
     scrim = Color(0x99000000),
     shadow = Color(0x00000000),
     shadowStrong = Color(0x66000000),
-    glassTint = Color(0xB81C1C1E),
+    glassTint = Color(0xB81A1E26),
     glassEdge = Color(0x14FFFFFF),
-    stageTop = Color(0xFF3A3A40),
-    stageBottom = Color(0xFF26262B),
+    stageTop = Color(0xFF2B3142),
+    stageBottom = Color(0xFF1C202B),
     stageStroke = Color(0x1FFFFFFF),
-    stageGlowA = Color(0x1FFFFFFF),
+    stageGlowA = Color(0x2E9DB4FF),
     stageGlowB = Color(0x2EE5B75A)
 )
 
 val LightColorTokens = AppColorTokens(
-    background = Color(0xFFF2F2F7),
+    background = Color(0xFFF4F5F7),
     surface = Color.White,
-    surfaceVariant = Color(0xFFE9E9EE),
+    surfaceVariant = Color(0xFFE8EAEF),
     surfaceElevated = Color.White,
-    fillPressed = Color(0xFFDEDEE3),
-    accent = InkLight,
-    accentSoft = InkLight.copy(alpha = 0.07f),
+    fillPressed = Color(0xFFDADDE5),
+    accent = CobaltLight,
+    accentSoft = CobaltLight.copy(alpha = 0.10f),
     onAccent = Color.White,
-    pro = Color(0xFF7E5814), // W3-ProBadge: 5.19:1 on its 14% pill tint over white (was A8771F, 3.36:1)
-    textPrimary = Color.Black,
-    textSecondary = Color(0x993C3C43),
-    textTertiary = Color(0x4D3C3C43),
-    border = Color(0xFFC6C6C8),
-    borderSubtle = Color(0xFFE5E5EA),
-    success = Color(0xFF248A3D),
-    warning = Color(0xFFC93400),
-    error = Color(0xFFD70015),
-    disabled = Color(0xFFD1D1D6),
-    controlTrack = Color(0xFFE3E3E8),
+    pro = Color(0xFF7E5814),
+    textPrimary = Color(0xFF14181F),
+    textSecondary = Color(0xFF5A6170),
+    textTertiary = Color(0xFF7F8595),
+    border = Color(0xFFC5C9D3),
+    borderSubtle = Color(0xFFE2E5EB),
+    success = Color(0xFF1D6E31),
+    warning = Color(0xFFB32E00),
+    error = Color(0xFFBD0012),
+    disabled = Color(0xFFD0D4DC),
+    controlTrack = Color(0xFFDDE0E7),
     controlThumb = Color.White,
-    scrim = Color(0x59000000),
-    shadow = Color(0x0F000000),
-    shadowStrong = Color(0x1F000000),
-    glassTint = Color(0xC7F9F9F9),
-    glassEdge = Color(0x0F000000),
+    scrim = Color(0x5914181F),
+    shadow = Color(0x0F14181F),
+    shadowStrong = Color(0x1F14181F),
+    glassTint = Color(0xC7F9FAFC),
+    glassEdge = Color(0x0F14181F),
     stageTop = Color(0xFFFFFFFF),
-    stageBottom = Color(0xFFEDEDF2),
-    stageStroke = Color(0x14000000),
-    stageGlowA = Color(0x0A000000),
+    stageBottom = Color(0xFFE9ECF5),
+    stageStroke = Color(0x1414181F),
+    stageGlowA = Color(0x1A1F3FBF),
     stageGlowB = Color(0x14A8771F)
 )
 
@@ -686,10 +687,14 @@ fun AppTheme(
     val spacing = AppSpacingTokens()
     val radius = AppRadiusTokens()
     val island = AppIslandTokens()
+    // D-146: the phone's font size never reaches the app; text keeps the designed size everywhere.
+    val density = androidx.compose.ui.platform.LocalDensity.current.density
+    val fixedTextDensity = androidx.compose.runtime.remember(density) { androidx.compose.ui.unit.Density(density, fontScale = 1f) }
     val elevation = AppElevationTokens()
     val motion = AppMotionTokens()
 
     CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalDensity provides fixedTextDensity,
         LocalAppColors provides colors,
         LocalAppFonts provides fonts,
         LocalAppTypography provides typography,

@@ -26,6 +26,9 @@ class CallSystemController(private val context: Context) {
             android.Manifest.permission.ANSWER_PHONE_CALLS
         ) == android.content.pm.PackageManager.PERMISSION_GRANTED
 
+    /** Android has no way to end a call before 9, so no button is shown there. */
+    fun canEndCalls(): Boolean = canControlCalls() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+
     @SuppressLint("MissingPermission")
     fun acceptIncomingCall(): Boolean {
         if (!canControlCalls() || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false

@@ -59,8 +59,7 @@ fun AboutScreen(
     onShare: () -> Unit = {},
     onNavigateFeedback: () -> Unit = {},
     onNavigateFAQ: () -> Unit = {},
-    onNavigateHelpGuide: () -> Unit = {},
-    onNavigateGiveUsTreat: () -> Unit = {}
+    onNavigateHelpGuide: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val preferences = remember { AuroraPreferences(context) }
@@ -139,8 +138,6 @@ fun AboutScreen(
             )
             AppRowDivider()
             AppInfoRow(title = stringResource(R.string.w4s_app_version), value = "$versionName ($versionCode)")
-            AppRowDivider()
-            AppInfoRow(title = stringResource(R.string.w4s_developer), value = stringResource(R.string.w4s_developer))
             AppRowDivider()
             AppInfoRow(
                 title = stringResource(R.string.w4s_theme),

@@ -1,5 +1,8 @@
 package com.blur.notch.notificationbar.data.repository
 
+import kotlinx.coroutines.flow.first
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
@@ -28,7 +31,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 
 private val Context.actionIslandDataStore: DataStore<Preferences> by preferencesDataStore(
-    name = "action_island_preferences"
+    name = "action_island_preferences",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }
 )
 
 /**
@@ -316,5 +320,24 @@ class ActionIslandRepository(private val context: Context) {
                 order = fields[3].toIntOrNull() ?: return@mapNotNull null
             )
         }.sortedBy { it.order }
+    }
+}
+
+private const val BACKUP_PREFIX = "qc/"
+
+/** Quick Controls live in their own file; the backup carries them beside the settings, under a prefix. */
+suspend fun exportQuickControls(context: Context): Map<String, Any?> =
+    context.actionIslandDataStore.data.first().asMap().mapKeys { BACKUP_PREFIX + it.key.name }
+
+/** Leaves the phone's Quick Controls alone when the file has none (backups made before they were included). */
+suspend fun restoreQuickControls(context: Context, values: Map<String, Any>) {
+    val mine = values.filterKeys { it.startsWith(BACKUP_PREFIX) }.mapKeys { it.key.removePrefix(BACKUP_PREFIX) }
+    if (mine.isEmpty()) return
+    context.actionIslandDataStore.edit { preferences ->
+        preferences.clear()
+        (mine["enabled"] as? Boolean)?.let { preferences[booleanPreferencesKey("enabled")] = it }
+        listOf("system_tiles", "apps", "contacts", "custom_actions").forEach { name ->
+            (mine[name] as? String)?.let { preferences[stringPreferencesKey(name)] = it }
+        }
     }
 }

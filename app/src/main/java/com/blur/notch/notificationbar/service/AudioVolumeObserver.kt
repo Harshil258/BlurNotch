@@ -11,7 +11,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 /**
@@ -28,8 +27,7 @@ class AudioVolumeObserver(
     private var suppressRingerUntilMs = 0L
     private val preferences = AuroraPreferences(context)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    @Volatile private var mediaHudAllowed = true
-    @Volatile private var ringerHudAllowed = true
+    @Volatile private var volumeHudAllowed = true
 
     fun register() {
         context.contentResolver.registerContentObserver(
@@ -41,13 +39,7 @@ class AudioVolumeObserver(
         previousRingerVolume = audioManager.getStreamVolume(AudioManager.STREAM_RING)
         scope.launch {
             // Sound HUD toggles are free for every user (PremiumFeaturePolicy.soundSettingEnabled).
-            combine(
-                preferences.showVolumeIndicator,
-                preferences.showRingerModeIndicator
-            ) { volume, ringer -> volume to ringer }.collect { (media, ringer) ->
-                mediaHudAllowed = media
-                ringerHudAllowed = ringer
-            }
+            preferences.showVolumeIndicator.collect { volumeHudAllowed = it }
         }
     }
 
@@ -81,16 +73,16 @@ class AudioVolumeObserver(
             previousRingerVolume = currentRingerVolume
             if (now >= suppressRingerUntilMs) {
                 val level = currentRingerVolume.toFloat() / maxRingerVolume.toFloat()
-                android.util.Log.d(TAG, "ringer settings volume=$currentRingerVolume/$maxRingerVolume level=$level shown=$ringerHudAllowed")
-                if (ringerHudAllowed) IslandStateManager.postVolumeLevel(level = level, isRinger = true)
+                android.util.Log.d(TAG, "ringer settings volume=$currentRingerVolume/$maxRingerVolume level=$level shown=$volumeHudAllowed")
+                if (volumeHudAllowed) IslandStateManager.postVolumeLevel(level = level, isRinger = true)
             }
         }
 
         if (currentVolume != previousVolume && maxVolume > 0) {
             previousVolume = currentVolume
             val level = currentVolume.toFloat() / maxVolume.toFloat()
-            android.util.Log.d(TAG, "media settings volume=$currentVolume/$maxVolume level=$level shown=$mediaHudAllowed")
-            if (mediaHudAllowed) IslandStateManager.postVolumeLevel(level = level, isRinger = false)
+            android.util.Log.d(TAG, "media settings volume=$currentVolume/$maxVolume level=$level shown=$volumeHudAllowed")
+            if (volumeHudAllowed) IslandStateManager.postVolumeLevel(level = level, isRinger = false)
         }
     }
 

@@ -35,7 +35,6 @@ import com.blur.notch.notificationbar.ui.components.PillGlyph
 import com.blur.notch.notificationbar.ui.components.BlurNotchPill
 import com.blur.notch.notificationbar.ui.components.IslandDemoState
 import com.blur.notch.notificationbar.ui.dialogs.BatteryOptimizationDialog
-import com.blur.notch.notificationbar.ui.kit.AppButton
 import com.blur.notch.notificationbar.ui.kit.AppFootnote
 import com.blur.notch.notificationbar.ui.kit.AppListCard
 import com.blur.notch.notificationbar.ui.kit.AppNavRow
@@ -81,13 +80,10 @@ fun BatterySettingsScreen(
     val isLowBatteryAlertEnabled by preferences.lowBatteryAlertEnabled.collectAsState(initial = true)
     val batteryLowThreshold by preferences.batteryLowThreshold.collectAsState(initial = 20)
 
-    var isExpandedCharging by remember { mutableStateOf(true) }
     var showOptimizationDialog by remember { mutableStateOf(false) }
 
     // Live battery metrics from system
     val metrics = rememberBatteryMetrics(context)
-
-    val stageTargetHeight = if (isExpandedCharging) 156.dp else 116.dp
 
     AppScreen(
         topBar = {
@@ -98,69 +94,13 @@ fun BatterySettingsScreen(
             )
         }
     ) {
-        AppSectionTitle(stringResource(R.string.w4s_battery_status))
-        AppListCard(modifier = Modifier.appReveal(0)) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = AppTheme.layout.cardPadding, vertical = AppTheme.spacing.md),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)
-                ) {
-                    AppText(
-                        text = "${metrics.level}%",
-                        style = AppTheme.typography.h1,
-                        fontWeight = FontWeight.Bold,
-                        color = if (metrics.level <= batteryLowThreshold) AppTheme.colors.warning
-                        else if (metrics.isCharging) AppTheme.colors.success
-                        else AppTheme.colors.textPrimary
-                    )
-                    AppStatusPill(
-                        text = metrics.statusText,
-                        color = if (metrics.isCharging) AppTheme.colors.success else AppTheme.colors.accent
-                    )
-                }
-                AppStatusPill(
-                    text = metrics.powerSource,
-                    color = AppTheme.colors.textSecondary
-                )
-            }
-
-            AppProgressBar(
-                progress = (metrics.level / 100f).coerceIn(0f, 1f),
-                modifier = Modifier.padding(
-                    start = AppTheme.layout.cardPadding,
-                    end = AppTheme.layout.cardPadding,
-                    bottom = AppTheme.spacing.md
-                )
-            )
-            AppRowDivider()
-            AppInfoRow(title = stringResource(R.string.home_health_section), value = metrics.healthText)
-            AppRowDivider()
-            AppInfoRow(title = stringResource(R.string.w4s_temperature), value = "%.1f °C".format(metrics.temperatureC))
-            AppRowDivider()
-            AppInfoRow(title = stringResource(R.string.w4s_voltage), value = "%.2f V".format(metrics.voltageVolts))
-            AppRowDivider()
-            AppInfoRow(title = stringResource(R.string.w4s_technology), value = metrics.technology)
-        }
-
-        AppSectionSpacer()
-
-        AppSectionTitle(stringResource(R.string.w4s_charging_preview))
         AppStage(
             modifier = Modifier.appReveal(1),
-            caption = if (isExpandedCharging) stringResource(R.string.w4s_expanded_tap_to_toggle) else stringResource(R.string.w4s_compact_tap_to_toggle),
-            targetHeight = stageTargetHeight
+            targetHeight = 116.dp
         ) {
             UserIslandStyle {
                 BlurNotchPill(
-                    state = if (isExpandedCharging) IslandDemoState.ChargingExpanded
-                    else IslandDemoState.ChargingCompact,
-                    onTap = { isExpandedCharging = !isExpandedCharging }
+                    state = IslandDemoState.ChargingCompact // the real charging island has this one size
                 )
             }
         }
@@ -227,11 +167,55 @@ fun BatterySettingsScreen(
 
         AppSectionSpacer()
 
-        AppButton(
-            text = stringResource(R.string.w4s_test_charging_animation),
-            glyph = PillGlyph.Battery,
-            onClick = { isExpandedCharging = true }
-        )
+        AppSectionTitle(stringResource(R.string.w4s_battery_status))
+        AppListCard(modifier = Modifier.appReveal(0)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = AppTheme.layout.cardPadding, vertical = AppTheme.spacing.md),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)
+                ) {
+                    AppText(
+                        text = "${metrics.level}%",
+                        style = AppTheme.typography.h1,
+                        fontWeight = FontWeight.Bold,
+                        color = if (metrics.level <= batteryLowThreshold) AppTheme.colors.warning
+                        else if (metrics.isCharging) AppTheme.colors.success
+                        else AppTheme.colors.textPrimary
+                    )
+                    AppStatusPill(
+                        text = metrics.statusText,
+                        color = if (metrics.isCharging) AppTheme.colors.success else AppTheme.colors.accent
+                    )
+                }
+                AppStatusPill(
+                    text = metrics.powerSource,
+                    color = AppTheme.colors.textSecondary
+                )
+            }
+
+            AppProgressBar(
+                progress = (metrics.level / 100f).coerceIn(0f, 1f),
+                modifier = Modifier.padding(
+                    start = AppTheme.layout.cardPadding,
+                    end = AppTheme.layout.cardPadding,
+                    bottom = AppTheme.spacing.md
+                )
+            )
+            AppRowDivider()
+            AppInfoRow(title = stringResource(R.string.home_health_section), value = metrics.healthText)
+            AppRowDivider()
+            AppInfoRow(title = stringResource(R.string.w4s_temperature), value = "%.1f °C".format(metrics.temperatureC))
+            AppRowDivider()
+            AppInfoRow(title = stringResource(R.string.w4s_voltage), value = "%.2f V".format(metrics.voltageVolts))
+            AppRowDivider()
+            AppInfoRow(title = stringResource(R.string.w4s_technology), value = metrics.technology)
+        }
         QuietBannerPlacement(
             placement = AdPlacements.BATTERY_SETTINGS_BANNER,
             modifier = Modifier.padding(top = AppTheme.spacing.lg)

@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.navigation
 
+import androidx.compose.ui.input.pointer.PointerEventPass
 import com.blur.notch.notificationbar.ui.kit.AppBackground
 import com.blur.notch.notificationbar.ui.theme.AppTheme
 import androidx.compose.foundation.background
@@ -114,8 +115,14 @@ private suspend fun Animatable<Float, *>.stepTo(from: Float, to: Float, ms: Int,
     }
 }
 
-private fun Modifier.absorbPointerInput(): Modifier = pointerInput(Unit) {
-    awaitPointerEventScope { while (true) awaitPointerEvent() }
+/** [consume]: the page is leaving, so a quick second tap must not press its buttons either. */
+private fun Modifier.absorbPointerInput(consume: Boolean): Modifier = pointerInput(consume) {
+    awaitPointerEventScope {
+        while (true) {
+            val event = awaitPointerEvent(if (consume) PointerEventPass.Initial else PointerEventPass.Main)
+            if (consume) event.changes.forEach { it.consume() }
+        }
+    }
 }
 
 @Composable
@@ -267,7 +274,7 @@ private fun <T : Any> StackContent(sceneParent: NavEntry<T>?, sceneTop: NavEntry
                                     }
                                 }
                             }
-                            .then(if (role != Role.Under && (parent != null || exit != null)) Modifier.absorbPointerInput() else Modifier)
+                            .then(if (role != Role.Under && (parent != null || exit != null)) Modifier.absorbPointerInput(consume = role == Role.Exit) else Modifier)
                             // Own RenderNode: moving the card only re-draws the cached page, not its whole tree.
                             .graphicsLayer(),
                     ) { AppBackground { entry.Content() } }

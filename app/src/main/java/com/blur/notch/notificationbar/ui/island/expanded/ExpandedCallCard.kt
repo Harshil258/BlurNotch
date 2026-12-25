@@ -86,6 +86,8 @@ fun ExpandedOngoingCallCard(
     sourcePackage: String? = null,
     isSpeakerOn: Boolean = false,
     isMuted: Boolean = false,
+    isDialing: Boolean = false,
+    showDuration: Boolean = true,
     onToggleSpeaker: () -> Unit = {},
     onToggleMute: () -> Unit = {},
     onEndCall: () -> Unit = {}
@@ -93,7 +95,12 @@ fun ExpandedOngoingCallCard(
     val seconds = maxOf(durationSeconds, rememberCallDurationSeconds())
     IslandExpandedScaffold(
         modifier = modifier,
-        status = "%02d:%02d".format(seconds / 60, seconds % 60),
+        status = when {
+            isDialing -> stringResource(R.string.w4i_i_calling)
+            !showDuration -> null
+            seconds >= 3600 -> "%d:%02d:%02d".format(seconds / 3600, seconds / 60 % 60, seconds % 60)
+            else -> "%02d:%02d".format(seconds / 60, seconds % 60)
+        },
         statusColor = IslandAccent.green,
         title = contact?.name?.takeIf { it.isNotBlank() } ?: contact?.phoneNumber?.takeIf { it.isNotBlank() } ?: stringResource(R.string.w4i_i_call),
         leading = {

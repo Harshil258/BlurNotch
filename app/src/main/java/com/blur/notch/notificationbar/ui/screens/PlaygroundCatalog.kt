@@ -68,9 +68,9 @@ val defaultPlaygroundCatalog: List<PlaygroundStateItem> = listOf(
         title = R.string.w4h_scn_incoming_call_system,
         headline = R.string.w4h_scn_incoming_call_system_headline,
         detail = R.string.w4h_scn_incoming_call_system_detail,
-        supportsExpand = true,
-        compactState = IslandDemoState.CallCompact,
-        expandedState = IslandDemoState.CallExpanded,
+        supportsExpand = false,
+        compactState = IslandDemoState.CallAvatars,
+        expandedState = IslandDemoState.CallAvatars,
         category = "Calls",
         referenceLayout = "layout_notch_big_incoming_system_call"
     ),
@@ -79,9 +79,9 @@ val defaultPlaygroundCatalog: List<PlaygroundStateItem> = listOf(
         title = R.string.w4h_scn_incoming_call_whatsapp,
         headline = R.string.w4h_scn_incoming_call_whatsapp_headline,
         detail = R.string.w4h_scn_incoming_call_whatsapp_detail,
-        supportsExpand = true,
+        supportsExpand = false,
         compactState = IslandDemoState.CallAvatars,
-        expandedState = IslandDemoState.CallExpanded,
+        expandedState = IslandDemoState.CallAvatars,
         category = "Calls",
         referenceLayout = "layout_notch_big_incoming_other_call"
     ),
@@ -91,8 +91,8 @@ val defaultPlaygroundCatalog: List<PlaygroundStateItem> = listOf(
         headline = R.string.w4h_scn_active_call_system_headline,
         detail = R.string.w4h_scn_active_call_system_detail,
         supportsExpand = true,
-        compactState = IslandDemoState.OngoingCallBanner,
-        expandedState = IslandDemoState.VideoCallCallExpanded,
+        compactState = IslandDemoState.CallCompact,
+        expandedState = IslandDemoState.CallExpanded,
         category = "Calls",
         referenceLayout = "layout_notch_big_ongoing_system_call"
     ),
@@ -140,7 +140,7 @@ val defaultPlaygroundCatalog: List<PlaygroundStateItem> = listOf(
         detail = R.string.w4h_scn_multi_notification_carousel_detail,
         supportsExpand = true,
         compactState = IslandDemoState.NotificationStacked,
-        expandedState = IslandDemoState.NotificationImage,
+        expandedState = IslandDemoState.NotificationExpanded,
         category = "Alerts",
         referenceLayout = "layout_notch_big_multi_notification"
     ),
@@ -164,9 +164,9 @@ val defaultPlaygroundCatalog: List<PlaygroundStateItem> = listOf(
         title = R.string.w4h_scn_battery_charging,
         headline = R.string.w4h_scn_battery_charging_headline,
         detail = R.string.w4h_scn_battery_charging_detail,
-        supportsExpand = true,
+        supportsExpand = false,
         compactState = IslandDemoState.ChargingCompact,
-        expandedState = IslandDemoState.ChargingExpanded,
+        expandedState = IslandDemoState.ChargingCompact,
         category = "System",
         referenceLayout = "layout_notch_big_charging"
     ),
@@ -175,9 +175,9 @@ val defaultPlaygroundCatalog: List<PlaygroundStateItem> = listOf(
         title = R.string.w4h_scn_low_battery_alert,
         headline = R.string.w4h_scn_low_battery_alert_headline,
         detail = R.string.w4h_scn_low_battery_alert_detail,
-        supportsExpand = true,
+        supportsExpand = false,
         compactState = IslandDemoState.LowBatteryCompact,
-        expandedState = IslandDemoState.LowBatteryExpanded,
+        expandedState = IslandDemoState.LowBatteryCompact,
         category = "System",
         referenceLayout = "relSmallBatteryLowLayout"
     ),
@@ -322,24 +322,13 @@ val defaultPlaygroundCatalog: List<PlaygroundStateItem> = listOf(
         referenceLayout = "layout_notch_big_expanded"
     ),
     PlaygroundStateItem(
-        label = "Ask AI",
-        title = R.string.w4h_scn_ask_ai,
-        headline = R.string.w4h_scn_ask_ai_headline,
-        detail = R.string.w4h_scn_ask_ai_detail,
-        supportsExpand = true,
-        compactState = IslandDemoState.Idle,
-        expandedState = IslandDemoState.ShortcutExpanded,
-        category = "Controls",
-        referenceLayout = "layout_notch_big_ask_ai"
-    ),
-    PlaygroundStateItem(
         label = "Flashlight HUD",
         title = R.string.w4h_scn_flashlight_hud,
         headline = R.string.w4h_scn_flashlight_hud_headline,
         detail = R.string.w4h_scn_flashlight_hud_detail,
         supportsExpand = true,
-        compactState = IslandDemoState.Idle,
-        expandedState = IslandDemoState.FocusModeExpanded,
+        compactState = IslandDemoState.FlashlightCompact,
+        expandedState = IslandDemoState.FlashlightExpanded,
         category = "Capture",
         referenceLayout = "layout_notch_big_flash"
     ),
@@ -358,29 +347,6 @@ val defaultPlaygroundCatalog: List<PlaygroundStateItem> = listOf(
     // ==========================================
     // 7. WEATHER & STANDBY
     // ==========================================
-    PlaygroundStateItem(
-        label = "Live Weather",
-        title = R.string.w4h_scn_live_weather,
-        headline = R.string.w4h_scn_live_weather_headline,
-        detail = R.string.w4h_scn_live_weather_detail,
-        supportsExpand = true,
-        compactState = IslandDemoState.Idle,
-        expandedState = IslandDemoState.WeatherExpanded,
-        category = "Standby",
-        referenceLayout = "layout_notch_big_weather"
-    ),
-    PlaygroundStateItem(
-        label = "Standby Digital Clock",
-        title = R.string.w4h_scn_standby_digital_clock,
-        headline = R.string.w4h_scn_standby_digital_clock_headline,
-        detail = R.string.w4h_scn_standby_digital_clock_detail,
-        supportsExpand = true,
-        compactState = IslandDemoState.Minimal,
-        expandedState = IslandDemoState.StandByClockExpanded,
-        category = "Standby",
-        referenceLayout = "layout_notch_big_stand_by_digital_clock"
-    ),
-
     // ==========================================
     // 8. Reference sports scoreboards
     // ==========================================

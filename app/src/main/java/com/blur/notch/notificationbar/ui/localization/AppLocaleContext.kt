@@ -23,10 +23,11 @@ object AppLocaleContext {
 
     fun init(context: Context) { app = context.applicationContext }
 
-    /** [base] re-configured with the chosen app locale (keeps the rest of [config]). */
+    /** [base] re-configured with the chosen app locale and the fixed text size (keeps the rest of [config]). */
     fun wrap(base: Context, code: String = cached ?: load(base), config: Configuration = base.resources.configuration): Context {
         val localized = Configuration(config)
         localized.setLocale(Locale.forLanguageTag(AppLanguages.localeTag(AppLanguages.effectiveCode(code))))
+        localized.fontScale = 1f
         return base.createConfigurationContext(localized)
     }
 
