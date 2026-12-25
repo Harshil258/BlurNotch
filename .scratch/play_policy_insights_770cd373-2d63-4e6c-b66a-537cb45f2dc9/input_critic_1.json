@@ -1,0 +1,16 @@
+{
+    "1": {
+        "policy_id": "contacts_access_policy",
+        "issue_summary": "Broad READ_CONTACTS is used to load the whole phone address book just so the user can pin a few 'Favourite contacts' shortcuts in Quick controls. This is a user selection of a few people, which the Contact Picker covers without broad access.",
+        "severity": "IMPORTANT",
+        "files_involved": [
+            "app/src/main/java/com/blur/notch/notificationbar/data/repository/ActionIslandRepository.kt",
+            "app/src/main/java/com/blur/notch/notificationbar/ui/screens/QuickControlScreen.kt",
+            "app/src/main/AndroidManifest.xml"
+        ],
+        "evidence": "AndroidManifest.xml line 29 declares android.permission.READ_CONTACTS (targetSdk 36). ActionIslandRepository.contacts() (lines 183-225) checks READ_CONTACTS, then queries ContactsContract.CommonDataKinds.Phone.CONTENT_URI with no selection (lines 197-203) and reads CONTACT_ID, DISPLAY_NAME, NUMBER and PHOTO_URI for every contact. The only caller is QuickControlScreen: it requests READ_CONTACTS with the 'Allow contacts' button (line 336, footnote 'Pick people you call often') and loads the full list (lines 109-115), so the user can add a capped number of favourites (2 on the free tier, config.maxContacts on Pro; ActionIslandRepository.addContact lines 107-124). Only the chosen contact's id, name, number and photo URI are kept (encodeContacts, lines 292-295). This is the 'select a single friend or phone number' pattern in the policy heuristic.",
+        "recommendation": "Replace the full-table query with the Android Contact Picker. Launch Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI), or the system contact picker (Intent.ACTION_PICK_CONTACTS) where available, once for each favourite. Read the name, number and photo from the returned URI, which comes with a temporary grant. Then delete ActionIslandRepository.contacts() and the READ_CONTACTS request in QuickControlScreen. If the call features below do not keep READ_CONTACTS, remove it from the manifest. Migrate before you raise targetSdk to 37, where broad contacts access for secondary tasks is restricted.",
+        "worker_file": "worker_permissions_and_apis.json",
+        "finding_id": "1"
+    }
+}

@@ -1,0 +1,234 @@
+{
+    "APP_DIR": "C:\\Users\\Windows\\Desktop\\Harshil\\AI-MESS\\blurdynamicdemo\\aimess_blur_dynamic12133\\aimess_blur_dynamic12133\\blurdynamicdemo\\app",
+    "APP_NAME": "app_name",
+    "GOAL_NAME": "data_safety_part_6",
+    "PACKAGE_NAME": "com.blur.notch.notificationbar",
+    "REPO_ROOT": "C:\\Users\\Windows\\.claude\\skills\\play-policy-insights",
+    "TARGET_SDK": 36,
+    "TEMP_DIR": "C:\\Users\\Windows\\Desktop\\Harshil\\AI-MESS\\blurdynamicdemo\\aimess_blur_dynamic12133\\aimess_blur_dynamic12133\\blurdynamicdemo\\.scratch\\play_policy_insights_770cd373-2d63-4e6c-b66a-537cb45f2dc9",
+    "accessibility": [
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\service\\IslandNotificationListener.kt (Pattern: AccessibilityService)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\service\\IslandOverlayService.kt (Pattern: AccessibilityService)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\service\\PermissionUtils.kt (Pattern: AccessibilityService)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\service\\health\\IslandHealth.kt (Pattern: AccessibilityService)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\dialogs\\AccessibilityDisclosureSheet.kt (Pattern: AccessibilityService)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\screens\\PermissionScreen.kt (Pattern: AccessibilityService)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\screens\\StudioScreen.kt (Pattern: AccessibilityService)",
+        "src\\main\\res\\values\\strings.xml (Pattern: AccessibilityService)"
+    ],
+    "data_sources": {
+        "CRASH_LOGS": {
+            "description": "Crash log data from your app. For example, the number of times your app has crashed, stack traces, or other information directly related to a crash.",
+            "findings": [
+                "src\\main\\java\\com\\blur\\notch\\notificationbar\\data\\premium\\PlayBillingPremiumAccessGateway.kt (Pattern: Crashlytics)"
+            ]
+        },
+        "PHOTOS": {
+            "description": "A user\u2019s photos.",
+            "findings": [
+                "src\\main\\java\\com\\blur\\notch\\notificationbar\\data\\model\\ActionIslandModels.kt (Pattern: CAMERA)",
+                "src\\main\\java\\com\\blur\\notch\\notificationbar\\data\\preferences\\AuroraPreferences.kt (Pattern: CAMERA)"
+            ]
+        },
+        "PURCHASE_HISTORY": {
+            "description": "Information about purchases or transactions a user has made.",
+            "findings": [
+                "src\\main\\java\\com\\blur\\notch\\notificationbar\\data\\analytics\\SubscriptionConversionTracker.kt (Pattern: orderId)",
+                "src\\main\\java\\com\\blur\\notch\\notificationbar\\data\\preferences\\AuroraPreferences.kt (Pattern: orderId)",
+                "src\\main\\java\\com\\blur\\notch\\notificationbar\\data\\premium\\PlayBillingPremiumAccessGateway.kt (Pattern: orderId)"
+            ]
+        }
+    },
+    "disclosure": [
+        "src\\debug\\java\\com\\blur\\notch\\notificationbar\\playground\\BlurNotchPlayground.kt (Pattern: collect)",
+        "src\\debug\\java\\com\\blur\\notch\\notificationbar\\playground\\PlaygroundModel.kt (Pattern: Accept)",
+        "src\\debug\\java\\com\\blur\\notch\\notificationbar\\playground\\PlaygroundOverlayService.kt (Pattern: collect)",
+        "src\\debug\\java\\com\\blur\\notch\\notificationbar\\playground\\PlaygroundRenderer.kt (Pattern: share)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\MainActivity.kt (Pattern: Consent)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\data\\analytics\\AnalyticsConsentManager.kt (Pattern: Consent)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\data\\analytics\\AnalyticsUserPropertyManager.kt (Pattern: collect)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\data\\liveactivity\\NotificationLiveActivityMapper.kt (Pattern: share)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\data\\model\\LockScreenPrivacyPolicy.kt (Pattern: privacy)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\data\\notification\\NotificationArtworkRepository.kt (Pattern: collect)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\data\\notification\\ReplyDraftStore.kt (Pattern: privacy)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\data\\preferences\\AuroraPreferences.kt (Pattern: privacy)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\data\\premium\\AdConsentGateway.kt (Pattern: Consent)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\data\\release\\AnalyticsSink.kt (Pattern: Accept)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\data\\release\\ReleaseRuntimeConfig.kt (Pattern: share)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\data\\release\\RemoteReleaseRuntimeConfigProvider.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\playground\\PlaygroundGallery.kt (Pattern: share)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\playground\\RealWorldNotificationFixtures.kt (Pattern: collect)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\service\\AudioVolumeObserver.kt (Pattern: collect)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\service\\IslandNotificationListener.kt (Pattern: Accept)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\service\\IslandOverlayService.kt (Pattern: Accept)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\service\\IslandStateManager.kt (Pattern: privacy)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\service\\monitors\\IdleWidgetMonitor.kt (Pattern: collect)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\service\\monitors\\PrivacyIndicatorMonitor.kt (Pattern: collect)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\callend\\CallEndActivity.kt (Pattern: collect)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\callend\\CallEndScreen.kt (Pattern: collect)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\components\\AdaptiveBannerAdSlot.kt (Pattern: collect)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\components\\BlurNotchPill.kt (Pattern: Accept)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\components\\DynamicNotchParent.kt (Pattern: Accept)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\components\\HomePremiumStatusCard.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\components\\IncomingCallIsland.kt (Pattern: Accept)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\components\\IslandColorPicker.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\components\\LayeredMiniIslands.kt (Pattern: collect)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\components\\NativeAdCard.kt (Pattern: collect)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\components\\NotificationArtwork.kt (Pattern: collect)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\components\\NotificationIsland.kt (Pattern: collect)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\components\\OngoingCallIsland.kt (Pattern: collect)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\components\\QuietBannerPlacement.kt (Pattern: Consent)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\components\\ReferenceActivityFamilies.kt (Pattern: Accept)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\components\\SystemAlertsIsland.kt (Pattern: share)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\dialogs\\AccessibilityDisclosureSheet.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\dialogs\\AdRewardDialog.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\dialogs\\BatteryOptimizationDialog.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\dialogs\\CallHistorySheet.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\dialogs\\ContextualPaywallSheet.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\dialogs\\ExitConfirmationDialog.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\dialogs\\ExitOfferDialog.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\dialogs\\FeedbackDialog.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\dialogs\\LegalDocumentDialog.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\dialogs\\NoInternetDialog.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\dialogs\\PermissionExplanationSheet.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\dialogs\\ProPaywallSheet.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\dialogs\\PurchaseFunnelSheet.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\dialogs\\RatingDialog.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\dialogs\\ResetConfirmationDialog.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\dialogs\\SensitiveContentDialog.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\dialogs\\SetupDialogs.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\dialogs\\TrialUnlockedDialog.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\dialogs\\UpdateDialog.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\gallery\\ComponentGalleryScreen.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\icons\\IslandVectorCatalog.kt (Pattern: share)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\island\\compact\\CompactCallPill.kt (Pattern: Accept)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\island\\compact\\CompactSystemPills.kt (Pattern: Accept)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\island\\compact\\CompanionLiveBubble.kt (Pattern: collect)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\island\\expanded\\ExpandedCallCard.kt (Pattern: Accept)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\island\\model\\IslandStateInventory.kt (Pattern: Accept)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\island\\primitives\\ReferenceWaveformView.kt (Pattern: Accept)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\island\\tokens\\IslandReferenceTokens.kt (Pattern: Accept)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\kit\\AppControls.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\kit\\AppDialog.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\kit\\AppKit.kt (Pattern: collect)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\kit\\AppPaywallComponents.kt (Pattern: Disclosure)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\motion\\AppMotion.kt (Pattern: collect)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\navigation\\AppNavHost.kt (Pattern: collect)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\navigation\\StackScene.kt (Pattern: collect)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\screens\\AboutScreen.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\screens\\AppBlacklistScreen.kt (Pattern: collect)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\screens\\BatterySettingsScreen.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\screens\\CallSettingsScreen.kt (Pattern: collect)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\screens\\CameraAlignmentScreen.kt (Pattern: collect)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\screens\\DisplaySettingsScreen.kt (Pattern: collect)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\screens\\FAQScreen.kt (Pattern: collect)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\screens\\GesturesConfigScreen.kt (Pattern: collect)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\screens\\GiveUsTreatScreen.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\screens\\HideInAppsScreen.kt (Pattern: collect)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\screens\\LanguageScreen.kt (Pattern: collect)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\screens\\LiveActivitiesScreen.kt (Pattern: Accept)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\screens\\MainContainerScreen.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\screens\\MusicSettingsScreen.kt (Pattern: collect)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\screens\\NotificationSettingsScreen.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\screens\\OtherNotchSettingsScreen.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\screens\\PermissionScreen.kt (Pattern: Disclosure)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\screens\\PlaygroundScreen.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\screens\\PremiumScreen.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\screens\\QuickControlScreen.kt (Pattern: collect)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\screens\\SettingsStyleLinks.kt (Pattern: collect)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\screens\\SettingsVaultScreen.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\screens\\SoundSettingsScreen.kt (Pattern: collect)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\screens\\StudioScreen.kt (Pattern: collect)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\screens\\ThemeSettingsScreen.kt (Pattern: collect)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\screens\\WeatherSettingsScreen.kt (Pattern: collect)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\screens\\style\\StyleDialogs.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\screens\\style\\StyleEditorScreen.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\screens\\style\\StyleStudioScreen.kt (Pattern: Dialog)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\screens\\style\\StyleTrialHost.kt (Pattern: collect)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\theme\\AppTheme.kt (Pattern: Dialog)",
+        "src\\main\\res\\values\\strings.xml (Pattern: share)",
+        "src\\main\\res\\xml\\backup_rules.xml (Pattern: share)",
+        "src\\main\\res\\xml\\data_extraction_rules.xml (Pattern: share)",
+        "src\\testDebug\\java\\com\\blur\\notch\\notificationbar\\service\\IslandRuntimeIntegrationTest.kt (Pattern: share)"
+    ],
+    "exact_alarm": [
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\data\\callend\\CallEndStore.kt (Pattern: setExact)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\service\\monitors\\IdleWidgetMonitor.kt (Pattern: AlarmManager)"
+    ],
+    "foreground_service": [
+        "src\\debug\\java\\com\\blur\\notch\\notificationbar\\playground\\BlurNotchPlaygroundActivity.kt (Pattern: startForeground)",
+        "src\\debug\\java\\com\\blur\\notch\\notificationbar\\playground\\PlaygroundOverlayService.kt (Pattern: startForeground)",
+        "src\\main\\java\\com\\blur\\notch\\notificationbar\\service\\IslandNotificationListener.kt (Pattern: FOREGROUND_SERVICE)"
+    ],
+    "found_urls": [],
+    "network_transmission": {
+        "-": [
+            "src\\main\\java\\com\\blur\\notch\\notificationbar\\data\\release\\FirebaseRemoteConfigRuntimeProvider.kt (Pattern: fetch)",
+            "src\\main\\java\\com\\blur\\notch\\notificationbar\\data\\release\\RemoteReleaseRuntimeConfigProvider.kt (Pattern: fetch)",
+            "src\\main\\java\\com\\blur\\notch\\notificationbar\\ui\\screens\\WeatherSettingsScreen.kt (Pattern: fetch)"
+        ]
+    },
+    "requested_permissions": {
+        "CONTACTS": [
+            "android.permission.READ_CONTACTS"
+        ],
+        "accessibility": [
+            "android.permission.BIND_ACCESSIBILITY_SERVICE"
+        ],
+        "foreground_service": [
+            "android.permission.FOREGROUND_SERVICE"
+        ]
+    },
+    "semantic_files": {
+        "AUDIO": [
+            "ReferenceRecordingNotificationCatalog.kt",
+            "CallRecord.kt",
+            "NotificationDebugRecorder.kt",
+            "DynamicNotchParent.kt",
+            "RecordingIslands.kt",
+            "RecordingSavedFromInfo.kt"
+        ],
+        "CONFIG": [
+            "FirebaseRemoteConfigRuntimeProvider.kt",
+            "ReleaseConfigRefreshPolicy.kt",
+            "ReleaseRuntimeConfig.kt",
+            "RemoteReleaseRuntimeConfigProvider.kt",
+            "GesturesConfigScreen.kt",
+            "accessibility_service_config.xml"
+        ],
+        "LEGAL": [
+            "LockScreenPrivacyPolicy.kt",
+            "PrivacyIndicatorMonitor.kt",
+            "LegalDocumentDialog.kt"
+        ],
+        "MUSIC": [
+            "CompactMusicIsland.kt",
+            "MusicPlayerIsland.kt",
+            "ReferenceMusicGlyphs.kt",
+            "CompactMusicPill.kt",
+            "ExpandedMusicCard.kt",
+            "MusicSettingsScreen.kt"
+        ],
+        "OTHER_AUDIO": [
+            "SoundSettingsScreen.kt"
+        ],
+        "PHOTOS": [
+            "CameraAlignmentPolicy.kt",
+            "PlaygroundGallery.kt",
+            "ContactAvatar.kt",
+            "ComponentGalleryScreen.kt",
+            "ReferenceSquircleAvatar.kt",
+            "CameraAlignmentScreen.kt"
+        ],
+        "SUPPORT": [
+            "HelpGuideScreen.kt"
+        ],
+        "VIDEOS": [
+            "ReferenceRecordingNotificationCatalog.kt",
+            "MediaPlaybackPositionPolicy.kt",
+            "MediaPlaybackRegistry.kt",
+            "RecordingIslands.kt",
+            "RecordingSavedFromInfo.kt"
+        ]
+    }
+}

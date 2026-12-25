@@ -1,0 +1,19 @@
+{
+    "app_info": {
+        "content_rating": "Everyone"
+    },
+    "category": "TOOLS",
+    "data_safety": {
+        "data_collected": [],
+        "data_shared": []
+    },
+    "description": "Turn your notch into a smart island for notifications, calls & charging alerts.",
+    "developer": "Future App Developed",
+    "developer_links": {
+        "privacy_policy_url": "https://blurnotchnotificationbar.blogspot.com/p/privacy-policy.html"
+    },
+    "is_published": true,
+    "package_name": "com.blur.notch.notificationbar",
+    "store_url": "https://play.google.com/store/apps/details?id=com.blur.notch.notificationbar&hl=en&gl=US",
+    "title": "Blur notch notification bar"
+}

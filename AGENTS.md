@@ -4,6 +4,8 @@ Android Dynamic Island overlay app (`com.blur.notch.notificationbar`, applicatio
 
 **Start at [`docs/README.md`](docs/README.md)** (index + reading order), then route your task with [`docs/TASK_ROUTER.md`](docs/TASK_ROUTER.md). Numbers: `docs/FACTS.md`. Files: `docs/CODE_MAP.md`. States: `docs/STATE_CATALOG.md`. Machine index: `docs/INDEX.json`. Measurement scripts: `tools/island_parity/` (see `docs/05-tools/TOOLS.md`).
 
+Taking over? Current state and open items: [`docs/00-start-here/HANDOFF.md`](docs/00-start-here/HANDOFF.md).
+
 ## Golden rules (binding)
 
 1. Plan first for anything non-trivial; after approval execute without stopping.

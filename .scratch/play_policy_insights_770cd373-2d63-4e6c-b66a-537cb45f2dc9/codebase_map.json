@@ -1,0 +1,11 @@
+{
+    "key_files": {
+        "gradles": [
+            "C:\\Users\\Windows\\Desktop\\Harshil\\AI-MESS\\blurdynamicdemo\\aimess_blur_dynamic12133\\aimess_blur_dynamic12133\\blurdynamicdemo\\app\\build.gradle.kts"
+        ],
+        "manifests": [
+            "C:\\Users\\Windows\\Desktop\\Harshil\\AI-MESS\\blurdynamicdemo\\aimess_blur_dynamic12133\\aimess_blur_dynamic12133\\blurdynamicdemo\\app\\src\\debug\\AndroidManifest.xml",
+            "C:\\Users\\Windows\\Desktop\\Harshil\\AI-MESS\\blurdynamicdemo\\aimess_blur_dynamic12133\\aimess_blur_dynamic12133\\blurdynamicdemo\\app\\src\\main\\AndroidManifest.xml"
+        ]
+    }
+}

@@ -1,0 +1,74 @@
+{
+    "data_safety_mismatches": [],
+    "findings": [
+        {
+            "evidence": "Manifest lines 118-130 bind IslandOverlayService with BIND_ACCESSIBILITY_SERVICE. accessibility_service_config.xml has no android:isAccessibilityTool and sets canRetrieveWindowContent=\"true\" and flagRetrieveInteractiveWindows|flagRequestFilterKeyEvents with event types typeWindowStateChanged|typeWindowsChanged. Disclosure: AccessibilityDisclosureSheet (lines 66-120) states that it is not an accessibility tool, the four uses, the data received, what it never does, and that nothing is stored or shared. It also has explicit 'Agree' and 'Not now' buttons. Every path to Accessibility settings goes through it: PermissionUtils.openAccessibilitySettings (line 156) is called only from PermissionScreen.requestPermission('accessibility') (line 211), which runs only from the sheet's onAgree (lines 369-382), and from PlaygroundScreen's sheet onAgree (lines 471-479). No telemetry siphoning: onAccessibilityEvent (lines 2551-2563) and evaluateForegroundWindows (lines 2565-2598) read only event.packageName, rootInActiveWindow.packageName, window type, bounds and title to hide the island on system surfaces. Nothing is stored, logged or sent to analytics. onKeyEvent (lines 2483-2515) acts only on BACK and passes volume keys through. performGlobalAction calls (lines 1332, 1531, 1563-1567, 2135-2148) run only from Quick control taps by the user.\n\n**Critic Verification**: Automatically verified (bypassed critic review). (Confidence: High)",
+            "files_involved": [
+                "app/src/main/AndroidManifest.xml",
+                "app/src/main/java/com/blur/notch/notificationbar/service/IslandOverlayService.kt",
+                "app/src/main/java/com/blur/notch/notificationbar/service/PermissionUtils.kt",
+                "app/src/main/java/com/blur/notch/notificationbar/ui/dialogs/AccessibilityDisclosureSheet.kt",
+                "app/src/main/java/com/blur/notch/notificationbar/ui/screens/PermissionScreen.kt",
+                "app/src/main/java/com/blur/notch/notificationbar/ui/screens/PlaygroundScreen.kt",
+                "app/src/main/res/values/strings.xml",
+                "app/src/main/res/xml/accessibility_service_config.xml"
+            ],
+            "finding_id": "4",
+            "issue_summary": "The AccessibilityService is used for a non-accessibility purpose (isAccessibilityTool not set). Its use matches a compliant in-app prominent disclosure with consent, but you must still file the Play Console Accessibility API declaration, and the service config is wider than what the code uses.",
+            "policy_id": "accessibility_api_policy",
+            "recommendation": "Keep the disclosure gate as it is. Complete the Accessibility API declaration in Play Console (App content). Describe the four disclosed uses, attach a video that shows the disclosure, the Agree tap and each feature, and do not set isAccessibilityTool=\"true\". Narrow the config to match the disclosure. Consider dropping canRetrieveWindowContent/flagRetrieveInteractiveWindows if you can get the foreground package from event.packageName and window types without root nodes. Consider replacing flagRequestFilterKeyEvents for Back with an OnBackInvokedCallback on the island window. Keep strings.xml accessibility_service_description in sync with AccessibilityDisclosureSheet whenever a use changes.",
+            "severity": "SUGGESTION"
+        },
+        {
+            "evidence": "AndroidManifest.xml line 29 declares android.permission.READ_CONTACTS (targetSdk 36). ActionIslandRepository.contacts() (lines 183-225) checks READ_CONTACTS, then queries ContactsContract.CommonDataKinds.Phone.CONTENT_URI with no selection (lines 197-203) and reads CONTACT_ID, DISPLAY_NAME, NUMBER and PHOTO_URI for every contact. The only caller is QuickControlScreen: it requests READ_CONTACTS with the 'Allow contacts' button (line 336, footnote 'Pick people you call often') and loads the full list (lines 109-115), so the user can add a capped number of favourites (2 on the free tier, config.maxContacts on Pro; ActionIslandRepository.addContact lines 107-124). Only the chosen contact's id, name, number and photo URI are kept (encodeContacts, lines 292-295). This is the 'select a single friend or phone number' pattern in the policy heuristic.\n\n**Critic Verification**: Code confirms the claim. AndroidManifest.xml line 29 declares READ_CONTACTS (targetSdk 36 in app/build.gradle.kts line 23). ActionIslandRepository.contacts() (lines 183-225) queries ContactsContract.CommonDataKinds.Phone.CONTENT_URI with a null selection (lines 197-203) and reads CONTACT_ID, DISPLAY_NAME, NUMBER and PHOTO_URI for every phone row. Its only caller is QuickControlScreen.kt lines 110-116, after the user taps 'Allow contacts' (line 336). The result only feeds a search list from which the user adds a capped number of favourites (2 free, maxContacts on Pro; addContact lines 107-124). Storage is local DataStore only (encodeContacts lines 292-295); no network egress was found or claimed, so this is a permission-minimisation issue, not a data-transfer issue. Note: READ_CONTACTS is also used for a narrow per-number caller-ID lookup in CallSessionCoordinator.resolveContact (lines 472-497, PhoneLookup.CONTENT_FILTER_URI) and in CallEndScreen.kt (lines 678-691), so the manifest permission likely stays for the call features; only the favourites flow over-reaches. (Confidence: High)",
+            "files_involved": [
+                "app/src/main/AndroidManifest.xml",
+                "app/src/main/java/com/blur/notch/notificationbar/data/repository/ActionIslandRepository.kt",
+                "app/src/main/java/com/blur/notch/notificationbar/ui/screens/QuickControlScreen.kt"
+            ],
+            "finding_id": "1",
+            "issue_summary": "Broad READ_CONTACTS is used to load the whole phone address book just so the user can pin a few 'Favourite contacts' shortcuts in Quick controls. This is a user selection of a few people, which the Contact Picker covers without broad access.",
+            "policy_id": "contacts_access_policy",
+            "recommendation": "Replace the favourites flow in QuickControlScreen.kt (lines 101-116 and 332-379) with a contact picker. Use registerForActivityResult(ActivityResultContracts.PickContact()) or Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI), once per favourite. Read the name, number and photo URI from the returned URI under its temporary grant, then call ActionIslandRepository.addContact(). Delete ActionIslandRepository.contacts() and the 'Allow contacts' READ_CONTACTS request in QuickControlScreen. Keep READ_CONTACTS in AndroidManifest.xml only if the caller-ID lookups in CallSessionCoordinator.resolveContact and CallEndScreen are core functionality, and declare that use in the Play Console permissions declaration.",
+            "severity": "IMPORTANT"
+        },
+        {
+            "evidence": "CallSessionCoordinator.resolveContact (lines 472-497) checks READ_CONTACTS, then does a ContactsContract.PhoneLookup.CONTENT_FILTER_URI query for the caller's number (DISPLAY_NAME, PHOTO_URI). Without the permission it falls back to showing the raw number. CallEndScreen.lookupContact (lines 676-698) does a PhoneLookup for the number (_ID, LOOKUP_KEY) and a second query on CommonDataKinds.Email.CONTENT_URI for that contact's email. These are point lookups of a number the app is already handling, not bulk reads or uploads, and PermissionScreen says contacts are 'processed on your phone and never uploaded'. CallActionLauncher.openSaveContact (lines 187-208) only fires ContactsContract.Intents.Insert.ACTION to the system Contacts app and needs no permission.\n\n**Critic Verification**: Automatically verified (bypassed critic review). (Confidence: High)",
+            "files_involved": [
+                "app/src/main/java/com/blur/notch/notificationbar/service/CallActionLauncher.kt",
+                "app/src/main/java/com/blur/notch/notificationbar/service/CallSessionCoordinator.kt",
+                "app/src/main/java/com/blur/notch/notificationbar/ui/callend/CallEndScreen.kt",
+                "app/src/main/java/com/blur/notch/notificationbar/ui/screens/PermissionScreen.kt"
+            ],
+            "finding_id": "2",
+            "issue_summary": "READ_CONTACTS is also used for caller-ID lookups on incoming and ended calls. A picker cannot replace this, but it is a secondary feature with a working fallback, so it must be justified in Play Console and kept optional.",
+            "policy_id": "contacts_access_policy",
+            "recommendation": "Keep READ_CONTACTS optional and ask for it only in context, when the user turns on caller names for the call island. Justify it in the Play Console permissions declaration as caller identification for the call UI. Where possible, take the caller name from the dialer's CallStyle notification, which the notification listener already receives, before falling back to PhoneLookup. Drop the email query in CallEndScreen unless an email action needs it. List contacts as processed on-device in the Data safety form. Re-check this justification before you target SDK 37.",
+            "severity": "SUGGESTION"
+        },
+        {
+            "evidence": "Main AndroidManifest.xml line 30 declares android.permission.FOREGROUND_SERVICE. None of the main <service> entries (IslandOverlayService, IslandNotificationListener, IslandCallScreeningService, IslandPauseTileService) has android:foregroundServiceType, and main sources have no startForeground/startForegroundService call. The IslandNotificationListener match is only a read of Notification.FLAG_FOREGROUND_SERVICE on other apps' notifications (line 776). The one foreground service is PlaygroundOverlayService in the debug manifest (lines 8-12). It has foregroundServiceType=\"specialUse\", FOREGROUND_SERVICE_SPECIAL_USE (line 3) and a PROPERTY_SPECIAL_USE_FGS_SUBTYPE whose value is \"Development-only interactive Blur notch notification bar rendering tests\". It calls startForeground with a visible ongoing notification that has a Stop action (PlaygroundOverlayService.kt lines 62-65) and stops itself after 3 minutes. It is started only from the debug BlurNotchPlaygroundActivity (lines 28, 45). app/build.gradle.kts has no sourceSets override, so none of this ships in release.\n\n**Critic Verification**: Automatically verified (bypassed critic review). (Confidence: High)",
+            "files_involved": [
+                "app/src/debug/AndroidManifest.xml",
+                "app/src/debug/java/com/blur/notch/notificationbar/playground/BlurNotchPlaygroundActivity.kt",
+                "app/src/debug/java/com/blur/notch/notificationbar/playground/PlaygroundOverlayService.kt",
+                "app/src/main/AndroidManifest.xml",
+                "app/src/main/java/com/blur/notch/notificationbar/service/IslandNotificationListener.kt"
+            ],
+            "finding_id": "3",
+            "issue_summary": "The release manifest declares FOREGROUND_SERVICE, but no release service is a foreground service. The only foreground service is a debug-only playground service, and its specialUse justification is placeholder text.",
+            "policy_id": "foreground_services_policy",
+            "recommendation": "Remove the unused FOREGROUND_SERVICE permission from app/src/main/AndroidManifest.xml. With no foreground service types in the release build, you do not need a Play Console Foreground Service declaration. Keep PlaygroundOverlayService, FOREGROUND_SERVICE_SPECIAL_USE and USE_FULL_SCREEN_INTENT in src/debug only. Play reviewers would reject its specialUse subtype text, so never move it into a release source set. If a release foreground service is added later, give it a specific android:foregroundServiceType and a user-visible notification. You must then complete the Play Console Foreground Service declaration (App content) for each type, including a video of the feature.",
+            "severity": "SUGGESTION"
+        }
+    ],
+    "manual_review": [],
+    "metadata": {
+        "app_id": "com.blur.notch.notificationbar",
+        "overall_compliance": "Needs review",
+        "scan_date": "2026-12-10T16:39:16.840613"
+    },
+    "suggested_declaration": {
+        "collected_data": []
+    }
+}
