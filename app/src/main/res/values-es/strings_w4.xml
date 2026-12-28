@@ -418,7 +418,7 @@
     <string name="w4h_feat_calls">Llamadas telefónicas</string>
     <string name="w4h_feat_calls_desc">Identidad de quien llama, duración en vivo y acciones rápidas</string>
     <string name="w4h_feat_gestures">Gestos</string>
-    <string name="w4h_feat_gestures_desc">Personaliza las acciones de toque, mantener presionado y deslizar en la píldora</string>
+    <string name="w4h_feat_gestures_desc">Elige qué hace un toque, la pulsación larga y los deslizamientos</string>
     <string name="w4h_feat_hide_apps">Ocultar en apps seleccionadas</string>
     <string name="w4h_feat_hide_apps_desc">Oculta la isla automáticamente mientras las apps elegidas están abiertas</string>
     <string name="w4h_feat_ignored_music">Apps de música ignoradas</string>
@@ -1227,9 +1227,11 @@
     <string name="w4m_qc_installed_app">App instalada</string>
     <string name="w4m_qc_contact_favorite_n">%1$s · Favorito %2$d</string>
     <string name="w4m_gest_title">Gestos</string>
-    <string name="w4m_gest_tap_notification_to">Al tocar una notificación</string>
+    <string name="w4m_gest_tap_notification_to">Al tocar la isla</string>
     <string name="w4m_gest_open_app">Abrir la app</string>
     <string name="w4m_gest_expand">Expandir</string>
+    <string name="w4m_gest_tap_open_hint">Abre la app directamente. Desliza hacia abajo en la isla para ver antes la tarjeta.</string>
+    <string name="w4m_gest_tap_expand_hint">Muestra primero la tarjeta. Toca la tarjeta para abrir la app.</string>
     <string name="w4m_gest_actions">Acciones</string>
     <string name="w4m_gest_touch">Toque</string>
     <string name="w4m_gest_split_long_press">Pulsación larga dividida</string>

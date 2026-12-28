@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import com.blur.notch.notificationbar.data.model.IslandInteractionPolicy
 import com.blur.notch.notificationbar.R
 
 import androidx.compose.ui.res.stringResource
@@ -103,10 +104,12 @@ fun PlaygroundScreen(
 
     var showAccessibilityDisclosure by remember { mutableStateOf(false) }
     var showHealthDetail by remember { mutableStateOf(false) }
+    var showTapChoice by remember { mutableStateOf(false) }
     var healthRevision by remember { mutableIntStateOf(0) }
 
     // null until DataStore answers: the hero says "Checking…" instead of flashing the wrong state.
     val isIslandEnabled by preferences.islandEnabled.collectAsState(initial = null)
+    val tapAction by preferences.islandTapAction.collectAsState(initial = IslandInteractionPolicy.TAP_OPEN_APP)
     val showOnLockScreen by preferences.showOnLockScreen.collectAsState(initial = true)
     val hideSensitiveContent by preferences.hideSensitiveContent.collectAsState(initial = true)
 
@@ -304,6 +307,15 @@ fun PlaygroundScreen(
                 )
                 AppRowDivider()
                 AppNavRow(
+                    title = stringResource(R.string.w4m_gest_tap_notification_to),
+                    value = stringResource(
+                        if (tapAction == IslandInteractionPolicy.TAP_EXPAND) R.string.w4m_gest_expand else R.string.w4m_gest_open_app
+                    ),
+                    glyph = PillGlyph.Expand,
+                    onClick = { showTapChoice = true }
+                )
+                AppRowDivider()
+                AppNavRow(
                     title = stringResource(R.string.home_try_live),
                     glyph = PillGlyph.Play,
                     onClick = onNavigateLive
@@ -356,6 +368,16 @@ fun PlaygroundScreen(
 
         AppSectionSpacer()
         AppFootnote(stringResource(R.string.w4h_local_processing_footnote))
+    }
+
+    if (showTapChoice) {
+        AppSheet(
+            onDismiss = { showTapChoice = false },
+            title = stringResource(R.string.w4m_gest_tap_notification_to),
+            showClose = true
+        ) {
+            TapBehaviorPicker(tapAction) { scope.launch { preferences.setIslandTapAction(it) } }
+        }
     }
 
     if (showHealthDetail) {

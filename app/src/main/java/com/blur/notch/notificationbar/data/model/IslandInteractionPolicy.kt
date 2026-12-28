@@ -94,21 +94,23 @@ object IslandInteractionPolicy {
         else -> mainExpand(state)
     }
 
-    fun companionTap(state: IslandState): IslandInteractionAction = when (state) {
+    /** The side bubble follows the same Open app / Expand choice as the main island. */
+    fun companionTap(state: IslandState, tapExpands: Boolean = false): IslandInteractionAction = when (state) {
         is IslandState.LiveActivity ->
-            if (state.companion != null || state.mediaCompanion != null) IslandInteractionAction.OPEN_SOURCE else mainTap(state)
+            if (state.companion == null && state.mediaCompanion == null) mainTap(state, tapExpands)
+            else if (tapExpands) IslandInteractionAction.OPEN_COMPANION else IslandInteractionAction.OPEN_SOURCE
         is IslandState.Notification -> if (!state.isExpanded && state.notifications.size > 1) {
             IslandInteractionAction.OPEN_NEXT_NOTIFICATION
         } else {
-            mainTap(state)
+            mainTap(state, tapExpands)
         }
-        is IslandState.NotificationWithMusic -> if (state.isPlaying) {
+        is IslandState.NotificationWithMusic -> if (state.isPlaying || tapExpands) {
             IslandInteractionAction.OPEN_NOTIFICATIONS
         } else {
             IslandInteractionAction.OPEN_SOURCE
         }
         is IslandState.Music,
-        is IslandState.OngoingCall -> mainTap(state)
+        is IslandState.OngoingCall -> mainTap(state, tapExpands)
         else -> IslandInteractionAction.NONE
     }
 

@@ -418,7 +418,7 @@
     <string name="w4h_feat_calls">फ़ोन कॉल</string>
     <string name="w4h_feat_calls_desc">कॉल करने वाले की पहचान, लाइव कॉल अवधि और क्विक ऐक्शन</string>
     <string name="w4h_feat_gestures">जेस्चर</string>
-    <string name="w4h_feat_gestures_desc">पिल पर टैप, देर तक दबाने और स्वाइप ऐक्शन कस्टमाइज़ करें</string>
+    <string name="w4h_feat_gestures_desc">चुनें कि टैप, देर तक दबाना और स्वाइप क्या करें</string>
     <string name="w4h_feat_hide_apps">चुने गए ऐप्स में छिपाएँ</string>
     <string name="w4h_feat_hide_apps_desc">चुने गए ऐप्स खुले होने पर आइलैंड अपने-आप छिपाएँ</string>
     <string name="w4h_feat_ignored_music">अनदेखे म्यूज़िक ऐप्स</string>
@@ -1227,9 +1227,11 @@
     <string name="w4m_qc_installed_app">इंस्टॉल किया ऐप</string>
     <string name="w4m_qc_contact_favorite_n">%1$s · पसंदीदा %2$d</string>
     <string name="w4m_gest_title">जेस्चर</string>
-    <string name="w4m_gest_tap_notification_to">नोटिफ़िकेशन पर टैप करने से</string>
+    <string name="w4m_gest_tap_notification_to">आइलैंड पर टैप करने से</string>
     <string name="w4m_gest_open_app">ऐप खोलें</string>
     <string name="w4m_gest_expand">बड़ा करें</string>
+    <string name="w4m_gest_tap_open_hint">सीधे ऐप खुलता है। पहले कार्ड देखने के लिए आइलैंड पर नीचे स्वाइप करें।</string>
+    <string name="w4m_gest_tap_expand_hint">पहले कार्ड दिखता है। ऐप खोलने के लिए कार्ड पर टैप करें।</string>
     <string name="w4m_gest_actions">ऐक्शन</string>
     <string name="w4m_gest_touch">टच</string>
     <string name="w4m_gest_split_long_press">स्प्लिट लॉन्ग प्रेस</string>

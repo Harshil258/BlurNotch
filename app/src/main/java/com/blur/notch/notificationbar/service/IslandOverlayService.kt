@@ -1381,7 +1381,7 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
                                 cutoutSizePx = settings.cutoutSizePx,
                                 onTap = mainIslandTap,
                                 onCompanionTap = {
-                                    gesture(IslandInteractionPolicy.companionTap(IslandStateManager.currentState.value),
+                                    gesture(IslandInteractionPolicy.companionTap(IslandStateManager.currentState.value, settings.islandTapAction == IslandInteractionPolicy.TAP_EXPAND),
                                         settings.singleTapAction, true, "overlay_companion_tap")
                                 },
                                 onLongPress = {
@@ -2451,7 +2451,7 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
             is IslandState.LiveActivity -> state.mediaCompanion?.title ?: state.companion?.let { activityLabel(it) }
             else -> islandStateLabel(state, unseenCount)
         }
-        return describe(label, tapResultLabel(IslandInteractionPolicy.companionTap(state), state, settings.singleTapAction, companion = true))
+        return describe(label, tapResultLabel(IslandInteractionPolicy.companionTap(state, settings.islandTapAction == IslandInteractionPolicy.TAP_EXPAND), state, settings.singleTapAction, companion = true))
     }
 
     private fun describe(label: String?, tap: String?): String =

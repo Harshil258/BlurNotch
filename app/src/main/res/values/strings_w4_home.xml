@@ -55,7 +55,7 @@
     <string name="w4h_feat_calls">Phone calls</string>
     <string name="w4h_feat_calls_desc">Caller identity, live call duration, and quick actions</string>
     <string name="w4h_feat_gestures">Gestures</string>
-    <string name="w4h_feat_gestures_desc">Customize tap, long-press, and swipe actions on the pill</string>
+    <string name="w4h_feat_gestures_desc">Choose what a tap does, plus long press and swipes</string>
     <string name="w4h_feat_hide_apps">Hide in selected apps</string>
     <string name="w4h_feat_hide_apps_desc">Automatically hide the island while chosen apps are open</string>
     <string name="w4h_feat_ignored_music">Ignored music apps</string>

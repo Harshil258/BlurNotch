@@ -1,5 +1,10 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import com.blur.notch.notificationbar.ui.components.TapResultArt
+import com.blur.notch.notificationbar.ui.kit.AppOptionCard
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import com.blur.notch.notificationbar.ui.components.AppText
 import com.blur.notch.notificationbar.ui.kit.AppRowPlaceholders
 
 import com.blur.notch.notificationbar.ui.kit.AppSearchField
@@ -148,6 +153,15 @@ fun GesturesConfigScreen(
             )
         }
     ) {
+        AppSectionTitle(text = stringResource(R.string.w4m_gest_tap_notification_to))
+        AppListCard {
+            TapBehaviorPicker(
+                tapAction,
+                Modifier.padding(horizontal = AppTheme.layout.cardPadding, vertical = AppTheme.spacing.md)
+            ) { scope.launch { preferences.setIslandTapAction(it) } }
+        }
+
+        AppSectionSpacer()
         AppSectionTitle(text = stringResource(R.string.settings_preview))
         AppStage(
             modifier = Modifier.appReveal(1),
@@ -162,23 +176,6 @@ fun GesturesConfigScreen(
                     onExpandedChange = { open = it }
                 )
             }
-        }
-
-        AppSectionSpacer()
-        AppSectionTitle(text = stringResource(R.string.w4m_gest_tap_notification_to))
-        AppListCard {
-            AppSegmented(
-                modifier = Modifier.padding(horizontal = AppTheme.layout.cardPadding, vertical = AppTheme.spacing.md),
-                options = listOf(stringResource(R.string.w4m_gest_open_app), stringResource(R.string.w4m_gest_expand)),
-                selectedIndex = if (tapAction == IslandInteractionPolicy.TAP_EXPAND) 1 else 0,
-                onOptionSelected = { index ->
-                    scope.launch {
-                        preferences.setIslandTapAction(
-                            if (index == 1) IslandInteractionPolicy.TAP_EXPAND else IslandInteractionPolicy.TAP_OPEN_APP
-                        )
-                    }
-                }
-            )
         }
 
         AppSectionSpacer()
@@ -349,3 +346,32 @@ internal fun AppPickerSheet(onDismiss: () -> Unit, onPick: (String) -> Unit) {
     }
 }
 
+/** Open app vs Expand, with what each one does; shared by Gestures and Home. */
+@Composable
+internal fun TapBehaviorPicker(tapAction: String, modifier: Modifier = Modifier, onPick: (String) -> Unit) {
+    val expand = tapAction == IslandInteractionPolicy.TAP_EXPAND
+    Column(modifier) {
+        Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)) {
+            AppOptionCard(
+                title = stringResource(R.string.w4m_gest_open_app),
+                selected = !expand,
+                onClick = { onPick(IslandInteractionPolicy.TAP_OPEN_APP) },
+                modifier = Modifier.weight(1f),
+                illustration = { TapResultArt(expand = false) }
+            )
+            AppOptionCard(
+                title = stringResource(R.string.w4m_gest_expand),
+                selected = expand,
+                onClick = { onPick(IslandInteractionPolicy.TAP_EXPAND) },
+                modifier = Modifier.weight(1f),
+                illustration = { TapResultArt(expand = true) }
+            )
+        }
+        Spacer(modifier = Modifier.height(AppTheme.spacing.sm))
+        AppText(
+            text = stringResource(if (expand) R.string.w4m_gest_tap_expand_hint else R.string.w4m_gest_tap_open_hint),
+            style = AppTheme.typography.bodySmall,
+            color = AppTheme.colors.textSecondary
+        )
+    }
+}

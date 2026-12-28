@@ -307,9 +307,11 @@
     <string name="w4m_qc_contact_favorite_n">%1$s · Favorite %2$d</string>
     <!-- fork C: GesturesConfigScreen -->
     <string name="w4m_gest_title">Gestures</string>
-    <string name="w4m_gest_tap_notification_to">Tap a notification to</string>
+    <string name="w4m_gest_tap_notification_to">When you tap the island</string>
     <string name="w4m_gest_open_app">Open app</string>
     <string name="w4m_gest_expand">Expand</string>
+    <string name="w4m_gest_tap_open_hint">Goes straight to the app. Swipe down on the island to see its card first.</string>
+    <string name="w4m_gest_tap_expand_hint">Shows the card first. Tap the card to open the app.</string>
     <string name="w4m_gest_actions">Actions</string>
     <string name="w4m_gest_touch">Touch</string>
     <string name="w4m_gest_split_long_press">Split long press</string>

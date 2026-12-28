@@ -418,7 +418,7 @@
     <string name="w4h_feat_calls">ફોન કૉલ</string>
     <string name="w4h_feat_calls_desc">કૉલરની ઓળખ, લાઇવ કૉલ સમય અને ઝડપી ક્રિયાઓ</string>
     <string name="w4h_feat_gestures">જેસ્ચર</string>
-    <string name="w4h_feat_gestures_desc">પિલ પર ટૅપ, લાંબું દબાવો અને સ્વાઇપ ક્રિયાઓ કસ્ટમાઇઝ કરો</string>
+    <string name="w4h_feat_gestures_desc">ટૅપ, લાંબું દબાવવું અને સ્વાઇપ શું કરે તે પસંદ કરો</string>
     <string name="w4h_feat_hide_apps">પસંદ કરેલી ઍપમાં છુપાવો</string>
     <string name="w4h_feat_hide_apps_desc">પસંદ કરેલી ઍપ ખુલ્લી હોય ત્યારે આઇલેન્ડ આપમેળે છુપાવો</string>
     <string name="w4h_feat_ignored_music">અવગણેલી મ્યુઝિક ઍપ</string>
@@ -1227,9 +1227,11 @@
     <string name="w4m_qc_installed_app">ઇન્સ્ટૉલ કરેલી ઍપ</string>
     <string name="w4m_qc_contact_favorite_n">%1$s · મનપસંદ %2$d</string>
     <string name="w4m_gest_title">જેસ્ચર</string>
-    <string name="w4m_gest_tap_notification_to">નોટિફિકેશન પર ટૅપ કરવાથી</string>
+    <string name="w4m_gest_tap_notification_to">આઇલૅન્ડ પર ટૅપ કરવાથી</string>
     <string name="w4m_gest_open_app">ઍપ ખોલો</string>
     <string name="w4m_gest_expand">મોટું કરો</string>
+    <string name="w4m_gest_tap_open_hint">સીધી ઍપ ખૂલે છે. પહેલાં કાર્ડ જોવા આઇલૅન્ડ પર નીચે સ્વાઇપ કરો.</string>
+    <string name="w4m_gest_tap_expand_hint">પહેલાં કાર્ડ દેખાય છે. ઍપ ખોલવા કાર્ડ પર ટૅપ કરો.</string>
     <string name="w4m_gest_actions">ક્રિયાઓ</string>
     <string name="w4m_gest_touch">ટચ</string>
     <string name="w4m_gest_split_long_press">લાંબું દબાવવું વિભાજિત કરો</string>
