@@ -1890,7 +1890,8 @@ private fun formatTrackTime(milliseconds: Long): String {
 @Composable
 private fun OngoingCallBannerDuration(startSeconds: Long) {
     val seconds = maxOf(startSeconds, rememberCallDurationSeconds())
-    Text("%02d:%02d".format(seconds / 60, seconds % 60),
+    Text(if (seconds >= 3600) "%d:%02d:%02d".format(seconds / 3600, seconds / 60 % 60, seconds % 60)
+        else "%02d:%02d".format(seconds / 60, seconds % 60),
         style = com.blur.notch.notificationbar.ui.island.tokens.IslandType.status.copy(color = com.blur.notch.notificationbar.ui.island.kit.IslandAccent.green), maxLines = 1)
 }
 
