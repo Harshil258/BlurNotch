@@ -942,8 +942,12 @@ object IslandStateManager {
             _callDurationSeconds.value = 0L
             _clearedNotificationIds.value = emptySet()
 
+            // Cancel, not just replace: a delayed job left running would change state under the next test.
+            scope.coroutineContext[Job]?.cancel()
             scope = CoroutineScope(mainDispatcher + Job())
             _currentState.value = IslandState.Minimal
+            userIdleArmedDelayMs = 0L
+            callSummaryArmedDelayMs = 0L
         }
     }
 
