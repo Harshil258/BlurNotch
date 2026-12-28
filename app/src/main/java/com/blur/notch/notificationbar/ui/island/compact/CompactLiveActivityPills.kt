@@ -135,12 +135,13 @@ fun CompactLiveValuePill(
 /** Android 16 Live Update: app icon leading, shortCriticalText (else percent, else app name) trailing; never an empty pill. */
 @Composable
 fun CompactLiveUpdatePill(info: com.blur.notch.notificationbar.data.model.LiveActivityInfo?, title: String, modifier: Modifier = Modifier) {
-    val appName = com.blur.notch.notificationbar.ui.island.kit.rememberAppLabel(info?.sourcePackage)
+    // A running timer shows its time. The app's name is never the value: the icon already says which app.
+    val running = info != null && info.showChronometer && info.chronometerBaseElapsedRealtime > 0L
+    val seconds = rememberChronometerSeconds(if (running) info!!.chronometerBaseElapsedRealtime else 0L, info?.chronometerCountDown == true)
     val value = info?.primaryMetric?.ifBlank { null }
+        ?: formatClockSeconds(seconds).takeIf { running }
         ?: info?.progress?.takeIf { it in 0f..1f }?.let { "${(it * 100).toInt()}%" }
         ?: info?.statusBadgeText?.ifBlank { null }
-        ?: appName
-        ?: title.ifBlank { null }
     val done = info != null && !info.isRunning && info.progress == 1f
     CompactPillSlots(
         modifier = modifier,

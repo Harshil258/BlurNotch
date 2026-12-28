@@ -432,7 +432,7 @@ object NotificationLiveActivityMapper {
         val nowElapsed = android.os.SystemClock.elapsedRealtime()
         val countdownBase = if (notification.showChronometer) {
             notification.chronometerBaseElapsedRealtime.takeIf {
-                notification.chronometerCountDown && it - nowElapsed >= LiveUpdatePolicy.MIN_COUNTDOWN_MS
+                notification.chronometerCountDown && it > nowElapsed
             }
         } else if (notification.showWhen) {
             LiveUpdatePolicy.countdownBase(notification.whenMillis, System.currentTimeMillis(), nowElapsed)
