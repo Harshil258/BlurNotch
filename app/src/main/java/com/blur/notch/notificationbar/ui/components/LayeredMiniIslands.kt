@@ -1,5 +1,10 @@
 package com.blur.notch.notificationbar.ui.components
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -108,6 +113,11 @@ fun LayeredMiniIslands(
     onPromoteToMain: (String, Long) -> Unit = IslandStateManager::promoteChildToMain,
     /** R-12: a child tapped while the device is locked asks for unlock instead of doing nothing. */
     onRequestUnlock: (String) -> Unit = {},
+    /** Display width and island top inset, so the card gets the same side margin as every expanded island (D-89). */
+    windowWidth: Dp = 0.dp,
+    topInset: Dp = PillIslandSpec.defaultTopInset.dp,
+    /** Sideways camera calibration applied to the whole overlay; the card undoes it to stay centred. */
+    contentShiftPx: Int = 0,
     main: @Composable () -> Unit
 ) {
     val config = LocalConfiguration.current
@@ -136,7 +146,6 @@ fun LayeredMiniIslands(
     val pillInBox = pill?.takeIf { p -> mainBox?.let { it.width > 0f && p.width > 0f } == true }
     val mainWidthDp = with(density) { (pillInBox?.width ?: mainWidth.toFloat()).toDp() }
     val box = mainBox
-    val childShiftPx = if (pillInBox != null && box != null) (pillInBox.center.x - box.center.x).toInt() else 0
     val isRtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     val badgeShiftPx = when {
         pillInBox == null || box == null -> 0
@@ -170,27 +179,33 @@ fun LayeredMiniIslands(
     // Under a card a child matches it; under a compact pill it emerges at pill width, then widens once detached.
     val compactParent = state.hasCompactChildParent
     val emergeWidthDp = mainWidthDp.coerceAtLeast(IslandLayout.touchTarget)
-    val satelliteWidthDp = if (compactParent) PillIslandSpec.wideAlertWidth.dp else emergeWidthDp
+    val cardWidthDp = IslandFamilyGeometry.concentricCardWidth(
+        if (windowWidth > 0.dp) windowWidth.value else config.screenWidthDp.toFloat(), topInset.value).dp
+    val satelliteWidthDp = if (compactParent) cardWidthDp else emergeWidthDp
 
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
-            Modifier
-                .onSizeChanged { mainHeight = it.height; mainWidth = it.width }
-                .onGloballyPositioned { mainBox = it.boundsInRoot() }
-        ) {
-            CompositionLocalProvider(LocalMainPillBounds provides reportPill) { main() }
+        // The chip is laid out under the pill, not drawn over it: it never covers the value and the window includes it.
+        Column(horizontalAlignment = Alignment.End) {
+            Box(
+                Modifier
+                    .onSizeChanged { mainHeight = it.height; mainWidth = it.width }
+                    .onGloballyPositioned { mainBox = it.boundsInRoot() }
+            ) {
+                CompositionLocalProvider(LocalMainPillBounds provides reportPill) { main() }
+            }
             UnreadBadgeChip(
-                badge = state.unreadBadge,
+                // The card below already shows that arrival; the chip returns when it leaves.
+                badge = state.unreadBadge.takeIf { children.isEmpty() },
                 redacted = redacted || state.childPrivacy.deviceLocked,
                 rim = darkTheme,
-                modifier = Modifier.align(Alignment.BottomEnd).absoluteOffset { IntOffset(badgeShiftPx, BadgeDrop.roundToPx()) }
+                modifier = Modifier.padding(top = IslandLayout.textGap).absoluteOffset { IntOffset(badgeShiftPx, 0) }
             )
         }
         if (enabled && presentedLimit > 0 && available > 0) {
             val order = (children.map { it.key } + retained.keys.filterNot { k -> children.any { it.key == k } }).distinct()
             LazyColumn(
                 modifier = Modifier
-                    .absoluteOffset { IntOffset(childShiftPx, 0) }
+                    .absoluteOffset { IntOffset(-contentShiftPx, 0) }
                     .width(maxOf(emergeWidthDp, satelliteWidthDp))
                     .heightIn(max = available.coerceAtLeast(0).dp),
                 userScrollEnabled = false,
@@ -241,7 +256,7 @@ fun LayeredMiniIslands(
             }
 
             val fontScale = config.fontScale.coerceAtLeast(1f)
-            val rowDp = IslandLayout.touchTarget.value * fontScale
+            val rowDp = 72f * fontScale
             val estimatedCardsHeightDp = (children.size * rowDp + (children.size - 1).coerceAtLeast(0) * MiniIslandGap.value).dp
             val canFitOverflow = available.dp >= estimatedCardsHeightDp + (rowDp + MiniIslandGap.value).dp
 
@@ -382,21 +397,27 @@ fun MiniNotificationIsland(
             }
             .background(Color.Black, shape)
             .then(if (rim) Modifier.islandRim(shape) else Modifier)
-            .height(IslandLayout.touchTarget)
-            .padding(horizontal = IslandLayout.rowGap * 1.5f)
+            // Grabber: says the card can be swiped (up hides it, down makes it the island).
+            .drawBehind {
+                val w = 28.dp.toPx(); val h = 3.dp.toPx()
+                drawRoundRect(Color.White.copy(alpha = 0.3f), Offset((size.width - w) / 2f, size.height - h * 2),
+                    Size(w, h), CornerRadius(h / 2))
+            }
+            .heightIn(min = ChildMinHeight)
+            .padding(horizontal = IslandLayout.rowGap * 1.5f, vertical = IslandLayout.rowGap * 1.25f)
             .testTag("child_${child.key}"),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(IslandLayout.rowGap)
+        horizontalArrangement = Arrangement.spacedBy(IslandLayout.rowGap * 1.5f)
     ) {
         PackageIcon(
             packageName = child.packageName,
             modifier = Modifier.size(ChildIconSize).clip(CircleShape),
             contentDescription = null
         )
-        Row(
+        // Sender over message: side by side, both were cut off.
+        Column(
             modifier = Modifier.weight(1f).graphicsLayer { alpha = copyAlpha },
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(IslandLayout.rowGap)
+            verticalArrangement = Arrangement.Center
         ) {
             val displayTitle = when {
                 child.summaryCount > 0 -> appString("%d new while you were watching").format(child.summaryCount)
@@ -405,8 +426,14 @@ fun MiniNotificationIsland(
                 else -> child.title.ifBlank { child.appName }
             }
             val displayText = if (redacted || child.summaryCount > 0) "" else child.text
-            IslandLine(displayTitle, IslandType.subtitle.copy(color = Color.White, fontWeight = FontWeight.SemiBold), Modifier.weight(1f, fill = displayText.isBlank()))
-            if (displayText.isNotBlank()) IslandLine(displayText, IslandType.caption, Modifier.weight(1f))
+            IslandLine(displayTitle, IslandType.subtitle.copy(color = Color.White, fontWeight = FontWeight.SemiBold))
+            // The message is why the card exists: near-white and two lines, not a grey fragment.
+            if (displayText.isNotBlank()) AppText(
+                text = displayText,
+                style = IslandType.caption.copy(color = Color.White.copy(alpha = 0.82f)),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
@@ -444,9 +471,9 @@ private fun UnreadBadgeChip(badge: UnreadBadge?, redacted: Boolean, modifier: Mo
 }
 
 private val MiniIslandGap = IslandLayout.textGap * 3
-private val ChildIconSize = IslandLayout.rowGap * 3
+private val ChildIconSize = IslandLayout.rowGap * 4.5f
+private val ChildMinHeight = 60.dp
 private val BadgeIconSize = IslandLayout.rowGap * 2
-private val BadgeDrop = IslandLayout.rowGap
 private const val NeckDetachProgress = 0.85f
 
 /** Vertical metaball neck from the main's lower edge down to the emerging child; pinches to nothing by 85 %. */

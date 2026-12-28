@@ -1349,7 +1349,15 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
                                     !lockCompactOnly && !isLandscape,
                                 onEvent = { IslandStateManager.dispatchBehaviorEvent(it) },
                                 onPromote = IslandStateManager::promoteChild,
-                                onRequestUnlock = ::requestUnlockAndOpen
+                                onRequestUnlock = ::requestUnlockAndOpen,
+                                windowWidth = with(androidx.compose.ui.platform.LocalDensity.current) {
+                                    islandWindowWidthPx.collectAsState().value.toDp()
+                                },
+                                topInset = islandTopInsetPx.collectAsState().value.let { px ->
+                                    if (px < 0f) AuroraPreferences.DEFAULT_VERTICAL_OFFSET_DP.dp
+                                    else with(androidx.compose.ui.platform.LocalDensity.current) { px.toDp() }
+                                },
+                                contentShiftPx = contentShift.value
                             ) {
                             val quickControlsOn = actionConfig.isEnabled && settings.quickControlsEnabled
                             val gesture: (IslandInteractionAction, String, Boolean, String) -> Unit = { action, customAction, companion, source ->
