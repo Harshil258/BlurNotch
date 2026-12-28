@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import com.blur.notch.notificationbar.ui.island.kit.IslandAccent
+import com.blur.notch.notificationbar.ui.components.MiniIsland
 import kotlinx.coroutines.flow.map
 import com.blur.notch.notificationbar.ui.components.NativeAdSize
 import com.blur.notch.notificationbar.ui.components.QuietNativePlacement
@@ -66,6 +68,7 @@ private data class FeatureEntry(
     val description: String,
     val statusText: String?,
     val glyph: PillGlyph,
+    val art: @Composable () -> Unit,
     val accent: Color? = null,
     val pro: Boolean = false,
     val onClick: () -> Unit
@@ -182,6 +185,7 @@ fun StudioScreen(
                     description = res.getString(R.string.w4h_feat_notifications_desc),
                     statusText = notifActionStatus ?: countValue(alertsCount),
                     glyph = PillGlyph.Bell,
+                    art = { MiniIsland(PillGlyph.Bell, value = "Alex") },
                     onClick = onNavigateNotifications
                 ),
                 FeatureEntry(
@@ -189,6 +193,7 @@ fun StudioScreen(
                     description = res.getString(R.string.w4h_feat_calls_desc),
                     statusText = callsValue,
                     glyph = PillGlyph.Phone,
+                    art = { MiniIsland(PillGlyph.Phone, IslandAccent.green, "0:42") },
                     onClick = onNavigateCalls
                 ),
                 FeatureEntry(
@@ -196,6 +201,7 @@ fun StudioScreen(
                     description = res.getString(R.string.w4h_feat_bluetooth_desc),
                     statusText = overlayActionStatus,
                     glyph = PillGlyph.Earbuds,
+                    art = { MiniIsland(PillGlyph.Earbuds, value = "80%") },
                     onClick = onNavigateBluetooth
                 )
             ),
@@ -205,6 +211,7 @@ fun StudioScreen(
                     description = res.getString(R.string.w4h_feat_music_desc),
                     statusText = musicValue,
                     glyph = PillGlyph.Music,
+                    art = { MiniIsland(PillGlyph.Music, value = "2:14") },
                     onClick = onNavigateMusic
                 ),
                 FeatureEntry(
@@ -212,6 +219,7 @@ fun StudioScreen(
                     description = res.getString(R.string.w4h_feat_orders_desc),
                     statusText = notifActionStatus,
                     glyph = PillGlyph.Archive,
+                    art = { MiniIsland(PillGlyph.Car, IslandAccent.orange, "12 min") },
                     onClick = onNavigateOrderTracking
                 )
             ),
@@ -221,6 +229,7 @@ fun StudioScreen(
                     description = res.getString(R.string.w4h_feat_battery_desc),
                     statusText = onOff(batteryOn),
                     glyph = PillGlyph.Battery,
+                    art = { MiniIsland(PillGlyph.Charging, IslandAccent.green, "76%") },
                     onClick = onNavigateBattery
                 ),
                 FeatureEntry(
@@ -228,6 +237,7 @@ fun StudioScreen(
                     description = res.getString(R.string.w4h_feat_sound_desc),
                     statusText = countValue(listOf(ringerOn, volumeOn).countOn()),
                     glyph = PillGlyph.Speaker,
+                    art = { MiniIsland(PillGlyph.Speaker, value = "60%") },
                     pro = soundPro,
                     onClick = onNavigateSound
                 )
@@ -238,6 +248,7 @@ fun StudioScreen(
                     description = res.getString(R.string.w4h_feat_notch_desc),
                     statusText = null,
                     glyph = PillGlyph.Notch,
+                    art = { MiniIsland(null) },
                     onClick = onNavigateDisplay
                 ),
                 FeatureEntry(
@@ -245,6 +256,7 @@ fun StudioScreen(
                     description = res.getString(R.string.w4h_feat_more_notch_desc),
                     statusText = null,
                     glyph = PillGlyph.Timer,
+                    art = { MiniIsland(PillGlyph.Timer, IslandAccent.orange, "4:59") },
                     onClick = onNavigateOtherNotch
                 ),
                 FeatureEntry(
@@ -252,6 +264,7 @@ fun StudioScreen(
                     description = res.getString(R.string.w4h_feat_gestures_desc),
                     statusText = null,
                     glyph = PillGlyph.Expand,
+                    art = { MiniIsland(PillGlyph.Expand, value = "Tap") },
                     onClick = onNavigateGestures
                 ),
                 FeatureEntry(
@@ -259,6 +272,7 @@ fun StudioScreen(
                     description = res.getString(R.string.w4h_feat_quick_controls_desc),
                     statusText = onOff(quickControlsOn),
                     glyph = PillGlyph.Controls,
+                    art = { MiniIsland(PillGlyph.Torch, IslandAccent.yellow, "On") },
                     onClick = onNavigateQuickControl
                 )
             ),
@@ -268,6 +282,7 @@ fun StudioScreen(
                     description = res.getString(R.string.w4h_feat_hide_apps_desc),
                     statusText = apps(hiddenApps),
                     glyph = PillGlyph.Shield,
+                    art = { MiniIsland(PillGlyph.Shield, off = true) },
                     onClick = onNavigateHideInApps
                 ),
                 FeatureEntry(
@@ -275,6 +290,7 @@ fun StudioScreen(
                     description = res.getString(R.string.w4h_feat_muted_apps_desc),
                     statusText = apps(mutedApps),
                     glyph = PillGlyph.BellSlash,
+                    art = { MiniIsland(PillGlyph.BellSlash, off = true) },
                     onClick = onNavigateBlockedNotificationApps
                 ),
                 FeatureEntry(
@@ -282,6 +298,7 @@ fun StudioScreen(
                     description = res.getString(R.string.w4h_feat_ignored_music_desc),
                     statusText = apps(ignoredMusicApps),
                     glyph = PillGlyph.Mute,
+                    art = { MiniIsland(PillGlyph.Mute, off = true) },
                     onClick = onNavigateBlockedMusicApps
                 )
             )
@@ -340,7 +357,8 @@ fun StudioScreen(
                         glyph = item.glyph,
                         accent = item.accent,
                         pro = item.pro,
-                        onClick = item.onClick
+                        onClick = item.onClick,
+                        illustration = item.art
                     )
                     if (index < items.lastIndex) AppRowDivider()
                 }

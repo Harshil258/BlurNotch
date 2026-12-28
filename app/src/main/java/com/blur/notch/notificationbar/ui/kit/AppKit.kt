@@ -493,7 +493,8 @@ fun AppNavRow(
     value: String? = null,
     glyph: PillGlyph? = null,
     accent: Color? = null,
-    pro: Boolean = false
+    pro: Boolean = false,
+    illustration: (@Composable () -> Unit)? = null
 ) {
     val interaction = remember { MutableInteractionSource() }
     Row(
@@ -534,6 +535,10 @@ fun AppNavRow(
             if (subtitle != null) {
                 Spacer(modifier = Modifier.height(AppTheme.spacing.xxs))
                 AppText(text = subtitle, style = AppTheme.typography.bodySmall, color = AppTheme.colors.textSecondary)
+            }
+            if (illustration != null) {
+                Spacer(modifier = Modifier.height(AppTheme.spacing.sm))
+                illustration()
             }
         }
         Spacer(modifier = Modifier.size(AppTheme.spacing.sm))
