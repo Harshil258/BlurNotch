@@ -1230,10 +1230,13 @@ fun BlurNotchPill(
                         )
                     } else if (glyphOnly && targetState.isCompactPresentation()) {
                         // S3: with a companion bubble the main pill keeps only its leading glyph.
-                        // Ref 439310: glyph ~21 pt visible at x 9 (PillIcon draws ~75 % of its box).
-                        com.blur.notch.notificationbar.ui.island.compact.CompactPillSlots(startInset = CompactIconPair.glyphBoxInset, endInset = 0.dp, leading = {
-                            com.blur.notch.notificationbar.ui.island.compact.ActivityGlyph(liveActivityInfo?.kind, state = targetState,
-                                size = CompactIconPair.glyphBox)
+                        // Same size as the app icon it replaces: many glyphs fill their whole box, so no oversizing.
+                        com.blur.notch.notificationbar.ui.island.compact.CompactPillSlots(startInset = CompactIconPair.leadingInset, endInset = 0.dp, leading = {
+                            // A Live Update is known by its app, not by a generic bell.
+                            if (liveActivityInfo?.kind == com.blur.notch.notificationbar.data.model.LiveActivityKind.LIVE_UPDATE)
+                                PackageIcon(liveActivityInfo.sourcePackage, Modifier.size(CompactIconPair.leadingSize).clip(CircleShape), contentDescription = null)
+                            else com.blur.notch.notificationbar.ui.island.compact.ActivityGlyph(liveActivityInfo?.kind, state = targetState,
+                                size = CompactIconPair.leadingSize)
                         }, trailing = {})
                     } else when (targetState) {
                         IslandDemoState.Idle -> IdleCutoutContent()

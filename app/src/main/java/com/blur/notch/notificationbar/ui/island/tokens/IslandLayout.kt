@@ -33,6 +33,8 @@ object IslandLayout {
     val maxHeight = 160.dp
     val artworkRadius = 10.dp
     val compactGlyph = 22.dp
+    /** Visible size of a line or solid glyph beside a 22 dp app icon. */
+    val compactInk = 19.dp
     // Compact wings (D-44 icon-pair profile): every compact pill without a measured specimen uses these.
     val compactLeadingInset = 7.dp
     val compactTrailingInset = 9.dp

@@ -64,7 +64,7 @@ fun CompactBatteryPill(
     com.blur.notch.notificationbar.ui.island.kit.IslandAlertPill(
         label = if (model.isLowBattery) stringResource(R.string.w4i_i_low_battery) else stringResource(R.string.w4i_i_battery),
         modifier = modifier,
-        leading = { PillIcon(glyph = PillGlyph.Battery, tint = accent, size = 22.dp) },
+        leading = { CompactGlyph(PillGlyph.Battery, accent) },
         trailing = { com.blur.notch.notificationbar.ui.island.kit.IslandBatteryValue(model.batteryPercent, accent) }
     )
 }
@@ -161,12 +161,7 @@ fun CompactBluetoothPill(
 ) {
     CompactPillSlots(modifier, startInset = 12.dp, endInset = 12.dp, leading = {
         // Leading: Earbuds / Device Glyph
-        Canvas(modifier = Modifier.size(16.dp)) {
-            drawIslandVector(
-                vector = FigmaExactGlyphCatalog.Earbuds,
-                tint = Color.White
-            )
-        }
+        CompactGlyph(FigmaExactGlyphCatalog.Earbuds, Color.White)
     }, trailing = {
         Text(
             text = "${model.bluetoothBattery}%",
@@ -189,12 +184,7 @@ fun CompactRingerModePill(
 
     CompactPillSlots(modifier, startInset = 12.dp, endInset = 12.dp, leading = {
         // Leading: Bell / BellSlash glyph
-        Canvas(modifier = Modifier.size(15.dp)) {
-            drawIslandVector(
-                vector = if (isSilent) FigmaExactGlyphCatalog.BellSlash else FigmaExactGlyphCatalog.Bell,
-                tint = iconColor
-            )
-        }
+        CompactGlyph(if (isSilent) FigmaExactGlyphCatalog.BellSlash else FigmaExactGlyphCatalog.Bell, iconColor)
     }, trailing = {
         Text(
             text = model.ringerModeName,
@@ -211,13 +201,8 @@ fun CompactRingerModePill(
 fun CompactHotspotPill(
     modifier: Modifier = Modifier
 ) {
-    CompactPillSlots(modifier, startInset = CompactIconPair.concentricInset(15.dp), endInset = 12.dp, leading = {
-        Canvas(modifier = Modifier.size(15.dp)) {
-            drawIslandVector(
-                vector = FigmaExactGlyphCatalog.PersonalHotspot,
-                tint = IslandReferenceTokens.ChargingGreen
-            )
-        }
+    CompactPillSlots(modifier, startInset = CompactIconPair.leadingInset, endInset = 12.dp, leading = {
+        CompactGlyph(FigmaExactGlyphCatalog.PersonalHotspot, IslandReferenceTokens.ChargingGreen)
     }, trailing = {
         Text(
             // Client count needs the hidden tethering API; show the state, not a guess.

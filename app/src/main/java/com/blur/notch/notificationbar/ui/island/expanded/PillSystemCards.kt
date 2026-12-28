@@ -93,9 +93,9 @@ fun PillFaceCheckPill(modifier: Modifier = Modifier) {
     val faceUnlockedLabel = stringResource(R.string.w4i_i_face_unlocked)
     com.blur.notch.notificationbar.ui.island.compact.CompactPillSlots(
         modifier.semantics { contentDescription = faceUnlockedLabel },
-        startInset = com.blur.notch.notificationbar.ui.island.compact.CompactIconPair.concentricInset(20.dp),
+        startInset = com.blur.notch.notificationbar.ui.island.compact.CompactIconPair.leadingInset,
         endInset = com.blur.notch.notificationbar.ui.island.compact.CompactIconPair.concentricInset(18.5.dp),
-        leading = { PillIcon(glyph = PillGlyph.FaceCheck, tint = PillGreen, size = 20.dp) },
+        leading = { com.blur.notch.notificationbar.ui.island.compact.CompactGlyph(PillGlyph.FaceCheck, PillGreen) },
         trailing = {
             Box(Modifier.size(18.5.dp).clip(CircleShape).border(1.6.dp, PillGreen, CircleShape), contentAlignment = Alignment.Center) {
                 PillIcon(glyph = PillGlyph.Check, tint = PillGreen, size = 10.dp)
@@ -109,7 +109,7 @@ fun PillFaceCheckPill(modifier: Modifier = Modifier) {
 fun PillFlashlightCompact(modifier: Modifier = Modifier) {
     com.blur.notch.notificationbar.ui.island.compact.CompactPillSlots(modifier, startInset = com.blur.notch.notificationbar.ui.island.compact.CompactIconPair.concentricInset(28.dp), endInset = 0.dp, leading = {
         Box(Modifier.size(28.dp).background(Brush.radialGradient(listOf(TorchLavender.copy(alpha = 0.35f), Color.Transparent))), contentAlignment = Alignment.Center) {
-            PillIcon(glyph = PillGlyph.Torch, tint = Color(0xFFCFC8F7), size = 20.5.dp)
+            com.blur.notch.notificationbar.ui.island.compact.CompactGlyph(PillGlyph.Torch, Color(0xFFCFC8F7))
         }
     }, trailing = {})
 }

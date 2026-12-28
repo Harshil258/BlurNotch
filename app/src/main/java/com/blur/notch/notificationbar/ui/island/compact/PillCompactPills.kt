@@ -125,7 +125,7 @@ private fun BatteryGlyph(level: Float) {
 @Composable
 fun PillEarbudsCompact(batteryPercent: Int?, modifier: Modifier = Modifier) {
     Wings(modifier, startInset = CompactIconPair.concentricInset(20.dp), inset = CompactIconPair.concentricInset(20.dp),
-        leading = { Canvas(Modifier.size(20.dp)) { drawIslandVector(FigmaExactGlyphCatalog.Earbuds, Color.White) } },
+        leading = { CompactGlyph(FigmaExactGlyphCatalog.Earbuds, Color.White) },
         trailing = {
             val level = (batteryPercent ?: 0) / 100f
             Canvas(Modifier.size(20.dp)) {
@@ -158,7 +158,8 @@ fun PillRingerCompact(mode: RingerModeType, modifier: Modifier = Modifier) {
             ) { RingerModeGlyph(mode = mode, tint = Color.White, glyphSize = 16.dp) }
         } else {
             // Ref 486215 pixels: bell ~13 pt wide 13 pt from the edge, label ~14 pt.
-            Box(Modifier.padding(start = 3.dp)) { RingerModeGlyph(mode = mode, tint = labelColor, glyphSize = 17.dp) }
+            if (mode == RingerModeType.NORMAL) CompactGlyph(com.blur.notch.notificationbar.ui.components.PillGlyph.Bell, labelColor)
+            else Box(Modifier.padding(start = 1.dp)) { RingerModeGlyph(mode = mode, tint = labelColor, glyphSize = IslandLayout.compactInk) }
         }
     }, trailing = {
         Text(label, color = labelColor, style = compactText.copy(fontSize = 14.5.sp, fontWeight = FontWeight.Medium))
@@ -265,7 +266,8 @@ fun ActivityGlyph(
     when {
         glyph == null -> Unit
         glyph.first == null -> Box(modifier.size(12.dp).clip(androidx.compose.foundation.shape.CircleShape).background(com.blur.notch.notificationbar.ui.island.kit.IslandAccent.red))
-        else -> com.blur.notch.notificationbar.ui.components.PillIcon(glyph.first!!, glyph.second, size, modifier)
+        // [size] is the box of the matching app icon; the ink keeps the same ratio in the pill, bubble and badge.
+        else -> CompactGlyph(glyph.first!!, glyph.second, modifier, ink = size * (IslandLayout.compactInk / IslandLayout.compactGlyph))
     }
 }
 
@@ -278,7 +280,7 @@ private fun activityGlyph(kind: com.blur.notch.notificationbar.data.model.LiveAc
         com.blur.notch.notificationbar.data.model.LiveActivityKind.STOPWATCH -> com.blur.notch.notificationbar.ui.components.PillGlyph.Stopwatch to com.blur.notch.notificationbar.ui.island.kit.IslandAccent.orange
         com.blur.notch.notificationbar.data.model.LiveActivityKind.ALARM -> com.blur.notch.notificationbar.ui.components.PillGlyph.Bell to com.blur.notch.notificationbar.ui.island.kit.IslandAccent.orange
         com.blur.notch.notificationbar.data.model.LiveActivityKind.SCREEN_RECORDING, com.blur.notch.notificationbar.data.model.LiveActivityKind.VOICE_MEMO -> null to com.blur.notch.notificationbar.ui.island.kit.IslandAccent.red
-        com.blur.notch.notificationbar.data.model.LiveActivityKind.NAVIGATION -> com.blur.notch.notificationbar.ui.components.PillGlyph.Maps to com.blur.notch.notificationbar.ui.island.kit.IslandAccent.blue
+        com.blur.notch.notificationbar.data.model.LiveActivityKind.NAVIGATION -> com.blur.notch.notificationbar.ui.components.PillGlyph.NavigationStraight to com.blur.notch.notificationbar.ui.island.kit.IslandAccent.blue
         com.blur.notch.notificationbar.data.model.LiveActivityKind.TRANSIT_ROUTE_ALERT -> com.blur.notch.notificationbar.ui.components.PillGlyph.TransitTrain to com.blur.notch.notificationbar.ui.island.kit.IslandAccent.green
         com.blur.notch.notificationbar.data.model.LiveActivityKind.DELIVERY -> com.blur.notch.notificationbar.ui.components.PillGlyph.Car to com.blur.notch.notificationbar.ui.island.kit.IslandAccent.orange
         com.blur.notch.notificationbar.data.model.LiveActivityKind.RIDE -> com.blur.notch.notificationbar.ui.components.PillGlyph.Car to com.blur.notch.notificationbar.ui.island.kit.IslandAccent.green
@@ -313,7 +315,7 @@ private fun stateGlyph(state: com.blur.notch.notificationbar.ui.components.Islan
         com.blur.notch.notificationbar.ui.components.IslandDemoState.MusicCompact, com.blur.notch.notificationbar.ui.components.IslandDemoState.MusicExpanded -> com.blur.notch.notificationbar.ui.components.PillGlyph.Music to Color.White
         com.blur.notch.notificationbar.ui.components.IslandDemoState.ScreenRecordingCompact, com.blur.notch.notificationbar.ui.components.IslandDemoState.VoiceMemoCompact -> null to com.blur.notch.notificationbar.ui.island.kit.IslandAccent.red
         com.blur.notch.notificationbar.ui.components.IslandDemoState.TimerCompact -> com.blur.notch.notificationbar.ui.components.PillGlyph.Timer to com.blur.notch.notificationbar.ui.island.kit.IslandAccent.orange
-        com.blur.notch.notificationbar.ui.components.IslandDemoState.NavigationCompact -> com.blur.notch.notificationbar.ui.components.PillGlyph.Maps to com.blur.notch.notificationbar.ui.island.kit.IslandAccent.blue
+        com.blur.notch.notificationbar.ui.components.IslandDemoState.NavigationCompact -> com.blur.notch.notificationbar.ui.components.PillGlyph.NavigationStraight to com.blur.notch.notificationbar.ui.island.kit.IslandAccent.blue
         com.blur.notch.notificationbar.ui.components.IslandDemoState.DeliveryCompact -> com.blur.notch.notificationbar.ui.components.PillGlyph.Car to com.blur.notch.notificationbar.ui.island.kit.IslandAccent.orange
         com.blur.notch.notificationbar.ui.components.IslandDemoState.FlightCompact -> com.blur.notch.notificationbar.ui.components.PillGlyph.Airplane to com.blur.notch.notificationbar.ui.island.kit.IslandAccent.teal
         com.blur.notch.notificationbar.ui.components.IslandDemoState.SportsCompact, com.blur.notch.notificationbar.ui.components.IslandDemoState.BasketballCompact, com.blur.notch.notificationbar.ui.components.IslandDemoState.CricketCompact -> com.blur.notch.notificationbar.ui.components.PillGlyph.Star to com.blur.notch.notificationbar.ui.island.kit.IslandAccent.yellow

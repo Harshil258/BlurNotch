@@ -44,11 +44,11 @@ fun CompactTimerPill(
     val orange = com.blur.notch.notificationbar.ui.island.kit.IslandAccent.orange
     CompactPillSlots(
         modifier = modifier,
-        startInset = CompactIconPair.glyphBoxInset,
+        startInset = CompactIconPair.leadingInset,
         endInset = com.blur.notch.notificationbar.ui.island.tokens.IslandLayout.compactDigitsTrailingInset,
         leading = {
             // Ref photo 23-03-12: outline orange stopwatch (not the filled reference-app clock), 22 x 24 at x 6.7.
-            PillIcon(glyph = if (stopwatch) PillGlyph.Stopwatch else PillGlyph.Timer, tint = orange, size = CompactIconPair.glyphBox)
+            CompactGlyph(if (stopwatch) PillGlyph.Stopwatch else PillGlyph.Timer, orange)
         }, trailing = {
             val digits = com.blur.notch.notificationbar.ui.island.tokens.IslandType.compactValue.copy(color = orange, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
             if (centiseconds == null) {
@@ -122,7 +122,7 @@ fun CompactLiveValuePill(
     CompactPillSlots(
         modifier = modifier,
         endInset = com.blur.notch.notificationbar.ui.island.tokens.IslandLayout.compactDigitsTrailingInset,
-        leading = { PillIcon(glyph = glyph, tint = accent, size = CompactIconPair.leadingSize) },
+        leading = { CompactGlyph(glyph, accent) },
         trailing = {
             if (!value.isNullOrBlank()) com.blur.notch.notificationbar.ui.island.kit.IslandWingText(
                 value,

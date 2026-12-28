@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.icons
 
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -114,3 +115,9 @@ fun IslandIcon(
         drawIslandVector(vector = vector, tint = tint, alpha = alpha)
     }
 }
+
+/** The area the drawing actually covers, in viewport units, without its built-in padding. */
+fun IslandVector.inkBounds(): Rect = paths.map { contour ->
+    val b = PathParser().parsePathString(contour.d).toPath().getBounds()
+    if (contour.stroked) b.inflate(contour.strokeWidth / 2) else b
+}.reduce { a, b -> Rect(minOf(a.left, b.left), minOf(a.top, b.top), maxOf(a.right, b.right), maxOf(a.bottom, b.bottom)) }
