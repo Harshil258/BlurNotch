@@ -26,14 +26,15 @@ fun IslandPaywallCard(
     onWatchAd: (() -> Unit)? = null,
 ) {
     val (badge, subtitle) = when {
-        hoursRemaining == null -> null to stringResource(R.string.w4i_i_pro_upsell)
+        // The perks row below already says what Pro gives; a subtitle repeating it was cut off.
+        hoursRemaining == null -> null to null
         hoursRemaining <= 0 -> (stringResource(R.string.w4i_i_trial_ended) to IslandAccent.red) to stringResource(R.string.w4i_i_pro_paused)
         else -> (stringResource(R.string.w4i_i_hours_left, hoursRemaining) to IslandAccent.orange) to stringResource(R.string.w4i_i_pro_pause_in, hoursRemaining)
     }
     val passLabel = RewardedPassPolicy.durationLabel(AppReleaseRuntimeConfig.current().rewardedPassHours.coerceIn(1, 168))
     IslandExpandedScaffold(
         modifier = modifier,
-        title = "Blur notch notification bar Pro",
+        title = "Blur Notch Pro",
         titleBadge = {
             if (badge == null) IslandBadge("PRO", IslandAccent.purple, filled = IslandAccent.premium)
             else IslandBadge(badge.first, badge.second)
