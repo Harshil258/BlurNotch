@@ -171,9 +171,10 @@ fun PillRecordingBanner(
     trailing: @Composable () -> Unit,
 ) {
     val red = IslandReferenceTokens.RecordingRed.copy(alpha = if (dimStatus) 0.5f else 1f)
-    Row(modifier.fillMaxWidth().height(83.3.dp).padding(start = 28.dp, end = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().height(83.3.dp).padding(horizontal = IslandLayout.controlInset), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            // A saved recording has no running time: no dot hanging on a line of its own.
+            if (time.isNotBlank()) Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(14.dp).clip(CircleShape).background(red))
                 Spacer(Modifier.width(8.dp))
                 Text(time, style = BannerText.copy(color = red, fontFeatureSettings = "tnum"), maxLines = 1)
@@ -190,7 +191,7 @@ fun PillRecordingSavedBanner(durationSeconds: Long?, thumbnail: androidx.compose
     // No duration in the saved notification: the time line stays empty rather than inventing one (D-29).
     val time = durationSeconds?.let { "%02d:%02d".format(it / 60, it % 60) }.orEmpty()
     PillRecordingBanner(time, stringResource(R.string.w4i_i_recording_saved), modifier) {
-        Box(Modifier.padding(end = 8.dp).size(52.dp).clip(RoundedCornerShape(IslandLayout.artworkRadius)).background(IslandLayout.surfaceRaised)) {
+        Box(Modifier.size(52.dp).clip(RoundedCornerShape(IslandLayout.artworkRadius)).background(IslandLayout.surfaceRaised)) {
             if (thumbnail != null) androidx.compose.foundation.Image(thumbnail, null, Modifier.fillMaxWidth().fillMaxHeight(),
                 contentScale = androidx.compose.ui.layout.ContentScale.Crop)
         }
@@ -201,7 +202,7 @@ fun PillRecordingSavedBanner(durationSeconds: Long?, thumbnail: androidx.compose
 @Composable
 fun PillVoiceMemoBanner(durationSeconds: Long, modifier: Modifier = Modifier, onStop: () -> Unit = {}) {
     val red = IslandReferenceTokens.RecordingRed
-    Row(modifier.fillMaxWidth().height(83.3.dp).padding(start = 21.dp, end = 15.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().height(83.3.dp).padding(horizontal = IslandLayout.controlInset), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1f)) {
             com.blur.notch.notificationbar.ui.components.VoiceMemoWaveform(red, barWidth = 3.6.dp, pitch = 6.6.dp, maxHeight = 32.dp, bars = 14, tailDots = 11)
         }

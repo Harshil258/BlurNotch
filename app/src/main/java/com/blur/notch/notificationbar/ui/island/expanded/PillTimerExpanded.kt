@@ -52,7 +52,7 @@ fun PillTimerExpanded(
 ) {
     Row(
         // Ref 439310 pixels: 86 tall, 50 pt buttons at x 17 with an 11 pt gap, digits ~31 pt Regular 30 pt from the edge.
-        modifier.fillMaxWidth().height(PillIslandSpec.timerExpandedHeight.dp).padding(start = 18.dp, end = 28.dp),
+        modifier.fillMaxWidth().height(PillIslandSpec.timerExpandedHeight.dp).padding(horizontal = IslandLayout.controlInset),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(11.dp),
     ) {
@@ -132,7 +132,7 @@ fun IslandAlarmExpanded(
 ) {
     // Ref 465525 f0340: one row, 32 pt orange alarm clock at x 22, title + dim time on one baseline, Zzz + x circles 44 pt.
     Row(
-        modifier.fillMaxWidth().height(PillIslandSpec.timerExpandedHeight.dp).padding(start = 22.dp, end = 18.dp),
+        modifier.fillMaxWidth().height(PillIslandSpec.timerExpandedHeight.dp).padding(horizontal = IslandLayout.controlInset),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AlarmClockGlyph(32.dp)

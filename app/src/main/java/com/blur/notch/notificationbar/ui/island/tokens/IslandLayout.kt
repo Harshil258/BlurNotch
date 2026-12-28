@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.sp
 
 /** Island layout contract (DECISIONS D-25), measured from the vendor captures in reference-captures/. */
 object IslandLayout {
-    val textInset = 24.dp
+    val textInset = 16.dp // one edge for text, icons and buttons
     val controlInset = 16.dp
     val minInset = 14.dp
     val verticalInset = 16.dp

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.size
@@ -54,6 +55,8 @@ fun IslandExpandedScaffold(
     actions: (@Composable RowScope.() -> Unit)? = null,
 ) {
     val hasEndControl = trailing != null || onClose != null
+    // The close circle is drawn smaller than its touch target; let the target overhang so the circle meets the edge.
+    val closeOverhang = if (onClose != null) (IslandLayout.touchTarget - IslandLayout.closeVisual) / 2 else 0.dp
     val actionTouchOverhang = ((IslandLayout.touchTarget - IslandLayout.actionHeight) / 2).coerceAtLeast(0.dp)
     Column(
         modifier
@@ -81,11 +84,11 @@ fun IslandExpandedScaffold(
             }
             if (trailing != null) {
                 Spacer(Modifier.width(IslandLayout.rowGap))
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(IslandLayout.rowGap)) { trailing() }
+                Row(Modifier.offset(x = if (onClose != null) closeOverhang + 12.dp else 0.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(IslandLayout.rowGap)) { trailing() }
             }
             if (onClose != null) {
                 Spacer(Modifier.width(IslandLayout.rowGap))
-                IslandCloseButton(onClose)
+                IslandCloseButton(onClose, Modifier.offset(x = closeOverhang))
             }
         }
         if (body != null) {
