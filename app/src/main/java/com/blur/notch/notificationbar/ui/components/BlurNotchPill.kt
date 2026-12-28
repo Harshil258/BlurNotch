@@ -2113,7 +2113,7 @@ private fun NotificationWithMusicSideContent(
                 contentDescription = stringResource(R.string.w4i_c_app_icon, notification?.appName ?: stringResource(R.string.w4i_c_notification))
             )
             if (unseenCount > 0) com.blur.notch.notificationbar.ui.island.kit.IslandBadge(
-                compactNotificationLabel(null, unseenCount), Color.White, Modifier.align(Alignment.BottomEnd),
+                compactNotificationLabel(null, unseenCount), Color.White, Modifier.align(Alignment.BottomEnd).offset(6.dp, 6.dp),
                 filled = androidx.compose.ui.graphics.SolidColor(IslandLayout.surfaceRaised)
             )
         }
