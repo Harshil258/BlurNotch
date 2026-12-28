@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import com.blur.notch.notificationbar.ui.kit.AppIcon
 import androidx.compose.ui.res.stringResource
 import com.blur.notch.notificationbar.R
 import android.view.HapticFeedbackConstants
@@ -61,7 +62,6 @@ import com.blur.notch.notificationbar.data.style.IslandStyleRepository
 import com.blur.notch.notificationbar.data.style.StyleFamily
 import com.blur.notch.notificationbar.ui.components.AppText
 import com.blur.notch.notificationbar.ui.components.PillGlyph
-import com.blur.notch.notificationbar.ui.components.PillIcon
 import com.blur.notch.notificationbar.ui.components.PillIslandSpec
 import com.blur.notch.notificationbar.ui.dialogs.CalibrateIslandWhileVisible
 import com.blur.notch.notificationbar.ui.kit.AppButton
@@ -401,7 +401,7 @@ private fun NudgeButton(rotation: Float, label: String, onStep: () -> Unit) {
             },
         contentAlignment = Alignment.Center
     ) {
-        PillIcon(PillGlyph.ChevronRight, tint = AppTheme.colors.textPrimary, size = 20.dp, modifier = Modifier.rotate(rotation))
+        AppIcon(PillGlyph.ChevronRight, tint = AppTheme.colors.textPrimary, size = 20.dp, modifier = Modifier.rotate(rotation))
     }
 }
 

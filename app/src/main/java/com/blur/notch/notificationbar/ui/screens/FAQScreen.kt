@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import com.blur.notch.notificationbar.ui.kit.AppIcon
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -32,7 +33,6 @@ import com.blur.notch.notificationbar.R
 import com.blur.notch.notificationbar.data.premium.RewardedPassPolicy
 import com.blur.notch.notificationbar.data.release.AppReleaseRuntimeConfig
 import com.blur.notch.notificationbar.ui.components.PillGlyph
-import com.blur.notch.notificationbar.ui.components.PillIcon
 import com.blur.notch.notificationbar.ui.components.AppText
 import com.blur.notch.notificationbar.ui.kit.AppButton
 import com.blur.notch.notificationbar.ui.kit.AppButtonStyle
@@ -121,7 +121,7 @@ fun FAQScreen(
                             modifier = Modifier.weight(1f)
                         )
                         Spacer(modifier = Modifier.width(AppTheme.spacing.sm))
-                        PillIcon(
+                        AppIcon(
                             glyph = PillGlyph.ChevronRight,
                             tint = AppTheme.colors.textTertiary,
                             size = AppTheme.layout.iconSmall,

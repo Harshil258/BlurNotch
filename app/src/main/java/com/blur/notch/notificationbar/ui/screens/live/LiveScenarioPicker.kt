@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.screens.live
 
+import com.blur.notch.notificationbar.ui.kit.AppIcon
 import com.blur.notch.notificationbar.ui.kit.AppTextButton
 import com.blur.notch.notificationbar.data.premium.FullscreenAdCoordinator
 import com.blur.notch.notificationbar.ui.components.NativeAdSize
@@ -91,7 +92,6 @@ import com.blur.notch.notificationbar.data.model.defaultActionSystemTiles
 import com.blur.notch.notificationbar.service.IslandStateManager
 import com.blur.notch.notificationbar.ui.components.AppText
 import com.blur.notch.notificationbar.ui.components.PillGlyph
-import com.blur.notch.notificationbar.ui.components.PillIcon
 import com.blur.notch.notificationbar.ui.components.BlurNotchPill
 import com.blur.notch.notificationbar.ui.components.IslandControlAction
 import com.blur.notch.notificationbar.ui.components.IslandDemoState
@@ -229,7 +229,7 @@ internal fun PinnedSimulationBanner(onClear: () -> Unit) {
 internal fun IslandOffBanner(needsPermission: Boolean, onTurnOn: () -> Unit, modifier: Modifier = Modifier) {
     AppCard(modifier = modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            PillIcon(glyph = PillGlyph.Shield, tint = AppTheme.colors.warning, size = 18.dp)
+            AppIcon(glyph = PillGlyph.Shield, tint = AppTheme.colors.warning, size = 18.dp)
             Spacer(modifier = Modifier.width(AppTheme.spacing.sm))
             AppText(
                 text = stringResource(R.string.live_island_off_title),
@@ -366,7 +366,7 @@ internal fun ExperiencePickerSheet(
                         }
                         if (isCurrent) {
                             Spacer(modifier = Modifier.width(AppTheme.spacing.sm))
-                            PillIcon(
+                            AppIcon(
                                 glyph = PillGlyph.Check,
                                 tint = AppTheme.colors.accent,
                                 size = 16.dp

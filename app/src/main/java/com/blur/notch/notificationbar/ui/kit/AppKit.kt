@@ -80,7 +80,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.blur.notch.notificationbar.ui.components.AppText
 import com.blur.notch.notificationbar.ui.components.PillGlyph
-import com.blur.notch.notificationbar.ui.components.PillIcon
 import com.blur.notch.notificationbar.ui.theme.AppTheme
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.foundation.layout.windowInsetsTopHeight
@@ -375,7 +374,7 @@ fun AppIconButton(
                 ),
             contentAlignment = Alignment.Center
         ) {
-            PillIcon(glyph = glyph, tint = tint ?: AppTheme.colors.textPrimary, size = iconSize)
+            AppIcon(glyph = glyph, tint = tint ?: AppTheme.colors.textPrimary, size = iconSize)
         }
     }
 }
@@ -539,7 +538,7 @@ fun AppNavRow(
         }
         Spacer(modifier = Modifier.size(AppTheme.spacing.sm))
         val rtl = LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
-        PillIcon(
+        AppIcon(
             glyph = PillGlyph.ChevronRight,
             tint = AppTheme.colors.textTertiary,
             size = AppTheme.size.chevron,
@@ -610,7 +609,7 @@ fun AppToggleRow(
                     .semantics { contentDescription = aboutLabel },
                 contentAlignment = Alignment.Center
             ) {
-                PillIcon(glyph = PillGlyph.Info, tint = AppTheme.colors.textTertiary, size = AppTheme.size.iconSmall)
+                AppIcon(glyph = PillGlyph.Info, tint = AppTheme.colors.textTertiary, size = AppTheme.size.iconSmall)
             }
         }
         AppSwitch(checked = checked, onCheckedChange = null, enabled = enabled)
@@ -652,7 +651,7 @@ fun AppGlyphBadge(
             .background(tint?.copy(alpha = 0.16f) ?: AppTheme.colors.surfaceVariant),
         contentAlignment = Alignment.Center
     ) {
-        PillIcon(glyph = glyph, tint = tint ?: AppTheme.colors.textPrimary, size = size * 0.56f)
+        AppIcon(glyph = glyph, tint = tint ?: AppTheme.colors.textPrimary, size = size * 0.6f)
     }
 }
 
@@ -892,7 +891,7 @@ fun AppCheckList(items: List<String>, modifier: Modifier = Modifier) {
     ) {
         items.forEach { item ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.md)) {
-                PillIcon(glyph = PillGlyph.Check, tint = AppTheme.colors.accent, size = AppTheme.size.iconSmall)
+                AppIcon(glyph = PillGlyph.Check, tint = AppTheme.colors.accent, size = AppTheme.size.iconSmall)
                 AppText(text = item, style = AppTheme.typography.bodySmall, color = AppTheme.colors.textPrimary)
             }
         }
@@ -977,7 +976,7 @@ fun AppOptionCard(
             Box(
                 Modifier.align(Alignment.TopEnd).padding(AppTheme.spacing.xs).size(20.dp).clip(CircleShape).background(colors.accent),
                 contentAlignment = Alignment.Center
-            ) { PillIcon(glyph = PillGlyph.Check, tint = colors.onAccent, size = 14.dp) }
+            ) { AppIcon(glyph = PillGlyph.Check, tint = colors.onAccent, size = 14.dp) }
         }
     }
 }

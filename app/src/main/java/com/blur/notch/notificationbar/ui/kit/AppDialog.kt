@@ -68,7 +68,6 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import com.blur.notch.notificationbar.ui.components.AppText
 import com.blur.notch.notificationbar.ui.components.PillGlyph
-import com.blur.notch.notificationbar.ui.components.PillIcon
 import com.blur.notch.notificationbar.ui.localization.appString
 import com.blur.notch.notificationbar.ui.motion.AppMotion
 import com.blur.notch.notificationbar.ui.motion.LocalReducedMotion
@@ -323,7 +322,7 @@ private fun TintedGlyph(glyph: PillGlyph, tint: Color, size: Dp) {
         modifier = Modifier.size(size).clip(CircleShape).background(tint.copy(alpha = 0.14f)),
         contentAlignment = Alignment.Center
     ) {
-        PillIcon(glyph = glyph, tint = tint, size = size * 0.5f)
+        AppIcon(glyph = glyph, tint = tint, size = size * 0.5f)
     }
 }
 
@@ -345,7 +344,7 @@ private fun DialogCloseButton(onClick: () -> Unit, modifier: Modifier = Modifier
                 .background(AppTheme.colors.textPrimary.copy(alpha = if (pressed) 0.16f else 0.08f)),
             contentAlignment = Alignment.Center
         ) {
-            PillIcon(glyph = PillGlyph.Close, tint = AppTheme.colors.textSecondary, size = AppTheme.size.iconSmall)
+            AppIcon(glyph = PillGlyph.Close, tint = AppTheme.colors.textSecondary, size = AppTheme.size.iconSmall)
         }
     }
 }

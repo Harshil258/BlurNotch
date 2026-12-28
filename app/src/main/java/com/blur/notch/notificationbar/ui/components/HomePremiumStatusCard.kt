@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.components
 
+import com.blur.notch.notificationbar.ui.kit.AppIcon
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -79,7 +80,7 @@ fun HomePremiumStatusCard(
                         ),
                     contentAlignment = Alignment.Center
                 ) {
-                    PillIcon(
+                    AppIcon(
                         glyph = if (snapshot.isPro) PillGlyph.Crown else PillGlyph.Sparkles,
                         tint = if (snapshot.isPro) AppTheme.colors.pro else AppTheme.colors.accent,
                         size = 18.dp

@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.screens.live
 
+import com.blur.notch.notificationbar.ui.kit.AppIcon
 import com.blur.notch.notificationbar.data.premium.FullscreenAdCoordinator
 import com.blur.notch.notificationbar.ui.components.NativeAdSize
 import com.blur.notch.notificationbar.ui.components.QuietNativePlacement
@@ -90,7 +91,6 @@ import com.blur.notch.notificationbar.data.model.defaultActionSystemTiles
 import com.blur.notch.notificationbar.service.IslandStateManager
 import com.blur.notch.notificationbar.ui.components.AppText
 import com.blur.notch.notificationbar.ui.components.PillGlyph
-import com.blur.notch.notificationbar.ui.components.PillIcon
 import com.blur.notch.notificationbar.ui.components.BlurNotchPill
 import com.blur.notch.notificationbar.ui.components.IslandControlAction
 import com.blur.notch.notificationbar.ui.components.IslandDemoState
@@ -148,7 +148,7 @@ internal fun CallScenarioCard(
                     .background(AppTheme.colors.success.copy(alpha = 0.14f)),
                 contentAlignment = Alignment.Center
             ) {
-                PillIcon(
+                AppIcon(
                     glyph = if (isSummary) PillGlyph.EndCall else PillGlyph.Phone,
                     tint = if (isSummary) AppTheme.colors.textSecondary else AppTheme.colors.success,
                     size = 20.dp

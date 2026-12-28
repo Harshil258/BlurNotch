@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import com.blur.notch.notificationbar.ui.kit.AppIcon
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.res.stringResource
 import com.blur.notch.notificationbar.R
@@ -38,7 +39,6 @@ import com.blur.notch.notificationbar.data.model.AppLanguages
 import com.blur.notch.notificationbar.data.preferences.AuroraPreferences
 import com.blur.notch.notificationbar.ui.components.AppText
 import com.blur.notch.notificationbar.ui.components.PillGlyph
-import com.blur.notch.notificationbar.ui.components.PillIcon
 import com.blur.notch.notificationbar.ui.kit.AppButton
 import com.blur.notch.notificationbar.ui.kit.AppButtonStyle
 import com.blur.notch.notificationbar.ui.kit.AppChip
@@ -228,7 +228,7 @@ private fun LanguageRow(
             )
         }
         if (selected) {
-            PillIcon(glyph = PillGlyph.Check, tint = AppTheme.colors.accent, size = AppTheme.layout.iconSmall)
+            AppIcon(glyph = PillGlyph.Check, tint = AppTheme.colors.accent, size = AppTheme.layout.iconSmall)
         }
     }
 }

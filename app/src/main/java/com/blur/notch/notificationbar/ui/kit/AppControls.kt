@@ -64,7 +64,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.blur.notch.notificationbar.ui.components.AppText
 import com.blur.notch.notificationbar.ui.components.PillGlyph
-import com.blur.notch.notificationbar.ui.components.PillIcon
 import com.blur.notch.notificationbar.ui.components.islandInspectableRegion
 import com.blur.notch.notificationbar.ui.motion.AppMotion
 import com.blur.notch.notificationbar.ui.motion.LocalReducedMotion
@@ -121,7 +120,7 @@ fun AppSwitch(
             contentAlignment = Alignment.Center
         ) {
             // The state also reads without colour.
-            if (checked) PillIcon(glyph = PillGlyph.Check, tint = AppTheme.colors.accent, size = 16.dp)
+            if (checked) AppIcon(glyph = PillGlyph.Check, tint = AppTheme.colors.accent, size = 16.dp)
         }
     }
 }
@@ -195,7 +194,7 @@ fun AppButton(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val lead = glyph ?: if (style == AppButtonStyle.Pro) PillGlyph.Sparkles else null
                 if (lead != null) {
-                    PillIcon(glyph = lead, tint = content, size = AppTheme.size.iconSmall)
+                    AppIcon(glyph = lead, tint = content, size = AppTheme.size.iconSmall)
                     Spacer(modifier = Modifier.size(AppTheme.spacing.sm))
                 }
                 AppText(text = text, style = textStyle, color = content, maxLines = if (size == AppButtonSize.Dialog) 1 else 2, textAlign = TextAlign.Center)
@@ -460,7 +459,7 @@ fun AppTile(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)
     ) {
-        PillIcon(glyph = glyph, tint = if (selected) colors.accent else colors.textPrimary, size = AppTheme.size.icon)
+        AppIcon(glyph = glyph, tint = if (selected) colors.accent else colors.textPrimary, size = AppTheme.size.icon)
         AppText(
             text = label,
             style = AppTheme.typography.caption,

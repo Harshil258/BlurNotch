@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import com.blur.notch.notificationbar.ui.kit.AppIcon
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
@@ -123,7 +124,6 @@ import com.blur.notch.notificationbar.ui.components.AppText
 import com.blur.notch.notificationbar.ui.components.BlurNotchPill
 import com.blur.notch.notificationbar.ui.components.IslandDemoState
 import com.blur.notch.notificationbar.ui.components.PillGlyph
-import com.blur.notch.notificationbar.ui.components.PillIcon
 import com.blur.notch.notificationbar.ui.dialogs.AdRewardDialog
 import com.blur.notch.notificationbar.ui.dialogs.ExitOfferDialog
 import com.blur.notch.notificationbar.ui.kit.AppButton
@@ -527,7 +527,7 @@ private fun TopBar(collapsed: Boolean, onClose: () -> Unit, onRestore: () -> Uni
                 .semantics { contentDescription = closeLabel },
             contentAlignment = Alignment.Center
         ) {
-            PillIcon(glyph = PillGlyph.Close, tint = contentColor, size = 20.dp)
+            AppIcon(glyph = PillGlyph.Close, tint = contentColor, size = 20.dp)
         }
         Spacer(Modifier.weight(1f))
         Box(
@@ -922,7 +922,7 @@ private fun SocialProofRow(config: ReleaseRuntimeConfig) {
                     AppText(config.paywallRating, style = AppTheme.typography.h3, fontWeight = FontWeight.Bold, color = AppTheme.colors.textPrimary)
                     Spacer(Modifier.width(AppTheme.spacing.xxs))
                     repeat(5) { i ->
-                        PillIcon(
+                        AppIcon(
                             glyph = PillGlyph.Star,
                             tint = if (i < rating.roundToInt()) gold else AppTheme.colors.textTertiary.copy(alpha = 0.4f),
                             size = 14.dp
@@ -1010,7 +1010,7 @@ private fun ExpandToggle(label: String, expanded: Boolean, onClick: () -> Unit, 
         horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.xs, Alignment.CenterHorizontally)
     ) {
         AppText(label, style = AppTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = AppTheme.colors.accent)
-        PillIcon(
+        AppIcon(
             glyph = PillGlyph.ChevronRight,
             tint = AppTheme.colors.accent,
             size = 14.dp,
@@ -1030,7 +1030,7 @@ private fun BillingNotice(status: String?, onRetry: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)
     ) {
-        PillIcon(glyph = PillGlyph.Info, tint = AppTheme.colors.warning, size = 18.dp)
+        AppIcon(glyph = PillGlyph.Info, tint = AppTheme.colors.warning, size = 18.dp)
         Column(Modifier.weight(1f)) {
             AppText(
                 text = if (status != null) stringResource(R.string.w4m_premium_prices_unavailable) else stringResource(R.string.w4m_premium_connecting),
@@ -1068,7 +1068,7 @@ private fun OfflineGraceNote(days: Int) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)
     ) {
-        PillIcon(glyph = PillGlyph.Info, tint = AppTheme.colors.warning, size = 18.dp)
+        AppIcon(glyph = PillGlyph.Info, tint = AppTheme.colors.warning, size = 18.dp)
         AppText(
             text = stringResource(R.string.w4m_premium_offline_grace, daysLabel(days)),
             style = AppTheme.typography.bodySmall,
@@ -1085,7 +1085,7 @@ private fun TrustRow() {
         horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.xs, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        PillIcon(glyph = PillGlyph.Lock, tint = AppTheme.colors.textSecondary, size = 14.dp)
+        AppIcon(glyph = PillGlyph.Lock, tint = AppTheme.colors.textSecondary, size = 14.dp)
         AppText(
             stringResource(R.string.w4m_premium_secure_checkout),
             style = AppTheme.typography.caption,
@@ -1210,7 +1210,7 @@ private fun PurchaseCelebration(planName: String, reduceMotion: Boolean, onDone:
                     .background(AppTheme.colors.pro.copy(alpha = 0.16f)),
                 contentAlignment = Alignment.Center
             ) {
-                PillIcon(glyph = PillGlyph.Crown, tint = AppTheme.colors.pro, size = 30.dp)
+                AppIcon(glyph = PillGlyph.Crown, tint = AppTheme.colors.pro, size = 30.dp)
             }
             AppText(stringResource(R.string.w4m_premium_youre_pro), style = AppTheme.typography.h1, fontWeight = FontWeight.Bold, color = AppTheme.colors.textPrimary, textAlign = TextAlign.Center)
             AppText(

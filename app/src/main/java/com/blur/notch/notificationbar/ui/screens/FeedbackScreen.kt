@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import com.blur.notch.notificationbar.ui.kit.AppIcon
 import androidx.compose.ui.semantics.selected
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -41,7 +42,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.blur.notch.notificationbar.ui.components.AppText
 import com.blur.notch.notificationbar.ui.components.PillGlyph
-import com.blur.notch.notificationbar.ui.components.PillIcon
 import com.blur.notch.notificationbar.ui.kit.AppButton
 import com.blur.notch.notificationbar.ui.kit.AppButtonStyle
 import com.blur.notch.notificationbar.ui.kit.AppFootnote
@@ -110,7 +110,7 @@ fun FeedbackScreen(
                                 .semantics { contentDescription = starDescription; selected = star == selectedRating },
                             contentAlignment = Alignment.Center
                         ) {
-                            PillIcon(
+                            AppIcon(
                                 glyph = PillGlyph.Star,
                                 tint = if (isSelected) AppTheme.colors.pro else AppTheme.colors.textTertiary,
                                 size = AppTheme.layout.iconLarge
@@ -148,7 +148,7 @@ fun FeedbackScreen(
                         modifier = Modifier.weight(1f)
                     )
                     if (selectedCategory == category) {
-                        PillIcon(glyph = PillGlyph.Check, tint = AppTheme.colors.accent, size = AppTheme.layout.iconSmall)
+                        AppIcon(glyph = PillGlyph.Check, tint = AppTheme.colors.accent, size = AppTheme.layout.iconSmall)
                     }
                 }
             }

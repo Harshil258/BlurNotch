@@ -3,7 +3,6 @@ package com.blur.notch.notificationbar.ui.kit
 import androidx.compose.foundation.selection.toggleable
 import com.blur.notch.notificationbar.ui.components.AppText
 import com.blur.notch.notificationbar.ui.components.PillGlyph
-import com.blur.notch.notificationbar.ui.components.PillIcon
 import com.blur.notch.notificationbar.ui.theme.AppTheme
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -49,7 +48,7 @@ fun AppSearchField(
             .graphicsLayer { alpha = if (enabled) 1f else 0.4f },
         verticalAlignment = Alignment.CenterVertically
     ) {
-        PillIcon(glyph = PillGlyph.Search, tint = colors.textSecondary, size = 16.dp)
+        AppIcon(glyph = PillGlyph.Search, tint = colors.textSecondary, size = 16.dp)
         Spacer(Modifier.width(AppTheme.spacing.sm))
         Box(Modifier.weight(1f)) {
             if (query.isEmpty()) {
@@ -72,7 +71,7 @@ fun AppSearchField(
                     .clickable(role = Role.Button, onClickLabel = androidx.compose.ui.res.stringResource(com.blur.notch.notificationbar.R.string.live_clear)) { onQueryChange("") },
                 contentAlignment = Alignment.Center
             ) {
-                PillIcon(glyph = PillGlyph.Close, tint = colors.textSecondary, size = 14.dp)
+                AppIcon(glyph = PillGlyph.Close, tint = colors.textSecondary, size = 14.dp)
             }
         }
     }

@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import com.blur.notch.notificationbar.ui.kit.AppIcon
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import com.blur.notch.notificationbar.ui.kit.appGlass
@@ -82,7 +83,6 @@ import com.blur.notch.notificationbar.data.review.InAppReview
 import com.blur.notch.notificationbar.data.review.RatingPromptRepository
 import com.blur.notch.notificationbar.ui.components.AppText
 import com.blur.notch.notificationbar.ui.components.PillGlyph
-import com.blur.notch.notificationbar.ui.components.PillIcon
 import com.blur.notch.notificationbar.ui.dialogs.ExitConfirmationDialog
 import com.blur.notch.notificationbar.ui.dialogs.ForceUpdateDialog
 import com.blur.notch.notificationbar.ui.dialogs.SoftUpdateDialog
@@ -561,7 +561,7 @@ private fun BottomNavigationDock(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
-                        PillIcon(
+                        AppIcon(
                             glyph = tab.glyph,
                             tint = tint,
                             size = AppTheme.size.icon,

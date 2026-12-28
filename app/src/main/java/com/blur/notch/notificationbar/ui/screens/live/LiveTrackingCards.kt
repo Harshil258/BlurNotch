@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.screens.live
 
+import com.blur.notch.notificationbar.ui.kit.AppIcon
 import com.blur.notch.notificationbar.data.premium.FullscreenAdCoordinator
 import com.blur.notch.notificationbar.ui.components.NativeAdSize
 import com.blur.notch.notificationbar.ui.components.QuietNativePlacement
@@ -90,7 +91,6 @@ import com.blur.notch.notificationbar.data.model.defaultActionSystemTiles
 import com.blur.notch.notificationbar.service.IslandStateManager
 import com.blur.notch.notificationbar.ui.components.AppText
 import com.blur.notch.notificationbar.ui.components.PillGlyph
-import com.blur.notch.notificationbar.ui.components.PillIcon
 import com.blur.notch.notificationbar.ui.components.BlurNotchPill
 import com.blur.notch.notificationbar.ui.components.IslandControlAction
 import com.blur.notch.notificationbar.ui.components.IslandDemoState
@@ -212,7 +212,7 @@ internal fun DeliveryActivityCard(
                     .background(AppTheme.colors.accent.copy(alpha = 0.14f)),
                 contentAlignment = Alignment.Center
             ) {
-                PillIcon(glyph = PillGlyph.Maps, tint = AppTheme.colors.accent, size = 17.dp)
+                AppIcon(glyph = PillGlyph.Maps, tint = AppTheme.colors.accent, size = 17.dp)
             }
             Spacer(modifier = Modifier.width(AppTheme.spacing.md))
             Column(modifier = Modifier.weight(1f)) {
@@ -240,7 +240,7 @@ internal fun DeliveryActivityCard(
                     },
                 contentAlignment = Alignment.Center
             ) {
-                PillIcon(glyph = PillGlyph.Phone, tint = AppTheme.colors.success, size = 16.dp)
+                AppIcon(glyph = PillGlyph.Phone, tint = AppTheme.colors.success, size = 16.dp)
             }
         }
     }
@@ -293,7 +293,7 @@ internal fun NavigationActivityCard(
                     .background(navColor.copy(alpha = 0.14f)),
                 contentAlignment = Alignment.Center
             ) {
-                PillIcon(
+                AppIcon(
                     glyph = PillGlyph.NavigationStraight,
                     tint = navColor,
                     size = 20.dp
@@ -543,7 +543,7 @@ internal fun FlightActivityCard(
                             .background(flightTint)
                     )
                 }
-                PillIcon(
+                AppIcon(
                     glyph = PillGlyph.Airplane,
                     tint = flightTint,
                     size = 18.dp,

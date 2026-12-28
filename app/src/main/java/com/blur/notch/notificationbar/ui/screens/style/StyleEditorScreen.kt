@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.screens.style
 
+import com.blur.notch.notificationbar.ui.kit.AppIcon
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.res.stringResource
 import com.blur.notch.notificationbar.R
@@ -64,7 +65,6 @@ import com.blur.notch.notificationbar.data.style.TrialResult
 import com.blur.notch.notificationbar.ui.components.AppText
 import com.blur.notch.notificationbar.ui.components.IslandColorPicker
 import com.blur.notch.notificationbar.ui.components.PillGlyph
-import com.blur.notch.notificationbar.ui.components.PillIcon
 import com.blur.notch.notificationbar.ui.dialogs.ContextualPaywallSheet
 import com.blur.notch.notificationbar.ui.kit.AppButton
 import com.blur.notch.notificationbar.ui.kit.AppCard
@@ -816,7 +816,7 @@ private fun MotionCard(preset: MotionPreset, selected: Boolean, pro: Boolean, on
         }
         if (selected) {
             Spacer(Modifier.width(AppTheme.spacing.sm))
-            PillIcon(glyph = PillGlyph.Check, tint = colors.accent, size = AppTheme.size.icon)
+            AppIcon(glyph = PillGlyph.Check, tint = colors.accent, size = AppTheme.size.icon)
         }
     }
 }

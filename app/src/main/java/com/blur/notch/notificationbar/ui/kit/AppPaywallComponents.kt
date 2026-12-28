@@ -62,7 +62,6 @@ import com.blur.notch.notificationbar.data.premium.FormattedPlanDetails
 import com.blur.notch.notificationbar.ui.components.AlbumArtThumb
 import com.blur.notch.notificationbar.ui.components.AppText
 import com.blur.notch.notificationbar.ui.components.PillGlyph
-import com.blur.notch.notificationbar.ui.components.PillIcon
 import com.blur.notch.notificationbar.ui.components.WaveformAnimation
 import com.blur.notch.notificationbar.ui.theme.AppTheme
 import com.blur.notch.notificationbar.ui.theme.Tone
@@ -284,7 +283,7 @@ fun AppPlanSelectorRow(
                     .background(AppTheme.colors.accent),
                 contentAlignment = Alignment.Center
             ) {
-                PillIcon(glyph = PillGlyph.Check, tint = AppTheme.colors.onAccent, size = 13.dp)
+                AppIcon(glyph = PillGlyph.Check, tint = AppTheme.colors.onAccent, size = 13.dp)
             }
         }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.xxs)) {
@@ -383,7 +382,7 @@ fun AppFreeVsProComparisonCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    PillIcon(glyph = PillGlyph.Crown, tint = AppTheme.colors.accent, size = 12.dp)
+                    AppIcon(glyph = PillGlyph.Crown, tint = AppTheme.colors.accent, size = 12.dp)
                     AppText(
                         text = stringResource(R.string.w4m_paykit_cmp_pro),
                         style = AppTheme.typography.caption,
@@ -471,7 +470,7 @@ private fun ComparisonStatusCell(
                         ),
                     contentAlignment = Alignment.Center
                 ) {
-                    PillIcon(
+                    AppIcon(
                         glyph = PillGlyph.Check,
                         tint = if (isPro) AppTheme.colors.accent else AppTheme.colors.textSecondary,
                         size = 11.dp

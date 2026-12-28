@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import com.blur.notch.notificationbar.ui.kit.AppIcon
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,7 +18,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import com.blur.notch.notificationbar.ui.components.AppText
 import com.blur.notch.notificationbar.ui.components.PillGlyph
-import com.blur.notch.notificationbar.ui.components.PillIcon
 import com.blur.notch.notificationbar.ui.kit.AppBackground
 import com.blur.notch.notificationbar.ui.kit.AppHero
 import com.blur.notch.notificationbar.ui.motion.rememberBreathing
@@ -49,7 +49,7 @@ fun StartupSplashScreen() {
                         .background(AppTheme.colors.textPrimary, RoundedCornerShape(AppTheme.radius.xl + 4.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    PillIcon(
+                    AppIcon(
                         glyph = PillGlyph.Notch,
                         tint = AppTheme.colors.background,
                         size = 42.dp

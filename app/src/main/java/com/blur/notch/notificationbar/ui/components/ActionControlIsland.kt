@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.components
 
+import com.blur.notch.notificationbar.ui.kit.AppIcon
 import androidx.compose.ui.res.pluralStringResource
 
 import androidx.compose.ui.res.stringResource
@@ -354,7 +355,7 @@ internal fun ActionControlExpandedContent(
             Spacer(Modifier.height(ActionControlTokens.actionsToShortcutsGap))
             ShortcutRow(customActions) { action ->
                 ShortcutChip(com.blur.notch.notificationbar.data.model.ActionCustomPreset.entries.firstOrNull { it.actionId == action.actionId }?.let { stringResource(it.titleRes) } ?: action.label, { onCustomActionClick(action.actionId) }) {
-                    PillIcon(glyph = action.toGlyph(), tint = IslandAccent.teal, size = 16.dp)
+                    AppIcon(glyph = action.toGlyph(), tint = IslandAccent.teal, size = 16.dp)
                 }
             }
         }
@@ -440,7 +441,7 @@ private fun HeaderUtilityButton(
             .semantics { this.contentDescription = contentDescription },
         contentAlignment = Alignment.Center
     ) {
-        PillIcon(
+        AppIcon(
             glyph = glyph,
             tint = Color.White.copy(alpha = 0.92f),
             size = ActionControlTokens.headerButtonGlyphSize
@@ -524,7 +525,7 @@ private fun SliderFlankButton(
             .semantics { this.contentDescription = contentDescription },
         contentAlignment = Alignment.Center
     ) {
-        PillIcon(
+        AppIcon(
             glyph = glyph,
             tint = Color.White.copy(alpha = glyphAlpha),
             size = glyphSize
@@ -594,7 +595,7 @@ internal fun ActionUtilitySlider(
             verticalAlignment = Alignment.CenterVertically
         ) {
             val onFill = if (accent == IslandAccent.yellow) Color(0xFF111113) else Color.White
-            PillIcon(
+            AppIcon(
                 glyph = glyph,
                 tint = if (isFilled) onFill else Color.White.copy(alpha = 0.72f),
                 size = ActionControlTokens.sliderIconSize
@@ -624,7 +625,7 @@ private fun ActionPillButton(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(ActionControlTokens.actionButtonContentGap, Alignment.CenterHorizontally)
         ) {
-            PillIcon(
+            AppIcon(
                 glyph = glyph,
                 tint = Color.White.copy(alpha = 0.94f),
                 size = ActionControlTokens.actionButtonIconSize
@@ -678,7 +679,7 @@ internal fun QuickControlChip(
                 ),
             contentAlignment = Alignment.Center
         ) {
-            PillIcon(
+            AppIcon(
                 glyph = tile.toGlyph(),
                 tint = if (active) ActionControlTokens.activeToggleIcon else ActionControlTokens.inactiveToggleIcon,
                 size = ActionControlTokens.toggleIconSize

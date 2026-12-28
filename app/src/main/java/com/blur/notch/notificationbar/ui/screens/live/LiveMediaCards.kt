@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.screens.live
 
+import com.blur.notch.notificationbar.ui.kit.AppIcon
 import com.blur.notch.notificationbar.data.premium.FullscreenAdCoordinator
 import com.blur.notch.notificationbar.ui.components.NativeAdSize
 import com.blur.notch.notificationbar.ui.components.QuietNativePlacement
@@ -90,7 +91,6 @@ import com.blur.notch.notificationbar.data.model.defaultActionSystemTiles
 import com.blur.notch.notificationbar.service.IslandStateManager
 import com.blur.notch.notificationbar.ui.components.AppText
 import com.blur.notch.notificationbar.ui.components.PillGlyph
-import com.blur.notch.notificationbar.ui.components.PillIcon
 import com.blur.notch.notificationbar.ui.components.BlurNotchPill
 import com.blur.notch.notificationbar.ui.components.IslandControlAction
 import com.blur.notch.notificationbar.ui.components.IslandDemoState
@@ -230,7 +230,7 @@ internal fun MusicActivityCard(
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                PillIcon(
+                AppIcon(
                     glyph = if (isPlaying) PillGlyph.Pause else PillGlyph.Play,
                     tint = AppTheme.colors.onAccent,
                     size = 22.dp
@@ -261,7 +261,7 @@ internal fun TransportButton(glyph: PillGlyph, label: String, onClick: () -> Uni
             ),
         contentAlignment = Alignment.Center
     ) {
-        PillIcon(glyph = glyph, tint = AppTheme.colors.textPrimary, size = 18.dp)
+        AppIcon(glyph = glyph, tint = AppTheme.colors.textPrimary, size = 18.dp)
     }
 }
 

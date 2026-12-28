@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import com.blur.notch.notificationbar.ui.kit.AppIcon
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
@@ -52,7 +53,6 @@ import com.blur.notch.notificationbar.ui.screens.style.ProBadge
 import com.blur.notch.notificationbar.data.repository.ActionIslandRepository
 import com.blur.notch.notificationbar.ui.components.AppText
 import com.blur.notch.notificationbar.ui.components.PillGlyph
-import com.blur.notch.notificationbar.ui.components.PillIcon
 import com.blur.notch.notificationbar.ui.components.BlurNotchPill
 import com.blur.notch.notificationbar.ui.components.IslandDemoState
 import com.blur.notch.notificationbar.ui.kit.AppCard
@@ -444,7 +444,7 @@ private fun PinnedCustomActionRow(
                 .background(AppTheme.colors.surfaceVariant),
             contentAlignment = Alignment.Center
         ) {
-            PillIcon(glyph = action.toGlyph(), tint = AppTheme.colors.textPrimary, size = AppTheme.size.iconTileGlyph)
+            AppIcon(glyph = action.toGlyph(), tint = AppTheme.colors.textPrimary, size = AppTheme.size.iconTileGlyph)
         }
         Spacer(modifier = Modifier.size(AppTheme.spacing.md))
         Column(modifier = Modifier.weight(1f)) {
@@ -476,7 +476,7 @@ private fun CustomActionOptionRow(
                 .background(AppTheme.colors.surfaceVariant),
             contentAlignment = Alignment.Center
         ) {
-            PillIcon(
+            AppIcon(
                 glyph = preset.toGlyph(),
                 tint = if (enabled) AppTheme.colors.accent else AppTheme.colors.textTertiary,
                 size = 18.dp
@@ -489,7 +489,7 @@ private fun CustomActionOptionRow(
             color = if (enabled) AppTheme.colors.textPrimary else AppTheme.colors.textTertiary,
             modifier = Modifier.weight(1f)
         )
-        PillIcon(
+        AppIcon(
             glyph = PillGlyph.Expand,
             tint = if (enabled) AppTheme.colors.accent else AppTheme.colors.textTertiary,
             size = 17.dp
@@ -592,7 +592,7 @@ private fun InstalledAppRow(app: InstalledAppInfo, onAdd: () -> Unit) {
             AppText(app.appName, style = AppTheme.typography.body, fontWeight = FontWeight.Medium, color = AppTheme.colors.textPrimary)
             AppText(stringResource(if (app.isSystemApp) R.string.w4m_qc_system_app else R.string.w4m_qc_installed_app), style = AppTheme.typography.caption, color = AppTheme.colors.textSecondary)
         }
-        PillIcon(glyph = PillGlyph.Expand, tint = AppTheme.colors.accent, size = 17.dp)
+        AppIcon(glyph = PillGlyph.Expand, tint = AppTheme.colors.accent, size = 17.dp)
     }
 }
 

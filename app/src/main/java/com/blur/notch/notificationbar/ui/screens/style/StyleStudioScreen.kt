@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.screens.style
 
+import com.blur.notch.notificationbar.ui.kit.AppIcon
 import androidx.compose.ui.res.pluralStringResource
 
 import androidx.compose.ui.res.stringResource
@@ -64,7 +65,6 @@ import com.blur.notch.notificationbar.data.style.TrialResult
 import com.blur.notch.notificationbar.ui.components.AppText
 import com.blur.notch.notificationbar.ui.components.IslandDemoState
 import com.blur.notch.notificationbar.ui.components.PillGlyph
-import com.blur.notch.notificationbar.ui.components.PillIcon
 import com.blur.notch.notificationbar.ui.dialogs.ContextualPaywallSheet
 import com.blur.notch.notificationbar.ui.kit.AppButton
 import com.blur.notch.notificationbar.ui.kit.AppButtonSize
@@ -458,7 +458,7 @@ private fun PresetCard(item: BuiltInPreset, active: Boolean, locked: Boolean, on
                 modifier = Modifier.weight(1f),
             )
             when {
-                active -> PillIcon(glyph = PillGlyph.Check, tint = colors.accent, size = AppTheme.size.iconSmall)
+                active -> AppIcon(glyph = PillGlyph.Check, tint = colors.accent, size = AppTheme.size.iconSmall)
                 item.pro -> ProBadge()
             }
         }
@@ -620,7 +620,7 @@ private fun FamilyRow(
         swatch()
         Spacer(Modifier.width(AppTheme.spacing.sm))
         val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-        PillIcon(
+        AppIcon(
             glyph = PillGlyph.ChevronRight,
             tint = AppTheme.colors.textTertiary,
             size = AppTheme.size.chevron,

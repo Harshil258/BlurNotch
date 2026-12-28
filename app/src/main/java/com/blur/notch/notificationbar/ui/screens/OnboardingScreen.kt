@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.screens
 
+import com.blur.notch.notificationbar.ui.kit.AppIcon
 import com.blur.notch.notificationbar.ui.kit.AppCheckList
 import androidx.compose.ui.res.stringResource
 import com.blur.notch.notificationbar.R
@@ -14,7 +15,6 @@ import com.blur.notch.notificationbar.data.model.NotificationInfo
 import com.blur.notch.notificationbar.data.model.defaultActionSystemTiles
 import com.blur.notch.notificationbar.ui.components.AppText
 import com.blur.notch.notificationbar.ui.components.PillGlyph
-import com.blur.notch.notificationbar.ui.components.PillIcon
 import com.blur.notch.notificationbar.ui.components.BlurNotchPill
 import com.blur.notch.notificationbar.ui.components.IslandDemoState
 import com.blur.notch.notificationbar.ui.kit.AppButton
@@ -109,7 +109,7 @@ private fun OnboardingHeroStage(
         )
         Spacer(modifier = Modifier.height(AppTheme.spacing.sm))
         Row(modifier = Modifier.clickable(onClick = onToggleExpand), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            PillIcon(
+            AppIcon(
                 glyph = if (isExpanded) PillGlyph.Reset else PillGlyph.Expand,
                 tint = AppTheme.colors.textSecondary,
                 size = AppTheme.size.chevron
