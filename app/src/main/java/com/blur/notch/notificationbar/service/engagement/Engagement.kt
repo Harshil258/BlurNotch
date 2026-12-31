@@ -177,12 +177,15 @@ object Engagement {
         }
         val setupDone = AuroraPreferences(c).onboardingCompleted.first() &&
             PermissionUtils.areCorePermissionsGranted(c)
+        val resolved = resolvedEntitlement != null
         return UserFacts(
             daysInstalled = ((now - installed) / EngagementPolicy.DAY).toInt(),
             daysSinceOpen = ((now - store.getLong(LAST_OPEN, installed)) / EngagementPolicy.DAY).toInt(),
             setupDone = setupDone,
-            isPro = resolvedEntitlement?.isActive == true,
-            visited = store.getStringSet(VISITED, emptySet()).orEmpty()
+            // Treat unresolved entitlement as Pro for sales messages so paying users never see offers.
+            isPro = if (resolved) resolvedEntitlement!!.isActive else true,
+            visited = store.getStringSet(VISITED, emptySet()).orEmpty(),
+            entitlementResolved = resolved
         )
     }
 
@@ -354,7 +357,7 @@ object Engagement {
             }
             return
         }
-        val wanted = EngagementPolicy.topics(facts, true, BuildConfig.DEBUG)
+        val wanted = EngagementPolicy.topics(facts, true, BuildConfig.DEBUG, currentTopics = had)
         if (wanted == had) return
         runCatching {
             val messaging = FirebaseMessaging.getInstance()

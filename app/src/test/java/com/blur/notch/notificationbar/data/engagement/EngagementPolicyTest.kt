@@ -102,5 +102,24 @@ class EngagementPolicyTest {
         assertTrue("nx_pro" in prodPro)
         assertFalse("nx_test" in prodPro)
         assertFalse("nx_free" in prodPro)
+
+        val unresolvedFresh = EngagementPolicy.topics(
+            baseFacts.copy(isPro = true, entitlementResolved = false),
+            userOn = true,
+            debug = false,
+            currentTopics = emptySet()
+        )
+        assertFalse("nx_free" in unresolvedFresh)
+        assertFalse("nx_pro" in unresolvedFresh)
+
+        val unresolvedKeepFree = EngagementPolicy.topics(
+            baseFacts.copy(isPro = true, entitlementResolved = false),
+            userOn = true,
+            debug = false,
+            currentTopics = setOf("nx_all", "nx_free")
+        )
+        assertTrue("nx_free" in unresolvedKeepFree)
+        assertFalse("nx_pro" in unresolvedKeepFree)
+        assertNull(EngagementPolicy.nextRule(EngagementConfig(), baseFacts.copy(isPro = true, entitlementResolved = false, visited = setOf("quick_control")), now, emptyList()))
     }
 }

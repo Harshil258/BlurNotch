@@ -56,7 +56,8 @@ data class UserFacts(
     val daysSinceOpen: Int,
     val setupDone: Boolean,
     val isPro: Boolean,
-    val visited: Set<String>
+    val visited: Set<String>,
+    val entitlementResolved: Boolean = true
 )
 
 data class Shown(val id: String, val at: Long)
@@ -149,11 +150,22 @@ object EngagementPolicy {
 
     fun destination(dest: String?): String = dest?.takeIf { it in DESTINATIONS } ?: "home"
 
-    fun topics(facts: UserFacts, userOn: Boolean, debug: Boolean): Set<String> {
+    fun topics(
+        facts: UserFacts,
+        userOn: Boolean,
+        debug: Boolean,
+        currentTopics: Set<String> = emptySet()
+    ): Set<String> {
         if (!userOn) return emptySet()
         return buildSet {
             add("nx_all")
-            add(if (facts.isPro) "nx_pro" else "nx_free")
+            if (facts.entitlementResolved) {
+                add(if (facts.isPro) "nx_pro" else "nx_free")
+            } else {
+                // Keep existing tier topic until entitlement resolves so membership never flaps.
+                if ("nx_pro" in currentTopics) add("nx_pro")
+                else if ("nx_free" in currentTopics) add("nx_free")
+            }
             if (!facts.setupDone) add("nx_setup_pending")
             if (facts.daysSinceOpen >= INACTIVE_DAYS) add("nx_inactive")
             if (debug) add("nx_test")
