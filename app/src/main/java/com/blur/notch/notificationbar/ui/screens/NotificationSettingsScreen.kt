@@ -140,19 +140,20 @@ fun NotificationSettingsScreen(
 
         AppSectionTitle(stringResource(R.string.offers_tips_title))
         val offersOn by com.blur.notch.notificationbar.service.engagement.Engagement.enabled(context).collectAsState()
-        var notifGranted by remember {
-            mutableStateOf(
+        fun notificationsAllowed(): Boolean {
+            val sysEnabled = androidx.core.app.NotificationManagerCompat.from(context).areNotificationsEnabled()
+            return sysEnabled && (
                 android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU ||
                     com.blur.notch.notificationbar.service.PermissionUtils.isPostNotificationsGranted(context)
-            )
+                )
         }
+        var notifGranted by remember { mutableStateOf(notificationsAllowed()) }
         var deniedOnce by remember { mutableStateOf(false) }
         val offersLifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
         DisposableEffect(offersLifecycleOwner) {
             val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
                 if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
-                    notifGranted = android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU ||
-                        com.blur.notch.notificationbar.service.PermissionUtils.isPostNotificationsGranted(context)
+                    notifGranted = notificationsAllowed()
                 }
             }
             offersLifecycleOwner.lifecycle.addObserver(observer)
@@ -161,8 +162,8 @@ fun NotificationSettingsScreen(
         val notifPermissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
             androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
         ) { granted ->
-            notifGranted = granted
-            if (granted) {
+            notifGranted = granted && notificationsAllowed()
+            if (notifGranted) {
                 deniedOnce = false
                 com.blur.notch.notificationbar.service.engagement.Engagement.markAsked(context)
                 com.blur.notch.notificationbar.service.engagement.Engagement.setEnabled(context, true)
@@ -171,11 +172,20 @@ fun NotificationSettingsScreen(
                 com.blur.notch.notificationbar.service.engagement.Engagement.setEnabled(context, false)
             }
         }
+        fun openAppNotifSettings() {
+            runCatching {
+                context.startActivity(
+                    android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
+                )
+            }
+        }
+        val blocked = (deniedOnce || offersOn) && !notifGranted
         AppListCard {
             com.blur.notch.notificationbar.ui.kit.AppToggleRow(
                 title = stringResource(R.string.offers_tips_title),
                 subtitle = stringResource(
-                    if ((deniedOnce || offersOn) && !notifGranted) R.string.offers_tips_blocked
+                    if (blocked) R.string.offers_tips_blocked
                     else R.string.offers_tips_subtitle
                 ),
                 checked = offersOn && notifGranted,
@@ -189,7 +199,10 @@ fun NotificationSettingsScreen(
                     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&
                         !com.blur.notch.notificationbar.service.PermissionUtils.isPostNotificationsGranted(context)
                     ) {
-                        notifPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                        if (deniedOnce) openAppNotifSettings()
+                        else notifPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                    } else if (!notificationsAllowed()) {
+                        openAppNotifSettings()
                     } else {
                         deniedOnce = false
                         notifGranted = true

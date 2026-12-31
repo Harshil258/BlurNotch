@@ -813,6 +813,7 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
         windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
         preferences = AuroraPreferences(applicationContext)
         com.blur.notch.notificationbar.ui.localization.AppLocaleContext.init(applicationContext)
+        com.blur.notch.notificationbar.service.engagement.Engagement.registerDismissListener(applicationContext)
         // W4: overlay + monitors follow the in-app language, not the system locale.
         scope.launch { preferences.languageCode.collect { com.blur.notch.notificationbar.ui.localization.AppLocaleContext.code = it } }
         gestureRules // D-138: start reading rules now so the first gesture sees them

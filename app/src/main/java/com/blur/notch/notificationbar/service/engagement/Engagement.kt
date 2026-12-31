@@ -146,9 +146,14 @@ object Engagement {
         }.apply()
     }
 
-    fun start(c: Context) {
+    fun registerDismissListener(c: Context) {
         val app = c.applicationContext
         IslandStateManager.setOnNudgeDismissed { dismissed(app, it.id) }
+    }
+
+    fun start(c: Context) {
+        val app = c.applicationContext
+        registerDismissListener(app)
         val scheduler = app.getSystemService(JobScheduler::class.java) ?: return
         if (scheduler.getPendingJob(JOB_ID) != null) return
         scheduler.schedule(
@@ -191,7 +196,9 @@ object Engagement {
         .putExtra(EXTRA_ID, nudge.id)
 
     fun opened(c: Context, id: String) {
-        FirebaseAnalyticsTracker(c.applicationContext).logEvent(AnalyticsEvent.NudgeOpened(id))
+        val app = c.applicationContext
+        NotificationManagerCompat.from(app).cancel(NOTIFICATION_ID)
+        FirebaseAnalyticsTracker(app).logEvent(AnalyticsEvent.NudgeOpened(id))
     }
 
     fun dismissed(c: Context, id: String) {

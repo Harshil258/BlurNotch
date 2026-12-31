@@ -44,7 +44,7 @@ class EngagementScreenshotTest {
     private val sampleNudge = IslandNudge(
         id = "controls",
         title = "Try Quick Controls",
-        body = "Pin toggles, apps, and contacts one tap from the island.",
+        body = "Pin your favorite toggles, apps, and contacts just one quick tap away from the island bar.",
         button = "Open",
         dest = "quick_control",
         type = "tip"

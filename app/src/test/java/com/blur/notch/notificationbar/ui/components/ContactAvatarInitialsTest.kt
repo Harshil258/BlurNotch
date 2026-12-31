@@ -14,6 +14,6 @@ class ContactAvatarInitialsTest {
     @Test
     fun letterNamesProduceUppercaseInitials() {
         assertEquals("AS", "Alex Smith".initials())
-        assertEquals("H", "harshil".initials())
+        assertEquals("T", "taylor".initials())
     }
 }

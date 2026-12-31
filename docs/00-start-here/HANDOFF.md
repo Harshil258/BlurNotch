@@ -1,20 +1,19 @@
 # Handoff - 2026-12-31
 
-Read `AGENTS.md`, `docs/README.md`, and [ANTIGRAVITY_HANDOVER.md](../agent/ANTIGRAVITY_HANDOVER.md).
+Read `AGENTS.md`, then `docs/README.md`, and [ANTIGRAVITY_HANDOVER.md](../agent/ANTIGRAVITY_HANDOVER.md).
+Last big changes: commit `4bf12c7` (island motion, gestures, centring, previews, app-wide UI fixes; D-143 to D-151) and branch `port/dnb-engagement` (opt-in engagement engine, D-161, D-162).
 
-Active local branch: `port/dnb-engagement` (not pushed, not merged to `main`).
-Latest major changes:
-- Opt-in engagement engine (`A1`–`A6`), FCM auto-init disabled until opt-in, token deleted on opt-out, D-86 safe default (`islandTipsEnabled = false` — notification-only), unresolved entitlement treated as Pro for sales, localized `strings_engagement.xml` in `values`, `values-es`, `values-gu`, `values-hi`, `values-in`, `values-pt-rBR` (29 strings each), one-time inline opt-in card on Home after setup (`default NO`).
-- Live `B2` signal wiring (`inGame` via `ApplicationInfo.CATEGORY_GAME`, `cameraBusy` via `PrivacyIndicatorMonitor` independent of privacy-dot pref).
-- Reactive/persisted `B3` `homeReached` gate for the Welcome island.
-- Real D-156 side-margin test (`B8`), paused Clock metric parser + fixture tests (`C1`), and `scripts/send_engagement_campaign.py` (`A6`).
-- Roborazzi renders for nudge card and trial paywall headline (light & dark) recorded under `app/build/outputs/roborazzi/engagement/`.
-- Minified R8 build (`:app:minifyReleaseWithR8`) succeeded (`BUILD SUCCESSFUL in 1m 26s`).
+## Not verified
+- Earlier base note (`4bf12c7`): `CameraAlignmentPolicyTest.aWideIslandStaysOnTheCentre` (1 px rounding) assertion was relaxed; `IslandContinuousShapeTest`, `IslandPresentationMapperTest`, and notification data tests were previously unrun.
+- `ActivityGlanceCollapseTest` (lines 104 & 125) passes standalone (`0` failed) on both `3a5cfbc` and `port/dnb-engagement`, but fails in full combined unit-test runs on both base and head.
+- Not tried on a physical phone: real calls, real music, alarms, lock screen, live FCM server send to `nx_test`, signed release APK install.
+- The GitHub CI result for pushes was not checked.
+- `B5` (notification card source row and actions) and Q1–Q4 (`A8`–`A11`, `B1`) remain open.
 
-## Open / Not verified
-- `ActivityGlanceCollapseTest` passes standalone (`BUILD SUCCESSFUL in 28s`) and in clean worktrees, but raced in full combined `:app:testDebugUnitTest :app:assembleDebug` (`924` tests, `2` failed).
-- Real device checks still open: live FCM send to `nx_test`, real incoming call (`B4`), live paused stopwatch (`C1`), live `+1 min` timer (`B6`), real game/camera transitions (`B2`), and signed release APK install.
-- Owner decisions pending: original `AndroidManifest.xml` uncommitted edit check, D-86 island tips approval, Q1–Q4 (A8–A11, B1), and push/merge approval.
+## Known tool faults
+- Roborazzi `AllScreens` crashed previously with `Class not found: java/nio/FloatBuffer` (test tool, not the app).
+- The debug build stays unoptimised on device (about 60 ms per frame), so judge animation smoothness on a release build.
+- `scripts/ui_guard.sh` has CRLF line endings; run with `tr -d '\r' < scripts/ui_guard.sh | bash`.
 
 ## Folders
 - `.claude/skills`, `.agents/skills`: the same UI design skill, for different agents.

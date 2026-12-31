@@ -46,7 +46,7 @@ fun WelcomeIslandCard(
     val kit = com.blur.notch.notificationbar.ui.island.kit.IslandAccent
     IslandExpandedScaffold(
         title = nudge?.title ?: stringResource(R.string.w4i_i_promo_title),
-        subtitle = nudge?.body ?: stringResource(R.string.w4i_i_promo_subtitle),
+        subtitle = if (nudge != null) null else stringResource(R.string.w4i_i_promo_subtitle),
         modifier = modifier,
         leading = {
             com.blur.notch.notificationbar.ui.island.kit.IslandGlyphTile(
@@ -58,7 +58,13 @@ fun WelcomeIslandCard(
         },
         onClose = onClose,
         body = {
-            if (nudge == null) {
+            if (nudge != null) {
+                IslandLine(
+                    nudge.body,
+                    com.blur.notch.notificationbar.ui.island.tokens.IslandType.body,
+                    maxLines = 3
+                )
+            } else {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceEvenly) {
                     for ((g, label, c) in listOf(
                         Triple(com.blur.notch.notificationbar.ui.components.PillGlyph.Music, stringResource(R.string.w4i_i_music), kit.purple),
