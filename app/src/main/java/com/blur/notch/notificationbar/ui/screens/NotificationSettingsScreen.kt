@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -139,21 +140,60 @@ fun NotificationSettingsScreen(
 
         AppSectionTitle(stringResource(R.string.offers_tips_title))
         val offersOn by com.blur.notch.notificationbar.service.engagement.Engagement.enabled(context).collectAsState()
+        var notifGranted by remember {
+            mutableStateOf(
+                android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU ||
+                    com.blur.notch.notificationbar.service.PermissionUtils.isPostNotificationsGranted(context)
+            )
+        }
+        var deniedOnce by remember { mutableStateOf(false) }
+        val offersLifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+        DisposableEffect(offersLifecycleOwner) {
+            val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+                if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                    notifGranted = android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU ||
+                        com.blur.notch.notificationbar.service.PermissionUtils.isPostNotificationsGranted(context)
+                }
+            }
+            offersLifecycleOwner.lifecycle.addObserver(observer)
+            onDispose { offersLifecycleOwner.lifecycle.removeObserver(observer) }
+        }
         val notifPermissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
             androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
-        ) { /* state checked by system */ }
+        ) { granted ->
+            notifGranted = granted
+            if (granted) {
+                deniedOnce = false
+                com.blur.notch.notificationbar.service.engagement.Engagement.markAsked(context)
+                com.blur.notch.notificationbar.service.engagement.Engagement.setEnabled(context, true)
+            } else {
+                deniedOnce = true
+                com.blur.notch.notificationbar.service.engagement.Engagement.setEnabled(context, false)
+            }
+        }
         AppListCard {
             com.blur.notch.notificationbar.ui.kit.AppToggleRow(
                 title = stringResource(R.string.offers_tips_title),
-                subtitle = stringResource(R.string.offers_tips_subtitle),
-                checked = offersOn,
+                subtitle = stringResource(
+                    if ((deniedOnce || offersOn) && !notifGranted) R.string.offers_tips_blocked
+                    else R.string.offers_tips_subtitle
+                ),
+                checked = offersOn && notifGranted,
                 glyph = PillGlyph.Bell,
                 onCheckedChange = { enable ->
-                    com.blur.notch.notificationbar.service.engagement.Engagement.setEnabled(context, enable)
-                    if (enable && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&
+                    if (!enable) {
+                        com.blur.notch.notificationbar.service.engagement.Engagement.setEnabled(context, false)
+                        return@AppToggleRow
+                    }
+                    com.blur.notch.notificationbar.service.engagement.Engagement.markAsked(context)
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&
                         !com.blur.notch.notificationbar.service.PermissionUtils.isPostNotificationsGranted(context)
                     ) {
                         notifPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                    } else {
+                        deniedOnce = false
+                        notifGranted = true
+                        com.blur.notch.notificationbar.service.engagement.Engagement.setEnabled(context, true)
                     }
                 }
             )

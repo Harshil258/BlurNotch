@@ -63,6 +63,7 @@ import org.json.JSONObject
 object Engagement {
     private const val PREFS = "engagement"
     private const val ON = "offers_tips_on"
+    private const val ASKED = "offers_tips_asked"
     private const val HISTORY = "history"
     private const val PENDING = "pending_campaign"
     private const val LAST_OPEN = "last_open"
@@ -79,6 +80,7 @@ object Engagement {
     private val deliveryMutex = Mutex()
     private val loggedDismissals = mutableSetOf<String>()
     private var on: MutableStateFlow<Boolean>? = null
+    private var asked: MutableStateFlow<Boolean>? = null
 
     private fun prefs(c: Context) = c.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -86,7 +88,18 @@ object Engagement {
     private fun onFlow(c: Context): MutableStateFlow<Boolean> =
         on ?: MutableStateFlow(prefs(c).getBoolean(ON, false)).also { on = it }
 
+    private fun askedFlow(c: Context): MutableStateFlow<Boolean> =
+        asked ?: MutableStateFlow(prefs(c).getBoolean(ASKED, false)).also { asked = it }
+
     fun enabled(c: Context): StateFlow<Boolean> = onFlow(c)
+
+    fun hasAsked(c: Context): StateFlow<Boolean> = askedFlow(c)
+
+    fun markAsked(c: Context) {
+        val app = c.applicationContext
+        prefs(app).edit().putBoolean(ASKED, true).apply()
+        askedFlow(app).value = true
+    }
 
     fun setEnabled(c: Context, value: Boolean) {
         val app = c.applicationContext
