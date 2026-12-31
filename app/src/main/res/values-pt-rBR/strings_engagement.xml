@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="offers_tips_title">Ofertas e dicas</string>
+    <string name="offers_tips_subtitle">Dicas ocasionais e novidades de planos. Desativado por padrão.</string>
+    <string name="offers_tips_blocked">As notificações estão bloqueadas nas configurações do sistema.</string>
+    <string name="offers_tips_ask_title">Receber dicas ocasionais?</string>
+    <string name="offers_tips_ask_body">Ative dicas opcionais e novidades de planos. Você pode desativar quando quiser em Configurações de notificação.</string>
+    <string name="offers_tips_ask_yes">Ativar</string>
+    <string name="offers_tips_ask_no">Agora não</string>
+    <string name="nudge_open">Abrir</string>
+    <string name="nudge_setup_title">Conclua a configuração do Blur Notch</string>
+    <string name="nudge_setup_body">Ative as permissões necessárias para manter a ilha ativa.</string>
+    <string name="nudge_setup_button">Concluir</string>
+    <string name="nudge_controls_title">Experimente os Controles rápidos</string>
+    <string name="nudge_controls_body">Fixe atalhos, apps e contatos a um toque da ilha.</string>
+    <string name="nudge_back_title">Volte ao Blur Notch</string>
+    <string name="nudge_back_body">Confira os estilos da sua ilha e os controles ao vivo.</string>
+    <string name="nudge_plans_title">Conheça o Blur Notch Pro</string>
+    <string name="nudge_plans_body">Compare planos quando quiser — remova anúncios e libere todos os recursos.</string>
+    <string name="nudge_plans_button">Ver planos</string>
+    <string name="rule_calls_on_lock_title">Chamadas na tela bloqueada</string>
+    <string name="rule_calls_on_lock_subtitle">Mostra controles de chamadas recebidas e ativas com a tela bloqueada.</string>
+    <string name="rule_hide_in_games_title">Ocultar em jogos</string>
+    <string name="rule_hide_in_games_subtitle">Sai do caminho durante jogos em tela cheia.</string>
+    <string name="rule_calls_in_games_title">Permitir chamadas em jogos</string>
+    <string name="rule_calls_in_games_subtitle">Continuar mostrando chamadas recebidas enquanto joga.</string>
+    <string name="rule_camera_aside_title">Afastar para a câmera</string>
+    <string name="rule_camera_aside_subtitle">Sai do caminho quando um app abre a câmera.</string>
+    <string name="rule_keep_landscape_title">Manter na horizontal</string>
+    <string name="rule_keep_landscape_subtitle">Continuar mostrando a ilha ao girar o celular.</string>
+    <string name="timer_add_one_minute">+1 min</string>
+</resources>

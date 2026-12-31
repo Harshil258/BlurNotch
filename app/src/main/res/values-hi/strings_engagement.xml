@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="offers_tips_title">ऑफ़र और टिप्स</string>
+    <string name="offers_tips_subtitle">कभी-कभार सेटअप टिप्स और प्लान अपडेट। डिफ़ॉल्ट रूप से बंद।</string>
+    <string name="offers_tips_blocked">सिस्टम सेटिंग्स में नोटिफ़िकेशन ब्लॉक हैं।</string>
+    <string name="offers_tips_ask_title">कभी-कभार सेटअप टिप्स पाएँ?</string>
+    <string name="offers_tips_ask_body">वैकल्पिक टिप्स और प्लान अपडेट चालू करें। नोटिफ़िकेशन सेटिंग्स में इसे कभी भी बंद कर सकते हैं।</string>
+    <string name="offers_tips_ask_yes">चालू करें</string>
+    <string name="offers_tips_ask_no">अभी नहीं</string>
+    <string name="nudge_open">खोलें</string>
+    <string name="nudge_setup_title">Blur Notch सेटअप पूरा करें</string>
+    <string name="nudge_setup_body">आइलैंड चालू रखने के लिए ज़रूरी अनुमतियाँ दें।</string>
+    <string name="nudge_setup_button">पूरा करें</string>
+    <string name="nudge_controls_title">क्विक कंट्रोल आज़माएँ</string>
+    <string name="nudge_controls_body">आइलैंड से एक टैप पर टॉगल, ऐप और संपर्क पिन करें।</string>
+    <string name="nudge_back_title">Blur Notch में वापस आएँ</string>
+    <string name="nudge_back_body">अपने आइलैंड स्टाइल और लाइव एक्टिविटी कंट्रोल देखें।</string>
+    <string name="nudge_plans_title">Blur Notch Pro देखें</string>
+    <string name="nudge_plans_body">कभी भी प्लान की तुलना करें — विज्ञापन हटाएँ और सभी फ़ीचर अनलॉक करें।</string>
+    <string name="nudge_plans_button">प्लान देखें</string>
+    <string name="rule_calls_on_lock_title">लॉक स्क्रीन पर कॉल</string>
+    <string name="rule_calls_on_lock_subtitle">लॉक होने पर आने वाली और चालू कॉल के कंट्रोल दिखाएँ।</string>
+    <string name="rule_hide_in_games_title">गेम में छिपाएँ</string>
+    <string name="rule_hide_in_games_subtitle">फ़ुलस्क्रीन गेम खेलते समय अलग हट जाएँ।</string>
+    <string name="rule_calls_in_games_title">गेम में कॉल की अनुमति दें</string>
+    <string name="rule_calls_in_games_subtitle">गेम खेलते समय आने वाली कॉल दिखाते रहें।</string>
+    <string name="rule_camera_aside_title">कैमरा के लिए अलग हटें</string>
+    <string name="rule_camera_aside_subtitle">जब कोई ऐप कैमरा खोले तो रास्ते से हट जाएँ।</string>
+    <string name="rule_keep_landscape_title">लैंडस्केप में रखें</string>
+    <string name="rule_keep_landscape_subtitle">फ़ोन घुमाने पर भी आइलैंड दिखाते रहें।</string>
+    <string name="timer_add_one_minute">+1 मि</string>
+</resources>

@@ -31,6 +31,7 @@ import com.blur.notch.notificationbar.data.premium.EntitlementManager
 import com.blur.notch.notificationbar.data.release.AppReleaseRuntimeConfig
 import com.blur.notch.notificationbar.service.IslandStateManager
 import com.blur.notch.notificationbar.service.PermissionUtils
+import com.blur.notch.notificationbar.ui.localization.AppLocaleContext
 import com.blur.notch.notificationbar.ui.navigation.AppKey
 import com.google.firebase.messaging.FirebaseMessaging
 import com.google.firebase.messaging.FirebaseMessagingService
@@ -258,6 +259,7 @@ object Engagement {
     }.getOrNull()
 
     private fun nudgeFor(c: Context, rule: NudgeRule): IslandNudge {
+        val loc = AppLocaleContext.wrap(c)
         val (title, body, button) = when (rule.condition) {
             "setup_pending" -> Triple(R.string.nudge_setup_title, R.string.nudge_setup_body, R.string.nudge_setup_button)
             "inactive" -> Triple(R.string.nudge_back_title, R.string.nudge_back_body, R.string.nudge_open)
@@ -267,9 +269,9 @@ object Engagement {
         val type = if (rule.condition == "offer") "offer" else "tip"
         return IslandNudge(
             id = rule.id,
-            title = rule.title.ifBlank { c.getString(title) },
-            body = rule.body.ifBlank { c.getString(body) },
-            button = rule.button.ifBlank { c.getString(button) },
+            title = rule.title.ifBlank { loc.getString(title) },
+            body = rule.body.ifBlank { loc.getString(body) },
+            button = rule.button.ifBlank { loc.getString(button) },
             dest = EngagementPolicy.destination(rule.dest),
             type = type
         )
@@ -280,7 +282,8 @@ object Engagement {
      * Sales messages (Q5 safe default) are always notification-only.
      */
     private suspend fun deliver(c: Context, shown: IslandNudge, config: EngagementConfig, now: Long): Boolean {
-        val nudge = shown.copy(button = shown.button.ifBlank { c.getString(R.string.nudge_open) })
+        val loc = AppLocaleContext.wrap(c)
+        val nudge = shown.copy(button = shown.button.ifBlank { loc.getString(R.string.nudge_open) })
         synchronized(loggedDismissals) { loggedDismissals.remove(nudge.id) }
         val inSight = config.islandTipsEnabled &&
             !nudge.isSales &&
@@ -306,7 +309,7 @@ object Engagement {
             system.createNotificationChannel(
                 NotificationChannel(
                     CHANNEL,
-                    c.getString(R.string.offers_tips_title),
+                    AppLocaleContext.wrap(c).getString(R.string.offers_tips_title),
                     NotificationManager.IMPORTANCE_LOW
                 )
             )

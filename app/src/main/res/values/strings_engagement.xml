@@ -2,6 +2,11 @@
 <resources>
     <string name="offers_tips_title">Offers and tips</string>
     <string name="offers_tips_subtitle">Occasional setup tips and plan updates. Off by default.</string>
+    <string name="offers_tips_blocked">Notifications are blocked in system settings.</string>
+    <string name="offers_tips_ask_title">Get occasional setup tips?</string>
+    <string name="offers_tips_ask_body">Turn on optional tips and plan updates. You can turn this off anytime in Notification settings.</string>
+    <string name="offers_tips_ask_yes">Turn on</string>
+    <string name="offers_tips_ask_no">Not now</string>
     <string name="nudge_open">Open</string>
     <string name="nudge_setup_title">Finish setting up Blur Notch</string>
     <string name="nudge_setup_body">Turn on the required permissions so your island stays live.</string>
@@ -13,7 +18,6 @@
     <string name="nudge_plans_title">Explore Blur Notch Pro</string>
     <string name="nudge_plans_body">Compare plans anytime — remove ads and unlock every feature.</string>
     <string name="nudge_plans_button">View plans</string>
-    <string name="when_to_show_title">When to show the island</string>
     <string name="rule_calls_on_lock_title">Calls on lock screen</string>
     <string name="rule_calls_on_lock_subtitle">Show incoming and active call controls while locked.</string>
     <string name="rule_hide_in_games_title">Hide in games</string>

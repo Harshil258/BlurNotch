@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="offers_tips_title">Penawaran dan tips</string>
+    <string name="offers_tips_subtitle">Tips pengaturan dan info paket sesekali. Mati secara bawaan.</string>
+    <string name="offers_tips_blocked">Notifikasi diblokir di setelan sistem.</string>
+    <string name="offers_tips_ask_title">Dapatkan tips pengaturan sesekali?</string>
+    <string name="offers_tips_ask_body">Aktifkan tips opsional dan info paket. Anda dapat mematikannya kapan saja di setelan Notifikasi.</string>
+    <string name="offers_tips_ask_yes">Aktifkan</string>
+    <string name="offers_tips_ask_no">Nanti saja</string>
+    <string name="nudge_open">Buka</string>
+    <string name="nudge_setup_title">Selesaikan pengaturan Blur Notch</string>
+    <string name="nudge_setup_body">Aktifkan izin yang diperlukan agar island tetap berjalan.</string>
+    <string name="nudge_setup_button">Selesaikan</string>
+    <string name="nudge_controls_title">Coba Kontrol Cepat</string>
+    <string name="nudge_controls_body">Sematkan pintasan, aplikasi, dan kontak satu ketuk dari island.</string>
+    <string name="nudge_back_title">Kembali ke Blur Notch</string>
+    <string name="nudge_back_body">Lihat gaya island dan kontrol aktivitas langsung Anda.</string>
+    <string name="nudge_plans_title">Jelajahi Blur Notch Pro</string>
+    <string name="nudge_plans_body">Bandingkan paket kapan saja — hapus iklan dan buka semua fitur.</string>
+    <string name="nudge_plans_button">Lihat paket</string>
+    <string name="rule_calls_on_lock_title">Panggilan di layar kunci</string>
+    <string name="rule_calls_on_lock_subtitle">Tampilkan kontrol panggilan masuk dan aktif saat terkunci.</string>
+    <string name="rule_hide_in_games_title">Sembunyikan di game</string>
+    <string name="rule_hide_in_games_subtitle">Menyingkir saat bermain game layar penuh.</string>
+    <string name="rule_calls_in_games_title">Izinkan panggilan di game</string>
+    <string name="rule_calls_in_games_subtitle">Tetap tampilkan panggilan masuk saat bermain.</string>
+    <string name="rule_camera_aside_title">Menyingkir untuk kamera</string>
+    <string name="rule_camera_aside_subtitle">Pindah saat aplikasi membuka kamera.</string>
+    <string name="rule_keep_landscape_title">Tetap di lanskap</string>
+    <string name="rule_keep_landscape_subtitle">Tetap tampilkan island saat ponsel diputar.</string>
+    <string name="timer_add_one_minute">+1 mnt</string>
+</resources>
