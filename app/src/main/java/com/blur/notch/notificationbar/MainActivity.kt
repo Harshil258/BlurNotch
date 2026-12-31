@@ -286,8 +286,8 @@ class MainActivity : ComponentActivity() {
                 // Until entitlement has loaded, treat the user as ad-free so a paid user never triggers a request.
                 FullscreenAdCoordinator.updateLimits(releaseConfig)
                 AdRuntime.update(
-                    // D-101: no ad of any format in the first adsGraceSessions sessions.
-                    adsEnabled = releaseConfig.adsEnabled && FullscreenAdCoordinator.adsAllowedInSession(),
+                    // D-101: no ad of any format in the first adsGraceSessions sessions; D4: off in debug unless -Pads.
+                    adsEnabled = BuildConfig.ADS_IN_BUILD && releaseConfig.adsEnabled && FullscreenAdCoordinator.adsAllowedInSession(),
                     canRequestAds = canRequestAds,
                     adFree = !entitlement.isResolved || AdFreePolicy.isAdFree(entitlement)
                 )

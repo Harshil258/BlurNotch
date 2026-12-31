@@ -68,10 +68,12 @@ android {
         debug {
             manifestPlaceholders["admobAppId"] = testAdmobAppId
             buildConfigField("String", "ADMOB_APP_ID", "\"$testAdmobAppId\"")
+            buildConfigField("boolean", "ADS_IN_BUILD", project.hasProperty("ads").toString())
         }
         release {
             manifestPlaceholders["admobAppId"] = releaseAdmobAppId
             buildConfigField("String", "ADMOB_APP_ID", "\"$releaseAdmobAppId\"")
+            buildConfigField("boolean", "ADS_IN_BUILD", "true")
             isMinifyEnabled = true
             isShrinkResources = true
             signingConfig = releaseSigning
