@@ -72,6 +72,7 @@ class AuroraPreferences(private val context: Context) {
         private val KEY_ISLAND_ENABLED = booleanPreferencesKey("island_enabled")
         private val KEY_SETUP_DONE = booleanPreferencesKey("setup_done")
         private val KEY_WELCOME_SHOWN = booleanPreferencesKey("welcome_popup_shown")
+        private val KEY_HOME_REACHED = booleanPreferencesKey("home_reached")
         private val KEY_ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         private val KEY_LANGUAGE_SELECTION_COMPLETED = booleanPreferencesKey("language_selection_completed")
         private val KEY_VERTICAL_OFFSET = intPreferencesKey("vertical_offset")
@@ -285,6 +286,7 @@ class AuroraPreferences(private val context: Context) {
     }
     val islandEnabled: Flow<Boolean> = context.auroraDataStore.data.map { it[KEY_ISLAND_ENABLED] ?: true }
     val welcomeShown: Flow<Boolean> = context.auroraDataStore.data.map { it[KEY_WELCOME_SHOWN] ?: false }
+    val homeReached: Flow<Boolean> = context.auroraDataStore.data.map { it[KEY_HOME_REACHED] ?: false }
     val setupDone: Flow<Boolean> = context.auroraDataStore.data.map { it[KEY_SETUP_DONE] ?: false }
     val onboardingCompleted: Flow<Boolean> = context.auroraDataStore.data.map { it[KEY_ONBOARDING_COMPLETED] ?: false }
     val languageSelectionCompleted: Flow<Boolean> = context.auroraDataStore.data.map {
@@ -739,6 +741,10 @@ class AuroraPreferences(private val context: Context) {
     /** Records that the required permission hub was completed at least once. */
     suspend fun setWelcomeShown(shown: Boolean) {
         context.auroraDataStore.edit { it[KEY_WELCOME_SHOWN] = shown }
+    }
+
+    suspend fun setHomeReached(reached: Boolean) {
+        context.auroraDataStore.edit { it[KEY_HOME_REACHED] = reached }
     }
 
     /** Wall-clock ms of the overlay's last accessibility event; 0 until the first one. */

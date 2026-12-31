@@ -1834,12 +1834,16 @@ object IslandStateManager {
     private val _activeNudge = MutableStateFlow<com.blur.notch.notificationbar.data.engagement.IslandNudge?>(null)
     val activeNudge: StateFlow<com.blur.notch.notificationbar.data.engagement.IslandNudge?> = _activeNudge.asStateFlow()
 
-    @Volatile
-    private var homeReachedFlag: Boolean = false
-    val homeReached: Boolean get() = homeReachedFlag
+    private val _homeReached = MutableStateFlow(false)
+    val homeReachedFlow: StateFlow<Boolean> = _homeReached.asStateFlow()
+    val homeReached: Boolean get() = _homeReached.value
 
     fun markHomeReached() {
-        homeReachedFlag = true
+        _homeReached.value = true
+    }
+
+    internal fun resetHomeReachedForTest() {
+        _homeReached.value = false
     }
 
     fun postWelcome() {

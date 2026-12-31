@@ -1820,14 +1820,25 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
         syncTouchWindow()
     }
 
-    // B3: welcome island waits until Home has been reached (never over permission pages).
+    // B3: welcome island waits reactively until Home has been reached (even if attached earlier on setup pages).
+    private var welcomePendingJob: kotlinx.coroutines.Job? = null
     private fun showWelcomeOnce() {
-        scope.launch {
+        welcomePendingJob?.cancel()
+        welcomePendingJob = scope.launch {
             val firstActivation = !preferences.welcomeShown.first()
             preferences.noteIslandShown(firstActivation, System.currentTimeMillis())
-            if (!firstActivation || !IslandStateManager.homeReached) return@launch
-            val idle = IslandStateManager.currentState.value
-            if (idle !is IslandState.Hidden && idle !is IslandState.Minimal) return@launch
+            if (!firstActivation) return@launch
+            kotlinx.coroutines.flow.combine(
+                preferences.homeReached,
+                IslandStateManager.homeReachedFlow
+            ) { persisted, live -> persisted || live }
+                .filter { it }
+                .first()
+            // Wait until the island is idle (Hidden or Minimal) and the window is still attached.
+            IslandStateManager.currentState
+                .filter { it is IslandState.Hidden || it is IslandState.Minimal }
+                .first()
+            if (composeView == null || preferences.welcomeShown.first()) return@launch
             preferences.setWelcomeShown(true)
             IslandStateManager.postWelcome()
         }
@@ -3026,6 +3037,8 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
         if (::systemEventMonitor.isInitialized) systemEventMonitor.close()
         if (::privacyIndicatorMonitor.isInitialized) privacyIndicatorMonitor.close()
         if (::idleWidgetMonitor.isInitialized) idleWidgetMonitor.close()
+        welcomePendingJob?.cancel()
+        welcomePendingJob = null
         mainHandler.removeCallbacksAndMessages(null)
         lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
         store.clear()

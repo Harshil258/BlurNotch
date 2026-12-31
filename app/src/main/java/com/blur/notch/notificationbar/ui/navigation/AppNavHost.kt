@@ -90,6 +90,7 @@ fun AppNavHost(
         com.blur.notch.notificationbar.service.engagement.Engagement.noteVisited(context, appKey)
         if (appKey == AppKey.MainHub) {
             com.blur.notch.notificationbar.service.IslandStateManager.markHomeReached()
+            preferences.setHomeReached(true)
         }
     }
     LaunchedEffect(alignmentPending, topKey) {
