@@ -47,6 +47,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import com.blur.notch.notificationbar.BuildConfig
@@ -93,9 +94,13 @@ fun AppNavHost(
             preferences.setHomeReached(true)
         }
     }
+    var alignmentOpened by remember { mutableStateOf(false) }
     LaunchedEffect(alignmentPending, topKey) {
-        if (alignmentPending && topKey == AppKey.MainHub) {
-            preferences.clearCameraAlignmentPending()
+        if (alignmentPending && !alignmentOpened && topKey == AppKey.MainHub) {
+            alignmentOpened = true
+            kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                preferences.clearCameraAlignmentPending()
+            }
             open(AppKey.CameraAlignment("first_activation"))
         }
     }
