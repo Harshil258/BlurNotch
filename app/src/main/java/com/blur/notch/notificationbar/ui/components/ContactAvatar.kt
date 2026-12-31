@@ -38,7 +38,7 @@ fun ContactAvatar(
     }
 }
 
-private fun String.initials(): String = trim()
+internal fun String.initials(): String = trim()
     .split(Regex("\\s+"))
     .filter { it.isNotBlank() }
     .take(2)

@@ -61,6 +61,44 @@ class CallNotificationPolicyTest {
         assertTrue(CallNotificationPolicy.ongoingActionId(notification) == "0")
     }
 
+    @Test
+    fun recognisesHindiAndGujaratiCallActions() {
+        val hindi = notification(title = "Riya", text = "कॉल")
+            .copy(
+                actions = listOf(
+                    com.blur.notch.notificationbar.data.model.NotificationActionInfo("a", "जवाब दें"),
+                    com.blur.notch.notificationbar.data.model.NotificationActionInfo("d", "अस्वीकार करें")
+                )
+            )
+        assertTrue(CallNotificationPolicy.isIncoming(hindi))
+        assertTrue(CallNotificationPolicy.incomingActionIds(hindi) == ("a" to "d"))
+
+        val gujarati = notification(title = "Dev", text = "કૉલ")
+            .copy(
+                actions = listOf(
+                    com.blur.notch.notificationbar.data.model.NotificationActionInfo("a", "જવાબ આપો"),
+                    com.blur.notch.notificationbar.data.model.NotificationActionInfo("d", "નકારો")
+                )
+            )
+        assertTrue(CallNotificationPolicy.isIncoming(gujarati))
+        assertTrue(CallNotificationPolicy.incomingActionIds(gujarati) == ("a" to "d"))
+    }
+
+    @Test
+    fun dismissActionDoesNotClassifyNonCallNotification() {
+        val nonCall = NotificationInfo(
+            id = "promo",
+            packageName = "com.example.shop",
+            appName = "Shop",
+            title = "Sale",
+            text = "Ends soon",
+            category = "promo",
+            actions = listOf(com.blur.notch.notificationbar.data.model.NotificationActionInfo("0", "Dismiss"))
+        )
+        assertFalse(CallNotificationPolicy.isCall(nonCall))
+        assertFalse(CallNotificationPolicy.isIncoming(nonCall))
+    }
+
     private fun notification(title: String, text: String) = NotificationInfo(
         id = title,
         packageName = "com.example.dialer",
