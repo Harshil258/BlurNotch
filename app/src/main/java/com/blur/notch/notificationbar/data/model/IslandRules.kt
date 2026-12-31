@@ -51,9 +51,13 @@ object IslandRules {
         rules: IslandVisibilityRules
     ): Boolean {
         val isCall = state is IslandState.IncomingCall || state is IslandState.OngoingCall
-        val isAlarm = (state as? IslandState.LiveActivity)?.activity?.kind == LiveActivityKind.ALARM
+        val kind = (state as? IslandState.LiveActivity)?.activity?.kind
+        val isAlarm = kind == LiveActivityKind.ALARM
+        val isPrivacyDot = kind == LiveActivityKind.PRIVACY_INDICATOR
         if (locked && isCall && !rules.callsOnLock) return true
-        if (inGame && rules.hideInGames && !(isCall && rules.callsInGames) && !isAlarm) return true
+        // D-162: privacy indicators (camera/mic dot) are safety indicators and never step aside for camera or games.
+        if (isPrivacyDot) return false
+        if (!locked && inGame && rules.hideInGames && !(isCall && rules.callsInGames) && !isAlarm) return true
         if (cameraBusy && rules.cameraAside && !isCall && !isAlarm) return true
         if (landscape && !rules.keepInLandscape && landscapeHideAll && !isCall && !isAlarm) return true
         return false

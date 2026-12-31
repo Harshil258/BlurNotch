@@ -45,4 +45,44 @@ class IslandRulesTest {
         assertFalse(IslandRules.shouldHideForRules(alarm, locked = false, signals = IslandRuntimeSignals(inGame = true, cameraBusy = true), landscape = false, landscapeHideAll = false, rules = IslandVisibilityRules(hideInGames = true, cameraAside = true)))
         assertFalse(IslandRules.shouldHideForRules(call, locked = false, signals = IslandRuntimeSignals(inGame = true, cameraBusy = true), landscape = false, landscapeHideAll = false, rules = IslandVisibilityRules(hideInGames = true, callsInGames = true, cameraAside = true)))
     }
+
+    @Test
+    fun cameraAndMicPrivacyDotsSurviveDefaultRulesAndInGame() {
+        val privacyDot = IslandState.LiveActivity(
+            activity = LiveActivityInfo(id = "privacy_dot", kind = LiveActivityKind.PRIVACY_INDICATOR, title = "Camera")
+        )
+        assertFalse(
+            "camera privacy dot must not be hidden when camera is busy with default rules",
+            IslandRules.shouldHideForRules(
+                state = privacyDot,
+                locked = false,
+                signals = IslandRuntimeSignals(inGame = false, cameraBusy = true),
+                landscape = false,
+                landscapeHideAll = false,
+                rules = IslandVisibilityRules()
+            )
+        )
+        assertFalse(
+            "mic/camera privacy dot must remain visible while playing a game (D-162)",
+            IslandRules.shouldHideForRules(
+                state = privacyDot,
+                locked = false,
+                signals = IslandRuntimeSignals(inGame = true, cameraBusy = false),
+                landscape = true,
+                landscapeHideAll = true,
+                rules = IslandVisibilityRules()
+            )
+        )
+        assertFalse(
+            "locking from a game must not keep non-game lock-screen content hidden",
+            IslandRules.shouldHideForRules(
+                state = music,
+                locked = true,
+                signals = IslandRuntimeSignals(inGame = true, cameraBusy = false),
+                landscape = false,
+                landscapeHideAll = false,
+                rules = IslandVisibilityRules(hideInGames = true)
+            )
+        )
+    }
 }
