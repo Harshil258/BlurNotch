@@ -1355,7 +1355,21 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
                             val batteryState = renderedState as? IslandState.Charging
                             val premiumExpiryState = renderedState as? IslandState.PremiumExpiry
                             val landscapeMode = com.blur.notch.notificationbar.data.model.LandscapeIslandPolicy.mode(isLandscape, renderedState)
+                            // D-163: recomputed when the surface or the unread count changes.
+                            val waiting = remember(renderedState, unseenNotificationCount, isDeviceLocked) {
+                                IslandStateManager.waitingBadge().takeIf {
+                                    !isDeviceLocked && renderedState.presentationMode == IslandPresentationMode.COMPACT &&
+                                        (renderedState is IslandState.LiveActivity || renderedState is IslandState.Music)
+                                }
+                            }
                             com.blur.notch.notificationbar.ui.components.LayeredMiniIslands(
+                                waiting = waiting,
+                                onOpenWaiting = {
+                                    performIslandInteraction(IslandInteractionAction.OPEN_NOTIFICATIONS,
+                                        IslandStateManager.currentState.value, true, source = "overlay_unread_chip")
+                                    // Land on the arrival the chip shows, not on the activity's own card.
+                                    (waiting ?: childBehavior.unreadBadge)?.keys?.lastOrNull()?.let(IslandStateManager::selectNotification)
+                                },
                                 state = childBehavior.copy(childPrivacy = privacyPolicy),
                                 redacted = isDeviceLocked && settings.hideSensitiveContent,
                                 // D-85: children emerge under any non-idle main; the engine applies the reply, lock and fullscreen rules.
@@ -1604,6 +1618,13 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
                                         restoreOverlayNonFocusable()
                                     }
                                     IslandStateManager.selectNotification(notificationId)
+                                },
+                                onNotificationClearAll = { ids ->
+                                    closeInlineReply()
+                                    val cleared = IslandStateManager.clearFromIsland(ids)
+                                    if (settings.notifSwipeToDismiss) IslandNotificationListener.instance?.let { listener ->
+                                        cleared.forEach { id -> runCatching { listener.cancelNotification(id) } }
+                                    }
                                 },
                                 onNotificationDismiss = dismiss@{ notificationId ->
                                     val notification = selectedExpandedNotification(notificationId) ?: return@dismiss

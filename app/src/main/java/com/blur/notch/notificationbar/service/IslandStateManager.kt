@@ -1591,6 +1591,18 @@ object IslandStateManager {
         }
     }
 
+    fun waitingBadge(): com.blur.notch.notificationbar.data.notification.UnreadBadge? = synchronized(stateLock) {
+        com.blur.notch.notificationbar.data.notification.NotificationPagerSelectionPolicy
+            .waitingBadge(notificationQueue.notifications, specializedNotificationIds, notificationVisibility::isSeen)
+    }
+
+    /** Pager "Clear all": like the system shade, ongoing items stay. Returns the ids removed from the island. */
+    fun clearFromIsland(ids: List<String>): List<String> = synchronized(stateLock) {
+        val cleared = notificationQueue.notifications.filter { it.id in ids && it.isClearable }.map { it.id }
+        cleared.forEach { onUserDismissNotification(it) }
+        cleared
+    }
+
     fun selectNotification(notificationId: String) {
         synchronized(stateLock) {
             val expanded = _currentState.value as? IslandState.Notification ?: return
