@@ -813,7 +813,7 @@ private fun LockScreen(glow: Float, violet: Color, cyan: Color, blue: Color, obs
 }
 
 @Composable
-private fun Headline(isPaidPro: Boolean, chip: String?) {
+internal fun Headline(isPaidPro: Boolean, chip: String?) {
     Column(
         modifier = Modifier.fillMaxWidth().appReveal(0, slideDp = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

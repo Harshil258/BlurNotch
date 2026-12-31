@@ -23,10 +23,11 @@ class IslandSideMarginTest {
         val topInset = PillIslandSpec.defaultTopInset
         for (width in widths) {
             for (state in IslandDemoState.entries) {
+                val renderedWidth = IslandFamilyGeometry.shellWidth(state, width, topInset = topInset)
                 val resolved = IslandFamilyGeometry.resolve(state, width)
-                checkMargin(state, width, resolved.width, topInset)
+                checkMargin(state, width, renderedWidth, topInset)
                 assertTrue("$state at ${width}dp has non-positive height (${resolved.height})", resolved.height > 0f)
-                assertTrue("$state at ${width}dp radius exceeds half min dim", resolved.radius <= minOf(resolved.width, resolved.height) / 2f + 0.01f)
+                assertTrue("$state at ${width}dp radius exceeds half min dim", resolved.radius <= minOf(renderedWidth, resolved.height) / 2f + 0.01f)
             }
         }
     }

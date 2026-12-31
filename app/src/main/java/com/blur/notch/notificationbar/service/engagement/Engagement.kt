@@ -197,7 +197,7 @@ object Engagement {
             daysSinceOpen = ((now - store.getLong(LAST_OPEN, installed)) / EngagementPolicy.DAY).toInt(),
             setupDone = setupDone,
             // Treat unresolved entitlement as Pro for sales messages so paying users never see offers.
-            isPro = if (resolved) resolvedEntitlement!!.isActive else true,
+            isPro = if (resolved) resolvedEntitlement.isActive else true,
             visited = store.getStringSet(VISITED, emptySet()).orEmpty(),
             entitlementResolved = resolved
         )
