@@ -33,6 +33,7 @@ import com.blur.notch.notificationbar.service.IslandStateManager
 import com.blur.notch.notificationbar.service.PermissionUtils
 import com.blur.notch.notificationbar.ui.localization.AppLocaleContext
 import com.blur.notch.notificationbar.ui.navigation.AppKey
+import com.google.android.gms.tasks.Task
 import com.google.firebase.messaging.FirebaseMessaging
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
@@ -133,18 +134,22 @@ object Engagement {
         val remaining = had.toMutableSet()
         for (topic in had) {
             val ok = runCatching {
-                withTimeoutOrNull(4_000L) { messaging.unsubscribeFromTopic(topic).await() } != null
+                messaging.unsubscribeFromTopic(topic).completes(4_000L)
             }.getOrDefault(false)
             if (ok) remaining.remove(topic)
         }
         val deleted = runCatching {
-            withTimeoutOrNull(10_000L) { messaging.deleteToken().await() } != null
+            messaging.deleteToken().completes(10_000L)
         }.getOrDefault(false)
         store.edit().apply {
             if (remaining.isEmpty()) remove(TOPICS) else putStringSet(TOPICS, remaining)
             putBoolean(TOKEN_DELETE_PENDING, !deleted)
         }.apply()
     }
+
+    /** A successful Task<Void> awaits to null, so success is "finished in time", not "non-null". */
+    internal suspend fun Task<*>.completes(timeoutMs: Long): Boolean =
+        withTimeoutOrNull(timeoutMs) { await(); true } == true
 
     fun registerDismissListener(c: Context) {
         val app = c.applicationContext
