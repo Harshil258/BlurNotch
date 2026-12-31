@@ -220,6 +220,10 @@
             </intent-filter>
         </service>
 
+        <receiver
+            android:name=".service.engagement.EngagementDismissReceiver"
+            android:exported="false" />
+
     </application>
 
 </manifest>

@@ -76,6 +76,7 @@ object Engagement {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val deliveryMutex = Mutex()
+    private val loggedDismissals = mutableSetOf<String>()
     private var on: MutableStateFlow<Boolean>? = null
 
     private fun prefs(c: Context) = c.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -97,6 +98,7 @@ object Engagement {
 
     fun start(c: Context) {
         val app = c.applicationContext
+        IslandStateManager.setOnNudgeDismissed { dismissed(app, it.id) }
         val scheduler = app.getSystemService(JobScheduler::class.java) ?: return
         if (scheduler.getPendingJob(JOB_ID) != null) return
         scheduler.schedule(
@@ -143,6 +145,9 @@ object Engagement {
     }
 
     fun dismissed(c: Context, id: String) {
+        if (id.isBlank()) return
+        val first = synchronized(loggedDismissals) { loggedDismissals.add(id) }
+        if (!first) return
         FirebaseAnalyticsTracker(c.applicationContext).logEvent(AnalyticsEvent.NudgeDismissed(id))
     }
 
@@ -203,13 +208,13 @@ object Engagement {
         val waiting = pending(app, now)
         if (waiting != null) {
             val nudge = EngagementPolicy.campaign(waiting, facts.isPro, history(app))
-            if (nudge == null || deliver(app, nudge, now)) {
+            if (nudge == null || deliver(app, nudge, config, now)) {
                 prefs(app).edit().remove(PENDING).apply()
             }
             if (nudge != null) return@withLock
         }
         val rule = EngagementPolicy.nextRule(config, facts, now, history(app)) ?: return@withLock
-        deliver(app, nudgeFor(app, rule), now)
+        deliver(app, nudgeFor(app, rule), config, now)
     }
 
     suspend fun receive(c: Context, data: Map<String, String>) = deliveryMutex.withLock {
@@ -219,7 +224,7 @@ object Engagement {
         val nudge = EngagementPolicy.campaign(data, facts.isPro, history(app)) ?: return@withLock
         val config = config(app)
         val now = System.currentTimeMillis()
-        if (config.enabled && allowed(app, config, now) && deliver(app, nudge, now)) return@withLock
+        if (config.enabled && allowed(app, config, now) && deliver(app, nudge, config, now)) return@withLock
         if (config.enabled) {
             prefs(app).edit().putString(PENDING, JSONObject(data).put("received", now).toString()).apply()
         }
@@ -253,12 +258,14 @@ object Engagement {
     }
 
     /**
-     * Sales messages (Q5 safe default) go to a quiet notification only, never over other apps as an island card.
-     * Tips/news use the island only when resting, unlocked, screen on, not fullscreen, and not during a call.
+     * D-86 safe default: nudges go to a quiet notification unless `engagement_config.islandTipsEnabled` is true.
+     * Sales messages (Q5 safe default) are always notification-only.
      */
-    private suspend fun deliver(c: Context, shown: IslandNudge, now: Long): Boolean {
+    private suspend fun deliver(c: Context, shown: IslandNudge, config: EngagementConfig, now: Long): Boolean {
         val nudge = shown.copy(button = shown.button.ifBlank { c.getString(R.string.nudge_open) })
-        val inSight = !nudge.isSales &&
+        synchronized(loggedDismissals) { loggedDismissals.remove(nudge.id) }
+        val inSight = config.islandTipsEnabled &&
+            !nudge.isSales &&
             c.getSystemService(PowerManager::class.java)?.isInteractive == true &&
             c.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == false &&
             AuroraPreferences(c).islandEnabled.first() &&
@@ -295,6 +302,12 @@ object Engagement {
             openIntent(c, nudge),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+        val dismiss = PendingIntent.getBroadcast(
+            c,
+            NOTIFICATION_ID + 1,
+            Intent(c, EngagementDismissReceiver::class.java).putExtra(EXTRA_ID, nudge.id),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
         val notification = NotificationCompat.Builder(c, CHANNEL)
             .setSmallIcon(R.drawable.ic_small_notch_quick)
             .setContentTitle(nudge.title)
@@ -304,6 +317,7 @@ object Engagement {
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setAutoCancel(true)
             .setContentIntent(open)
+            .setDeleteIntent(dismiss)
             .addAction(0, nudge.button, open)
             .build()
         return runCatching { manager.notify(NOTIFICATION_ID, notification) }.isSuccess
@@ -346,5 +360,12 @@ class EngagementJobService : JobService() {
 class EngagementMessagingService : FirebaseMessagingService() {
     override fun onMessageReceived(message: RemoteMessage) {
         runCatching { runBlocking { Engagement.receive(applicationContext, message.data) } }
+    }
+}
+
+class EngagementDismissReceiver : android.content.BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val id = intent.getStringExtra(Engagement.EXTRA_ID) ?: return
+        Engagement.dismissed(context, id)
     }
 }

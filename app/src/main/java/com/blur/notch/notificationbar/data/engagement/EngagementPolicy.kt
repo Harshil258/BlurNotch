@@ -34,6 +34,8 @@ data class EngagementConfig(
     val weeklyCap: Int = 3,
     val quietStartHour: Int = 21,
     val quietEndHour: Int = 9,
+    /** D-86 safe default: keep all nudges notification-only unless owner enables island tips. */
+    val islandTipsEnabled: Boolean = false,
     val rules: List<NudgeRule> = DEFAULT_RULES
 )
 

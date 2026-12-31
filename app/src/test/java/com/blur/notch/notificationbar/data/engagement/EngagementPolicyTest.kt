@@ -21,6 +21,8 @@ class EngagementPolicyTest {
     fun parseBlankValidBrokenAndOverCapJson() {
         assertEquals(EngagementConfig(), EngagementPolicy.parse(""))
         assertFalse(EngagementPolicy.parse("{broken json").enabled)
+        assertFalse(EngagementPolicy.parse("").islandTipsEnabled)
+        assertTrue(EngagementPolicy.parse("""{"islandTipsEnabled":true}""").islandTipsEnabled)
 
         val overCap = EngagementPolicy.parse("""{"enabled":true,"dailyCap":99,"weeklyCap":99,"quietStartHour":23,"quietEndHour":4}""")
         assertTrue(overCap.enabled)

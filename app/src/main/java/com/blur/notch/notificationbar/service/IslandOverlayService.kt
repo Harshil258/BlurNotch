@@ -2771,6 +2771,11 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
             ) { (state, surface, forceHidden), (enabled, alwaysOnTop, showOnLock), (lockedIdleChildren, rules, signals) ->
                 val (locked, idleHidden, children) = lockedIdleChildren
                 val isHidden = !shouldRenderIsland(state, enabled, alwaysOnTop, showOnLock, locked, idleHidden, surface, rules, signals) || forceHidden
+                val nudgeBlocked = isHidden || surface.shadeOpen || surface.systemSurface || forceHidden ||
+                    (surface.landscape && !rules.keepInLandscape && surface.landscapeHideAll) ||
+                    (signals.inGame && rules.hideInGames) ||
+                    (signals.cameraBusy && rules.cameraAside)
+                IslandStateManager.setOverlayNudgeBlocked(nudgeBlocked)
                 val expanded = !com.blur.notch.notificationbar.ui.components.resolveOverlayDemoState(state).isCompactPresentation()
                 if (expandedCutoutClearanceDp.value != 0f) {
                     expandedCutoutClearanceDp.value = 0f
@@ -3039,6 +3044,7 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
         if (::idleWidgetMonitor.isInitialized) idleWidgetMonitor.close()
         welcomePendingJob?.cancel()
         welcomePendingJob = null
+        IslandStateManager.setOverlayNudgeBlocked(true)
         mainHandler.removeCallbacksAndMessages(null)
         lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
         store.clear()
