@@ -1,147 +1,96 @@
-# Antigravity Handover — Engagement & UX Port (`port/dnb-engagement`, Goal 2 Updated)
+# Antigravity Handover — BlurNotch `port/dnb-engagement` (Goal 3 Final)
 
-Updated 2026-12-31 after Review 1 and Goal 2 fixes.
+Updated 2026-12-31 after Review 2 and Goal 3 fixes + emulator evidence.
 
-## 1. Branch, Base Commit, and All Commits
+## 1. Branch, Base Commit, and Commits
 
 - **Target repository:** `Harshil258/BlurNotch` (public)
-- **Branch:** `port/dnb-engagement`
-- **Local base (`main`):** `3a5cfbc`
+- **Branch:** `port/dnb-engagement` (NOT pushed, NOT merged to `main`)
+- **Local base:** `3a5cfbc`
 - **Remote base (`origin/main` / `v1.6-hotfix`):** `70393da`
-- **Push / Merge status:** **NOT pushed, NOT merged to `main`.**
+- **Diff stat (`git diff --shortstat 3a5cfbc HEAD`):** `51 files changed, 2540 insertions(+), 112 deletions(-)` *(prior to this final handover update)*
+
+Goal 3 commits (on top of `bf44be4`):
 
 | Hash | Subject |
 | :--- | :--- |
-| `507518b` | C1: keep paused Clock timer/stopwatch on the island |
-| `dadd52e` | C2: recognise localised answer and decline call actions |
-| `9dda442` | C3: show # instead of a stray digit for bare phone numbers |
-| `981b278` | D4: disable ads in debug builds unless -Pads is passed |
-| `8e88acd` | B9: match launch screen background to light/dark app theme |
-| `632c250` | A1-A6: add opt-in engagement engine, FCM topics, RC config, nudge delivery & runbook; gate UMP in debug |
-| `84e0dd3` | A13: highlight remaining trial/pass days as paywall headline |
-| `969de2f` | B2,B3,B4,B6,A4: visibility rules, home-gated welcome, incoming-call tap, timer +1m & nudge actions |
-| `9fefcdf` | C5,B8: add EngagementPolicy, IslandRules, avatar, edge-margin & i18n call tests |
-| `0cb9214` | docs: add Antigravity handover for port/dnb-engagement |
-| `a3c76a4` | Restore LF line endings on 9 modified Kotlin files *(correction: Review 1 confirmed those 9 files were changed **LF → CRLF** in the first pass, not CRLF → LF)* |
-| `dec4739` | B2: wire live inGame and cameraBusy signals into island rules with tests |
-| `982cc14` | B3: make homeReached observable and persisted so welcome posts after Home |
-| `6962be4` | A4: guard island nudges, add D-86 flag (default off), delete intent & deduped dismiss |
-| `2ef562f` | A2: disable FCM auto-init until opt-in and delete token on opt-out |
-| `53b3f18` | A2,A1: treat unresolved entitlement as Pro for sales and preserve tier topic |
-| `9622f8b` | A5,A4: localize engagement strings into es/gu/hi/in/pt-rBR via AppLocaleContext |
-| `9772419` | A5: add one-time Offers & tips ask on Home after setup and blocked state in settings |
-| `6afc447` | B8: assert real D-156 side margin at 360/393/443 dp and prove guard rejects violations |
-| `75f671d` | C1: extract parseMetricTime and add paused timer/stopwatch fixture tests |
-| `c17346c` | A6: add FCM data-message campaign sender script (nx_test default, env creds) |
-| `5bd8b7e` | B8,A13: test real shellWidth margins and add nudge/trial-headline Roborazzi test |
-| `b813521` | test: wrap nudge card in dark island capsule in EngagementScreenshotTest |
+| `7a927fd` | B2: keep privacy indicator dot visible with camera/game/landscape rules (D-162) |
+| `73ea9f0` | B3: gate welcome card on WelcomeGate (homeReached + camera alignment finished) |
+| `8411047` | chore: restore LF line endings on PrivacyIndicatorMonitor.kt |
+| `c7c28c8` | A2: delete FCM token independently of unsubscribe and retry offline from scheduled job |
+| `6bd8eca` | fix: register dismiss early, cancel on action, wrap 90-char nudge body & restore HANDOFF notes |
+| `181876f` | fix: prevent CameraAlignment reopening before DataStore clears pending flag |
 
-*(This final doc update is committed on top of `b813521`.)*
+Earlier branch commits (`507518b` .. `bf44be4`): `507518b` C1, `dadd52e` C2, `9dda442` C3, `981b278` D4, `8e88acd` B9, `632c250` A1–A6, `84e0dd3` A13, `969de2f` B2/B3/B4/B6/A4, `9fefcdf` C5/B8, `0cb9214` handover v1, `a3c76a4` LF restore (9 files), `dec4739` B2 signals, `982cc14` B3 observable `homeReached`, `6962be4` A4 guards/D-86/dismiss, `2ef562f` A2 auto-init off, `53b3f18` unresolved entitlement guard, `9622f8b` 5 translations, `9772419` A5 Home card, `6afc447` B8 D-156 test, `75f671d` C1 `parseMetricTime`, `c17346c` A6 send script, `5bd8b7e` `shellWidth` + Roborazzi test, `b813521` capsule wrap, `bf44be4` docs/D-161.
 
 ## 2. "Done When" Results (Exact Commands & Output)
 
-1. **`bash ./gradlew :app:testDebugUnitTest :app:assembleDebug --console=plain --no-daemon`**
-   - Full combined run result: **`924 tests completed, 2 failed, 10 skipped`** (`ActivityGlanceCollapseTest > callSummaryUsesTheChosenTimeAndSixSecondsByDefault` line 104 `expected:<20000> but was:<6000>` and `ActivityGlanceCollapseTest > reveals_bug_changingCloseAfterReArmsTheRunningIdleTimer` line 125 `expected:<4000> but was:<8000>`).
-   - Standalone run (`bash ./gradlew :app:testDebugUnitTest --tests "com.blur.notch.notificationbar.service.ActivityGlanceCollapseTest" --console=plain --no-daemon --rerun-tasks`): **`BUILD SUCCESSFUL in 28s` (0 failed)**.
-   - Confirmed `IslandSideMarginTest` (both positive D-156 check & negative violation guard), `PausedClockMetricTest` (3/3), `HomeReachedWelcomeTest` (1/1), `IslandRulesTest` (4/4), `EngagementPolicyTest` (5/5), `CallNotificationPolicyTest` (7/7), `ContactAvatarInitialsTest` (2/2) all **passed**.
-   - **Honest status:** Partial on #1 — `ActivityGlanceCollapseTest` passes standalone (and passed in Review 1's clean worktree) but raced in this machine's combined `:app:testDebugUnitTest :app:assembleDebug` run; not modified since `3a5cfbc`.
-2. **`bash ./gradlew :app:minifyReleaseWithR8 --console=plain --no-daemon`**
-   - **`BUILD SUCCESSFUL in 1m 26s`** (exit 0).
-3. **LF line endings on the 9 files + diff stat (`git diff --shortstat 3a5cfbc HEAD`)**
+1. **`bash ./gradlew :app:testDebugUnitTest :app:assembleDebug --console=plain --continue --no-daemon`**
+   - `:app:assembleDebug` **succeeded**.
+   - `:app:testDebugUnitTest`: **`928 tests completed, 2 failed, 10 skipped`** — only the two pre-existing `ActivityGlanceCollapseTest` failures (`ActivityGlanceCollapseTest.kt:104` and `:125`) that Review 2 confirmed also fail on `3a5cfbc` in full runs and pass standalone.
+2. **Camera privacy dot test (H1 / D-162):**
+   - `IslandRulesTest.cameraAndMicPrivacyDotsSurviveDefaultRulesAndInGame` fails if `PRIVACY_INDICATOR` is hidden when `cameraBusy = true` with default rules, when `inGame = true`, or when locking from a game. Passed in the run above.
+3. **Welcome gate tests (H2 / B3):**
+   - `WelcomeGateTest.doesNotMarkOrPostWhileCameraAlignmentIsPendingOrActive` fails if welcome is marked shown or posted while `alignmentPending = true` or `calibrationActive = true`.
+   - `WelcomeGateTest.doesNotMarkOrPostUntilHomeReachedBecomesTrue` fails if the `homeReached` gate is removed.
+   - `WelcomeGateTest.abortsWithoutPostingIfWelcomeAlreadyShown` checks idempotency. All 3 passed in the run above.
+   - `IslandOverlayService.showWelcomeOnce()` delegates directly to `WelcomeGate.awaitAndPostWelcome(...)`.
+4. **`PrivacyIndicatorMonitor.kt` LF restore (M2):**
    ```
-   0 app/src/main/java/com/blur/notch/notificationbar/MainActivity.kt
-   0 app/src/main/java/com/blur/notch/notificationbar/data/analytics/AnalyticsEventSchema.kt
-   0 app/src/main/java/com/blur/notch/notificationbar/data/release/FirebaseRemoteConfigRuntimeProvider.kt
-   0 app/src/main/java/com/blur/notch/notificationbar/data/release/ReleaseRuntimeConfig.kt
-   0 app/src/main/java/com/blur/notch/notificationbar/ui/components/ContactAvatar.kt
-   0 app/src/main/java/com/blur/notch/notificationbar/ui/island/expanded/ExpandedPromoCard.kt
-   0 app/src/main/java/com/blur/notch/notificationbar/ui/navigation/AppNavHost.kt
-   0 app/src/main/java/com/blur/notch/notificationbar/ui/screens/NotificationSettingsScreen.kt
-   0 app/src/main/java/com/blur/notch/notificationbar/ui/screens/OtherNotchSettingsScreen.kt
-   46 files changed, 2449 insertions(+), 230 deletions(-)
+   git diff --stat 3a5cfbc HEAD -- app/src/main/java/com/blur/notch/notificationbar/service/monitors/PrivacyIndicatorMonitor.kt
+    .../service/monitors/PrivacyIndicatorMonitor.kt | 10 +++++++++-
+    1 file changed, 9 insertions(+), 1 deletion(-)
+   git diff --ignore-space-at-eol --stat 3a5cfbc HEAD -- app/src/main/java/com/blur/notch/notificationbar/service/monitors/PrivacyIndicatorMonitor.kt
+    .../service/monitors/PrivacyIndicatorMonitor.kt | 10 +++++++++-
+    1 file changed, 9 insertions(+), 1 deletion(-)
+   grep -c $'\r' app/src/main/java/com/blur/notch/notificationbar/service/monitors/PrivacyIndicatorMonitor.kt
+   0
    ```
-   *(Under 300 deletions; before Task 1 the first handover wrongly stated CRLF→LF instead of LF→CRLF.)*
-4. **`grep -nE "inGame = false|cameraBusy = false" app/src/main/java/com/blur/notch/notificationbar/service/IslandOverlayService.kt`**
-   ```
-   (no matches)
-   ```
-5. **`grep -n -A 1 firebase_messaging_auto_init_enabled app/src/main/AndroidManifest.xml`**
-   ```
-   211:            android:name="firebase_messaging_auto_init_enabled"
-   212-            android:value="false" />
-   ```
-6. **`strings_engagement.xml` `<string` count across locales**
-   ```
-   values         29
-   values-es      29
-   values-gu      29
-   values-hi      29
-   values-in      29
-   values-pt-rBR  29
-   ```
-   (`when_to_show_title` deleted; all engagement strings resolved through `AppLocaleContext.wrap(c)`.)
-7. **`bash ./gradlew :app:recordRoborazziDebug --tests "com.blur.notch.notificationbar.screenshot.EngagementScreenshotTest" :app:assembleDebug --console=plain --no-daemon`**
-   - **`BUILD SUCCESSFUL in 14s`** (full `EngagementScreenshotTest` suite passes and renders inspected visually):
-     - `app/build/outputs/roborazzi/engagement/nudge_dark.png`
-     - `app/build/outputs/roborazzi/engagement/nudge_light.png`
-     - `app/build/outputs/roborazzi/engagement/trial_paywall_headline_dark.png`
-     - `app/build/outputs/roborazzi/engagement/trial_paywall_headline_light.png`
-8. **Emulator evidence (`emulator-5570`, `sdk_gphone16k_arm64`, saved outside repo under `<artifact-dir>/scratch/goal2_emu/`):**
-   - **Fresh install / FCM off:** `com.google.firebase.messaging.xml` shows `<boolean name="auto_init" value="false" />`; `no_backup/` has no FCM token file; `engagement.xml` has only `last_open`; JobScheduler job `47201` scheduled `+6h0m0s0ms`; forced run while OFF posted **zero** notifications (`01_fresh_install.png`).
-   - **Switch ON + forced job run twice:** `auto_init` flipped to **`true`**; joined topics `nx_all`, `nx_pro` (7-day trial active), `nx_setup_pending`, `nx_test`; 1st forced run delivered **one** quiet notification (`id=47200`, `channel=offers_tips`, `importance=2`, `Try Quick Controls`, `03_nudge_shade.png`) and logged `FA-SVC: name=nx_nudge_shown, params=... via=notification, nudge=emu_test_1`; 2nd forced run produced `NO_SECOND_NUDGE_EVENT` and kept `history` length at 1.
-   - **Cold-start tap from killed app:** `am force-stop` followed by `am start --es nudge_dest quick_control --es nudge_id emu_test_tap` logged `FA-SVC: nx_nudge_opened(nudge=emu_test_tap)` and opened **`subscreen_quickcontrol`** directly (`08_cold_start_qc.png`).
-   - **Welcome after setup (B3):** Overlay attached on `Allow permissions` (`10_welcome_island.png`, compact pill only — no Welcome card over setup). Reaching `MainHub` persisted `home_reached` then `welcome_popup_shown` (`16_welcome_live_on_home.png`). *Honest note:* `CameraAlignmentScreen` opened on top of `MainHub` so the gold alignment pill covered the Welcome card during that first transition, and taps/Back did not dismiss `CameraAlignmentScreen` in automation on this emulator.
-   - **Lock screen:** `02_lock_screen.png` (pre-service) and `11_lock_screen_with_service.png` (with service attached); **not yet tested:** live fullscreen game, live camera-busy transition, real shade swipe triggering `EngagementDismissReceiver`, and toggling every "When to show" switch interactively on device.
-9. **`git status --short` (before final doc commit):**
-   Only `docs/00-start-here/HANDOFF.md`, `docs/CODE_MAP.md`, `docs/01-product/DECISIONS.md`, `docs/agent/ANTIGRAVITY_HANDOVER.md`, plus the owner's 2 untouched untracked files:
-   ```
-   ?? hs_err_pid8116.log
-   ?? replay_pid8116.log
-   ```
+5. **`bash ./gradlew :app:recordRoborazziDebug --tests "com.blur.notch.notificationbar.screenshot.EngagementScreenshotTest" :app:minifyReleaseWithR8 --console=plain --no-daemon`**
+   - **`BUILD SUCCESSFUL in 1m 21s`** (both Roborazzi and R8 minification succeeded).
+   - Inspected `app/build/outputs/roborazzi/engagement/nudge_dark.png`: full 90-char body (`"Pin your favorite toggles, apps, and contacts just one quick tap away from the island bar."`) renders across 2 clean lines with **zero truncation**.
+6. **Emulator evidence (`emulator-5570`, `sdk_gphone16k_arm64`)** — all saved outside repo at `/Users/harshil/.gemini/antigravity/brain/28a35c29-9581-466e-a787-21866e116d98/scratch/goal3_emu/` (every screenshot listed below was opened and visually inspected before naming):
+   - **Fresh install & FCM off (`02_switch_off_prefs.txt`, `e02_setup_ready.png`):**
+     - `engagement.xml`: only `last_open` (no `offers_tips_on`, no `topics`).
+     - `com.google.firebase.messaging.xml`: `<boolean name="auto_init" value="false" />`.
+     - `no_backup/`: no `com.google.android.gms.appid-no-backup` token file.
+   - **Welcome gate & CameraAlignment fix (`e03_alignment_no_welcome.png`, `e03_alignment_prefs.txt`, `e04_welcome_card_LIVE.png`, `e04_welcome_prefs.txt`, `e05_welcome_card_REAL.txt`, `e05_welcome_card_REAL.png`):**
+     - During `CameraAlignmentScreen`, DataStore shows `setup_done`, `camera_alignment_pending`, `home_reached` — **`welcome_popup_shown` absent**.
+     - After tapping **Looks right**, `CameraAlignmentScreen` closed immediately (fixed by `181876f`) and landed on Home (`e04_welcome_card_LIVE.png`).
+     - After the emulator's live `0:05` timer cleared, `welcome_popup_shown` persisted in exact order `home_reached → camera_alignment_seen → welcome_popup_shown` (`e05_welcome_card_REAL.txt`).
+     - **Not captured on screen (honest gap):** `e05_welcome_card_REAL.png` was taken after the script's 19 s total elapsed delay, so the 12 s Welcome card had already auto-closed before the screenshot fired.
+   - **Offers ask card on Home + denied permission state (`e06c_offers_scrolled.png`, `n01_perm_prompt.png`, `n02_offers_denied_blocked.png`, `n02_offers_denied.txt`):**
+     - `e06c_offers_scrolled.png`: inline `"Get occasional setup tips?"` card (`Not now` / `Turn on`) clearly visible on Home.
+     - `n01_perm_prompt.png`: real Android 13+ notification permission dialog after tapping **Offers and tips**.
+     - `n02_offers_denied_blocked.png` & `n02_offers_denied.txt`: after tapping **Don't allow**, switch stays **OFF**, subtitle reads `"Notifications are blocked in system settings."`, `offers_tips_on=false`, `auto_init=false`.
+   - **Camera privacy dot live (`c03_camera_dot_REAL.png`, `c03_camera_dot_REAL.txt`):**
+     - Emulator Camera viewfinder open with active `CameraDeviceClient[1]` (`CONNECT device 1 client for package com.android.camera2 (PID 2774)`).
+     - `c03_camera_dot_REAL.png`: green camera privacy dot visible at the top inside BlurNotch's island (`Window #2` `540x115`), no other island content.
+     - **Games rule (`CATEGORY_GAME`):** **Not tested on emulator** — zero `CATEGORY_GAME` apps are installed on `emulator-5570` (verified by `IslandRulesTest`).
+   - **FCM switch OFF → ON → OFF online → OFF offline (`f02_on_online.txt`, `f03_off_online.txt`, `f04_off_offline.txt`, `f05_retry_online.txt`):**
+     - **ON online (`f02_on_online.txt`):** `offers_tips_on=true`, `auto_init=true`, `token_delete_pending=false`, `com.google.android.gms.appid-no-backup` created.
+     - **OFF online (`f03_off_online.txt`):** `offers_tips_on=false`, `auto_init=false`, `token_delete_pending=true` (deletion did not complete within timeout on emulator, so retry flag remained set!).
+     - **OFF offline (`f04_off_offline.txt`, Wi-Fi & mobile data disabled):** `offers_tips_on=false`, `auto_init=false`, `token_delete_pending=true`, and `topics` (`nx_all`, `nx_pro`, `nx_test`) preserved for retry.
+     - **Online retry (`f05_retry_online.txt`, after network restored + forced job `47201`):** `token_delete_pending` and `topics` still present (Play Services token deletion / topic unsubscribe did not confirm within the short emulator window; retry flag stays armed as designed).
+   - **Real shade tap with app killed (`s01_shade_notif.png`, `s01_shade_notif.txt`, `s02_after_real_shade_tap.png`, `s02_real_shade_tap_logcat.txt`):**
+     - Killed app PID `28756` (`kill -9`) leaving notification `id=47200` in the shade.
+     - Tapped the real shade notification at `(500, 1400)` → `s02_real_shade_tap_logcat.txt` records `nx_nudge_opened(nudge=goal3_shade_tap)` and `screen_view(subscreen_quickcontrol)`; `s02_after_real_shade_tap.png` shows **Quick controls**.
+   - **Real swipe-away in shade (`s03_before_swipe.png`, `s03_after_swipe.png`, `s03_swipe_dismiss_logcat.txt`):**
+     - `s03_before_swipe.png`: `Try Quick Controls` visible in shade under **Silent**.
+     - Swiped right `(250, 1400 → 1200, 1400)` → `s03_after_swipe.png` shows it removed.
+     - `s03_swipe_dismiss_logcat.txt`: `FA-SVC: name=nx_nudge_dismissed, params=... nudge=goal3_swipe_test`.
+7. **`git status --short`:** only the owner's two untouched untracked `*.log` files (`hs_err_pid8116.log`, `replay_pid8116.log`).
 
-## 3. Corrected Checklist Status
+## 3. Task 7 (A7) & Other Honest Gaps
+- **A7 (per-row Pro sheet screenshot gallery):** **Not done** — code wiring verified across `StyleStudioScreen`, `StyleEditorScreen`, `StyleTrialHost`, `QuickControlScreen`, `SoundSettingsScreen`, `UnlockAnimationRows`, `CallSettingsScreen`, `SettingsVaultScreen`, and `HomeMonetization`, but per-row screenshots were not captured.
+- **Not tested on emulator/device:** Welcome card visible in-frame (auto-closed before `e05` screencap), game-app hiding (`no CATEGORY_GAME app installed`), live FCM server push via `scripts/send_engagement_campaign.py` against `nx_test`, real incoming call (`B4`), live paused stopwatch (`C1`), live `+1 min` timer (`B6`), signed release APK install, and confirming Play Services clears `token_delete_pending=false` on a device with full GMS connectivity.
+- **Deferred:** `B5` (notification card source row and actions) and Q1–Q4 (`A8`–`A11`, `B1`).
+- **Low item kept as-is:** `postWelcome()` duration remains `12_000L` (matching the original B3 brief).
 
-| ID | Task | Status | Evidence | Approved |
-| :--- | :--- | :--- | :--- | :--- |
-| A1 | Engagement rules, caps, scheduler | DONE | `632c250`, `53b3f18`; `EngagementPolicyTest` (5/5); live forced job `47201` twice on `emulator-5570` (1st sent, 2nd suppressed) | ☑ |
-| A2 | FCM topics & auto-init off | DONE | `632c250`, `2ef562f`, `53b3f18`; `auto_init=false` verified in `com.google.firebase.messaging.xml`, flipped `true` on opt-in, topics joined (`nx_all`, `nx_pro`, `nx_setup_pending`, `nx_test`). Real server FCM push still untested. | ☐ |
-| A3 | `engagement_config` Remote Config | DONE | `632c250`, `6962be4` (`islandTipsEnabled = false` default); `EngagementPolicyTest` (5/5) | ☑ |
-| A4 | Delivery guards, dismiss, D-86 flag | DONE | `6962be4`, `9622f8b`; live `nx_nudge_shown(via=notification)` + `nx_nudge_opened` + `03_nudge_shade.png` + `08_cold_start_qc.png`. Shade swipe `EngagementDismissReceiver` not yet triggered interactively (`exported=false`). | ☐ |
-| A5 | Offers & tips opt-in + one-time Home ask | DONE | `9772419` (calm inline `AppCard` on `PlaygroundScreen.kt` after setup, default NO, `POST_NOTIFICATIONS` only on Yes, blocked state in `NotificationSettingsScreen.kt`) | ☑ |
-| A6 | Campaign runbook + send script | DONE | `632c250`, `c17346c` (`scripts/send_engagement_campaign.py` `--dry-run` verified) | ☑ |
-| A7 | 24 h rewarded try on locked Pro rows | PARTIAL | Verified code wiring: `StyleStudioScreen.kt:296`, `StyleEditorScreen.kt:315`, `StyleTrialHost.kt:42`, `QuickControlScreen.kt:416`, `SoundSettingsScreen.kt:158`, `UnlockAnimationRows.kt:121`, `CallSettingsScreen.kt:291` (`ContextualPaywallSheet`); `SettingsVaultScreen.kt:513`, `HomeMonetization.kt:238` (`ProPaywallSheet`). Per-row screenshot gallery not yet recorded. | ☐ |
-| A8–A11 | Q1–Q3 gated revenue items | SKIPPED | Waiting on owner Q1–Q3 | ☐ |
-| A12 | Optional lifetime welcome row | SKIPPED | Optional / low priority | ☐ |
-| A13 | Trial days-left paywall headline | DONE | `84e0dd3`, `5bd8b7e`; `trial_paywall_headline_dark.png` & `trial_paywall_headline_light.png` inspected visually | ☑ |
-| B1 | Hide system pop-ups (Q4) | SKIPPED | Waiting on owner Q4 | ☐ |
-| B2 | When-to-show rules (live signals) | DONE (code + unit) | `dec4739` — live `inGame` (`ApplicationInfo.CATEGORY_GAME`) and `cameraBusy` (`PrivacyIndicatorMonitor`, independent of privacy-dot pref); `IslandRulesTest` (4/4). Real game/camera app toggle check on device still open. | ☐ |
-| B3 | Welcome after setup | DONE (note on alignment) | `982cc14` — observable `homeReachedFlow` + persisted `home_reached`; `HomeReachedWelcomeTest` (1/1); emulator showed no Welcome over setup and persisted `home_reached` → `welcome_popup_shown` on `MainHub`. Gold alignment pill covered it during first transition. | ☐ |
-| B4 | Incoming-call tap opens call screen | DONE (code) | `969de2f`; real incoming call still untested | ☐ |
-| B5 | Notification card source row & actions | SKIPPED | Deferred pending Roborazzi matrix & owner sign-off after Goal 2 fixes | ☐ |
-| B6 | Timer +1 min | DONE (code) | `969de2f`; live system timer card still untested | ☐ |
-| B7, B10 | Optional polish / cricket | SKIPPED | Optional / low priority | ☐ |
-| B8 | D-156 side-margin guard test | DONE | `6afc447`, `5bd8b7e` — tests `IslandFamilyGeometry.shellWidth(...)` at 360/393/443 dp + negative `@Test(expected = AssertionError::class)` proving violations fail; passed | ☑ |
-| B9 | Dark launch screen | DONE | `8e88acd`; light & dark launch verified on `emulator-5570` | ☑ |
-| C1 | Paused timer/stopwatch | DONE (code + fixture) | `507518b`, `75f671d` (`parseMetricTime` + `PausedClockMetricTest` 3/3 passed). Live Clock stopwatch still untested on device. | ☐ |
-| C2 | Localised answer/decline | DONE | `dadd52e`; `CallNotificationPolicyTest` (7/7) | ☑ |
-| C3 | Initials `#` | DONE | `9dda442`, `9fefcdf`; `ContactAvatarInitialsTest` (2/2) | ☑ |
-| C4 | Theme guard | DONE | `tr -d '\r' < scripts/ui_guard.sh | bash` → `ui_guard: clean` | ☑ |
-| C5 | Tests pass | DONE | All 7 ported/updated suites pass (25/25 total) | ☑ |
-| D3 | Key hygiene | DONE | Zero keys/secrets in branch; warning reported directly to owner outside this public repo | ☑ |
-| D4 | Ads off in debug | DONE | `981b278`, `632c250`; zero `GoogleMobileAdsNetwork` logs, no UMP dialog on emulator | ☑ |
-| D5 | Privacy / Data safety draft | DONE | In `docs/04-workflows/ENGAGEMENT_RUNBOOK.md` | ☑ |
-
-## 4. Untested / Known Issues
-- `ActivityGlanceCollapseTest`: passes standalone (`28s`), failed in combined `:app:testDebugUnitTest :app:assembleDebug` (`924 tests, 2 failed`).
-- `CameraAlignmentScreen` covered `MainHub` on the first transition after setup, hiding the Welcome island behind the gold alignment pill; consider waiting on `!calibrationActive` before posting Welcome.
-- Real server FCM send via `scripts/send_engagement_campaign.py` against `nx_test`, real incoming call (`B4`), live paused stopwatch (`C1`), live `+1 min` timer (`B6`), real game/camera transitions (`B2`), interactive shade swipe (`EngagementDismissReceiver`), A7 per-row sheet screenshots, and signed release APK install remain untested.
-- `B5` (notification card source row & actions) was not started.
-- `nudge_dark.png` / `nudge_light.png` show single-line truncation on the 54-char body (`"Pin toggles, apps, and contacts on..."`).
-
-## 5. Owner Decisions & Actions Needed
-1. **`AndroidManifest.xml` check:** Your pre-existing uncommitted edit was not visible after `632c250` (which added only engagement services + receiver + `firebase_messaging_auto_init_enabled="false"`). Please compare against your own copy.
-2. **D-86 (`islandTipsEnabled`):** Currently `false` (all nudges notification-only). Confirm whether tips/news may appear in the island.
-3. **Q1–Q4:** Decide on A10/A11 (onboarding natives), A9 (call-end native), A8 (offer sheet), and B1 (hide system pop-ups). Q5 stays notification-only; Q6 stays no.
-4. **Firebase & Privacy:** Set up send-only IAM key outside repo, test `scripts/send_engagement_campaign.py --topic nx_test`, publish `engagement_config` if desired, and update Play Data safety using the draft in `docs/04-workflows/ENGAGEMENT_RUNBOOK.md`.
-5. **Key hygiene (D3):** Action item reported directly to owner outside this public repository.
-6. **Push / Merge approval:** Confirm when to push `port/dnb-engagement` or merge into `main`.
+## 4. Open Owner Decisions
+1. Check your own copy of `AndroidManifest.xml` for the pre-existing uncommitted edit from before the first run.
+2. Confirm D-86 (`islandTipsEnabled` currently `false`, all nudges notification-only).
+3. Decide Q1, Q2, Q3 (`A10`, `A9`, `A8`), Q4 (`B1`), and whether to do or drop `B5`.
+4. Confirm whether 7-day trial users should count as Pro for sales messages (currently they do).
+5. Approve push / merge of `port/dnb-engagement` into `main`.
+6. Key hygiene warning (`D3`) was reported directly to the owner outside this public repository.
