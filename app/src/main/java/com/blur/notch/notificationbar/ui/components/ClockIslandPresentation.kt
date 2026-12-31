@@ -82,13 +82,15 @@ internal fun ClockIslandPresentation(
             onSecondary = secondary?.takeIf { onSourceAction != null }?.let { (_, action) -> { onSourceAction?.invoke(sourceId, action.id); Unit } },
         )
     } else if (activity != null && sourceId != null) {
+        val cancel = clockSourceAction(activity, onSourceAction, "Cancel", "Stop", "Delete", "Reset")
+        val addMinute = clockSourceAction(activity, onSourceAction, "Add 1 min", "+1 min", "+1:00")
         PillTimerExpanded(
             timeText = time,
             isRunning = running,
-            secondary = PillTimerSecondary.Cancel,
+            secondary = if (cancel == null && addMinute != null) PillTimerSecondary.AddMinute else PillTimerSecondary.Cancel,
             onToggleRunning = if (running) clockSourceAction(activity, onSourceAction, "Pause")
                 else clockSourceAction(activity, onSourceAction, "Resume", "Start"),
-            onSecondary = clockSourceAction(activity, onSourceAction, "Cancel", "Stop", "Delete", "Reset")
+            onSecondary = cancel ?: addMinute
         )
     } else {
         PillTimerExpanded(

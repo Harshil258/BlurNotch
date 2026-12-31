@@ -70,6 +70,11 @@ fun OtherNotchSettingsScreen(
     ) { }
 
     val notchGameModeHide by preferences.notchGameModeHide.collectAsState(initial = false)
+    val ruleCallsOnLock by preferences.ruleCallsOnLock.collectAsState(initial = true)
+    val ruleHideInGames by preferences.ruleHideInGames.collectAsState(initial = true)
+    val ruleCallsInGames by preferences.ruleCallsInGames.collectAsState(initial = true)
+    val ruleCameraAside by preferences.ruleCameraAside.collectAsState(initial = true)
+    val ruleKeepLandscape by preferences.ruleKeepLandscape.collectAsState(initial = false)
 
     var showResetDialog by remember { mutableStateOf(false) }
     val sliderPadding = Modifier.padding(horizontal = AppTheme.layout.cardPadding, vertical = AppTheme.spacing.md)
@@ -181,6 +186,46 @@ fun OtherNotchSettingsScreen(
                 glyph = PillGlyph.Play,
                 checked = notchGameModeHide,
                 onCheckedChange = { scope.launch { preferences.setNotchGameModeHide(it) } }
+            )
+            AppRowDivider()
+            AppToggleRow(
+                title = stringResource(R.string.rule_calls_on_lock_title),
+                subtitle = stringResource(R.string.rule_calls_on_lock_subtitle),
+                glyph = PillGlyph.Lock,
+                checked = ruleCallsOnLock,
+                onCheckedChange = { scope.launch { preferences.setRuleCallsOnLock(it) } }
+            )
+            AppRowDivider()
+            AppToggleRow(
+                title = stringResource(R.string.rule_hide_in_games_title),
+                subtitle = stringResource(R.string.rule_hide_in_games_subtitle),
+                glyph = PillGlyph.Play,
+                checked = ruleHideInGames,
+                onCheckedChange = { scope.launch { preferences.setRuleHideInGames(it) } }
+            )
+            AppRowDivider()
+            AppToggleRow(
+                title = stringResource(R.string.rule_calls_in_games_title),
+                subtitle = stringResource(R.string.rule_calls_in_games_subtitle),
+                glyph = PillGlyph.Phone,
+                checked = ruleCallsInGames,
+                onCheckedChange = { scope.launch { preferences.setRuleCallsInGames(it) } }
+            )
+            AppRowDivider()
+            AppToggleRow(
+                title = stringResource(R.string.rule_camera_aside_title),
+                subtitle = stringResource(R.string.rule_camera_aside_subtitle),
+                glyph = PillGlyph.Camera,
+                checked = ruleCameraAside,
+                onCheckedChange = { scope.launch { preferences.setRuleCameraAside(it) } }
+            )
+            AppRowDivider()
+            AppToggleRow(
+                title = stringResource(R.string.rule_keep_landscape_title),
+                subtitle = stringResource(R.string.rule_keep_landscape_subtitle),
+                glyph = PillGlyph.Timer,
+                checked = ruleKeepLandscape,
+                onCheckedChange = { scope.launch { preferences.setRuleKeepLandscape(it) } }
             )
         }
 

@@ -178,6 +178,11 @@ class AuroraPreferences(private val context: Context) {
         // 2. Display & Notch Calibration
         private val KEY_NOTCH_ANIMATION_PHYSICS = intPreferencesKey("notch_animation_physics")
         private val KEY_NOTCH_GAME_MODE_HIDE = booleanPreferencesKey("notch_game_mode_hide")
+        private val KEY_RULE_CALLS_ON_LOCK = booleanPreferencesKey("rule_calls_on_lock")
+        private val KEY_RULE_HIDE_IN_GAMES = booleanPreferencesKey("rule_hide_in_games")
+        private val KEY_RULE_CALLS_IN_GAMES = booleanPreferencesKey("rule_calls_in_games")
+        private val KEY_RULE_CAMERA_ASIDE = booleanPreferencesKey("rule_camera_aside")
+        private val KEY_RULE_KEEP_LANDSCAPE = booleanPreferencesKey("rule_keep_landscape")
 
         // 3. Music & Media
         private val KEY_MUSIC_LONG_PRESS_VOLUME = booleanPreferencesKey("music_long_press_volume")
@@ -436,6 +441,11 @@ class AuroraPreferences(private val context: Context) {
 
     // 2. Display & Notch Calibration Flows
     val notchGameModeHide: Flow<Boolean> = context.auroraDataStore.data.map { it[KEY_NOTCH_GAME_MODE_HIDE] ?: false }
+    val ruleCallsOnLock: Flow<Boolean> = context.auroraDataStore.data.map { it[KEY_RULE_CALLS_ON_LOCK] ?: true }
+    val ruleHideInGames: Flow<Boolean> = context.auroraDataStore.data.map { it[KEY_RULE_HIDE_IN_GAMES] ?: true }
+    val ruleCallsInGames: Flow<Boolean> = context.auroraDataStore.data.map { it[KEY_RULE_CALLS_IN_GAMES] ?: true }
+    val ruleCameraAside: Flow<Boolean> = context.auroraDataStore.data.map { it[KEY_RULE_CAMERA_ASIDE] ?: true }
+    val ruleKeepLandscape: Flow<Boolean> = context.auroraDataStore.data.map { it[KEY_RULE_KEEP_LANDSCAPE] ?: false }
 
     // 3. Music & Media Flows
     val musicLongPressVolume: Flow<Boolean> = context.auroraDataStore.data.map { it[KEY_MUSIC_LONG_PRESS_VOLUME] ?: false }
@@ -509,6 +519,11 @@ class AuroraPreferences(private val context: Context) {
 
     // 2. Display & Notch Calibration Setters
     suspend fun setNotchGameModeHide(enabled: Boolean) { context.auroraDataStore.edit { it[KEY_NOTCH_GAME_MODE_HIDE] = enabled } }
+    suspend fun setRuleCallsOnLock(enabled: Boolean) { context.auroraDataStore.edit { it[KEY_RULE_CALLS_ON_LOCK] = enabled } }
+    suspend fun setRuleHideInGames(enabled: Boolean) { context.auroraDataStore.edit { it[KEY_RULE_HIDE_IN_GAMES] = enabled } }
+    suspend fun setRuleCallsInGames(enabled: Boolean) { context.auroraDataStore.edit { it[KEY_RULE_CALLS_IN_GAMES] = enabled } }
+    suspend fun setRuleCameraAside(enabled: Boolean) { context.auroraDataStore.edit { it[KEY_RULE_CAMERA_ASIDE] = enabled } }
+    suspend fun setRuleKeepLandscape(enabled: Boolean) { context.auroraDataStore.edit { it[KEY_RULE_KEEP_LANDSCAPE] = enabled } }
 
     // 3. Music & Media Setters
     suspend fun setMusicLongPressVolume(enabled: Boolean) { context.auroraDataStore.edit { it[KEY_MUSIC_LONG_PRESS_VOLUME] = enabled } }
