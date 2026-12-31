@@ -1,5 +1,6 @@
 package com.blur.notch.notificationbar.ui.components
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.verticalScroll
@@ -326,6 +327,7 @@ fun NotificationIslandExpandedPager(
     onHeightChange: ((androidx.compose.ui.unit.Dp) -> Unit)? = null,
     clearedNotificationIds: Set<String> = emptySet(),
     onBackgroundActionDone: (NotificationInfo) -> Unit = {},
+    onClearAll: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     if (notifications.isEmpty()) return
@@ -489,6 +491,8 @@ fun NotificationIslandExpandedPager(
         if (showIndicator) {
             val active = if (pagerState.isScrollInProgress) pagerState.settledPage.coerceIn(notifications.indices) else currentPage
             NotificationPageIndicator(
+                // D-163: offered only when something clearable is there; ongoing items stay.
+                onClearAll = onClearAll.takeIf { notifications.any { it.isClearable } },
                 count = notifications.size,
                 active = active,
                 modifier = Modifier
@@ -518,12 +522,16 @@ fun NotificationIslandExpandedPager(
 
 /** Centred page dots, 5-dot sliding window. */
 @Composable
-private fun NotificationPageIndicator(count: Int, active: Int, modifier: Modifier = Modifier) {
+private fun NotificationPageIndicator(count: Int, active: Int, onClearAll: (() -> Unit)?, modifier: Modifier = Modifier) {
     val tokens = AppTheme.island
-    Row(
+    Box(
         modifier
             .fillMaxWidth()
-            .padding(bottom = IslandLayout.verticalInset)
+            .padding(bottom = IslandLayout.verticalInset),
+        contentAlignment = Alignment.Center
+    ) {
+    Row(
+        Modifier
             .testTag("notification_vertical_indicator"),
         horizontalArrangement = Arrangement.spacedBy(tokens.notificationDotGap, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically
@@ -539,6 +547,12 @@ private fun NotificationPageIndicator(count: Int, active: Int, modifier: Modifie
                     .testTag("notification_dot_$i")
             )
         }
+    }
+    if (onClearAll != null) com.blur.notch.notificationbar.ui.island.kit.IslandTextButton(
+        label = stringResource(com.blur.notch.notificationbar.R.string.w4s_clear_all),
+        onClick = onClearAll,
+        modifier = Modifier.align(Alignment.CenterEnd).padding(end = IslandLayout.controlInset).testTag("notification_clear_all")
+    )
     }
 }
 

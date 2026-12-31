@@ -118,7 +118,8 @@ data class ReleaseRuntimeConfig(
     val paywallReviewCount: String = "",
     val paywallUserCount: String = "",
     val termsUrl: String = "",
-    val privacyUrl: String = ""
+    val privacyUrl: String = "",
+    val engagementConfigJson: String = ""
 )
 
 /** Play's own manage/cancel page; the fallback for a blank [ReleaseRuntimeConfig.termsUrl] (D-142). */

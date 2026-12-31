@@ -1,5 +1,9 @@
 package com.blur.notch.notificationbar.ui.components
 
+import com.blur.notch.notificationbar.R
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.geometry.CornerRadius
@@ -110,6 +114,8 @@ fun LayeredMiniIslands(
     state: IslandBehaviorState, modifier: Modifier = Modifier, redacted: Boolean = false, enabled: Boolean = true,
     onEvent: (IslandEngineEvent) -> Unit, onPromote: (String, Long) -> Unit,
     onHide: (String) -> Unit = IslandStateManager::hideFromIsland,
+    waiting: com.blur.notch.notificationbar.data.notification.UnreadBadge? = null,
+    onOpenWaiting: () -> Unit = {},
     onPromoteToMain: (String, Long) -> Unit = IslandStateManager::promoteChildToMain,
     /** R-12: a child tapped while the device is locked asks for unlock instead of doing nothing. */
     onRequestUnlock: (String) -> Unit = {},
@@ -195,7 +201,8 @@ fun LayeredMiniIslands(
             }
             UnreadBadgeChip(
                 // The card below already shows that arrival; the chip returns when it leaves.
-                badge = state.unreadBadge.takeIf { children.isEmpty() },
+                badge = (waiting ?: state.unreadBadge).takeIf { children.isEmpty() },
+                onClick = onOpenWaiting,
                 redacted = redacted || state.childPrivacy.deviceLocked,
                 rim = darkTheme,
                 modifier = Modifier.padding(top = IslandLayout.textGap).absoluteOffset { IntOffset(badgeShiftPx, 0) }
@@ -440,7 +447,7 @@ fun MiniNotificationIsland(
 
 /** D-85: unread arrivals the parent absorbed, as an app icon / "+N" chip on its lower-trailing edge. */
 @Composable
-private fun UnreadBadgeChip(badge: UnreadBadge?, redacted: Boolean, modifier: Modifier = Modifier, rim: Boolean = false) {
+private fun UnreadBadgeChip(badge: UnreadBadge?, onClick: () -> Unit, redacted: Boolean, modifier: Modifier = Modifier, rim: Boolean = false) {
     val reduced = LocalReducedMotion.current
     var shown by remember { mutableStateOf(badge) }
     if (badge != null) shown = badge
@@ -451,8 +458,13 @@ private fun UnreadBadgeChip(badge: UnreadBadge?, redacted: Boolean, modifier: Mo
         exit = if (reduced) ExitTransition.None else scaleOut(AppMotion.islandSpring()) + fadeOut()
     ) {
         val current = shown ?: return@AnimatedVisibility
+        val label = pluralStringResource(R.plurals.w4i_c_notifications_count, current.count, current.count)
         Row(
             Modifier
+                .minimumInteractiveComponentSize()
+                .clip(CircleShape)
+                .clickable(role = Role.Button, onClick = onClick)
+                .semantics { contentDescription = label }
                 .background(Color.Black, CircleShape)
                 .then(if (rim) Modifier.islandRim(CircleShape) else Modifier)
                 .padding(horizontal = IslandLayout.textGap * 2, vertical = IslandLayout.textGap)

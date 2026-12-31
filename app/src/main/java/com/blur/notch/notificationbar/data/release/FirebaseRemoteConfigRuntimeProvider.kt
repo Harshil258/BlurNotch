@@ -31,9 +31,11 @@ class FirebaseRemoteConfigRuntimeProvider(
         private const val TAG = "RemoteConfigManager"
         const val PARAM_ADS_DETAILS = "adsdetailsnew"
         const val PARAM_PREMIUM_CONFIG = "premium_config"
+        const val PARAM_ENGAGEMENT_CONFIG = "engagement_config"
         private const val PREFS_CACHE = "aurora_remote_config_cache"
         private const val KEY_CACHED_ADS_JSON = "cached_ads_details_json"
         private const val KEY_CACHED_PREMIUM_JSON = "cached_premium_config_json"
+        private const val KEY_CACHED_ENGAGEMENT_JSON = "cached_engagement_config_json"
         private const val KEY_LAST_FETCH_TIME = "last_fetch_timestamp"
         private const val FETCH_TIMEOUT_MS = 6_000L
     }
@@ -89,6 +91,7 @@ class FirebaseRemoteConfigRuntimeProvider(
                 // Fetch completed (either new values activated or already up to date)
                 val adsDetailsJson = rc.getString(PARAM_ADS_DETAILS)
                 val premiumConfigJson = rc.getString(PARAM_PREMIUM_CONFIG)
+                val engagementJson = rc.getString(PARAM_ENGAGEMENT_CONFIG)
 
                 var current = snapshot.value
 
@@ -114,6 +117,11 @@ class FirebaseRemoteConfigRuntimeProvider(
                     }
                 }
 
+                if (engagementJson.isNotBlank()) {
+                    current = current.copy(engagementConfigJson = engagementJson)
+                    saveCachedJson(KEY_CACHED_ENGAGEMENT_JSON, engagementJson)
+                }
+
                 snapshot.value = current
                 _lastRefreshError.value = null
                 Log.d(TAG, "Remote config successfully fetched and activated: adsEnabled=${current.adsEnabled}")
@@ -130,14 +138,17 @@ class FirebaseRemoteConfigRuntimeProvider(
         }
     }
 
-    private fun loadCachedOrDefault(fallback: ReleaseRuntimeConfig): ReleaseRuntimeConfig =
-        listOf(KEY_CACHED_ADS_JSON, KEY_CACHED_PREMIUM_JSON).fold(fallback) { current, key ->
+    private fun loadCachedOrDefault(fallback: ReleaseRuntimeConfig): ReleaseRuntimeConfig {
+        val base = listOf(KEY_CACHED_ADS_JSON, KEY_CACHED_PREMIUM_JSON).fold(fallback) { current, key ->
             val cached = preferences.getString(key, null)
             if (cached.isNullOrBlank()) current
             else runCatching { ReleaseRuntimeConfigDecoder.decode(cached, current) }
                 .onFailure { Log.w(TAG, "Failed to decode cached $key, keeping defaults", it) }
                 .getOrDefault(current)
         }
+        val cachedEngagement = preferences.getString(KEY_CACHED_ENGAGEMENT_JSON, null).orEmpty()
+        return if (cachedEngagement.isNotBlank()) base.copy(engagementConfigJson = cachedEngagement) else base
+    }
 
     private fun saveCachedJson(key: String, json: String) {
         preferences.edit()

@@ -43,6 +43,19 @@ object CallNotificationPolicy {
         "ปิดเสียง", "เปิดเสียง", "i-mute", "i-unmute", "isključi zvuk", "utišaj", "isključi mikrofon", "silencia",
         "desactiva el so", "静音", "取消静音", "靜音", "取消靜音", "ミュート", "消音"
     ))
+    private val answerWordsIntl = CallActionWords(listOf(
+        "जवाब दें", "जवाब", "उत्तर दें", "स्वीकार करें", "જવાબ આપો", "જવાબ", "સ્વીકારો", "उत्तर द्या", "स्वीकारा", "উত্তর দিন", "গ্রহণ করুন",
+        "பதிலளி", "ஏற்கவும்", "సమాధానం", "అంగీకరించు", "ಉತ್ತರಿಸಿ", "ഉത്തരം", "ਜਵਾਬ ਦਿਓ", "رد", "قبول", "جواب دیں", "answer", "accept",
+        "responder", "contestar", "aceptar", "atender", "aceitar", "répondre", "accepter", "annehmen", "rispondi", "accetta",
+        "beantwoorden", "accepteren", "ответить", "принять", "відповісти", "odbierz", "přijmout", "cevapla", "yanıtla",
+        "jawab", "terima", "trả lời", "รับสาย", "接听", "接聽", "应答", "応答", "通話に出る", "전화 받기", "받기"
+    ))
+    private val declineWordsIntl = CallActionWords(listOf(
+        "अस्वीकार करें", "अस्वीकार", "काटें", "નકારો", "કાપો", "नकार द्या", "नाकारा", "প্রত্যাখ্যান", "নাকচ", "நிராகரி", "తిరస్కరించు",
+        "ತಿರಸ್ಕರಿಸಿ", "നിരസിക്കുക", "ਅਸਵੀਕਾਰ ਕਰੋ", "رفض", "مسترد کریں", "decline", "reject", "rechazar", "recusar",
+        "rejeitar", "refuser", "ablehnen", "rifiuta", "weigeren", "отклонить", "відхилити", "odrzuć", "odmítnout", "reddet",
+        "tolak", "từ chối", "ปฏิเสธ", "拒绝", "拒絕", "挂断", "拒否", "거절"
+    ))
     private val ongoingWords = Regex("""\b(ongoing|connected|call in progress)\b""", RegexOption.IGNORE_CASE)
     private val dialingWords = Regex("""\b(calling|dialing|ringing)\b""", RegexOption.IGNORE_CASE)
     private val missedCategories = setOf("missed_call", "missed_call_status")
@@ -59,14 +72,14 @@ object CallNotificationPolicy {
         CallStyleActions.CALL_TYPE_INCOMING, CallStyleActions.CALL_TYPE_SCREENING -> true
         CallStyleActions.CALL_TYPE_ONGOING -> false
         else -> isCall(notification, style) &&
-            (labelled(notification, answerWords) != null || notification.title.contains("incoming", ignoreCase = true))
+            (labelled(notification, answerWords, answerWordsIntl) != null || notification.title.contains("incoming", ignoreCase = true))
     }
 
     fun incomingActionIds(notification: NotificationInfo, style: CallStyleActions = CallStyleActions.NONE): Pair<String?, String?> {
         if (!isIncoming(notification, style)) return null to null
-        val accept = style.answerId ?: labelled(notification, answerWords)
+        val accept = style.answerId ?: labelled(notification, answerWords, answerWordsIntl)
         // Screening calls expose hang-up rather than decline.
-        val decline = style.declineId ?: style.hangUpId ?: labelled(notification, declineWords)
+        val decline = style.declineId ?: style.hangUpId ?: labelled(notification, declineWords, declineWordsIntl)
         return accept to decline
     }
 
@@ -98,8 +111,8 @@ object CallNotificationPolicy {
         notification.category.lowercase() in missedCategories ||
             notification.channelId.contains("missed_call", ignoreCase = true)
 
-    private fun labelled(notification: NotificationInfo, words: Regex): String? =
-        notification.actions.firstOrNull { words.containsMatchIn(it.label) }?.id
+    private fun labelled(notification: NotificationInfo, words: Regex, intl: CallActionWords): String? =
+        notification.actions.firstOrNull { words.containsMatchIn(it.label) || intl.matches(it.label) }?.id
 
     private fun copy(notification: NotificationInfo): String =
         listOf(notification.title, notification.text, notification.subText.orEmpty()).joinToString(" ")

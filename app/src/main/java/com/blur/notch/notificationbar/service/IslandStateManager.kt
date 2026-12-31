@@ -1591,6 +1591,18 @@ object IslandStateManager {
         }
     }
 
+    fun waitingBadge(): com.blur.notch.notificationbar.data.notification.UnreadBadge? = synchronized(stateLock) {
+        com.blur.notch.notificationbar.data.notification.NotificationPagerSelectionPolicy
+            .waitingBadge(notificationQueue.notifications, specializedNotificationIds, notificationVisibility::isSeen)
+    }
+
+    /** Pager "Clear all": like the system shade, ongoing items stay. Returns the ids removed from the island. */
+    fun clearFromIsland(ids: List<String>): List<String> = synchronized(stateLock) {
+        val cleared = notificationQueue.notifications.filter { it.id in ids && it.isClearable }.map { it.id }
+        cleared.forEach { onUserDismissNotification(it) }
+        cleared
+    }
+
     fun selectNotification(notificationId: String) {
         synchronized(stateLock) {
             val expanded = _currentState.value as? IslandState.Notification ?: return
@@ -1831,15 +1843,44 @@ object IslandStateManager {
         }
     }
 
+    private val _activeNudge = MutableStateFlow<com.blur.notch.notificationbar.data.engagement.IslandNudge?>(null)
+    val activeNudge: StateFlow<com.blur.notch.notificationbar.data.engagement.IslandNudge?> = _activeNudge.asStateFlow()
+
+    @Volatile
+    private var overlayNudgeBlocked: Boolean = false
+
+    @Volatile
+    private var onNudgeDismissed: ((com.blur.notch.notificationbar.data.engagement.IslandNudge) -> Unit)? = null
+
+    fun setOverlayNudgeBlocked(blocked: Boolean) {
+        overlayNudgeBlocked = blocked
+    }
+
+    fun setOnNudgeDismissed(listener: ((com.blur.notch.notificationbar.data.engagement.IslandNudge) -> Unit)?) {
+        onNudgeDismissed = listener
+    }
+
+    private val _homeReached = MutableStateFlow(false)
+    val homeReachedFlow: StateFlow<Boolean> = _homeReached.asStateFlow()
+    val homeReached: Boolean get() = _homeReached.value
+
+    fun markHomeReached() {
+        _homeReached.value = true
+    }
+
+    internal fun resetHomeReachedForTest() {
+        _homeReached.value = false
+    }
+
     fun postWelcome() {
         synchronized(stateLock) {
             val idle = _currentState.value
             if (idle !is IslandState.Hidden && idle !is IslandState.Minimal) return
+            _activeNudge.value = null
             _currentState.value = IslandState.Welcome
             val timerToken = ++dismissTimerGeneration
             dismissTimerJob = scope.launch {
-                // Reference key_expanded_popup_duration default (mb/e.java:8417).
-                delay(5000L)
+                delay(12_000L)
                 synchronized(stateLock) {
                     if (dismissTimerGeneration != timerToken) return@synchronized
                     resumeBaseState()
@@ -1848,11 +1889,34 @@ object IslandStateManager {
         }
     }
 
-    fun clearWelcome() {
+    fun postNudge(nudge: com.blur.notch.notificationbar.data.engagement.IslandNudge): Boolean {
         synchronized(stateLock) {
-            if (_currentState.value !is IslandState.Welcome) return
+            if (fullscreenActive || overlayNudgeBlocked || deviceLocked) return false
+            val idle = _currentState.value
+            if (idle !is IslandState.Hidden && idle !is IslandState.Minimal) return false
+            _activeNudge.value = nudge
+            _currentState.value = IslandState.Welcome
+            val timerToken = ++dismissTimerGeneration
+            dismissTimerJob = scope.launch {
+                delay(10_000L)
+                synchronized(stateLock) {
+                    if (dismissTimerGeneration != timerToken) return@synchronized
+                    _activeNudge.value = null
+                    resumeBaseState()
+                }
+            }
+            return true
+        }
+    }
+
+    fun clearWelcome(): com.blur.notch.notificationbar.data.engagement.IslandNudge? {
+        synchronized(stateLock) {
+            val dismissed = _activeNudge.value
+            if (_currentState.value !is IslandState.Welcome) return null
+            _activeNudge.value = null
             cancelDismissTimer()
             resumeBaseState()
+            return dismissed
         }
     }
 
@@ -2144,9 +2208,15 @@ object IslandStateManager {
                 is IslandState.RingerVolume,
                 is IslandState.MediaVolume,
                 is IslandState.CallSummary,
-                is IslandState.Welcome,
                 is IslandState.PremiumExpiry -> {
                     resumeBaseState(keepUserSurface = false)
+                }
+                is IslandState.Welcome -> {
+                    val dismissed = _activeNudge.value
+                    _activeNudge.value = null
+                    cancelDismissTimer()
+                    resumeBaseState(keepUserSurface = false)
+                    dismissed?.let { scope.launch { onNudgeDismissed?.invoke(it) } }
                 }
                 is IslandState.IncomingCall,
                 is IslandState.Minimal,

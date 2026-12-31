@@ -426,6 +426,7 @@ fun BlurNotchPill(
     onLiveActivitySourceAction: ((String, String) -> Unit)? = null,
     onNotificationSelect: (String) -> Unit = {},
     onNotificationDismiss: (String) -> Unit = {},
+    onNotificationClearAll: (List<String>) -> Unit = {},
     callContact: ContactInfo? = null,
     /** Package of a non-dialer (VoIP) call source; null for system telephony calls. */
     callSourcePackage: String? = null,
@@ -1338,6 +1339,7 @@ fun BlurNotchPill(
                             onNotificationAction = onNotificationAction,
                             onNotificationSelect = onNotificationSelect,
                             onNotificationDismiss = onNotificationDismiss,
+                            onNotificationClearAll = onNotificationClearAll,
                             isCardExpanded = notificationUserExpanded,
                             clearedNotificationIds = clearedNotificationIds,
                             onBackgroundActionDone = onBackgroundActionDone
@@ -1419,10 +1421,14 @@ fun BlurNotchPill(
                                 onOpenNotifications = onOpenNotifications
                             )
                         }
-                        IslandDemoState.WelcomeExpanded -> com.blur.notch.notificationbar.ui.island.expanded.WelcomeIslandCard(
-                            onGo = { onControlAction(IslandControlAction.WelcomeGo) },
-                            onClose = { onControlAction(IslandControlAction.WelcomeClose) }
-                        )
+                        IslandDemoState.WelcomeExpanded -> {
+                            val activeNudge by com.blur.notch.notificationbar.service.IslandStateManager.activeNudge.collectAsState()
+                            com.blur.notch.notificationbar.ui.island.expanded.WelcomeIslandCard(
+                                onGo = { onControlAction(IslandControlAction.WelcomeGo) },
+                                onClose = { onControlAction(IslandControlAction.WelcomeClose) },
+                                nudge = activeNudge
+                            )
+                        }
                         IslandDemoState.PremiumExpiryExpanded -> ExpandedExpiryAlertCard(
                             hoursRemaining = premiumHoursRemaining,
                             onRenew = { onControlAction(IslandControlAction.PremiumBuy) },
@@ -1543,6 +1549,7 @@ fun BlurNotchPill(
                             onNotificationAction = onNotificationAction,
                             onNotificationSelect = onNotificationSelect,
                             onNotificationDismiss = onNotificationDismiss,
+                            onNotificationClearAll = onNotificationClearAll,
                             isCardExpanded = notificationUserExpanded,
                             clearedNotificationIds = clearedNotificationIds,
                             onBackgroundActionDone = onBackgroundActionDone
@@ -2156,6 +2163,7 @@ private fun NotificationExpandedContent(
     onNotificationAction: (NotificationInfo, NotificationActionInfo) -> Unit,
     onNotificationSelect: (String) -> Unit,
     onNotificationDismiss: (String) -> Unit,
+    onNotificationClearAll: (List<String>) -> Unit,
     onHeightChange: ((androidx.compose.ui.unit.Dp) -> Unit)? = null,
     clearedNotificationIds: Set<String> = emptySet(),
     onBackgroundActionDone: (NotificationInfo) -> Unit = {},
@@ -2201,6 +2209,7 @@ private fun NotificationExpandedContent(
         onActionSelected = { notif, action ->
             onNotificationAction(notif, action)
         },
+        onClearAll = { onNotificationClearAll(displayList.map { it.id }) },
         onDismiss = { notif ->
             onNotificationDismiss(notif.id)
         },

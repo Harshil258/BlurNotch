@@ -27,6 +27,8 @@ tags: [code, architecture, files, routing]
 | `data/model/ActionIslandModels.kt` | 149 | Action Island (Quick Controls) tiles, utility actions, custom shortcuts. | `ActionSystemTile`, `ActionTileExecutionPath`, `ActionTileExecutionPolicy`, `ActionUtilityAction`, `ActionCustomPreset` | adding a Quick Controls tile |
 | `data/model/IslandPlacementPolicy.kt` | 32 | Places the island from display-cutout rects. | `IslandCutout`, `IslandPlacement`, `IslandPlacementPolicy` | island position/centering on a device |
 | `data/model/OverlayDisplayPolicy.kt` | 29 | Pure visibility contract for the overlay (when to show/hide). | `OverlayDisplayPolicy` | hide in landscape/fullscreen/apps |
+| `data/model/IslandRules.kt` | 61 | Pure visibility rules + runtime signal/game-category helpers (`inGame`, `cameraBusy`, `callsOnLock`, `keepInLandscape`). | `IslandVisibilityRules`, `IslandRuntimeSignals`, `IslandRules` | when-to-show rules |
+| `data/engagement/EngagementPolicy.kt` | 175 | Pure engagement rules, hard caps, quiet hours, `engagement_config` parsing (incl. D-86 `islandTipsEnabled` default `false`), FCM campaign & topic logic. | `EngagementConfig`, `EngagementPolicy`, `IslandNudge`, `UserFacts` | nudge caps, rules, topics, RC config |
 | `data/model/LockScreenPrivacyPolicy.kt` | 76 | Lock-screen/sensitive redaction. | `LockScreenPrivacyPolicy` | privacy/redaction |
 | `data/model/IslandPresentationPhase.kt` | 19 | Derives presentation phase from IslandState. | `IslandPresentationPhase`, `IslandState.presentationPhase` | phase logic used by engine traces |
 
@@ -74,6 +76,7 @@ tags: [code, architecture, files, routing]
 | `service/NotificationDebugRecorder.kt` | 89 | Debug-only (BuildConfig.DEBUG) JSONL recorder of every posted/removed notification with extras -> files/island_debug/notifications.jsonl. | `NotificationDebugRecorder` | never in release; extend fields when debugging a payload |
 | `service/NotificationDiagnostics.kt` | 27 | PII-free metadata logging; TAG = "IslandEngine". | `NotificationDiagnostics` | log format |
 | `service/PermissionUtils.kt` | 202 | Checks accessibility / listener / overlay permissions. | `PermissionUtils` | setup and permission checks |
+| `service/engagement/Engagement.kt` | 420 | Opt-in engagement engine, `EngagementJobService` (6h periodic, ID `47201`), `EngagementMessagingService`, `EngagementDismissReceiver`; Mutex-guarded delivery, `AppLocaleContext` strings, FCM auto-init & token deletion on opt-out. | `Engagement`, `EngagementJobService`, `EngagementMessagingService`, `EngagementDismissReceiver` | nudge delivery, FCM opt-in/out, analytics events |
 
 ## ui/components/
 

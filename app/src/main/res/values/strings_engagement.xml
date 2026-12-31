@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="offers_tips_title">Offers and tips</string>
+    <string name="offers_tips_subtitle">Occasional setup tips and plan updates. Off by default.</string>
+    <string name="offers_tips_blocked">Notifications are blocked in system settings.</string>
+    <string name="offers_tips_ask_title">Get occasional setup tips?</string>
+    <string name="offers_tips_ask_body">Turn on optional tips and plan updates. You can turn this off anytime in Notification settings.</string>
+    <string name="offers_tips_ask_yes">Turn on</string>
+    <string name="offers_tips_ask_no">Not now</string>
+    <string name="nudge_open">Open</string>
+    <string name="nudge_setup_title">Finish setting up Blur Notch</string>
+    <string name="nudge_setup_body">Turn on the required permissions so your island stays live.</string>
+    <string name="nudge_setup_button">Finish</string>
+    <string name="nudge_controls_title">Try Quick Controls</string>
+    <string name="nudge_controls_body">Pin toggles, apps, and contacts one tap from the island.</string>
+    <string name="nudge_back_title">Come back to Blur Notch</string>
+    <string name="nudge_back_body">Check out your island styles and live activity controls.</string>
+    <string name="nudge_plans_title">Explore Blur Notch Pro</string>
+    <string name="nudge_plans_body">Compare plans anytime — remove ads and unlock every feature.</string>
+    <string name="nudge_plans_button">View plans</string>
+    <string name="rule_calls_on_lock_title">Calls on lock screen</string>
+    <string name="rule_calls_on_lock_subtitle">Show incoming and active call controls while locked.</string>
+    <string name="rule_hide_in_games_title">Hide in games</string>
+    <string name="rule_hide_in_games_subtitle">Step aside while playing fullscreen games.</string>
+    <string name="rule_calls_in_games_title">Allow calls in games</string>
+    <string name="rule_calls_in_games_subtitle">Still show incoming calls during gameplay.</string>
+    <string name="rule_camera_aside_title">Step aside for camera</string>
+    <string name="rule_camera_aside_subtitle">Move out of the way when an app opens the camera.</string>
+    <string name="rule_keep_landscape_title">Keep in landscape</string>
+    <string name="rule_keep_landscape_subtitle">Keep showing the island when your phone is rotated.</string>
+    <string name="timer_add_one_minute">+1 min</string>
+</resources>

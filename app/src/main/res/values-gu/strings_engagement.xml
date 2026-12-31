@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="offers_tips_title">ઑફર્સ અને ટિપ્સ</string>
+    <string name="offers_tips_subtitle">પ્રસંગોપાત સેટઅપ ટિપ્સ અને પ્લાન અપડેટ્સ. મૂળભૂત રીતે બંધ.</string>
+    <string name="offers_tips_blocked">સિસ્ટમ સેટિંગ્સમાં નોટિફિકેશન્સ બ્લોક કરેલ છે.</string>
+    <string name="offers_tips_ask_title">પ્રસંગોપાત સેટઅપ ટિપ્સ મેળવવી છે?</string>
+    <string name="offers_tips_ask_body">વૈકલ્પિક ટિપ્સ અને પ્લાન અપડેટ્સ ચાલુ કરો. નોટિફિકેશન સેટિંગ્સમાં ગમે ત્યારે બંધ કરી શકો છો.</string>
+    <string name="offers_tips_ask_yes">ચાલુ કરો</string>
+    <string name="offers_tips_ask_no">અત્યારે નહીં</string>
+    <string name="nudge_open">ખોલો</string>
+    <string name="nudge_setup_title">Blur Notch સેટઅપ પૂર્ણ કરો</string>
+    <string name="nudge_setup_body">તમારો આઇલેન્ડ ચાલુ રહે તે માટે જરૂરી પરવાનગીઓ આપો.</string>
+    <string name="nudge_setup_button">પૂર્ણ કરો</string>
+    <string name="nudge_controls_title">ક્વિક કંટ્રોલ્સ અજમાવો</string>
+    <string name="nudge_controls_body">આઇલેન્ડ પરથી એક ટૅપમાં ટૉગલ્સ, એપ્સ અને સંપર્કો પિન કરો.</string>
+    <string name="nudge_back_title">Blur Notch માં પાછા આવો</string>
+    <string name="nudge_back_body">તમારા આઇલેન્ડ સ્ટાઇલ્સ અને લાઇવ એક્ટિવિટી કંટ્રોલ્સ જુઓ.</string>
+    <string name="nudge_plans_title">Blur Notch Pro જુઓ</string>
+    <string name="nudge_plans_body">ગમે ત્યારે પ્લાનની સરખામણી કરો — જાહેરાતો દૂર કરો અને બધા ફીચર્સ અનલૉક કરો.</string>
+    <string name="nudge_plans_button">પ્લાન જુઓ</string>
+    <string name="rule_calls_on_lock_title">લૉક સ્ક્રીન પર કૉલ્સ</string>
+    <string name="rule_calls_on_lock_subtitle">લૉક હોય ત્યારે આવતા અને ચાલુ કૉલના કંટ્રોલ્સ બતાવો.</string>
+    <string name="rule_hide_in_games_title">ગેમ્સમાં છુપાવો</string>
+    <string name="rule_hide_in_games_subtitle">ફુલસ્ક્રીન ગેમ રમતી વખતે દૂર રહો.</string>
+    <string name="rule_calls_in_games_title">ગેમ્સમાં કૉલ્સની મંજૂરી આપો</string>
+    <string name="rule_calls_in_games_subtitle">ગેમ રમતી વખતે આવતા કૉલ્સ બતાવતા રહો.</string>
+    <string name="rule_camera_aside_title">કૅમેરા માટે બાજુ પર હટો</string>
+    <string name="rule_camera_aside_subtitle">કોઈ એપ કૅમેરા ખોલે ત્યારે રસ્તામાંથી હટી જાઓ.</string>
+    <string name="rule_keep_landscape_title">લેન્ડસ્કેપમાં રાખો</string>
+    <string name="rule_keep_landscape_subtitle">ફોન ફેરવો ત્યારે પણ આઇલેન્ડ બતાવતા રહો.</string>
+    <string name="timer_add_one_minute">+1 મિનિટ</string>
+</resources>

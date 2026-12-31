@@ -2,5 +2,6 @@
 <resources>
     <style name="Theme.Kishan_dynamic" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">@color/launch_background</item>
     </style>
 </resources>

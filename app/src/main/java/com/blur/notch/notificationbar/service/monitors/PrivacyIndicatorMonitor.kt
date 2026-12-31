@@ -27,6 +27,7 @@ class PrivacyIndicatorMonitor(
     context: Context,
     private val scope: CoroutineScope,
     private val onChange: (SystemEventType?) -> Unit,
+    private val onCameraBusyChange: (Boolean) -> Unit = {},
 ) {
     private val appContext = context.applicationContext
     private val preferences = AuroraPreferences(appContext)
@@ -45,6 +46,7 @@ class PrivacyIndicatorMonitor(
     }
     private var torchOn = false
     private var micBusy = false
+    private var cameraBusyReported = false
     private var shown: SystemEventType? = null
     private var pending: Job? = null
     private var started = false
@@ -110,17 +112,23 @@ class PrivacyIndicatorMonitor(
         faceScanWindow.values.forEach(main::removeCallbacks)
         faceScanWindow.clear()
         busyCameras.clear()
+        if (cameraBusyReported) { cameraBusyReported = false; onCameraBusyChange(false) }
         if (shown != null) { shown = null; onChange(null) }
     }
 
     private fun reconcile() {
+        val rawCameraBusy = busyCameras.isNotEmpty() && !torchOn
+        if (rawCameraBusy != cameraBusyReported) {
+            cameraBusyReported = rawCameraBusy
+            onCameraBusyChange(rawCameraBusy)
+        }
         pending?.cancel()
         pending = scope.launch {
             val enabled = preferences.liveAlertPrivacyDot.first() &&
                 (keyguard?.isKeyguardLocked != true || preferences.liveAlertPrivacyDotLockscreen.first())
             val next = when {
                 !enabled -> null
-                busyCameras.isNotEmpty() && !torchOn -> SystemEventType.CAMERA
+                rawCameraBusy -> SystemEventType.CAMERA
                 micBusy -> SystemEventType.MICROPHONE
                 else -> null
             }

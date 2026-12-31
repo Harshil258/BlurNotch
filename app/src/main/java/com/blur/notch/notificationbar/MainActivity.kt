@@ -181,6 +181,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         AdAnalytics.init(this)
         FullscreenAdCoordinator.init(this)
+        com.blur.notch.notificationbar.service.engagement.Engagement.start(this)
+        com.blur.notch.notificationbar.service.engagement.Engagement.noteOpened(this)
         if (savedInstanceState == null) FullscreenAdCoordinator.onSessionStart()
         // A recreated activity restores its state; only a fresh launch acts on the intent, or a rotation repeats it.
         if (savedInstanceState == null) {
@@ -278,7 +280,7 @@ class MainActivity : ComponentActivity() {
                 entitlementManager.rewardedAccessManager.cleanupExpiredDays()
             }
             LaunchedEffect(consentGateway, releaseConfig.adsEnabled) {
-                if (releaseConfig.adsEnabled) {
+                if (BuildConfig.ADS_IN_BUILD && releaseConfig.adsEnabled) {
                     consentGateway.request(this@MainActivity)
                 }
             }
@@ -286,8 +288,8 @@ class MainActivity : ComponentActivity() {
                 // Until entitlement has loaded, treat the user as ad-free so a paid user never triggers a request.
                 FullscreenAdCoordinator.updateLimits(releaseConfig)
                 AdRuntime.update(
-                    // D-101: no ad of any format in the first adsGraceSessions sessions.
-                    adsEnabled = releaseConfig.adsEnabled && FullscreenAdCoordinator.adsAllowedInSession(),
+                    // D-101: no ad of any format in the first adsGraceSessions sessions; D4: off in debug unless -Pads.
+                    adsEnabled = BuildConfig.ADS_IN_BUILD && releaseConfig.adsEnabled && FullscreenAdCoordinator.adsAllowedInSession(),
                     canRequestAds = canRequestAds,
                     adFree = !entitlement.isResolved || AdFreePolicy.isAdFree(entitlement)
                 )
@@ -330,6 +332,16 @@ class MainActivity : ComponentActivity() {
                 if (navIntent.getBooleanExtra(EXTRA_OPEN_ACTION_ISLAND_EDITOR, false)) {
                     backStack.openOrBringForward(AppKey.ActionIslandEditor)
                 }
+                val nudgeDest = navIntent.getStringExtra(com.blur.notch.notificationbar.service.engagement.Engagement.EXTRA_DEST)
+                val nudgeId = navIntent.getStringExtra(com.blur.notch.notificationbar.service.engagement.Engagement.EXTRA_ID)
+                if (!nudgeId.isNullOrBlank()) {
+                    com.blur.notch.notificationbar.service.engagement.Engagement.opened(this@MainActivity, nudgeId)
+                }
+                if (!nudgeDest.isNullOrBlank()) {
+                    com.blur.notch.notificationbar.service.engagement.Engagement.keyFor(nudgeDest)?.let {
+                        backStack.openOrBringForward(it)
+                    }
+                }
             }
 
             LaunchedEffect(Unit) {
@@ -353,8 +365,11 @@ class MainActivity : ComponentActivity() {
                 ) {
                     backStack.add(AppKey.SetupPermission)
                 }
-                // Applied in the same frame, so the hub opens on the requested tab and page with no push.
-                if (backStack.first() == AppKey.MainHub) applyNavIntent() else pendingNavIntent = null
+                // Preserve pending nudge/offer intent across onboarding/Splash so cold-start taps land correctly.
+                if (backStack.first() == AppKey.MainHub) applyNavIntent()
+                else if (launchIntent?.hasExtra(com.blur.notch.notificationbar.service.engagement.Engagement.EXTRA_DEST) != true) {
+                    pendingNavIntent = null
+                }
             }
             LaunchedEffect(pendingNavIntent, backStack.firstOrNull()) { applyNavIntent() }
 

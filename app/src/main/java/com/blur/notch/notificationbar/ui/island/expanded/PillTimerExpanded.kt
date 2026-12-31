@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.dp
 
 private val TimerTint = IslandAccent.orange.copy(alpha = 0.25f)
 
-enum class PillTimerSecondary { Reset, Cancel, Lap }
+enum class PillTimerSecondary { Reset, Cancel, Lap, AddMinute }
 
 /** system stopwatch/timer expanded: vendor-measured 377x87 shell, pause/play + reset/cancel leading, orange time trailing. */
 @Composable
@@ -61,17 +61,40 @@ fun PillTimerExpanded(
             // Ref 439310: pause bars 22.5 tall, reset arrow 28.7, close x 19.4.
             contentDescription = if (isRunning) stringResource(R.string.live_pause) else stringResource(R.string.home_action_resume), size = 50.dp, glyphSize = 22.5.dp, fill = TimerTint, tint = IslandAccent.orange
         )
-        if (onSecondary != null) IslandRoundControl(
-            glyph = when (secondary) {
-                PillTimerSecondary.Reset -> PillGlyph.Reset
-                PillTimerSecondary.Cancel -> PillGlyph.Close
-                PillTimerSecondary.Lap -> PillGlyph.Stopwatch
-            },
-            onClick = onSecondary,
-            contentDescription = secondary.name,
-            size = 50.dp,
-            glyphSize = if (secondary == PillTimerSecondary.Cancel) 19.5.dp else 28.dp,
-        )
+        if (onSecondary != null) {
+            if (secondary == PillTimerSecondary.AddMinute) {
+                Box(
+                    modifier = Modifier
+                        .size(50.dp)
+                        .clip(androidx.compose.foundation.shape.CircleShape)
+                        .background(TimerTint)
+                        .clickable(onClick = onSecondary),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = stringResource(R.string.timer_add_one_minute),
+                        style = IslandType.caption.copy(
+                            color = IslandAccent.orange,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
+                        ),
+                        maxLines = 1
+                    )
+                }
+            } else {
+                IslandRoundControl(
+                    glyph = when (secondary) {
+                        PillTimerSecondary.Reset -> PillGlyph.Reset
+                        PillTimerSecondary.Cancel -> PillGlyph.Close
+                        PillTimerSecondary.Lap -> PillGlyph.Stopwatch
+                        PillTimerSecondary.AddMinute -> PillGlyph.Timer
+                    },
+                    onClick = onSecondary,
+                    contentDescription = secondary.name,
+                    size = 50.dp,
+                    glyphSize = if (secondary == PillTimerSecondary.Cancel) 19.5.dp else 28.dp,
+                )
+            }
+        }
         Spacer(Modifier.weight(1f))
         val timeStyle = IslandType.hero.copy(
             color = IslandAccent.orange,

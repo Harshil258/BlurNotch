@@ -366,6 +366,61 @@ fun PlaygroundScreen(
             modifier = Modifier.padding(top = AppTheme.spacing.lg)
         )
 
+        // A5: one-time calm inline ask after setup; default NO, never stacked over an ad or dialog.
+        val offersOn by com.blur.notch.notificationbar.service.engagement.Engagement.enabled(context).collectAsState()
+        val offersAsked by com.blur.notch.notificationbar.service.engagement.Engagement.hasAsked(context).collectAsState()
+        val offersPermissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+            androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+        ) { granted ->
+            com.blur.notch.notificationbar.service.engagement.Engagement.markAsked(context)
+            com.blur.notch.notificationbar.service.engagement.Engagement.setEnabled(context, granted)
+        }
+        if (live && !offersAsked && !offersOn && !showTapChoice && !showHealthDetail) {
+            AppCard(modifier = Modifier.padding(top = AppTheme.spacing.md)) {
+                Column {
+                    AppText(
+                        text = stringResource(R.string.offers_tips_ask_title),
+                        style = AppTheme.typography.h3,
+                        color = AppTheme.colors.textPrimary
+                    )
+                    Spacer(Modifier.height(AppTheme.spacing.xs))
+                    AppText(
+                        text = stringResource(R.string.offers_tips_ask_body),
+                        style = AppTheme.typography.body,
+                        color = AppTheme.colors.textSecondary
+                    )
+                    Spacer(Modifier.height(AppTheme.spacing.md))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        AppButton(
+                            text = stringResource(R.string.offers_tips_ask_no),
+                            style = AppButtonStyle.Secondary,
+                            onClick = {
+                                com.blur.notch.notificationbar.service.engagement.Engagement.markAsked(context)
+                                com.blur.notch.notificationbar.service.engagement.Engagement.setEnabled(context, false)
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                        Spacer(Modifier.padding(horizontal = AppTheme.spacing.xs))
+                        AppButton(
+                            text = stringResource(R.string.offers_tips_ask_yes),
+                            style = AppButtonStyle.Primary,
+                            onClick = {
+                                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&
+                                    !PermissionUtils.isPostNotificationsGranted(context)
+                                ) {
+                                    offersPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                                } else {
+                                    com.blur.notch.notificationbar.service.engagement.Engagement.markAsked(context)
+                                    com.blur.notch.notificationbar.service.engagement.Engagement.setEnabled(context, true)
+                                }
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+            }
+        }
+
         AppSectionSpacer()
         AppFootnote(stringResource(R.string.w4h_local_processing_footnote))
     }

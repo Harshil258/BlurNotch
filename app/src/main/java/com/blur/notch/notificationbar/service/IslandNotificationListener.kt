@@ -631,7 +631,8 @@ class IslandNotificationListener : NotificationListenerService() {
         // Android 17 MetricStyle (Clock timer/stopwatch): the time lives in android.metrics, not the chronometer extras.
         @Suppress("DEPRECATION")
         val metricTime = (extras.get("android.metrics") as? java.util.ArrayList<*>)?.firstNotNullOfOrNull {
-            (it as? android.os.Bundle)?.getBundle("value")?.takeIf { v -> v.containsKey("zeroElapsedRealtime") }
+            (it as? android.os.Bundle)?.getBundle("value")
+                ?.takeIf { v -> v.containsKey("zeroElapsedRealtime") || v.containsKey("pausedDuration") }
         }
         val channelId = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) notification.channelId else null
         val callType = extras.getInt("android.callType", 0)
@@ -858,12 +859,17 @@ class IslandNotificationListener : NotificationListenerService() {
             ),
             ticked = ticked || (customCopy != null && rawTitle.isEmpty() && rawText.isEmpty())
         )
+        val parsedMetric = parseMetricTime(
+            pausedDuration = metricTime?.takeIf { it.containsKey("pausedDuration") }?.getLong("pausedDuration"),
+            countDown = metricTime?.getBoolean("countDown") == true,
+            zeroElapsedRealtime = metricTime?.takeIf { it.containsKey("zeroElapsedRealtime") }?.getLong("zeroElapsedRealtime")
+        )
         var notifInfo = NotificationInfo(
             id = sbn.key,
             packageName = sbn.packageName,
             appName = appName,
             title = content.title,
-            text = content.compactText,
+            text = parsedMetric.pausedText ?: content.compactText,
             expandedText = content.expandedText,
             subText = content.subText,
             inboxLines = content.inboxLines,
@@ -886,10 +892,10 @@ class IslandNotificationListener : NotificationListenerService() {
                     ?: extras.getInt(Notification.EXTRA_PROGRESS, 0)).coerceIn(0, progressMax.coerceAtLeast(0)),
             progressMax = blinkitCopy?.progressMax?.coerceAtLeast(0) ?: progressMax.takeIf { it > 0 } ?: customCopy?.progressMax ?: 0,
             isProgressIndeterminate = extras.getBoolean(Notification.EXTRA_PROGRESS_INDETERMINATE, false),
-            showChronometer = showChronometer || clockCopy?.hasChronometer == true || metricTime != null,
+            showChronometer = showChronometer || clockCopy?.hasChronometer == true || parsedMetric.isRunning,
             chronometerBaseElapsedRealtime = clockCopy?.chronometerBaseElapsedRealtime
                 ?.takeIf { it > 0L }
-                ?: metricTime?.getLong("zeroElapsedRealtime")?.takeIf { it > 0L }
+                ?: parsedMetric.baseElapsedRealtime
                 ?: NotificationChronometerPolicy.baseFromWallClock(
                     notificationWhenMillis = notification.`when`,
                     nowWallClockMillis = System.currentTimeMillis(),
@@ -1470,4 +1476,31 @@ class IslandNotificationListener : NotificationListenerService() {
     }
 
     private val CLOCK_PACKAGE_TOKENS = listOf("timer", "stopwatch", "clock", "alarm")
+}
+
+internal data class ParsedMetricTime(
+    val pausedText: String?,
+    val isRunning: Boolean,
+    val baseElapsedRealtime: Long?
+)
+
+/** Parses Android 17 MetricStyle timer/stopwatch values (running or paused). */
+internal fun parseMetricTime(
+    pausedDuration: Long?,
+    countDown: Boolean,
+    zeroElapsedRealtime: Long?
+): ParsedMetricTime {
+    val pausedText = pausedDuration?.takeIf { it > 0L }?.let { millis ->
+        if (countDown) {
+            com.blur.notch.notificationbar.ui.island.expanded.formatTimer(millis / 1000)
+        } else {
+            com.blur.notch.notificationbar.ui.island.expanded.formatStopwatch(millis)
+        }
+    }
+    val base = zeroElapsedRealtime?.takeIf { it > 0L }
+    return ParsedMetricTime(
+        pausedText = pausedText,
+        isRunning = zeroElapsedRealtime != null,
+        baseElapsedRealtime = base
+    )
 }

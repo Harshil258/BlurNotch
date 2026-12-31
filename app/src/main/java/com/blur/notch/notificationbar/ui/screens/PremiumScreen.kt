@@ -813,38 +813,33 @@ private fun LockScreen(glow: Float, violet: Color, cyan: Color, blue: Color, obs
 }
 
 @Composable
-private fun Headline(isPaidPro: Boolean, chip: String?) {
+internal fun Headline(isPaidPro: Boolean, chip: String?) {
     Column(
         modifier = Modifier.fillMaxWidth().appReveal(0, slideDp = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.xs)
     ) {
         AppText(
-            text = if (isPaidPro) stringResource(R.string.w4m_premium_youre_pro) else stringResource(R.string.w4m_premium_headline),
+            text = when {
+                isPaidPro -> stringResource(R.string.w4m_premium_youre_pro)
+                chip != null -> chip
+                else -> stringResource(R.string.w4m_premium_headline)
+            },
             style = AppTheme.typography.h1,
             fontWeight = FontWeight.Bold,
             color = AppTheme.colors.textPrimary,
             textAlign = TextAlign.Center
         )
         AppText(
-            text = if (isPaidPro) stringResource(R.string.w4m_premium_sub_paid) else stringResource(R.string.w4m_premium_sub_free),
+            text = when {
+                isPaidPro -> stringResource(R.string.w4m_premium_sub_paid)
+                chip != null -> stringResource(R.string.w4m_premium_headline)
+                else -> stringResource(R.string.w4m_premium_sub_free)
+            },
             style = AppTheme.typography.body,
             color = AppTheme.colors.textSecondary,
             textAlign = TextAlign.Center
         )
-        chip?.let {
-            Spacer(Modifier.height(AppTheme.spacing.xs))
-            AppText(
-                text = it,
-                style = AppTheme.typography.caption,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.colors.accent,
-                modifier = Modifier
-                    .clip(CircleShape)
-                    .background(AppTheme.colors.accent.copy(alpha = 0.12f))
-                    .padding(horizontal = AppTheme.spacing.md, vertical = AppTheme.spacing.xs)
-            )
-        }
     }
 }
 

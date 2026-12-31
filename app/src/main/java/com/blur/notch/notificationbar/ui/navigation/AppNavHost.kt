@@ -47,6 +47,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import com.blur.notch.notificationbar.BuildConfig
@@ -85,9 +86,21 @@ fun AppNavHost(
     val preferences = remember { AuroraPreferences(context) }
     val alignmentPending by preferences.cameraAlignmentPending.collectAsState(initial = false)
     val topKey = backStack.lastOrNull()
+    LaunchedEffect(topKey) {
+        val appKey = topKey as? AppKey ?: return@LaunchedEffect
+        com.blur.notch.notificationbar.service.engagement.Engagement.noteVisited(context, appKey)
+        if (appKey == AppKey.MainHub) {
+            com.blur.notch.notificationbar.service.IslandStateManager.markHomeReached()
+            preferences.setHomeReached(true)
+        }
+    }
+    var alignmentOpened by remember { mutableStateOf(false) }
     LaunchedEffect(alignmentPending, topKey) {
-        if (alignmentPending && topKey == AppKey.MainHub) {
-            preferences.clearCameraAlignmentPending()
+        if (alignmentPending && !alignmentOpened && topKey == AppKey.MainHub) {
+            alignmentOpened = true
+            kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                preferences.clearCameraAlignmentPending()
+            }
             open(AppKey.CameraAlignment("first_activation"))
         }
     }

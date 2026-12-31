@@ -489,6 +489,27 @@ sealed interface AnalyticsEvent {
         override val name = "camera_alignment_result"
         override fun toParameterMap(): Map<String, Any> = mapOf("result" to result, "cutout_type" to cutoutType)
     }
+
+    // 8. Engagement & opt-in tips
+    data class NudgeShown(val nudgeId: String, val via: String) : AnalyticsEvent {
+        override val name = "nx_nudge_shown"
+        override fun toParameterMap(): Map<String, Any> = mapOf("nudge" to nudgeId, "via" to via)
+    }
+
+    data class NudgeOpened(val nudgeId: String) : AnalyticsEvent {
+        override val name = "nx_nudge_opened"
+        override fun toParameterMap(): Map<String, Any> = mapOf("nudge" to nudgeId)
+    }
+
+    data class NudgeDismissed(val nudgeId: String) : AnalyticsEvent {
+        override val name = "nx_nudge_dismissed"
+        override fun toParameterMap(): Map<String, Any> = mapOf("nudge" to nudgeId)
+    }
+
+    data class OffersSwitchChanged(val enabled: Boolean) : AnalyticsEvent {
+        override val name = "nx_offers_switch"
+        override fun toParameterMap(): Map<String, Any> = mapOf("on" to enabled.toString())
+    }
 }
 
 /**

@@ -33,7 +33,7 @@ android {
         applicationId = "com.blur.notch.notificationbar"
         minSdk = 24
         targetSdk = 36
-        versionCode = 6
+        versionCode = 8
         versionName = "1.6"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -68,10 +68,12 @@ android {
         debug {
             manifestPlaceholders["admobAppId"] = testAdmobAppId
             buildConfigField("String", "ADMOB_APP_ID", "\"$testAdmobAppId\"")
+            buildConfigField("boolean", "ADS_IN_BUILD", project.hasProperty("ads").toString())
         }
         release {
             manifestPlaceholders["admobAppId"] = releaseAdmobAppId
             buildConfigField("String", "ADMOB_APP_ID", "\"$releaseAdmobAppId\"")
+            buildConfigField("boolean", "ADS_IN_BUILD", "true")
             isMinifyEnabled = true
             isShrinkResources = true
             signingConfig = releaseSigning
@@ -115,6 +117,7 @@ dependencies {
     implementation(libs.google.play.review)
     implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
     implementation("com.google.firebase:firebase-config")
+    implementation("com.google.firebase:firebase-messaging")
     implementation("com.google.firebase:firebase-analytics")
     implementation("com.google.firebase:firebase-crashlytics")
     testImplementation(libs.junit)
