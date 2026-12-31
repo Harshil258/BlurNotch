@@ -85,6 +85,13 @@ fun AppNavHost(
     val preferences = remember { AuroraPreferences(context) }
     val alignmentPending by preferences.cameraAlignmentPending.collectAsState(initial = false)
     val topKey = backStack.lastOrNull()
+    LaunchedEffect(topKey) {
+        val appKey = topKey as? AppKey ?: return@LaunchedEffect
+        com.blur.notch.notificationbar.service.engagement.Engagement.noteVisited(context, appKey)
+        if (appKey == AppKey.MainHub) {
+            com.blur.notch.notificationbar.service.IslandStateManager.markHomeReached()
+        }
+    }
     LaunchedEffect(alignmentPending, topKey) {
         if (alignmentPending && topKey == AppKey.MainHub) {
             preferences.clearCameraAlignmentPending()

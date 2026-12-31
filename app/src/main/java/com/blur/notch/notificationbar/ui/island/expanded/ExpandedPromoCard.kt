@@ -41,29 +41,49 @@ fun WelcomeIslandCard(
     onGo: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    nudge: com.blur.notch.notificationbar.data.engagement.IslandNudge? = null
 ) {
     val kit = com.blur.notch.notificationbar.ui.island.kit.IslandAccent
     IslandExpandedScaffold(
-        title = stringResource(R.string.w4i_i_promo_title),
-        subtitle = stringResource(R.string.w4i_i_promo_subtitle),
+        title = nudge?.title ?: stringResource(R.string.w4i_i_promo_title),
+        subtitle = nudge?.body ?: stringResource(R.string.w4i_i_promo_subtitle),
         modifier = modifier,
-        leading = { com.blur.notch.notificationbar.ui.island.kit.IslandGlyphTile(com.blur.notch.notificationbar.ui.components.PillGlyph.Sparkles, kit.purple, brand = true) },
+        leading = {
+            com.blur.notch.notificationbar.ui.island.kit.IslandGlyphTile(
+                if (nudge != null) com.blur.notch.notificationbar.ui.components.PillGlyph.Bell
+                else com.blur.notch.notificationbar.ui.components.PillGlyph.Sparkles,
+                kit.purple,
+                brand = true
+            )
+        },
         onClose = onClose,
         body = {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceEvenly) {
-                for ((g, label, c) in listOf(Triple(com.blur.notch.notificationbar.ui.components.PillGlyph.Music, stringResource(R.string.w4i_i_music), kit.purple), Triple(com.blur.notch.notificationbar.ui.components.PillGlyph.Phone, stringResource(R.string.w4i_i_calls), kit.green), Triple(com.blur.notch.notificationbar.ui.components.PillGlyph.Bell, stringResource(R.string.w4i_i_alerts), kit.orange))) {
-                    androidx.compose.foundation.layout.Column(horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(com.blur.notch.notificationbar.ui.island.tokens.IslandLayout.textGap * 2)) {
-                        com.blur.notch.notificationbar.ui.island.kit.IslandGlyphTile(g, c)
-                        IslandLine(label, com.blur.notch.notificationbar.ui.island.tokens.IslandType.caption)
+            if (nudge == null) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceEvenly) {
+                    for ((g, label, c) in listOf(
+                        Triple(com.blur.notch.notificationbar.ui.components.PillGlyph.Music, stringResource(R.string.w4i_i_music), kit.purple),
+                        Triple(com.blur.notch.notificationbar.ui.components.PillGlyph.Phone, stringResource(R.string.w4i_i_calls), kit.green),
+                        Triple(com.blur.notch.notificationbar.ui.components.PillGlyph.Bell, stringResource(R.string.w4i_i_alerts), kit.orange)
+                    )) {
+                        androidx.compose.foundation.layout.Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(com.blur.notch.notificationbar.ui.island.tokens.IslandLayout.textGap * 2)
+                        ) {
+                            com.blur.notch.notificationbar.ui.island.kit.IslandGlyphTile(g, c)
+                            IslandLine(label, com.blur.notch.notificationbar.ui.island.tokens.IslandType.caption)
+                        }
                     }
                 }
             }
         },
         actions = {
             com.blur.notch.notificationbar.ui.island.kit.IslandTextButton(stringResource(R.string.w4i_i_later), onClose, Modifier.weight(1f))
-            com.blur.notch.notificationbar.ui.island.kit.IslandButton(stringResource(R.string.w4i_i_customize), onGo, Modifier.weight(1f),
-                com.blur.notch.notificationbar.ui.island.kit.IslandButtonStyle.Premium)
+            com.blur.notch.notificationbar.ui.island.kit.IslandButton(
+                nudge?.button?.ifBlank { stringResource(R.string.nudge_open) } ?: stringResource(R.string.w4i_i_customize),
+                onGo,
+                Modifier.weight(1f),
+                com.blur.notch.notificationbar.ui.island.kit.IslandButtonStyle.Premium
+            )
         }
     )
 }

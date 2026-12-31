@@ -1831,15 +1831,26 @@ object IslandStateManager {
         }
     }
 
+    private val _activeNudge = MutableStateFlow<com.blur.notch.notificationbar.data.engagement.IslandNudge?>(null)
+    val activeNudge: StateFlow<com.blur.notch.notificationbar.data.engagement.IslandNudge?> = _activeNudge.asStateFlow()
+
+    @Volatile
+    private var homeReachedFlag: Boolean = false
+    val homeReached: Boolean get() = homeReachedFlag
+
+    fun markHomeReached() {
+        homeReachedFlag = true
+    }
+
     fun postWelcome() {
         synchronized(stateLock) {
             val idle = _currentState.value
             if (idle !is IslandState.Hidden && idle !is IslandState.Minimal) return
+            _activeNudge.value = null
             _currentState.value = IslandState.Welcome
             val timerToken = ++dismissTimerGeneration
             dismissTimerJob = scope.launch {
-                // Reference key_expanded_popup_duration default (mb/e.java:8417).
-                delay(5000L)
+                delay(12_000L)
                 synchronized(stateLock) {
                     if (dismissTimerGeneration != timerToken) return@synchronized
                     resumeBaseState()
@@ -1848,11 +1859,33 @@ object IslandStateManager {
         }
     }
 
-    fun clearWelcome() {
+    fun postNudge(nudge: com.blur.notch.notificationbar.data.engagement.IslandNudge): Boolean {
         synchronized(stateLock) {
-            if (_currentState.value !is IslandState.Welcome) return
+            val idle = _currentState.value
+            if (idle !is IslandState.Hidden && idle !is IslandState.Minimal) return false
+            _activeNudge.value = nudge
+            _currentState.value = IslandState.Welcome
+            val timerToken = ++dismissTimerGeneration
+            dismissTimerJob = scope.launch {
+                delay(10_000L)
+                synchronized(stateLock) {
+                    if (dismissTimerGeneration != timerToken) return@synchronized
+                    _activeNudge.value = null
+                    resumeBaseState()
+                }
+            }
+            return true
+        }
+    }
+
+    fun clearWelcome(): com.blur.notch.notificationbar.data.engagement.IslandNudge? {
+        synchronized(stateLock) {
+            val dismissed = _activeNudge.value
+            if (_currentState.value !is IslandState.Welcome) return null
+            _activeNudge.value = null
             cancelDismissTimer()
             resumeBaseState()
+            return dismissed
         }
     }
 

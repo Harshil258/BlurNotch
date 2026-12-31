@@ -1419,10 +1419,14 @@ fun BlurNotchPill(
                                 onOpenNotifications = onOpenNotifications
                             )
                         }
-                        IslandDemoState.WelcomeExpanded -> com.blur.notch.notificationbar.ui.island.expanded.WelcomeIslandCard(
-                            onGo = { onControlAction(IslandControlAction.WelcomeGo) },
-                            onClose = { onControlAction(IslandControlAction.WelcomeClose) }
-                        )
+                        IslandDemoState.WelcomeExpanded -> {
+                            val activeNudge by com.blur.notch.notificationbar.service.IslandStateManager.activeNudge.collectAsState()
+                            com.blur.notch.notificationbar.ui.island.expanded.WelcomeIslandCard(
+                                onGo = { onControlAction(IslandControlAction.WelcomeGo) },
+                                onClose = { onControlAction(IslandControlAction.WelcomeClose) },
+                                nudge = activeNudge
+                            )
+                        }
                         IslandDemoState.PremiumExpiryExpanded -> ExpandedExpiryAlertCard(
                             hoursRemaining = premiumHoursRemaining,
                             onRenew = { onControlAction(IslandControlAction.PremiumBuy) },

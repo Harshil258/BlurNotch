@@ -137,6 +137,29 @@ fun NotificationSettingsScreen(
         }
         AppSectionSpacer()
 
+        AppSectionTitle(stringResource(R.string.offers_tips_title))
+        val offersOn by com.blur.notch.notificationbar.service.engagement.Engagement.enabled(context).collectAsState()
+        val notifPermissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+            androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+        ) { /* state checked by system */ }
+        AppListCard {
+            com.blur.notch.notificationbar.ui.kit.AppToggleRow(
+                title = stringResource(R.string.offers_tips_title),
+                subtitle = stringResource(R.string.offers_tips_subtitle),
+                checked = offersOn,
+                glyph = PillGlyph.Bell,
+                onCheckedChange = { enable ->
+                    com.blur.notch.notificationbar.service.engagement.Engagement.setEnabled(context, enable)
+                    if (enable && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&
+                        !com.blur.notch.notificationbar.service.PermissionUtils.isPostNotificationsGranted(context)
+                    ) {
+                        notifPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                }
+            )
+        }
+        AppSectionSpacer()
+
         AppSectionTitle(stringResource(R.string.notif_section_troubleshooting))
         AppListCard(modifier = Modifier.appReveal(6)) {
             AppNavRow(
