@@ -91,9 +91,24 @@ object Engagement {
         val app = c.applicationContext
         prefs(app).edit().putBoolean(ON, value).remove(PENDING).apply()
         onFlow(app).value = value
+        runCatching { FirebaseMessaging.getInstance().isAutoInitEnabled = value }
         if (!value) NotificationManagerCompat.from(app).cancel(NOTIFICATION_ID)
         FirebaseAnalyticsTracker(app).logEvent(AnalyticsEvent.OffersSwitchChanged(value))
-        scope.launch { syncTopics(app, facts(app)) }
+        scope.launch {
+            if (!value) {
+                val had = prefs(app).getStringSet(TOPICS, emptySet()).orEmpty()
+                runCatching {
+                    val messaging = FirebaseMessaging.getInstance()
+                    withTimeoutOrNull(15_000L) {
+                        had.forEach { messaging.unsubscribeFromTopic(it).await() }
+                        messaging.deleteToken().await()
+                    }
+                }
+                prefs(app).edit().remove(TOPICS).apply()
+            } else {
+                syncTopics(app, facts(app))
+            }
+        }
     }
 
     fun start(c: Context) {
@@ -324,8 +339,22 @@ object Engagement {
     }
 
     private suspend fun syncTopics(c: Context, facts: UserFacts) {
-        val wanted = EngagementPolicy.topics(facts, onFlow(c).value, BuildConfig.DEBUG)
+        val optedIn = onFlow(c).value
+        runCatching { FirebaseMessaging.getInstance().isAutoInitEnabled = optedIn }
         val had = prefs(c).getStringSet(TOPICS, emptySet()).orEmpty()
+        if (!optedIn) {
+            if (had.isNotEmpty()) {
+                runCatching {
+                    val messaging = FirebaseMessaging.getInstance()
+                    withTimeoutOrNull(15_000L) {
+                        had.forEach { messaging.unsubscribeFromTopic(it).await() }
+                    }
+                }
+                prefs(c).edit().remove(TOPICS).apply()
+            }
+            return
+        }
+        val wanted = EngagementPolicy.topics(facts, true, BuildConfig.DEBUG)
         if (wanted == had) return
         runCatching {
             val messaging = FirebaseMessaging.getInstance()
