@@ -1,5 +1,8 @@
 package com.blur.notch.notificationbar.data.model
 
+import android.content.pm.ApplicationInfo
+import android.os.Build
+
 /** Pure user visibility rules for when the island should show or step aside (B2). */
 data class IslandVisibilityRules(
     val callsOnLock: Boolean = true,
@@ -9,7 +12,35 @@ data class IslandVisibilityRules(
     val keepInLandscape: Boolean = false
 )
 
+/** Live signals feeding [IslandRules.shouldHideForRules] independently of privacy-dot prefs. */
+data class IslandRuntimeSignals(
+    val inGame: Boolean = false,
+    val cameraBusy: Boolean = false
+)
+
 object IslandRules {
+    @Suppress("DEPRECATION")
+    fun isGameCategory(category: Int, flags: Int, sdkInt: Int = Build.VERSION.SDK_INT): Boolean =
+        if (sdkInt >= Build.VERSION_CODES.O) category == ApplicationInfo.CATEGORY_GAME
+        else (flags and ApplicationInfo.FLAG_IS_GAME) != 0
+
+    fun shouldHideForRules(
+        state: IslandState,
+        locked: Boolean,
+        signals: IslandRuntimeSignals,
+        landscape: Boolean,
+        landscapeHideAll: Boolean,
+        rules: IslandVisibilityRules
+    ): Boolean = shouldHideForRules(
+        state = state,
+        locked = locked,
+        inGame = signals.inGame,
+        cameraBusy = signals.cameraBusy,
+        landscape = landscape,
+        landscapeHideAll = landscapeHideAll,
+        rules = rules
+    )
+
     fun shouldHideForRules(
         state: IslandState,
         locked: Boolean,

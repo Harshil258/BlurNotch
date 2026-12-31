@@ -1,5 +1,7 @@
 package com.blur.notch.notificationbar.data.model
 
+import android.content.pm.ApplicationInfo
+import android.os.Build
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -27,5 +29,20 @@ class IslandRulesTest {
     fun keepInLandscapeOverridesLandscapeHideAll() {
         assertTrue(IslandRules.shouldHideForRules(music, locked = false, inGame = false, cameraBusy = false, landscape = true, landscapeHideAll = true, rules = IslandVisibilityRules(keepInLandscape = false)))
         assertFalse(IslandRules.shouldHideForRules(music, locked = false, inGame = false, cameraBusy = false, landscape = true, landscapeHideAll = true, rules = IslandVisibilityRules(keepInLandscape = true)))
+    }
+
+    @Test
+    fun runtimeSignalsAndGameCategoryWireCorrectly() {
+        val alarm = IslandState.LiveActivity(
+            activity = LiveActivityInfo(id = "a", kind = LiveActivityKind.ALARM, title = "Alarm")
+        )
+        assertTrue(IslandRules.isGameCategory(ApplicationInfo.CATEGORY_GAME, 0, Build.VERSION_CODES.O))
+        assertFalse(IslandRules.isGameCategory(ApplicationInfo.CATEGORY_PRODUCTIVITY, 0, Build.VERSION_CODES.O))
+        @Suppress("DEPRECATION")
+        assertTrue(IslandRules.isGameCategory(ApplicationInfo.CATEGORY_UNDEFINED, ApplicationInfo.FLAG_IS_GAME, Build.VERSION_CODES.N))
+        assertTrue(IslandRules.shouldHideForRules(music, locked = false, signals = IslandRuntimeSignals(inGame = true, cameraBusy = false), landscape = false, landscapeHideAll = false, rules = IslandVisibilityRules(hideInGames = true)))
+        assertTrue(IslandRules.shouldHideForRules(music, locked = false, signals = IslandRuntimeSignals(inGame = false, cameraBusy = true), landscape = false, landscapeHideAll = false, rules = IslandVisibilityRules(cameraAside = true)))
+        assertFalse(IslandRules.shouldHideForRules(alarm, locked = false, signals = IslandRuntimeSignals(inGame = true, cameraBusy = true), landscape = false, landscapeHideAll = false, rules = IslandVisibilityRules(hideInGames = true, cameraAside = true)))
+        assertFalse(IslandRules.shouldHideForRules(call, locked = false, signals = IslandRuntimeSignals(inGame = true, cameraBusy = true), landscape = false, landscapeHideAll = false, rules = IslandVisibilityRules(hideInGames = true, callsInGames = true, cameraAside = true)))
     }
 }

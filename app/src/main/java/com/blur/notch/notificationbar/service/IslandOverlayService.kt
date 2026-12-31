@@ -433,6 +433,9 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
     private val landscape = MutableStateFlow(false)
     private val landscapeHideAll = MutableStateFlow(false)
     private val visibilityRules = MutableStateFlow(com.blur.notch.notificationbar.data.model.IslandVisibilityRules())
+    private val foregroundGame = MutableStateFlow(false)
+    private val cameraBusy = MutableStateFlow(false)
+    private val gamePackageCache = mutableMapOf<String, Boolean>()
     private val lockScreenIslandMode = MutableStateFlow(com.blur.notch.notificationbar.data.model.LockScreenPrivacyPolicy.LOCK_COMPACT)
     private var companionFits by mutableStateOf(true)
     /** AudioManager is not observable: bumped after a toggle so the call buttons are read again. */
@@ -839,7 +842,12 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
         installSessionMonitor.start()
         systemEventMonitor = com.blur.notch.notificationbar.service.monitors.SystemEventMonitor(applicationContext, scope, ::postSystemEvent)
         systemEventMonitor.start()
-        privacyIndicatorMonitor = com.blur.notch.notificationbar.service.monitors.PrivacyIndicatorMonitor(applicationContext, scope, ::postPrivacyIndicator)
+        privacyIndicatorMonitor = com.blur.notch.notificationbar.service.monitors.PrivacyIndicatorMonitor(
+            applicationContext,
+            scope,
+            ::postPrivacyIndicator,
+            onCameraBusyChange = { cameraBusy.value = it }
+        )
         privacyIndicatorMonitor.start()
         idleWidgetMonitor = com.blur.notch.notificationbar.service.monitors.IdleWidgetMonitor(applicationContext, scope, IslandStateManager.unseenNotificationCount)
         idleWidgetMonitor.start()
@@ -1143,6 +1151,9 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
                 val isLandscape by landscape.collectAsState()
                 val hideAllInLandscape by landscapeHideAll.collectAsState()
                 val rules by visibilityRules.collectAsState()
+                val isGame by foregroundGame.collectAsState()
+                val isCameraBusy by cameraBusy.collectAsState()
+                val runtimeSignals = com.blur.notch.notificationbar.data.model.IslandRuntimeSignals(isGame, isCameraBusy)
                 val lockMode by lockScreenIslandMode.collectAsState()
                 val lockCompactOnly = com.blur.notch.notificationbar.data.model.LockScreenPrivacyPolicy.compactOnly(lockMode, isDeviceLocked)
                 // Keeping clear of the status icons shifts a wide pill; glide there instead of jumping after it settled.
@@ -1155,7 +1166,7 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
                 androidx.compose.animation.AnimatedVisibility(
                     visible = shouldRenderIsland(
                         islandState, settings.islandEnabled, settings.alwaysOnTop || calibrating, settings.showOnLockScreen, isDeviceLocked,
-                        isIdleAutoHide && !calibrating, OverlaySurface(systemSurfaceActive, shadeIsOpen, isLandscape, hideAllInLandscape), rules
+                        isIdleAutoHide && !calibrating, OverlaySurface(systemSurfaceActive, shadeIsOpen, isLandscape, hideAllInLandscape), rules, runtimeSignals
                     ),
                     // The window is display-wide; the island stays centred on the camera inside it.
                     modifier = Modifier.layout { measurable, constraints ->
@@ -1831,13 +1842,13 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
     private fun shouldRenderIsland(
         state: IslandState, enabled: Boolean, alwaysOnTop: Boolean, showOnLock: Boolean, locked: Boolean,
         idleHidden: Boolean, surface: OverlaySurface,
-        rules: com.blur.notch.notificationbar.data.model.IslandVisibilityRules = com.blur.notch.notificationbar.data.model.IslandVisibilityRules()
+        rules: com.blur.notch.notificationbar.data.model.IslandVisibilityRules = com.blur.notch.notificationbar.data.model.IslandVisibilityRules(),
+        signals: com.blur.notch.notificationbar.data.model.IslandRuntimeSignals = com.blur.notch.notificationbar.data.model.IslandRuntimeSignals()
     ): Boolean {
         val hiddenByRules = com.blur.notch.notificationbar.data.model.IslandRules.shouldHideForRules(
             state = state,
             locked = locked,
-            inGame = false,
-            cameraBusy = false,
+            signals = signals,
             landscape = surface.landscape,
             landscapeHideAll = surface.landscapeHideAll,
             rules = rules
@@ -2741,11 +2752,14 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
                     deviceLocked,
                     isIdleAutoHideActive,
                     IslandStateManager.behaviorPresentation.map { it.childNotices.isNotEmpty() }.distinctUntilChanged(),
-                    visibilityRules
-                ) { locked, idleHidden, children, rules -> Pair(Triple(locked, idleHidden, children), rules) }
-            ) { (state, surface, forceHidden), (enabled, alwaysOnTop, showOnLock), (lockedIdleChildren, rules) ->
+                    visibilityRules,
+                    kotlinx.coroutines.flow.combine(foregroundGame, cameraBusy) { g, c ->
+                        com.blur.notch.notificationbar.data.model.IslandRuntimeSignals(g, c)
+                    }
+                ) { locked, idleHidden, children, rules, signals -> Triple(Triple(locked, idleHidden, children), rules, signals) }
+            ) { (state, surface, forceHidden), (enabled, alwaysOnTop, showOnLock), (lockedIdleChildren, rules, signals) ->
                 val (locked, idleHidden, children) = lockedIdleChildren
-                val isHidden = !shouldRenderIsland(state, enabled, alwaysOnTop, showOnLock, locked, idleHidden, surface, rules) || forceHidden
+                val isHidden = !shouldRenderIsland(state, enabled, alwaysOnTop, showOnLock, locked, idleHidden, surface, rules, signals) || forceHidden
                 val expanded = !com.blur.notch.notificationbar.ui.components.resolveOverlayDemoState(state).isCompactPresentation()
                 if (expandedCutoutClearanceDp.value != 0f) {
                     expandedCutoutClearanceDp.value = 0f
@@ -2913,7 +2927,22 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
             runCatching { activeAppWindow?.root?.packageName?.toString() }.getOrNull() else candidate
         foregroundSourcePackage = com.blur.notch.notificationbar.data.model.ForegroundSourcePolicy
             .nextForeground(foregroundSourcePackage, candidate, packageName, appWindow, appWindowPackage)
+        foregroundGame.value = isGamePackage(foregroundSourcePackage)
         IslandStateManager.setForegroundApp(foregroundSourcePackage, callUiPackages())
+    }
+
+    private fun isGamePackage(pkg: String?): Boolean {
+        if (pkg.isNullOrBlank() || pkg == packageName || pkg == "com.android.systemui") return false
+        return gamePackageCache.getOrPut(pkg) {
+            runCatching {
+                val info = packageManager.getApplicationInfo(pkg, 0)
+                com.blur.notch.notificationbar.data.model.IslandRules.isGameCategory(
+                    category = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) info.category else android.content.pm.ApplicationInfo.CATEGORY_UNDEFINED,
+                    flags = info.flags,
+                    sdkInt = Build.VERSION.SDK_INT
+                )
+            }.getOrDefault(false)
+        }
     }
 
     private var cachedCallUiPackages: Set<String>? = null
