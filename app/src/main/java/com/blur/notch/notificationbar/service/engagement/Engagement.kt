@@ -69,6 +69,7 @@ object Engagement {
     private const val LAST_OPEN = "last_open"
     private const val VISITED = "visited"
     private const val TOPICS = "topics"
+    private const val TOKEN_DELETE_PENDING = "token_delete_pending"
     private const val CHANNEL = "offers_tips"
     private const val NOTIFICATION_ID = 47_200
     private const val JOB_ID = 47_201
@@ -103,26 +104,46 @@ object Engagement {
 
     fun setEnabled(c: Context, value: Boolean) {
         val app = c.applicationContext
-        prefs(app).edit().putBoolean(ON, value).remove(PENDING).apply()
+        prefs(app).edit()
+            .putBoolean(ON, value)
+            .putBoolean(TOKEN_DELETE_PENDING, !value)
+            .remove(PENDING)
+            .apply()
         onFlow(app).value = value
         runCatching { FirebaseMessaging.getInstance().isAutoInitEnabled = value }
         if (!value) NotificationManagerCompat.from(app).cancel(NOTIFICATION_ID)
         FirebaseAnalyticsTracker(app).logEvent(AnalyticsEvent.OffersSwitchChanged(value))
         scope.launch {
             if (!value) {
-                val had = prefs(app).getStringSet(TOPICS, emptySet()).orEmpty()
-                runCatching {
-                    val messaging = FirebaseMessaging.getInstance()
-                    withTimeoutOrNull(15_000L) {
-                        had.forEach { messaging.unsubscribeFromTopic(it).await() }
-                        messaging.deleteToken().await()
-                    }
-                }
-                prefs(app).edit().remove(TOPICS).apply()
+                cleanupOptOut(app)
             } else {
                 syncTopics(app, facts(app))
             }
         }
+    }
+
+    /**
+     * Unsubscribes topics and deletes the FCM token independently so an offline unsubscribe timeout
+     * never skips token deletion. Failed steps stay flagged and retry from [runScheduled] / [syncTopics].
+     */
+    private suspend fun cleanupOptOut(app: Context) {
+        val store = prefs(app)
+        val had = store.getStringSet(TOPICS, emptySet()).orEmpty()
+        val messaging = runCatching { FirebaseMessaging.getInstance() }.getOrNull() ?: return
+        val remaining = had.toMutableSet()
+        for (topic in had) {
+            val ok = runCatching {
+                withTimeoutOrNull(4_000L) { messaging.unsubscribeFromTopic(topic).await() } != null
+            }.getOrDefault(false)
+            if (ok) remaining.remove(topic)
+        }
+        val deleted = runCatching {
+            withTimeoutOrNull(10_000L) { messaging.deleteToken().await() } != null
+        }.getOrDefault(false)
+        store.edit().apply {
+            if (remaining.isEmpty()) remove(TOPICS) else putStringSet(TOPICS, remaining)
+            putBoolean(TOKEN_DELETE_PENDING, !deleted)
+        }.apply()
     }
 
     fun start(c: Context) {
@@ -360,16 +381,11 @@ object Engagement {
     private suspend fun syncTopics(c: Context, facts: UserFacts) {
         val optedIn = onFlow(c).value
         runCatching { FirebaseMessaging.getInstance().isAutoInitEnabled = optedIn }
-        val had = prefs(c).getStringSet(TOPICS, emptySet()).orEmpty()
+        val store = prefs(c)
+        val had = store.getStringSet(TOPICS, emptySet()).orEmpty()
         if (!optedIn) {
-            if (had.isNotEmpty()) {
-                runCatching {
-                    val messaging = FirebaseMessaging.getInstance()
-                    withTimeoutOrNull(15_000L) {
-                        had.forEach { messaging.unsubscribeFromTopic(it).await() }
-                    }
-                }
-                prefs(c).edit().remove(TOPICS).apply()
+            if (had.isNotEmpty() || store.getBoolean(TOKEN_DELETE_PENDING, false)) {
+                cleanupOptOut(c.applicationContext)
             }
             return
         }
