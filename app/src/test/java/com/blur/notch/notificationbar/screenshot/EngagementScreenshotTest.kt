@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -13,6 +14,8 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -55,12 +58,18 @@ class EngagementScreenshotTest {
             key(name, dark) {
                 RenderBox(dark) {
                     when (name) {
-                        "nudge" -> WelcomeIslandCard(
-                            onGo = {},
-                            onClose = {},
-                            modifier = Modifier.width(369.dp),
-                            nudge = sampleNudge
-                        )
+                        "nudge" -> Box(
+                            Modifier
+                                .width(369.dp)
+                                .clip(RoundedCornerShape(36.dp))
+                                .background(Color.Black)
+                        ) {
+                            WelcomeIslandCard(
+                                onGo = {},
+                                onClose = {},
+                                nudge = sampleNudge
+                            )
+                        }
                         else -> Headline(isPaidPro = false, chip = "7 days left")
                     }
                 }
