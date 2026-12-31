@@ -1820,7 +1820,7 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
         syncTouchWindow()
     }
 
-    // B3: welcome island waits reactively until Home has been reached (even if attached earlier on setup pages).
+    // B3 / H2: welcome island waits until Home is reached AND camera alignment is finished (pending=false, calibrating=false).
     private var welcomePendingJob: kotlinx.coroutines.Job? = null
     private fun showWelcomeOnce() {
         welcomePendingJob?.cancel()
@@ -1828,19 +1828,19 @@ class IslandOverlayService : AccessibilityService(), LifecycleOwner, ViewModelSt
             val firstActivation = !preferences.welcomeShown.first()
             preferences.noteIslandShown(firstActivation, System.currentTimeMillis())
             if (!firstActivation) return@launch
-            kotlinx.coroutines.flow.combine(
-                preferences.homeReached,
-                IslandStateManager.homeReachedFlow
-            ) { persisted, live -> persisted || live }
-                .filter { it }
-                .first()
-            // Wait until the island is idle (Hidden or Minimal) and the window is still attached.
-            IslandStateManager.currentState
-                .filter { it is IslandState.Hidden || it is IslandState.Minimal }
-                .first()
-            if (composeView == null || preferences.welcomeShown.first()) return@launch
-            preferences.setWelcomeShown(true)
-            IslandStateManager.postWelcome()
+            WelcomeGate.awaitAndPostWelcome(
+                welcomeShown = preferences.welcomeShown,
+                homeReached = kotlinx.coroutines.flow.combine(
+                    preferences.homeReached,
+                    IslandStateManager.homeReachedFlow
+                ) { persisted, live -> persisted || live },
+                alignmentPending = preferences.cameraAlignmentPending,
+                calibrationActive = IslandStateManager.calibrationActive,
+                currentState = IslandStateManager.currentState,
+                isWindowAttached = { composeView != null },
+                markShown = { preferences.setWelcomeShown(true) },
+                postWelcome = { IslandStateManager.postWelcome() }
+            )
         }
     }
 
