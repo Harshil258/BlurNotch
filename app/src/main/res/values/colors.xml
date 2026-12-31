@@ -26,4 +26,5 @@
 
     <color name="white">#FFFFFFFF</color>
     <color name="black">#FF000000</color>
+    <color name="launch_background">#FFF4F5F7</color>
 </resources>
