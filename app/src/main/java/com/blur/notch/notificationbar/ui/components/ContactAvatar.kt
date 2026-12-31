@@ -42,5 +42,6 @@ private fun String.initials(): String = trim()
     .split(Regex("\\s+"))
     .filter { it.isNotBlank() }
     .take(2)
-    .joinToString("") { it.first().uppercase() }
-    .ifBlank { "?" }
+    .mapNotNull { word -> word.first().takeIf(Char::isLetter)?.uppercase() }
+    .joinToString("")
+    .ifBlank { "#" }
