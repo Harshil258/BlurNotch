@@ -54,7 +54,7 @@ Earlier branch commits (`507518b` .. `bf44be4`): `507518b` C1, `dadd52e` C2, `9d
      - `engagement.xml`: only `last_open` (no `offers_tips_on`, no `topics`).
      - `com.google.firebase.messaging.xml`: `<boolean name="auto_init" value="false" />`.
      - `no_backup/`: no `com.google.android.gms.appid-no-backup` token file.
-   - **Welcome gate & CameraAlignment fix (`e03_alignment_no_welcome.png`, `e03_alignment_prefs.txt`, `e04_welcome_card_LIVE.png`, `e04_welcome_prefs.txt`, `e05_welcome_card_REAL.txt`, `e05_welcome_card_REAL.png`):**
+   - **Welcome gate & CameraAlignment fix (`e03_alignment_no_welcome.png`, `e03_alignment_prefs.txt`, `e04_welcome_card_LIVE.png` (misnamed: it shows Home with a 0:05 timer, no welcome card), `e04_welcome_prefs.txt`, `e05_welcome_card_REAL.txt`, `e05_welcome_card_REAL.png`):**
      - During `CameraAlignmentScreen`, DataStore shows `setup_done`, `camera_alignment_pending`, `home_reached` — **`welcome_popup_shown` absent**.
      - After tapping **Looks right**, `CameraAlignmentScreen` closed immediately (fixed by `181876f`) and landed on Home (`e04_welcome_card_LIVE.png`).
      - After the emulator's live `0:05` timer cleared, `welcome_popup_shown` persisted in exact order `home_reached → camera_alignment_seen → welcome_popup_shown` (`e05_welcome_card_REAL.txt`).
@@ -71,7 +71,7 @@ Earlier branch commits (`507518b` .. `bf44be4`): `507518b` C1, `dadd52e` C2, `9d
      - **ON online (`f02_on_online.txt`):** `offers_tips_on=true`, `auto_init=true`, `token_delete_pending=false`, `com.google.android.gms.appid-no-backup` created.
      - **OFF online (`f03_off_online.txt`):** `offers_tips_on=false`, `auto_init=false`, `token_delete_pending=true` (deletion did not complete within timeout on emulator, so retry flag remained set!).
      - **OFF offline (`f04_off_offline.txt`, Wi-Fi & mobile data disabled):** `offers_tips_on=false`, `auto_init=false`, `token_delete_pending=true`, and `topics` (`nx_all`, `nx_pro`, `nx_test`) preserved for retry.
-     - **Online retry (`f05_retry_online.txt`, after network restored + forced job `47201`):** `token_delete_pending` and `topics` still present (Play Services token deletion / topic unsubscribe did not confirm within the short emulator window; retry flag stays armed as designed).
+     - **Online retry (`f05_retry_online.txt`, after network restored + forced job `47201`):** `token_delete_pending` and `topics` still present (cause: a bug, not the emulator. `await()` on a successful `Task<Void>` returns null, so success was never recorded; fixed after this run in `Engagement.completes`).
    - **Real shade tap with app killed (`s01_shade_notif.png`, `s01_shade_notif.txt`, `s02_after_real_shade_tap.png`, `s02_real_shade_tap_logcat.txt`):**
      - Killed app PID `28756` (`kill -9`) leaving notification `id=47200` in the shade.
      - Tapped the real shade notification at `(500, 1400)` → `s02_real_shade_tap_logcat.txt` records `nx_nudge_opened(nudge=goal3_shade_tap)` and `screen_view(subscreen_quickcontrol)`; `s02_after_real_shade_tap.png` shows **Quick controls**.
