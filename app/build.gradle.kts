@@ -20,9 +20,9 @@ val unitTestsOnly = gradle.startParameter.taskNames.let { names ->
 }
 if (!unitTestsOnly) apply(plugin = "com.github.skydoves.compose.hotswan.compiler")
 
-// Google's sample AdMob app id; release reads the real one from -PadmobAppId / gradle.properties (D-63).
+// Debug uses Google's sample AdMob app id; release uses ours unless -PadmobAppId overrides it (D-63).
 val testAdmobAppId = "ca-app-pub-3940256099942544~3347511713"
-val releaseAdmobAppId = (findProperty("admobAppId") as String?)?.takeIf { it.isNotBlank() } ?: testAdmobAppId
+val releaseAdmobAppId = (findProperty("admobAppId") as String?)?.takeIf { it.isNotBlank() } ?: "ca-app-pub-4518596944765612~8681950426"
 val admobTestDeviceIds = (findProperty("admobTestDeviceIds") as String?).orEmpty()
 
 android {
@@ -33,8 +33,8 @@ android {
         applicationId = "com.blur.notch.notificationbar"
         minSdk = 24
         targetSdk = 36
-        versionCode = 8
-        versionName = "1.6"
+        versionCode = 9
+        versionName = "1.7"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         multiDexKeepProguard = file("multidex-config.pro")
