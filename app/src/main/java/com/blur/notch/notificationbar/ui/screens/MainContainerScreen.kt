@@ -222,10 +222,7 @@ fun MainContainerScreen(
         val enabled = AdPlacements.isEnabled(AdPlacements.TAB_INTERSTITIAL, releaseConfig)
         scope.launch {
             delay(TAB_AD_SETTLE_MILLIS)
-            if (!FullscreenAdCoordinator.canInterrupt()) return@launch
-            if (InterstitialAds.showIfEligible(activity, AdPlacements.TAB_INTERSTITIAL, enabled, countTabSwitches = true)) {
-                FullscreenAdCoordinator.markInterrupted()
-            }
+            InterstitialAds.showIfEligible(activity, AdPlacements.TAB_INTERSTITIAL, enabled, countTabSwitches = true)
         }
     }
 
@@ -250,12 +247,7 @@ fun MainContainerScreen(
         selectTab(0)
     }
     BackHandler(enabled = !covered && selectedTab == 0 && !showExitDialog) {
-        if (FullscreenAdCoordinator.canInterrupt()) {
-            FullscreenAdCoordinator.markInterrupted()
-            showExitDialog = true
-        } else {
-            onExitRequested()
-        }
+        showExitDialog = true
     }
 
     val tabs = remember {

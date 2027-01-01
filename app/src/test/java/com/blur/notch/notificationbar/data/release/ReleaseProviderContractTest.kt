@@ -262,4 +262,17 @@ class ReleaseProviderContractTest {
         assertEquals("Trusted by Thousands", config.trustSectionTitle)
         assertEquals("1.1K+", config.trustStat1Value)
     }
+
+    @Test
+    fun `remote config false clears previously cached adsTestMode true`() {
+        val cachedFallback = ReleaseRuntimeConfig(adsEnabled = true, adsTestMode = true)
+        val updated = ReleaseRuntimeConfigDecoder.decode(
+            """{"adsEnabled": true, "adsTestMode": false, "adsGraceSessions": 0, "adsGraceHours": 0}""",
+            fallback = cachedFallback
+        )
+        assertTrue(updated.adsEnabled)
+        assertEquals(false, updated.adsTestMode)
+        assertEquals(0, updated.adsGraceSessions)
+        assertEquals(0, updated.adsGraceHours)
+    }
 }

@@ -61,8 +61,10 @@ import com.blur.notch.notificationbar.service.CallSessionCoordinator
 import com.blur.notch.notificationbar.service.CallSummaryNotifier
 import com.blur.notch.notificationbar.data.model.CallDirection
 import com.blur.notch.notificationbar.data.model.CallRecord
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 class MainActivity : ComponentActivity() {
     // Dialogs and ad views read the font size from the window's own context, not from AppTheme (D-146).
@@ -267,11 +269,13 @@ class MainActivity : ComponentActivity() {
                 topKey?.screenName()?.let(screenDeduplicator::onScreenVisible)
             }
 
-            // The trial length is stored once, so the first start waits for the fetched config (6 s at most, then the default).
+            // First launch waits on splash until Remote Config arrives (max 8 s); returning launches enter right away.
+            val configFetchedFlow = remember { MutableStateFlow(false) }
             var configFetched by remember { mutableStateOf(false) }
             LaunchedEffect(releaseConfigProvider) {
                 releaseConfigProvider.refresh()
                 configFetched = true
+                configFetchedFlow.value = true
             }
             LaunchedEffect(releaseConfig, configFetched) {
                 if (!configFetched) return@LaunchedEffect
@@ -279,7 +283,7 @@ class MainActivity : ComponentActivity() {
                 entitlementManager.trialManager.checkOrStartTrial(releaseConfig)
                 entitlementManager.rewardedAccessManager.cleanupExpiredDays()
             }
-            LaunchedEffect(consentGateway, releaseConfig.adsEnabled) {
+            LaunchedEffect(consentGateway, releaseConfig.adsEnabled, topKey) {
                 if (BuildConfig.ADS_IN_BUILD && releaseConfig.adsEnabled) {
                     consentGateway.request(this@MainActivity)
                 }
@@ -295,13 +299,14 @@ class MainActivity : ComponentActivity() {
                 )
                 AdAnalytics.entitlementTier = entitlement.source.serializedName
                 appOpenPlacementEnabled = AdPlacements.isEnabled(AdPlacements.APP_OPEN, releaseConfig)
-                FullscreenAdCoordinator.updateLimits(releaseConfig)
                 AdsInitializer.initializeIfAllowed(context, releaseConfig)
             }
-            // First launch never preloads: session 1 has no full-screen ad (D-64) and the setup flow must stay light.
+            // React live when Remote Config finishes after entering MainHub (or flips grace/enable flags).
+            val reachedMainHub = backStack.firstOrNull() == AppKey.MainHub
             var preloadAllowed by remember { mutableStateOf(false) }
-            LaunchedEffect(topKey) {
-                if (topKey == AppKey.MainHub && FullscreenAdCoordinator.adsAllowedInSession()) preloadAllowed = true
+            LaunchedEffect(reachedMainHub, releaseConfig, adAccess) {
+                FullscreenAdCoordinator.updateLimits(releaseConfig)
+                preloadAllowed = reachedMainHub && FullscreenAdCoordinator.adsAllowedInSession()
             }
             LaunchedEffect(adsReady, adAccess, releaseConfig, preloadAllowed) {
                 if (preloadAllowed) AdPreloadManager.sync(releaseConfig)
@@ -346,6 +351,11 @@ class MainActivity : ComponentActivity() {
 
             LaunchedEffect(Unit) {
                 if (backStack.isNotEmpty()) return@LaunchedEffect
+                if (!releaseConfigProvider.hasCachedConfig()) {
+                    withTimeoutOrNull(8_000L) {
+                        configFetchedFlow.first { it }
+                    }
+                }
                 val launchIntent = pendingNavIntent
                 val route = if (launchIntent?.getBooleanExtra("open_onboarding", false) == true) {
                     StartupRoute.ONBOARDING

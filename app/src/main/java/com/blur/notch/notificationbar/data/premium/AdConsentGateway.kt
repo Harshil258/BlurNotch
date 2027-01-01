@@ -50,12 +50,20 @@ class UmpAdConsentGateway(
     private val _state = MutableStateFlow(AdConsentSnapshot())
     override val state: StateFlow<AdConsentSnapshot> = _state.asStateFlow()
 
+    private companion object {
+        const val RETRY_COOLDOWN_MS = 15_000L
+    }
+
     private var requestInProgress = false
     private var closed = false
+    private var lastFailureAtMillis = 0L
 
     override fun request(activity: Activity) {
         if (closed || requestInProgress || _state.value.status == AdConsentStatus.LOADING) return
         if (_state.value.status == AdConsentStatus.READY) return
+        if (_state.value.status == AdConsentStatus.FAILED &&
+            System.currentTimeMillis() - lastFailureAtMillis < RETRY_COOLDOWN_MS
+        ) return
 
         requestInProgress = true
         _state.value = _state.value.copy(
@@ -123,6 +131,7 @@ class UmpAdConsentGateway(
     }
 
     private fun publishFailure(message: String) {
+        lastFailureAtMillis = System.currentTimeMillis()
         _state.value = AdConsentSnapshot(
             status = AdConsentStatus.FAILED,
             canRequestAds = false,

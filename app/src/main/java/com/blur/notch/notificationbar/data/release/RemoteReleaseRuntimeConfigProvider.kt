@@ -171,8 +171,8 @@ object ReleaseRuntimeConfigDecoder {
             adsGraceHours = intValue(fallback.adsGraceHours, "adsGraceHours", "ads_grace_hours").coerceIn(0, 24 * 14),
             adsAfterPaywallCooldownSeconds = intValue(fallback.adsAfterPaywallCooldownSeconds, "adsAfterPaywallCooldownSeconds", "ads_after_paywall_cooldown_seconds").coerceIn(0, 3600),
             rewardedDailyCap = intValue(fallback.rewardedDailyCap, "rewardedDailyCap", "rewarded_daily_cap").coerceIn(0, 100),
-            // Debug builds default to test mode and Remote Config must never switch them to live units.
-            adsTestMode = fallback.adsTestMode || booleanValue(false, "adsTestMode", "ads_test_mode", "isTestModeEnabled"),
+            // FirebaseRemoteConfigRuntimeProvider pins debug builds to test mode; release honors Remote Config directly.
+            adsTestMode = booleanValue(fallback.adsTestMode, "adsTestMode", "ads_test_mode", "isTestModeEnabled"),
             premiumEnabled = booleanValue(fallback.premiumEnabled, "premiumEnabled", "premium_enabled", "isPremiumEnabled"),
             weeklyPlanId = stringValue(fallback.weeklyPlanId, "weeklyPlanId", "weekly_plan_id"),
             monthlyPlanId = stringValue(fallback.monthlyPlanId, "monthlyPlanId", "monthly_plan_id"),

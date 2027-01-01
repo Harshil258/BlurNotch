@@ -49,7 +49,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import com.blur.notch.notificationbar.data.premium.FullscreenAdCoordinator
 import com.blur.notch.notificationbar.BuildConfig
 import com.blur.notch.notificationbar.data.preferences.AuroraPreferences
 import com.blur.notch.notificationbar.data.style.StyleFamily
@@ -77,8 +81,24 @@ fun AppNavHost(
     onExitRequested: () -> Unit,
 ) {
     val context = LocalContext.current
+    val navScope = rememberCoroutineScope()
     val isDarkTheme = AppTheme.isDark
-    val open: (AppKey) -> Unit = { backStack.openOrBringForward(it) }
+    val open: (AppKey) -> Unit = { target ->
+        val changed = backStack.lastOrNull() != target
+        backStack.openOrBringForward(target)
+        if (changed && target.countsForInterstitial) {
+            FullscreenAdCoordinator.onTabSwitch()
+            val activity = context as? Activity
+            if (activity != null) {
+                val config = AppReleaseRuntimeConfig.provider(context, BuildConfig.DEBUG).config.value
+                val enabled = AdPlacements.isEnabled(AdPlacements.TAB_INTERSTITIAL, config)
+                navScope.launch {
+                    delay(NAV_AD_SETTLE_MILLIS)
+                    InterstitialAds.showIfEligible(activity, AdPlacements.TAB_INTERSTITIAL, enabled, countTabSwitches = true)
+                }
+            }
+        }
+    }
     val back: () -> Unit = { backStack.pop() }
     val toPremium = { open(AppKey.Premium) }
 
@@ -275,3 +295,14 @@ private fun TaskCompleteInterstitial(key: AppKey, backStack: NavBackStack<NavKey
     }
     content()
 }
+
+private const val NAV_AD_SETTLE_MILLIS = 300L
+
+/** Forward screen navigations that count toward `screenCounterForInterstitial`. */
+private val AppKey.countsForInterstitial: Boolean
+    get() = this != AppKey.MainHub &&
+        this != AppKey.LanguageSelection &&
+        this != AppKey.Onboarding &&
+        this != AppKey.SetupPermission &&
+        this != AppKey.Premium &&
+        this !is AppKey.CameraAlignment

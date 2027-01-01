@@ -128,6 +128,7 @@ const val PLAY_SUBSCRIPTIONS_URL = "https://play.google.com/store/account/subscr
 interface ReleaseRuntimeConfigProvider {
     val config: StateFlow<ReleaseRuntimeConfig>
     val lastRefreshError: StateFlow<String?>
+    fun hasCachedConfig(): Boolean = false
     suspend fun refresh()
 }
 

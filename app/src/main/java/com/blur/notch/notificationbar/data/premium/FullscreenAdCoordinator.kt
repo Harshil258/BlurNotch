@@ -141,9 +141,8 @@ object FullscreenAdCoordinator {
     private val showing = AtomicReference<Any?>(null)
     @Volatile
     private var store: SharedPreferences? = null
-    @Volatile
-    var limits = FullscreenAdLimits()
-        private set
+    private val limitsRef = AtomicReference(FullscreenAdLimits())
+    val limits: FullscreenAdLimits get() = limitsRef.get()
     @Volatile
     var demoRunning = false
     @Volatile
@@ -171,7 +170,7 @@ object FullscreenAdCoordinator {
     }
 
     fun updateLimits(config: ReleaseRuntimeConfig) {
-        limits = FullscreenAdLimits.from(config)
+        limitsRef.set(FullscreenAdLimits.from(config))
     }
 
     @Synchronized
@@ -256,8 +255,7 @@ object FullscreenAdCoordinator {
 
     @Synchronized
     fun recordShown(format: AdFormat, nowMillis: Long = System.currentTimeMillis()) {
-        // A full-screen ad is this session's interruption: no trial/try-ended sheet right after it.
-        markInterrupted()
+        // Interstitial frequency is governed purely by Remote Config caps and cooldowns, not a 1-per-session lock.
         edit { FullscreenAdPolicy.recordShown(it, format, nowMillis, FullscreenAdPolicy.localDay(nowMillis)) }
     }
 
